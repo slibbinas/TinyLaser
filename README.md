@@ -1,53 +1,58 @@
-<img src="https://github.com/bdring/FluidNC/wiki/images/logos/FluidNC.svg" width="600">
+# TinyLaser
 
-## Introduction
+Open-source firmware for the Hanboost T1 and T1 Pro laser engraver, built on [FluidNC](https://github.com/bdring/FluidNC).
 
-**FluidNC** is a CNC firmware optimized for the ESP32 controller. It is the next generation of firmware from the creators of Grbl_ESP32. It includes a web based UI and the flexibility to operate a wide variety of machine types. This includes the ability to control machines with multiple tool types such as laser plus spindle or a tool changer.  
+TinyLaser is an independent project by TinyOwl and is not affiliated with or endorsed by Hanboost.
+Hanboost and T1 are trademarks of their respective owners.
 
-## Firmware Architecture
+## Status
 
-- Object-Oriented hierarchical design
-- Hardware abstraction for machine features like spindles, motors, and stepper drivers
-- Extensible - Adding new features is much easier for the firmware as well as gcode senders.
+In development. There is no release yet: the firmware builds, and the first tests on the engraver are under way.
+Do not flash it unless you have a full backup of your engraver and know how to write it back.
 
-## Machine Definition Method
+## What it is meant to do
 
-There is no need to compile the firmware. You use an installation script to upload the latest release of the firmware and then create [config file](http://wiki.fluidnc.com/en/config/overview) text file that describes your machine.  That file is uploaded to the FLASH on the ESP32 using the USB/Serial port or WIFI.
+- Join your home Wi-Fi, and fall back to its own access point when it can't.
+- Run from a web page in any browser, with no app to install.
+- Stop and turn the laser off if the engraver tilts more than 15° while moving or with the laser on.
+  If the motion sensor does not answer, it will not move or fire the laser.
+- Material profiles with a guided calibration test.
+- Updates over Wi-Fi, with a stable and a beta channel.
 
-You can have multiple config files stored on the ESP32. The default is config.yaml, but you can change that with [**$Config/Filename=<myOtherConfig.yaml>**](http://wiki.fluidnc.com/en/features/commands_and_settings#config_filename)
+## Links
 
-### AI Config File Helpers
+- Product page: https://tinyowllabs.com/tinylaser/
+- Firmware flasher (backup, install, restore the original): https://flash.tinyowllabs.com/tinylaser
+- Problems and ideas: [Issues](https://github.com/slibbinas/TinyLaser/issues)
 
-Writing a config file by hand (or with the help of an AI assistant) can be error-prone given how many sections and fields FluidNC supports. The [`tools/`](tools/) directory has a formal spec, a JSON Schema, a command-line validator, and an MCP server that an AI assistant can call directly to check its own work. See [AI Config File Helpers](http://wiki.fluidnc.com/en/config/overview#ai-config-file-helpers) on the wiki for details.
+## What is ours
 
-## Basic Grbl Compatibility
+TinyLaser is a fork of FluidNC. The T1-specific parts live in [`t1/`](t1/):
 
-The intent is to maintain as much Grbl compatibility as possible. It is 100% compatible with the day to day operations of running gcode with a sender, so there is no change to the Grbl gcode send/response protocol, and all Grbl gcode are supported. Most of the $ settings have been replaced with easily readable items in the config file.
+- `t1/t1.ini` - build environment `t1` (ESP32, 8 MB flash)
+- `t1/data/config.yaml` - machine setup: pins, axes, homing, laser
+- `t1/modules/TiltSensor.*` - tilt protection (LIS2DH12 or LIS2DW12 accelerometer)
 
+Build with [PlatformIO](https://platformio.org/):
 
-## WebUI
+```
+pio run -e t1                   # firmware
+pio run -e t1 -t buildfs        # file system with config.yaml
+pio run -e t1 -t build_merged   # one 8 MB image to write from 0x0
+```
 
-FluidNC includes a built-in browser-based Web UI (Esp32_WebUI) so you control the machine from a PC, phone, or tablet on the same Wifi network.
+Everything else is FluidNC. For FluidNC itself, its config file and commands, see the [FluidNC wiki](http://wiki.fluidnc.com).
 
-## Wiki
+## Safety
 
-[Check out the wiki](http://wiki.fluidnc.com) if you want the learn more about the feature or how to use it.
+A diode laser engraver like the T1 is a Class 4 laser. It can start fires and damage your eyes and skin, including
+from reflected light. Wear laser safety glasses for its wavelength, never leave it running alone, and use this
+firmware at your own risk.
 
-## Credits
+## Credits and license
 
-The original [Grbl](https://github.com/gnea/grbl) is an awesome project by Sungeon (Sonny) Jeon. I have known him for many years and he is always very helpful. I have used Grbl on many projects.
+[FluidNC](https://github.com/bdring/FluidNC) is by Bart Dring and contributors, the next generation of
+[Grbl_ESP32](https://github.com/bdring/Grbl_Esp32). The original [Grbl](https://github.com/gnea/grbl) is by
+Sungeon (Sonny) Jeon. The Wi-Fi and Web UI are based on [ESP3D-WEBUI](https://github.com/luc-github/ESP3D-WEBUI).
 
-The Wifi and WebUI is based on [this project.](https://github.com/luc-github/ESP3D-WEBUI)  
-
-## Discussion
-
-<img src="http://wiki.fluidnc.com/discord-logo_trans.png" width="180">
-
-We have a Discord server for the development this project. Ask for an invite
-
-
-## Donations
-
-This project requires a lot of work and often expensive items for testing. Please consider a safe, secure and highly appreciated donation via the PayPal link below or via the GitHub sponsor link at the top of the page.
-
-[![](https://www.paypalobjects.com/en_US/i/btn/btn_donateCC_LG.gif)](https://www.paypal.com/donate/?hosted_button_id=8DYLB6ZYYDG7Y)
+TinyLaser is licensed under GPL-3.0, like FluidNC. See [LICENSE](LICENSE).
