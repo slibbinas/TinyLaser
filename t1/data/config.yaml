@@ -1,0 +1,94 @@
+# Hanboost T1 / T1 Pro, board THMG L1 MINI V1.3 (ESP32, 8 MB flash)
+#
+# Pins were read from the original firmware image (Hanboost V1.0.6), not from
+# a schematic.  Values marked "check" still need a test on the engraver:
+# direction and enable polarity, limit switch polarity, accelerometer up axis.
+# Motion settings repeat the original firmware's $$ values ($100-$131).
+
+board: THMG L1 MINI V1.3
+name: Hanboost T1 (TinyLaser)
+meta: TinyLaser
+
+kinematics:
+  Cartesian:
+
+stepping:
+  engine: RMT
+  idle_ms: 25         # original $1=25
+  pulse_us: 10        # original $0=10
+  dir_delay_us: 0
+  disable_delay_us: 0
+
+axes:
+  x:
+    steps_per_mm: 106.66
+    max_rate_mm_per_min: 1000
+    acceleration_mm_per_sec2: 200
+    max_travel_mm: 55
+    soft_limits: false
+    homing:
+      cycle: 1
+      positive_direction: false   # original $23=3 / Homing/DirInvert=XY
+      mpos_mm: 0
+      feed_mm_per_min: 300
+      seek_mm_per_min: 500
+      settle_ms: 250
+    motor0:
+      limit_neg_pin: gpio.36:low  # check: original Limits/Invert=On
+      hard_limits: true
+      pulloff_mm: 1
+      stepstick:
+        step_pin: gpio.21
+        direction_pin: gpio.19
+        disable_pin: gpio.27      # check: original EnableInvert=Off
+
+  y:
+    steps_per_mm: 106.66
+    max_rate_mm_per_min: 1000
+    acceleration_mm_per_sec2: 100
+    max_travel_mm: 55
+    soft_limits: false
+    homing:
+      cycle: 1
+      positive_direction: false
+      mpos_mm: 0
+      feed_mm_per_min: 300
+      seek_mm_per_min: 500
+      settle_ms: 250
+    motor0:
+      limit_neg_pin: gpio.35:low  # check
+      hard_limits: true
+      pulloff_mm: 1
+      stepstick:
+        step_pin: gpio.5
+        direction_pin: gpio.26:low  # original Stepper/DirInvert=Y
+        disable_pin: gpio.18
+
+spi:
+  sck_pin: gpio.14
+  miso_pin: gpio.12
+  mosi_pin: gpio.13
+
+sdcard:
+  cs_pin: gpio.15
+  card_detect_pin: NO_PIN
+
+i2c0:
+  sda_pin: gpio.0
+  scl_pin: gpio.4
+  frequency: 400000
+
+tilt:
+  i2c_num: 0
+  threshold_deg: 15   # original $gravity_threshold=15
+  up_axis: +Z         # check with $Tilt/Show while standing level
+
+Laser:
+  output_pin: gpio.32
+  pwm_hz: 1000        # original Spindle/PWM/Frequency=1000
+  tool_num: 0
+  speed_map: 0=0.000% 1000=100.000%
+  off_on_alarm: true  # tilt alarm must switch the laser off
+
+start:
+  must_home: true

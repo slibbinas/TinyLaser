@@ -23,5 +23,7 @@ jobs:
         with:
           path: .pio/core
           key: pio-core-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
-      - name: Build wifi
-        run: pio run -e wifi
+      - name: Build t1 firmware and filesystem
+        run: |
+          pio run -e t1
+          pio run -e t1 -t buildfs
