@@ -75,7 +75,7 @@ bool TiltSensor::detect() {
         if (id == ID_LIS2DW12) {
             return writeReg(0x21, 0x0C) && writeReg(0x25, 0x00) && writeReg(0x20, 0x54);
         }
-        log_error("Tilt: unknown accelerometer ID 0x" << to_hex(id) << " at 0x" << to_hex(addr));
+        log_error("Tilt: unknown accelerometer ID " << to_hex(id) << " at " << to_hex(addr));
         return false;
     }
     _address = 0;
@@ -151,7 +151,7 @@ void TiltSensor::init() {
         _ok = detect();
     }
     if (_ok) {
-        log_info("Tilt: chip 0x" << to_hex(_chip_id) << " at 0x" << to_hex(_address) << ", threshold " << _threshold_deg << " deg, up "
+        log_info("Tilt: chip " << to_hex(_chip_id) << " at " << to_hex(_address) << ", threshold " << _threshold_deg << " deg, up "
                                  << _up_axis);
     } else {
         log_error("Tilt: sensor not available - motion and laser are blocked");
@@ -200,11 +200,11 @@ Error TiltSensor::pollLine(char* line) {
 
 void TiltSensor::show(Channel& out) {
     if (!_ok) {
-        log_msg_to(out, "Tilt: sensor not available, last ID 0x" << to_hex(_chip_id) << " at 0x" << to_hex(_address));
+        log_msg_to(out, "Tilt: sensor not available, last ID " << to_hex(_chip_id) << " at " << to_hex(_address));
         return;
     }
     log_msg_to(out,
-               "Tilt: chip 0x" << to_hex(_chip_id) << " at 0x" << to_hex(_address) << " g=" << _g[0] << "," << _g[1] << "," << _g[2]
+               "Tilt: chip " << to_hex(_chip_id) << " at " << to_hex(_address) << " g=" << _g[0] << "," << _g[1] << "," << _g[2]
                                << " angle=" << _angle << " threshold=" << _threshold_deg << " up=" << _up_axis);
 }
 

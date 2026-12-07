@@ -81,10 +81,15 @@ i2c0:
 tilt:
   i2c_num: 0
   threshold_deg: 15   # original $gravity_threshold=15
-  up_axis: +Z         # check with $Tilt/Show while standing level
+  up_axis: +X         # sensor stands vertical; checked 2026-12-08: level = 0.9 deg
+
+lc_pwm:
+  pin: gpio.32        # original "LC PWM on GPIO(32)", constant, not tied to M3/S
+  frequency_hz: 1000  # original $LC/PWM/Freq=1000
+  duty_percent: 10    # original $LC/PWM/Duty=10
 
 Laser:
-  output_pin: gpio.32
+  output_pin: gpio.22 # laser power: stock code sets the spindle output pin to 22 (0x400ddc5c)
   pwm_hz: 1000        # original Spindle/PWM/Frequency=1000
   tool_num: 0
   speed_map: 0=0.000% 1000=100.000%
