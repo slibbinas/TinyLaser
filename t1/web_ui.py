@@ -3,6 +3,7 @@
 #   t1/web/index.html (+ inlined t1/web/*.js) -> t1/modules/generated/web_ui_gz.h (not in git)
 import gzip
 import os
+import re
 
 Import("env")  # noqa: F821
 
@@ -18,6 +19,9 @@ for name in sorted(os.listdir(web)):
     tag = '<script src="%s"></script>' % name
     if name.endswith(".js") and tag in html:
         html = html.replace(tag, "<script>" + open(os.path.join(web, name), encoding="utf-8").read() + "</script>")
+# The firmware version from t1/t1.ini goes into the page, so the page shows what it was built with.
+ver = re.search(r'TINYLASER_VERSION=\\"([^"\\]+)', open(os.path.join(root, "t1", "t1.ini"), encoding="utf-8").read())
+html = html.replace("{{TINYLASER_VERSION}}", ver.group(1) if ver else "dev")
 data = gzip.compress(html.encode("utf-8"), compresslevel=9, mtime=0)
 
 os.makedirs(out_dir, exist_ok=True)
