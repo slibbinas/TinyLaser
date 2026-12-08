@@ -1,0 +1,237 @@
+/* Image -> raster G-code for the TinyLaser page (D3).
+   A port of HanboostT1Pro/tools/nuotrauka2gcode.py (bench-tested recipes):
+     threshold - dark below `thresh` after a `blur` burns at `power` (portrait recipe: 90, 1.2, 0.065 mm, F800 S700)
+     dither    - Floyd-Steinberg dots at `power`
+     lines     - tone from line spacing: dark every line, mid every 2nd, light every 4th (`sparsePower`)
+     gray      - power from darkness, `pmin` for the lightest burnt tone, white above `white`
+     halftone  - print raster: cells of `cell` mm, a dot grows from the centre with darkness
+   gcode() is line-for-line the same as the Python generator (tested by t1/web/test/parity.js);
+   the image preparation (resize, unsharp mask, blur) is close but not identical to PIL.
+   Works in the browser and in node (module.exports). */
+(function (root) {
+  'use strict';
+  const T = {};
+
+  // ---- grey-image helpers: {w, h, d: Float32Array 0..255} ----
+
+  // Pillow ImageFilter.GaussianBlur(radius): three extended box blurs on 8-bit data
+  // (libImaging/BoxBlur.c), reproduced with the same integer and float32 arithmetic.
+  function pilBoxLine(line, n, fr) {
+    const fround = Math.fround, radius = Math.trunc(fr);
+    const ww = Math.trunc(fround(16777216 / fround(fround(fr * 2) + 1)));
+    const fw = Math.trunc((16777216 - (radius * 2 + 1) * ww) / 2);
+    const lastx = n - 1, edgeA = Math.min(radius + 1, n), edgeB = Math.max(n - radius - 1, 0);
+    const out = new Uint8Array(n);
+    let acc = line[0] * (radius + 1);
+    for (let x = 0; x < edgeA - 1; x++) acc += line[x];
+    acc += line[lastx] * (radius - edgeA + 1);
+    const save = (x, bulk) => { out[x] = Math.floor((bulk + 8388608) / 16777216); };
+    const step = (x, sub, add, l, r) => { acc += line[add] - line[sub]; save(x, acc * ww + (line[l] + line[r]) * fw); };
+    if (edgeA <= edgeB) {
+      for (let x = 0; x < edgeA; x++) step(x, 0, x + radius, 0, x + radius + 1);
+      for (let x = edgeA; x < edgeB; x++) step(x, x - radius - 1, x + radius, x - radius - 1, x + radius + 1);
+      for (let x = edgeB; x <= lastx; x++) step(x, x - radius - 1, lastx, x - radius - 1, lastx);
+    } else {
+      for (let x = 0; x < edgeB; x++) step(x, 0, x + radius, 0, x + radius + 1);
+      for (let x = edgeB; x < edgeA; x++) step(x, 0, lastx, 0, lastx);
+      for (let x = edgeA; x <= lastx; x++) step(x, x - radius - 1, lastx, x - radius - 1, lastx);
+    }
+    return out;
+  }
+  function pilGauss(img, radius) {
+    if (!(radius > 0)) return img;
+    const fround = Math.fround, passes = 3;
+    const sigma2 = fround(fround(radius * radius) / passes);
+    const L = fround(Math.sqrt(12.0 * sigma2 + 1.0)), l = fround(Math.floor((L - 1.0) / 2.0));
+    let a = fround((2 * l + 1) * (l * (l + 1) - 3 * sigma2));
+    a = fround(a / (6 * (sigma2 - (l + 1) * (l + 1))));
+    const fr = fround(l + a), { w, h } = img;
+    let rows = [];
+    for (let y = 0; y < h; y++) { let line = new Uint8Array(w); for (let x = 0; x < w; x++) line[x] = Math.round(img.d[y * w + x]); for (let i = 0; i < passes; i++) line = pilBoxLine(line, w, fr); rows.push(line); }
+    const out = new Float32Array(w * h);
+    for (let x = 0; x < w; x++) { let col = new Uint8Array(h); for (let y = 0; y < h; y++) col[y] = rows[y][x]; for (let i = 0; i < passes; i++) col = pilBoxLine(col, h, fr); for (let y = 0; y < h; y++) out[y * w + x] = col[y]; }
+    return { w, h, d: out };
+  }
+  T.pilGauss = pilGauss;
+
+  // PIL ImageFilter.UnsharpMask(radius=2, percent=80, threshold=3), on Pillow's own blur
+  function unsharp(img, radius, percent, threshold) {
+    const b = pilGauss(img, radius), out = new Float32Array(img.d.length);
+    for (let i = 0; i < out.length; i++) {
+      const diff = img.d[i] - b.d[i];
+      out[i] = Math.abs(diff) >= threshold ? Math.min(255, Math.max(0, img.d[i] + diff * percent / 100)) : img.d[i];
+    }
+    return { w: img.w, h: img.h, d: out };
+  }
+  T.unsharp = unsharp;
+
+  // PIL ImageOps.autocontrast(cutoff=1)
+  function autocontrast(img, cutoff) {
+    const hist = new Array(256).fill(0), n = img.d.length;
+    for (let i = 0; i < n; i++) hist[Math.round(img.d[i])]++;
+    const cut = n * cutoff / 100;
+    let lo = 0, acc = 0; while (lo < 255 && acc + hist[lo] <= cut) { acc += hist[lo]; lo++; }
+    let hi = 255; acc = 0; while (hi > 0 && acc + hist[hi] <= cut) { acc += hist[hi]; hi--; }
+    if (hi <= lo) return img;
+    const out = new Float32Array(n), sc = 255 / (hi - lo);
+    for (let i = 0; i < n; i++) out[i] = Math.min(255, Math.max(0, Math.round((img.d[i] - lo) * sc)));
+    return { w: img.w, h: img.h, d: out };
+  }
+  T.autocontrast = autocontrast;
+
+  // ---- levels: rows top-down, each row nx powers (0 = off) ----
+  T.levels = function (g, p) {
+    const { w: nx, h: ny } = g, L = [];
+    const px = (img, c, r) => img.d[r * nx + c];
+    if (p.mode === 'threshold') {
+      const b = pilGauss(g, p.blur);
+      for (let r = 0; r < ny; r++) { const row = []; for (let c = 0; c < nx; c++) row.push(px(b, c, r) < p.thresh ? p.power : 0); L.push(row); }
+    } else if (p.mode === 'lines') {
+      const b = pilGauss(g, p.blur), [light, mid, dark] = p.tones;
+      for (let r = 0; r < ny; r++) {
+        const row = [];
+        for (let c = 0; c < nx; c++) {
+          const v = px(b, c, r);
+          if (v < dark) { row.push(p.power); continue; }
+          const every = v < mid ? 2 : v < light ? 4 : 0;
+          row.push(every && r % every === 0 ? p.sparsePower : 0);
+        }
+        L.push(row);
+      }
+    } else if (p.mode === 'dither') {
+      // Pillow convert('1') (libImaging/Convert.c tobilevel): integer Floyd-Steinberg, the same rounding
+      const errors = new Int32Array(nx + 1), clip8 = v => v < 0 ? 0 : v > 255 ? 255 : v;
+      for (let r = 0; r < ny; r++) {
+        const row = [];
+        let l = 0, l0 = 0, l1 = 0;
+        for (let c = 0; c < nx; c++) {
+          l = clip8(Math.round(g.d[r * nx + c]) + Math.trunc((l + errors[c + 1]) / 16));
+          const out = l > 128 ? 255 : 0;
+          row.push(out === 0 ? p.power : 0);
+          l -= out;
+          const l2 = l, d2 = l + l;
+          l += d2; errors[c] = l + l0;
+          l += d2; l0 = l + l1; l1 = l2;
+          l += d2;
+        }
+        errors[nx] = l0;
+        L.push(row);
+      }
+    } else if (p.mode === 'halftone') {
+      const cp = Math.max(1, Math.round(p.cell / p.step)), order = [];
+      for (let i = 0; i < cp; i++) for (let j = 0; j < cp; j++) order.push([(i + 0.5 - cp / 2) ** 2 + (j + 0.5 - cp / 2) ** 2, i, j]);
+      order.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+      const rank = {}; order.forEach((o, k) => { rank[o[1] + ',' + o[2]] = k; });
+      const n = cp * cp;
+      for (let r = 0; r < ny; r++) {
+        const row = [];
+        for (let c = 0; c < nx; c++) {
+          const v = px(g, c, r);
+          if (v >= p.white) { row.push(0); continue; }
+          const cov = p.cmin + (1 - p.cmin) * (255 - v) / 255;
+          row.push(rank[(c % cp) + ',' + (r % cp)] < Math.ceil(cov * n - 1e-9) ? p.power : 0);
+        }
+        L.push(row);
+      }
+    } else { // gray
+      for (let r = 0; r < ny; r++) {
+        const row = [];
+        for (let c = 0; c < nx; c++) {
+          const v = px(g, c, r);
+          if (v >= p.white) { row.push(0); continue; }
+          let dk = (255 - v) / 255;
+          if (p.grayLevels > 0) dk = Math.min(p.grayLevels - 1, Math.floor(dk * p.grayLevels)) / Math.max(1, p.grayLevels - 1);
+          row.push(pyRound(p.pmin + (p.power - p.pmin) * dk));
+        }
+        L.push(row);
+      }
+    }
+    return L;
+  };
+
+  // Python round(): half to even
+  function pyRound(x) { const f = Math.floor(x), d = x - f; if (d > 0.5) return f + 1; if (d < 0.5) return f; return f % 2 === 0 ? f : f + 1; }
+
+  // Python f'{v:.2f}' (round half to even on the exact binary value)
+  function f2(v) {
+    const a = Math.abs(v).toFixed(20), frac = a.split('.')[1];
+    let s = v.toFixed(2);                               // JS: ties go up
+    if (frac.slice(2) === '5' + '0'.repeat(17) && (+frac[1]) % 2 === 0) {  // exact binary tie: Python rounds to even
+      s = (v < 0 ? '-' : '') + a.split('.')[0] + '.' + frac.slice(0, 2);
+    }
+    return s === '-0.00' ? '0.00' : s;
+  }
+  T.f2 = f2;
+
+  // ---- G-code, the same as nuotrauka2gcode.py ----
+  T.gcode = function (levels, nx, p) {
+    const x0 = p.cx - p.w / 2, yTop = p.cy + levels.length * p.step / 2, lines = ['G21', 'G90', 'M3 S0'];
+    levels.forEach((row, r) => {
+      const y = yTop - (r + 0.5) * p.step;
+      let segs = [], c = 0;
+      while (c < nx) { const s = row[c], st = c; while (c < nx && row[c] === s) c++; segs.push([st, c, s]); }
+      const burn = segs.filter(sg => sg[2] > 0);
+      if (!burn.length) return;
+      const first = burn[0][0], last = burn[burn.length - 1][1];
+      segs = segs.filter(sg => sg[0] >= first && sg[1] <= last);
+      const fwd = r % 2 === 0;
+      if (!fwd) segs = segs.slice().reverse().map(([st, e, s]) => [e, st, s]);
+      const dd = fwd ? 1 : -1;
+      lines.push('G0 X' + f2(x0 + segs[0][0] * p.step - dd * p.overscan) + ' Y' + f2(y), 'G1 X' + f2(x0 + segs[0][0] * p.step) + ' F' + p.feed + ' S0');
+      for (const [, e, s] of segs) lines.push(s > 0 ? 'G1 X' + f2(x0 + e * p.step) + ' S' + s : 'G0 X' + f2(x0 + e * p.step));
+      lines.push('G0 X' + f2(x0 + segs[segs.length - 1][1] * p.step + dd * p.overscan));
+    });
+    lines.push('M5 S0', 'G0 X' + f2(p.cx) + ' Y' + f2(p.cy));
+    return lines;
+  };
+
+  // minutes, as the Python estimate (G0 at 1000 mm/min)
+  T.minutes = function (lines, feed) {
+    let t = 0, x = null, y = null;
+    for (const l of lines) {
+      let nx = null, ny = null;
+      for (const tok of l.split(' ')) { if (tok[0] === 'X') nx = parseFloat(tok.slice(1)); else if (tok[0] === 'Y') ny = parseFloat(tok.slice(1)); }
+      nx = nx === null ? x : nx; ny = ny === null ? y : ny;
+      if (x !== null && nx !== null && ny !== null) t += Math.hypot(nx - x, ny - y) / (l.startsWith('G0') ? 1000 : feed);
+      x = nx; y = ny;
+    }
+    return t;
+  };
+
+  // ---- browser only: picture -> prepared grey image nx x ny ----
+  T.prepare = function (source, p) {
+    const sw = source.naturalWidth || source.width, sh = source.naturalHeight || source.height;
+    const nx = Math.round(p.w / p.step), ny = Math.round(p.h / p.step);
+    const c1 = document.createElement('canvas'); c1.width = sw; c1.height = sh;
+    const x1 = c1.getContext('2d'); x1.fillStyle = '#fff'; x1.fillRect(0, 0, sw, sh); x1.drawImage(source, 0, 0); // transparent -> white
+    const full = x1.getImageData(0, 0, sw, sh).data, g0 = new Float32Array(sw * sh);
+    for (let i = 0; i < sw * sh; i++) g0[i] = Math.floor((full[i * 4] * 299 + full[i * 4 + 1] * 587 + full[i * 4 + 2] * 114) / 1000); // Pillow L
+    let g = autocontrast({ w: sw, h: sh, d: g0 }, 1);
+    if (p.gamma && p.gamma !== 1) g = { w: g.w, h: g.h, d: g.d.map(v => Math.floor(255 * Math.pow(v / 255, p.gamma))) };
+    const c2 = document.createElement('canvas'); c2.width = sw; c2.height = sh;
+    const x2 = c2.getContext('2d'), id = x2.createImageData(sw, sh);
+    for (let i = 0; i < sw * sh; i++) { id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = g.d[i]; id.data[i * 4 + 3] = 255; }
+    x2.putImageData(id, 0, 0);
+    const c3 = document.createElement('canvas'); c3.width = nx; c3.height = ny;
+    const x3 = c3.getContext('2d'); x3.imageSmoothingEnabled = true; x3.imageSmoothingQuality = 'high'; x3.drawImage(c2, 0, 0, nx, ny);
+    const small = x3.getImageData(0, 0, nx, ny).data, d = new Float32Array(nx * ny);
+    for (let i = 0; i < nx * ny; i++) d[i] = small[i * 4];
+    const u = unsharp({ w: nx, h: ny, d }, 2, 80, 3);
+    for (let i = 0; i < u.d.length; i++) u.d[i] = Math.round(u.d[i]);
+    return u;
+  };
+
+  // browser only: a text line as levels rows (burnt at power), bold in the given font family
+  T.textRows = function (text, family, nx, rows, power) {
+    const sc = 8, W = nx * sc, H = rows * sc, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); let size = H;
+    for (; size > 4; size -= 2) { x.font = 'bold ' + size + 'px ' + family; const m = x.measureText(text); if (m.width <= W * 0.92 && m.actualBoundingBoxAscent + m.actualBoundingBoxDescent <= H * 0.95) break; }
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#000'; x.font = 'bold ' + size + 'px ' + family; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, H / 2);
+    const s = document.createElement('canvas'); s.width = nx; s.height = rows; const sx = s.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(c, 0, 0, nx, rows);
+    const d = sx.getImageData(0, 0, nx, rows).data, out = [];
+    for (let r = 0; r < rows; r++) { const row = []; for (let cc = 0; cc < nx; cc++) row.push(d[(r * nx + cc) * 4] < 140 ? power : 0); out.push(row); }
+    return out;
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = T; else root.TLImg = T;
+})(this);
