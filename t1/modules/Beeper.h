@@ -15,7 +15,7 @@
 #pragma once
 
 namespace Beeper {
-    enum class Pattern { None, Short, Long, Double };
+    enum class Pattern { None, Short, Long, Double, DoubleLong };
 
     void request(Pattern p);  // safe from any task; the newest request wins
     void poll();              // main loop only

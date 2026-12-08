@@ -73,6 +73,11 @@ void Beeper::play(Pattern p) {
             delay(GAP_MS);
             tone(SHORT_MS);
             break;
+        case Pattern::DoubleLong:
+            tone(LONG_MS);
+            delay(GAP_MS * 2);
+            tone(LONG_MS);
+            break;
         case Pattern::None:
             break;
     }

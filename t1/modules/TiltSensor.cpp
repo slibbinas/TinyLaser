@@ -242,7 +242,7 @@ void TiltSensor::powerOnPose() {
 
     if (lean >= _wifi_pose_deg) {
         powerOnWifiMode = "AP";
-        Beeper::request(Beeper::Pattern::Short);
+        Beeper::request(Beeper::Pattern::DoubleLong);
     } else if (lean <= -_wifi_pose_deg) {
         powerOnWifiMode = "STA>AP";
         Beeper::request(Beeper::Pattern::Long);

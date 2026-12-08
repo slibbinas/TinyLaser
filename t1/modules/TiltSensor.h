@@ -26,8 +26,8 @@
     point; leaning it the other way joins the home network (falling back to
     the access point).  Standing level keeps the saved mode.  After power-on
     the pose is ignored, so the engraver can work in any position.
-    The X motor beeps: short = access point, long = home network,
-    double = connected (a phone joined the access point / the home network
+    The X motor beeps (V 2026-12-08): two long = access point, one long = home
+    network, two short = connected (a phone joined the access point / the home network
     gave an address).
 
       tilt:
