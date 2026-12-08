@@ -21,6 +21,30 @@
         threshold_deg: 15
         up_axis: +Z      # sensor axis that reads +1 g when the engraver stands level
 
+    Wi-Fi by pose at power-on (wifi_by_pose): leaning the engraver at least
+    wifi_pose_deg towards ap_side while it is switched on starts its own access
+    point; leaning it the other way joins the home network (falling back to
+    the access point).  Standing level keeps the saved mode.  After power-on
+    the pose is ignored, so the engraver can work in any position.
+    The X motor beeps: short = access point, long = home network,
+    double = connected (a phone joined the access point / the home network
+    gave an address).
+
+      tilt:
+        wifi_by_pose: true
+        wifi_pose_deg: 10
+        ap_side: -Y      # sensor axis that points down when leaning towards the AP side
+
+    Settings reset by pose at power-on (reset_by_pose): lying on reset_side
+    (at least 45 degrees) while it is switched on starts a countdown of 10
+    beeps, one a second.  Standing it up stops the countdown; left lying, it
+    erases all saved settings (NVS: WiFi, passwords, $ settings) and restarts
+    clean.  config.yaml is not touched.
+
+      tilt:
+        reset_by_pose: true
+        reset_side: -Z   # sensor axis that points down when lying on the front
+
     Command: $Tilt/Show ($TS) prints chip, address, filtered gravity and angle.
 */
 
@@ -34,6 +58,11 @@ class TiltSensor : public Channel, public ConfigurableModule {
     uint32_t    _i2c_num       = 0;
     float       _threshold_deg = 15.0f;
     std::string _up_axis       = "+Z";
+    bool        _wifi_by_pose  = true;
+    float       _wifi_pose_deg = 10.0f;
+    std::string _ap_side       = "-Y";
+    bool        _reset_by_pose = true;
+    std::string _reset_side    = "-Z";
 
     float   _up[3]    = { 0, 0, 1 };
     uint8_t _address  = 0;
@@ -52,6 +81,10 @@ class TiltSensor : public Channel, public ConfigurableModule {
     bool detect();
     bool sample();
     void check();
+    void powerOnPose();
+    bool averageGravity(float g[3], int samples);
+    void resetCountdown(const float side[3]);
+    static bool parseAxis(const std::string& a, float v[3]);
 
 public:
     TiltSensor(const char* name) : Channel(name), ConfigurableModule(name) {}
@@ -91,5 +124,30 @@ public:
         // @default +Z
         // Sensor axis that reads +1 g when the engraver stands level: +X -X +Y -Y +Z -Z.
         handler.item("up_axis", _up_axis, 2, 2);
+
+        // @config wifi_by_pose
+        // @default true
+        // Choose access point or home network by leaning the engraver at power-on.
+        handler.item("wifi_by_pose", _wifi_by_pose);
+
+        // @config wifi_pose_deg
+        // @default 10
+        // Lean, in degrees from level, that counts as a choice at power-on.
+        handler.item("wifi_pose_deg", _wifi_pose_deg, 2.0f, 45.0f);
+
+        // @config ap_side
+        // @default -Y
+        // Sensor axis that points down when the engraver leans towards the access point side.
+        handler.item("ap_side", _ap_side, 2, 2);
+
+        // @config reset_by_pose
+        // @default true
+        // Erase saved settings by lying the engraver on reset_side at power-on (10 beep countdown).
+        handler.item("reset_by_pose", _reset_by_pose);
+
+        // @config reset_side
+        // @default -Z
+        // Sensor axis that points down when the engraver lies on its front.
+        handler.item("reset_side", _reset_side, 2, 2);
     }
 };

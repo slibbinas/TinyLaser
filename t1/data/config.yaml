@@ -82,6 +82,11 @@ tilt:
   i2c_num: 0
   threshold_deg: 15   # original $gravity_threshold=15
   up_axis: +X         # sensor stands vertical; checked 2026-12-08: level = 0.9 deg
+  wifi_by_pose: true  # lean at power-on: towards ap_side = own access point, other way = home network
+  wifi_pose_deg: 10
+  ap_side: -Y         # measured 2026-12-08: lying on the AP side reads g = (0, -1, 0)
+  reset_by_pose: true # lying on reset_side at power-on: 10 beeps, then all saved settings erased
+  reset_side: -Z      # measured 2026-12-08: lying on the front reads g = (0, 0, -0.97)
 
 lc_pwm:
   pin: gpio.32        # original "LC PWM on GPIO(32)", constant, not tied to M3/S

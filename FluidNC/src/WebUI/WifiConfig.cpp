@@ -2,6 +2,7 @@
 // Use of this source code is governed by a GPLv3 license that can be found in the LICENSE file.
 
 #include "Settings.h"
+#include <esp_mac.h>
 #include "Machine/MachineConfig.h"
 
 #include "Channel.h"         // Channel
@@ -22,6 +23,16 @@
 #include "WifiImpl.h"
 #include "NetSettings.h"
 #include <time.h>
+
+// Weak default: no override.  A strong definition elsewhere returns a WiFi/Mode
+// value ("AP", "STA", "STA>AP", "Off") or nullptr to keep the saved mode.
+__attribute__((weak)) const char* boot_wifi_mode() {
+    return nullptr;
+}
+
+#ifndef DEFAULT_AP_SSID
+#    define DEFAULT_AP_SSID "FluidNC"
+#endif
 
 namespace WebUI {
     std::string myHostname() {
@@ -587,7 +598,18 @@ namespace WebUI {
             wifiImpl().prepareStartAp(_ap_country ? _ap_country->getStringValue() : nullptr);
 
             //Get parameters for AP
-            const char* SSID = _ap_ssid->get();
+            // An SSID that ends with '-' gets the last two bytes of the AP MAC
+            // address appended, so several machines get different names.
+            std::string ssid_str(_ap_ssid->get());
+            if (!ssid_str.empty() && ssid_str.back() == '-') {
+                // Read from eFuse: WiFi.softAPmacAddress() is all zeros until the AP runs.
+                uint8_t mac[6] = {};
+                esp_read_mac(mac, ESP_MAC_WIFI_SOFTAP);
+                char suffix[5];
+                snprintf(suffix, sizeof(suffix), "%02X%02X", mac[4], mac[5]);
+                ssid_str += suffix;
+            }
+            const char* SSID = ssid_str.c_str();
 
             const char* password = _ap_password->get();
 
@@ -689,7 +711,7 @@ namespace WebUI {
             _ap_channel  = new IntSetting("AP Channel", WEBSET, WA, "ESP108", "AP/Channel", 1, 1, 14);
             _ap_ip       = new IPaddrSetting("AP Static IP", WEBSET, WA, "ESP107", "AP/IP", "192.168.0.1");
             _ap_password = new PasswordSetting("AP Password", "ESP106", "AP/Password", "12345678");
-            _ap_ssid     = new StringSetting("AP SSID", WEBSET, WA, "ESP105", "AP/SSID", "FluidNC", MIN_SSID_LENGTH, MAX_SSID_LENGTH);
+            _ap_ssid     = new StringSetting("AP SSID", WEBSET, WA, "ESP105", "AP/SSID", DEFAULT_AP_SSID, MIN_SSID_LENGTH, MAX_SSID_LENGTH);
             _ap_country =
                 new EnumSetting("AP regulatory domain", WEBSET, WA, NULL, "AP/Country", getWifiCountryDefault(), getWifiCountryOptions());
             _sta_netmask      = new IPaddrSetting("Station Static Mask", WEBSET, WA, NULL, "Sta/Netmask", NULL_IP);
@@ -724,6 +746,12 @@ namespace WebUI {
             if (networkType() != NetworkTypeWiFi) {
                 log_info("WiFi is disabled ($network/type is Ethernet)");
                 return;
+            }
+
+            // A board-specific module may pick the mode at power-on (TinyLaser: engraver pose).
+            if (const char* chosen = boot_wifi_mode()) {
+                _mode->setStringValue(chosen);
+                log_info("WiFi mode " << chosen << " chosen at power-on");
             }
 
             switch (_mode->get()) {

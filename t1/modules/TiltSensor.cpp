@@ -2,16 +2,19 @@
 // Use of this source code is governed by a GPLv3 license that can be found in the LICENSE file.
 
 #include "TiltSensor.h"
+#include "Beeper.h"
 
 #include "Machine/MachineConfig.h"
 #include "Machine/I2CBus.h"
 #include "MotionControl.h"
 #include "GCode.h"
 #include "Settings.h"
+#include "WebUI/Authentication.h"
 #include "State.h"
 #include "System.h"
 
 #include <Arduino.h>
+#include <WiFi.h>
 #include <cmath>
 
 namespace {
@@ -32,6 +35,14 @@ namespace {
     constexpr int      MAX_FAILURES = 5;     // consecutive read errors before the sensor counts as lost
 
     TiltSensor* tiltInstance = nullptr;
+
+    // WiFi/Mode picked by the pose at power-on, read by WiFiConfig before it starts WiFi
+    const char* powerOnWifiMode = nullptr;
+
+    // Survives esp_restart(): the boot right after an erase skips the countdown,
+    // so an engraver left lying on its front does not erase again and again.
+    constexpr uint32_t JUST_ERASED = 0x7E5E7ED0;
+    RTC_NOINIT_ATTR uint32_t eraseMarker;
 
     Error showTilt(const char* value, AuthenticationLevel auth_level, Channel& out) {
         if (!tiltInstance) {
@@ -116,9 +127,8 @@ bool TiltSensor::sample() {
     return true;
 }
 
-void TiltSensor::afterParse() {
-    const std::string& a    = _up_axis;
-    int                axis = -1;
+bool TiltSensor::parseAxis(const std::string& a, float v[3]) {
+    int axis = -1;
     if (a.size() == 2 && (a[0] == '+' || a[0] == '-')) {
         switch (toupper(a[1])) {
             case 'X':
@@ -133,12 +143,116 @@ void TiltSensor::afterParse() {
         }
     }
     if (axis < 0) {
-        log_error("Tilt: up_axis must be one of +X -X +Y -Y +Z -Z, using +Z");
-        axis     = 2;
-        _up_axis = "+Z";
+        return false;
     }
-    _up[0] = _up[1] = _up[2] = 0;
-    _up[axis]                = (_up_axis[0] == '-') ? -1.0f : 1.0f;
+    v[0] = v[1] = v[2] = 0;
+    v[axis]            = (a[0] == '-') ? -1.0f : 1.0f;
+    return true;
+}
+
+void TiltSensor::afterParse() {
+    if (!parseAxis(_up_axis, _up)) {
+        log_error("Tilt: up_axis must be one of +X -X +Y -Y +Z -Z, using +Z");
+        _up_axis = "+Z";
+        parseAxis(_up_axis, _up);
+    }
+}
+
+bool TiltSensor::averageGravity(float g[3], int samples) {
+    float sum[3] = { 0, 0, 0 };
+    int   n      = 0;
+    for (int i = 0; i < samples; i++) {
+        delay(SAMPLE_MS);
+        if (sample()) {
+            for (int k = 0; k < 3; k++) {
+                sum[k] += _g[k];
+            }
+            n++;
+        }
+    }
+    if (n < samples / 2) {
+        return false;
+    }
+    float mag = sqrtf(sum[0] * sum[0] + sum[1] * sum[1] + sum[2] * sum[2]);
+    for (int k = 0; k < 3; k++) {
+        g[k] = sum[k] / mag;  // unit vector
+    }
+    return true;
+}
+
+void TiltSensor::resetCountdown(const float side[3]) {
+    constexpr int   BEEPS   = 10;
+    constexpr float STAY_IN = 0.5f;  // cos 60: leaving the front by more than ~60 deg cancels
+    log_warn("Tilt: lying on the front at power-on - settings erase in " << BEEPS << " s, stand it up to cancel");
+    for (int i = 1; i <= BEEPS; i++) {
+        Beeper::play(Beeper::Pattern::Short);
+        float g[3];
+        if (!averageGravity(g, 40)) {  // ~0.8 s
+            log_warn("Tilt: no steady reading, settings erase cancelled");
+            return;
+        }
+        if (g[0] * side[0] + g[1] * side[1] + g[2] * side[2] < STAY_IN) {
+            log_info("Tilt: moved, settings erase cancelled after " << i << " beeps");
+            Beeper::play(Beeper::Pattern::Long);
+            return;
+        }
+    }
+    log_warn("Tilt: erasing all saved settings and restarting");
+    Beeper::play(Beeper::Pattern::Double);
+    Setting::eraseNVS(nullptr, AuthenticationLevel::LEVEL_ADMIN, allChannels);
+    eraseMarker = JUST_ERASED;
+    delay(200);
+    esp_restart();
+}
+
+void TiltSensor::powerOnPose() {
+    float g[3];
+    if (!averageGravity(g, 25)) {  // half a second; the sensor runs at 100 Hz
+        log_warn("Tilt: no steady reading at power-on, pose ignored");
+        return;
+    }
+
+    bool just_erased = eraseMarker == JUST_ERASED;
+    eraseMarker      = 0;
+
+    float reset_side[3];
+    if (just_erased) {
+        log_info("Tilt: settings were erased on the previous start, no countdown this time");
+    } else if (_reset_by_pose && parseAxis(_reset_side, reset_side)) {
+        constexpr float LYING = 0.707f;  // cos 45
+        if (g[0] * reset_side[0] + g[1] * reset_side[1] + g[2] * reset_side[2] >= LYING) {
+            resetCountdown(reset_side);
+            return;  // cancelled: no WiFi choice from this pose
+        }
+    } else if (_reset_by_pose) {
+        log_error("Tilt: reset_side must be one of +X -X +Y -Y +Z -Z, reset by pose is off");
+    }
+
+    if (!_wifi_by_pose) {
+        return;
+    }
+    float side[3];
+    if (!parseAxis(_ap_side, side)) {
+        log_error("Tilt: ap_side must be one of +X -X +Y -Y +Z -Z, WiFi by pose is off");
+        return;
+    }
+    float s    = g[0] * side[0] + g[1] * side[1] + g[2] * side[2];
+    s          = s > 1.0f ? 1.0f : (s < -1.0f ? -1.0f : s);
+    float lean = asinf(s) * 180.0f / float(M_PI);  // + towards the AP side, - towards the other side
+
+    if (lean >= _wifi_pose_deg) {
+        powerOnWifiMode = "AP";
+        Beeper::request(Beeper::Pattern::Short);
+    } else if (lean <= -_wifi_pose_deg) {
+        powerOnWifiMode = "STA>AP";
+        Beeper::request(Beeper::Pattern::Long);
+    }
+    log_info("Tilt: power-on lean " << lean << " deg, WiFi " << (powerOnWifiMode ? powerOnWifiMode : "as saved"));
+
+    WiFi.onEvent([](arduino_event_id_t, arduino_event_info_t) { Beeper::request(Beeper::Pattern::Double); },
+                 ARDUINO_EVENT_WIFI_AP_STACONNECTED);
+    WiFi.onEvent([](arduino_event_id_t, arduino_event_info_t) { Beeper::request(Beeper::Pattern::Double); },
+                 ARDUINO_EVENT_WIFI_STA_GOT_IP);
 }
 
 void TiltSensor::init() {
@@ -149,6 +263,9 @@ void TiltSensor::init() {
         log_error("Tilt: i2c" << _i2c_num << " section must be defined");
     } else {
         _ok = detect();
+    }
+    if (_ok && (_wifi_by_pose || _reset_by_pose)) {
+        powerOnPose();
     }
     if (_ok) {
         log_info("Tilt: chip " << to_hex(_chip_id) << " at " << to_hex(_address) << ", threshold " << _threshold_deg << " deg, up "
@@ -195,6 +312,7 @@ Error TiltSensor::pollLine(char* line) {
         }
     }
     check();
+    Beeper::poll();
     return Error::NoData;
 }
 
@@ -206,6 +324,10 @@ void TiltSensor::show(Channel& out) {
     log_msg_to(out,
                "Tilt: chip " << to_hex(_chip_id) << " at " << to_hex(_address) << " g=" << _g[0] << "," << _g[1] << "," << _g[2]
                                << " angle=" << _angle << " threshold=" << _threshold_deg << " up=" << _up_axis);
+}
+
+const char* boot_wifi_mode() {
+    return powerOnWifiMode;
 }
 
 namespace {

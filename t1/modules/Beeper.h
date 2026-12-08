@@ -1,0 +1,23 @@
+// Copyright (c) 2026 TinyLaser
+// Use of this source code is governed by a GPLv3 license that can be found in the LICENSE file.
+
+/*
+    Beeps made by the X stepper motor (the T1 has no buzzer).
+
+    The motor is stepped back and forth around its position at a fixed step
+    rate, so it sounds a tone and ends where it started.  Beeps are queued
+    from any task and played from the main loop only while the machine is
+    Idle or in Alarm (never during a job or homing), with the laser off.
+    Bench test 2026-12-08: 700 and 1000 mm/min (1250 and 1780 steps/s) were
+    clearly audible, 300 mm/min was not.
+*/
+
+#pragma once
+
+namespace Beeper {
+    enum class Pattern { None, Short, Long, Double };
+
+    void request(Pattern p);  // safe from any task; the newest request wins
+    void poll();              // main loop only
+    void play(Pattern p);     // now, blocking; for power-on, before anything else moves
+}

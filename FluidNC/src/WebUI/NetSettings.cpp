@@ -13,6 +13,10 @@
 
 #include <cctype>
 
+#ifndef DEFAULT_HOSTNAME
+#    define DEFAULT_HOSTNAME "fluidnc"
+#endif
+
 namespace WebUI {
     EnumSetting*     _network_type = nullptr;
     HostnameSetting* _hostname     = nullptr;
@@ -87,7 +91,7 @@ namespace WebUI {
     public:
         NetSettingsModule(const char* name) : Module(name) {}
         void init() override {
-            _hostname     = new HostnameSetting("Hostname", "ESP112", "Hostname", "fluidnc");
+            _hostname     = new HostnameSetting("Hostname", "ESP112", "Hostname", DEFAULT_HOSTNAME);
             _network_type = new EnumSetting("Network type", WEBSET, WA, NULL, "network/type", NetworkTypeWiFi, &networkTypeOptions);
         }
     };
