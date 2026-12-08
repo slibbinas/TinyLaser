@@ -1,10 +1,12 @@
 # Streams a G-code file to the engraver line by line (waits for ok after each line)
 # and prints every message the engraver sends, with time stamps, until the job ends.
-# Opens the port without toggling DTR/RTS, so the board is not reset.
+# Over USB (-Port, without toggling DTR/RTS, so the board is not reset) or over Wi-Fi (-Address, telnet 23).
 #
 #   .\darbas.ps1 -Port COM10 -File ..\..\..\HanboostT1Pro\testai\13-a6-remelis.nc -HomeFirst
+#   .\darbas.ps1 -Address tinylaser.local -File ...
 param(
-    [Parameter(Mandatory = $true)][string]$Port,
+    [string]$Port,
+    [string]$Address,
     [Parameter(Mandatory = $true)][string]$File,
     [switch]$HomeFirst,
     [int]$Baud = 115200,
@@ -14,16 +16,38 @@ param(
 $lines = Get-Content $File | ForEach-Object { ($_ -replace ';.*$', '').Trim() } | Where-Object { $_ }
 if ($HomeFirst) { $lines = @('$H') + $lines }
 
-$sp = New-Object System.IO.Ports.SerialPort $Port, $Baud, 'None', 8, 'One'
-$sp.DtrEnable = $false
-$sp.RtsEnable = $false
-$sp.Open()
+if (-not $Port -and -not $Address) { throw 'Give -Port (USB) or -Address (Wi-Fi)' }
+$enc = [Text.Encoding]::ASCII
+if ($Address) {
+    $client = New-Object System.Net.Sockets.TcpClient
+    $client.Connect($Address, 23)
+    $net = $client.GetStream()
+    $rx = New-Object byte[] 4096
+} else {
+    $sp = New-Object System.IO.Ports.SerialPort $Port, $Baud, 'None', 8, 'One'
+    $sp.DtrEnable = $false
+    $sp.RtsEnable = $false
+    $sp.Open()
+}
+
+function Read-Raw {
+    if ($Address) {
+        $text = ''
+        while ($net.DataAvailable) { $n = $net.Read($rx, 0, $rx.Length); $text += $enc.GetString($rx, 0, $n) }
+        return $text
+    }
+    return $sp.ReadExisting()
+}
+
+function Write-Raw([string]$text) {
+    if ($Address) { $b = $enc.GetBytes($text); $net.Write($b, 0, $b.Length) } else { $sp.Write($text) }
+}
 $t0 = Get-Date
 $buf = ''
 $script:stop = $false
 
 function Read-Lines {
-    $script:buf += $sp.ReadExisting()
+    $script:buf += Read-Raw
     $out = @()
     while ($script:buf -match "^(.*?)\r?\n") {
         $out += $Matches[1].TrimEnd()
@@ -38,10 +62,10 @@ function Write-Stamped([string]$text) {
 
 try {
     Start-Sleep -Milliseconds 200
-    [void]$sp.ReadExisting()
+    [void](Read-Raw)
     foreach ($line in $lines) {
         Write-Stamped ">>> $line"
-        $sp.Write($line + "`n")
+        Write-Raw ($line + "`n")
         $answered = $false
         while (-not $answered) {
             if (((Get-Date) - $t0).TotalSeconds -gt $MaxSeconds) { throw "timeout" }
@@ -56,7 +80,7 @@ try {
     }
     # wait until the planner is empty
     while (((Get-Date) - $t0).TotalSeconds -lt $MaxSeconds) {
-        $sp.Write('?')
+        Write-Raw '?'
         Start-Sleep -Milliseconds 300
         $state = ''
         foreach ($r in Read-Lines) {
@@ -66,5 +90,5 @@ try {
         if ($state -in 'Idle', 'Alarm') { Write-Stamped $last; break }
     }
 } finally {
-    $sp.Close()
+    if ($Address) { $client.Close() } else { $sp.Close() }
 }
