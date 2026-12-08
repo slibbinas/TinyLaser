@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TinyLaser</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='4' y='22' width='24' height='6' rx='2' fill='%23e8720c'/><path d='M16 3v15' stroke='%23ff3b30' stroke-width='3' stroke-linecap='round'/><circle cx='16' cy='19' r='2.6' fill='%23ffcf4a'/></svg>">
+<meta name="theme-color" content="#1c1c1e">
+<script>(function(){try{var t=localStorage.getItem('tlTheme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
+<style>
+:root{color-scheme:dark;--bg:#1c1c1e;--card:#2a2a2e;--tile:#202024;--line:#3a3a3f;--text:#eee;--muted:#aaa;--accent:#e8720c;--link:#84bcf8;--btnsec:#3c3c42;--btnsec-t:#eee;--danger:#b23434;--ok:#2fbf4f;--warn:#ffb15f;--pv:#f3efe6}
+[data-theme=light]{color-scheme:light;--bg:#eceef1;--card:#fff;--tile:#f4f5f7;--line:#d9dbe0;--text:#1f2124;--muted:#5f6570;--link:#155fb0;--btnsec:#dcdfe4;--btnsec-t:#26282c;--ok:#1f9a3c;--warn:#9a5b00}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#eceef1;--card:#fff;--tile:#f4f5f7;--line:#d9dbe0;--text:#1f2124;--muted:#5f6570;--link:#155fb0;--btnsec:#dcdfe4;--btnsec-t:#26282c;--ok:#1f9a3c;--warn:#9a5b00}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link)}
+.wrap{max-width:980px;margin:0 auto;padding:12px 12px 40px}
+.hdr{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:22px;color:var(--accent)}
+.sp{flex:1}
+.chip{font-size:12px;padding:3px 9px;border-radius:10px;background:var(--tile);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.al{color:var(--warn);border-color:var(--warn)}.chip.bad{color:#ff6b5f;border-color:#ff6b5f}
+.links{font-size:13px;margin-bottom:10px}.links a{text-decoration:none}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tabs button{padding:11px 0;border-radius:10px;border:0;background:var(--btnsec);color:var(--btnsec-t);font:600 14px inherit;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#fff}
+.page{display:none}.page.on{display:block}
+.cols{display:grid;gap:10px}@media(min-width:760px){.cols{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 8px;font-size:15px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.row:last-child{border-bottom:0}.row .k{color:var(--muted)}
+button.b{display:block;width:100%;padding:12px 0;border-radius:10px;border:0;background:var(--accent);color:#fff;font:700 15px inherit;margin-top:8px;cursor:pointer}
+button.b.sec{background:var(--btnsec);color:var(--btnsec-t);font-weight:600}
+button.b.red{background:var(--danger)}
+button.b:disabled{opacity:.45;cursor:default}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.jog button{height:50px;border-radius:10px;background:var(--tile);border:1px solid var(--line);color:var(--text);font:700 15px inherit;cursor:pointer}
+.jog .blank{visibility:hidden}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+.seg button{padding:7px 0;border-radius:8px;background:var(--tile);border:1px solid var(--line);color:var(--text);font:600 13px inherit;cursor:pointer}
+.seg button.on{border-color:var(--accent);color:var(--accent)}
+.note{font-size:13px;color:var(--muted)}
+.bnr{background:var(--accent);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;display:none}
+.bnr.show{display:block}.bnr.warn{background:#7b2f2f}
+.file{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.file:last-child{border-bottom:0}
+.file .n{font-weight:600;word-break:break-all}.file .m{font-size:12px;color:var(--muted)}
+.file .go{margin-left:auto;color:var(--accent);font-weight:700;font-size:20px}
+.bar{height:12px;border-radius:6px;background:var(--tile);border:1px solid var(--line);overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s}
+canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:30}
+.ov.show{display:flex}
+.sheet{background:var(--card);border-radius:18px 18px 0 0;padding:14px;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-top:1px solid var(--line)}
+@media(min-width:760px){.ov{align-items:center}.sheet{border-radius:18px}}
+.net{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.net.on{color:var(--accent);font-weight:700}.net .s{margin-left:auto;color:var(--muted);font-size:12px}
+input[type=password],input[type=text]{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--tile);color:var(--text);font:15px inherit;margin-top:6px}
+.sw{width:44px;height:26px;border-radius:13px;background:var(--btnsec);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--accent)}.sw.on::after{left:21px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:none;z-index:40;max-width:90vw}
+.toast.show{display:block}
+pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;max-height:180px;overflow:auto;white-space:pre-wrap;margin:6px 0 0}
+.themes{display:flex;gap:6px}.themes button{flex:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hdr">
+ <div class="logo"><svg width="26" height="26" viewBox="0 0 32 32"><rect x="4" y="22" width="24" height="6" rx="2" fill="#e8720c"/><path d="M16 3v15" stroke="#ff3b30" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="19" r="2.6" fill="#ffcf4a"/></svg>TinyLaser</div>
+ <div class="sp"></div><span class="chip" id="netChip">connecting…</span>
+</div>
+<div class="links"><a href="https://tinyowllabs.com/tinylaser/" target="_blank" rel="noopener">Manual</a> · <a href="https://github.com/slibbinas/TinyLaser/issues" target="_blank" rel="noopener">Feedback</a></div>
+<div class="tabs"><button data-p="ctl" class="on">Control</button><button data-p="files">Files</button><button data-p="job">Job</button><button data-p="set">Settings</button></div>
+<div class="bnr" id="bnr"></div>
+
+<!-- Control -->
+<div class="page on" id="p-ctl"><div class="cols">
+ <div class="card">
+  <div class="row"><span class="k">State</span><b id="sState">-</b></div>
+  <div class="row"><span class="k">Position X / Y</span><b id="sPos">-</b></div>
+  <div class="row"><span class="k">Tilt</span><b id="sTilt">-</b></div>
+  <div class="row"><span class="k">TF card</span><b id="sCard">-</b></div>
+  <button class="b" id="bHome">⌂ Home</button>
+  <button class="b sec" id="bUnlock" style="display:none">Clear alarm</button>
+ </div>
+ <div class="card"><h3>Move</h3>
+  <div class="jog">
+   <button class="blank"></button><button data-j="Y1">▲ Y+</button><button class="blank"></button>
+   <button data-j="X-1">◀ X-</button><button id="bCenter" title="Go to centre">⌖</button><button data-j="X1">X+ ▶</button>
+   <button class="blank"></button><button data-j="Y-1">▼ Y-</button><button class="blank"></button>
+  </div>
+  <div class="note">Step, mm</div>
+  <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="55">55</button></div>
+  <div class="two"><button class="b sec" id="bFrame">▭ Frame</button><button class="b sec" id="bFire">✶ Test fire</button></div>
+  <div class="note" style="margin-top:6px">Frame traces the work area (or the selected file) at 1 % power. Test fire: 1 % for about 2 s at the current spot - for focusing.</div>
+ </div>
+</div></div>
+
+<!-- Files -->
+<div class="page" id="p-files">
+ <div class="card"><h3>TF card <span class="note" id="fFree"></span></h3>
+  <div id="fList" class="note">-</div>
+  <div class="two"><button class="b sec" id="bReload">↻ Refresh</button><button class="b sec" id="bUpload">⇪ Upload</button></div>
+  <input type="file" id="upFile" accept=".nc,.gcode,.gc,.ngc,.txt" style="display:none">
+  <div class="bar" id="upBar" style="display:none"><i></i></div>
+ </div>
+</div>
+
+<!-- Job -->
+<div class="page" id="p-job"><div class="cols">
+ <div class="card">
+  <b id="jName">No job running</b>
+  <div class="bar"><i id="jBar"></i></div>
+  <div class="row"><span class="k">Done</span><b id="jPct">-</b></div>
+  <div class="row"><span class="k">Elapsed / left</span><b id="jTime">-</b></div>
+  <div class="row"><span class="k">Laser / feed</span><b id="jFs">-</b></div>
+  <div class="row"><span class="k">Tilt</span><b id="jTilt">-</b></div>
+  <div class="two"><button class="b sec" id="bPause">❚❚ Pause</button><button class="b red" id="bStop">■ Stop</button></div>
+  <div class="note" style="margin-top:6px">Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops.</div>
+ </div>
+ <div class="card"><canvas class="pv" id="jCv" width="560" height="560"></canvas></div>
+</div></div>
+
+<!-- Settings -->
+<div class="page" id="p-set"><div class="cols">
+ <div class="card"><h3>Wi-Fi</h3>
+  <div class="row"><span class="k">Mode</span><b id="wMode">-</b></div>
+  <div class="row"><span class="k">Network</span><b id="wSsid">-</b></div>
+  <div class="row"><span class="k">Address</span><b id="wIp">-</b></div>
+  <button class="b sec" id="bWifi">Change network</button>
+ </div>
+ <div class="card"><h3>At power-on</h3>
+  <div class="row"><span>Pick Wi-Fi by tilting (10°)</span><button class="sw" id="swPose" data-k="wifi_by_pose"></button></div>
+  <div class="row"><span>Reset when lying on the front</span><button class="sw" id="swReset" data-k="reset_by_pose"></button></div>
+  <div class="note">Tilt towards the AP side: own network, two long beeps. The other side: home network, one long beep. Lying on the front: 10 beeps, then all settings are erased; stand it up to cancel.</div>
+ </div>
+ <div class="card"><h3>Firmware</h3>
+  <div class="row"><span class="k">Version</span><b id="fwVer">-</b></div>
+  <button class="b sec" id="bFw">Update from file…</button>
+  <input type="file" id="fwFile" accept=".bin" style="display:none">
+  <div class="bar" id="fwBar" style="display:none"><i></i></div>
+ </div>
+ <div class="card"><h3>Theme</h3>
+  <div class="themes"><button class="b sec" data-t="">System</button><button class="b sec" data-t="light">Light</button><button class="b sec" data-t="dark">Dark</button></div>
+  <h3 style="margin-top:12px">Console</h3>
+  <pre class="log" id="log"></pre>
+ </div>
+</div></div>
+</div>
+
+<!-- File sheet -->
+<div class="ov" id="ovFile"><div class="sheet">
+ <b id="pvName" style="font-size:16px"></b>
+ <canvas class="pv" id="pvCv" width="560" height="560" style="margin-top:8px"></canvas>
+ <div class="row"><span class="k">Size</span><b id="pvSize">-</b></div>
+ <div class="row"><span class="k">Time (estimate)</span><b id="pvTime">-</b></div>
+ <div class="row"><span class="k">Max power / feed</span><b id="pvPow">-</b></div>
+ <div class="two"><button class="b sec" id="pvFrame">▭ Frame</button><button class="b" id="pvRun">▶ Start</button></div>
+ <div class="two"><button class="b sec" id="pvDel">Delete</button><button class="b sec" id="pvClose">Close</button></div>
+</div></div>
+
+<!-- Wi-Fi sheet -->
+<div class="ov" id="ovWifi"><div class="sheet">
+ <b style="font-size:16px">Connect to your Wi-Fi</b>
+ <p class="note">The engraver will join your network and be reachable at <b>tinylaser.local</b>. You can skip this and keep working over its own network.</p>
+ <div id="nets" class="note">Scanning…</div>
+ <input type="password" id="wPass" placeholder="Password" autocomplete="off">
+ <button class="b" id="wJoin" disabled>Connect</button>
+ <div class="two"><button class="b sec" id="wScan">↻ Scan again</button><button class="b sec" id="wSkip">Skip</button></div>
+</div></div>
+
+<!-- Confirm -->
+<div class="ov" id="ovAsk"><div class="sheet">
+ <b id="askT" style="font-size:16px"></b><p class="note" id="askB"></p>
+ <div class="two"><button class="b sec" id="askNo">Cancel</button><button class="b" id="askYes">OK</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const W=55,H=55;                       // T1 work area, mm
+const S={state:'',x:0,y:0,sd:null,fs:[0,0],tilt:null,mode:'',ssid:'',ip:'',fw:'',jobStart:0,jobName:'',cfg:{},step:1};
+let ws=null,rx='',queue=[],cur=null,files=[],sel=null,selPath=null;
+
+/* ---------- small helpers ---------- */
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||2600)}
+function log(t){const e=$('#log');e.textContent=(e.textContent+t+'\n').slice(-6000);e.scrollTop=e.scrollHeight}
+function ask(title,body,yes){return new Promise(r=>{$('#askT').textContent=title;$('#askB').textContent=body;$('#askYes').textContent=yes||'OK';const o=$('#ovAsk');o.classList.add('show');$('#askYes').onclick=()=>{o.classList.remove('show');r(true)};$('#askNo').onclick=()=>{o.classList.remove('show');r(false)}})}
+function fmtT(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+function fmtB(n){return n>1048576?(n/1048576).toFixed(1)+' MB':n>1024?Math.round(n/1024)+' KB':n+' B'}
+const idle=()=>S.state==='Idle', busy=()=>/^(Run|Hold|Jog|Home|Door)/.test(S.state);
+
+/* ---------- WebSocket: commands go in, every engraver line comes out ---------- */
+function connect(){
+  ws=new WebSocket('ws://'+location.host+'/',['arduino']);ws.binaryType='arraybuffer';
+  ws.onopen=()=>{queue=[];cur=null;send('$Report/Interval=300').catch(()=>{});refreshAll()};
+  ws.onmessage=e=>{
+    if(typeof e.data==='string'){if(e.data.startsWith('PING:'))return;rx+=e.data}else rx+=new TextDecoder().decode(e.data);
+    let i;while((i=rx.indexOf('\n'))>=0){const l=rx.slice(0,i).replace(/\r$/,'');rx=rx.slice(i+1);if(l)line(l)}
+  };
+  ws.onclose=()=>{setChip('offline','bad');setTimeout(connect,2000)};
+  ws.onerror=()=>ws.close();
+}
+function raw(c){if(ws&&ws.readyState===1)ws.send(c)}
+function send(cmd){return new Promise((res,rej)=>{queue.push({cmd,res,rej,out:[]});pump()})}
+function pump(){if(cur||!queue.length||!ws||ws.readyState!==1)return;cur=queue.shift();cur.t=setTimeout(()=>{const c=cur;cur=null;c.rej(new Error('timeout'));pump()},30000);raw(cur.cmd+'\n')}
+function line(l){
+  if(l[0]==='<'){status(l);return}
+  if(l.startsWith('[MSG:Tilt:')){tilt(l)}
+  if(/^\[MSG:(ERR|WARN)/.test(l)||l.startsWith('ALARM'))log(l);
+  if(cur){
+    if(l==='ok'||l.startsWith('error')){const c=cur;cur=null;clearTimeout(c.t);(l==='ok'?c.res(c.out):c.rej(new Error(l+' '+c.out.join(' '))));pump()}
+    else cur.out.push(l)
+  }
+}
+
+/* ---------- status report: <State|MPos:x,y,z|FS:f,s|SD:pct,file|...> ---------- */
+function status(l){
+  const p=l.slice(1,-1).split('|');S.state=p[0];S.sd=null;
+  for(const f of p.slice(1)){const [k,v]=f.split(':');if(!v)continue;const n=v.split(',');
+    if(k==='MPos'){S.x=+n[0];S.y=+n[1]}if(k==='FS'){S.fs=[+n[0],+n[1]]}if(k==='SD'){S.sd={pct:+n[0],file:n.slice(1).join(',')}}}
+  render();
+}
+function tilt(l){const m=l.match(/angle=([\d.]+)\s+threshold=([\d.]+)/);if(m)S.tilt=[+m[1],+m[2]];else S.tilt=null;render()}
+function setChip(t,c){const e=$('#netChip');e.textContent=t;e.className='chip '+(c||'')}
+
+function render(){
+  const st=S.state||'-',alarm=st.startsWith('Alarm');
+  $('#sState').textContent=alarm?'Alarm - home first':st;$('#sState').style.color=alarm?'var(--warn)':st==='Idle'?'var(--ok)':'';
+  $('#sPos').textContent=S.x.toFixed(2)+' / '+S.y.toFixed(2)+' mm';
+  const tt=S.tilt?S.tilt[0].toFixed(1)+'° (limit '+S.tilt[1].toFixed(0)+'°)':'-';
+  $('#sTilt').textContent=tt;$('#jTilt').textContent=tt;
+  const b=$('#bnr');
+  if(alarm){b.textContent='The engraver waits for homing - no job can start before it.';b.className='bnr show'}else b.className='bnr';
+  $('#bUnlock').style.display=alarm?'block':'none';
+  for(const id of ['#bFrame','#bFire','#bCenter','#pvFrame','#pvRun'])$(id).disabled=!idle();
+  $$('.jog button[data-j]').forEach(e=>e.disabled=!(idle()||S.state==='Jog'));
+  // job
+  if(S.sd){if(!S.jobStart){S.jobStart=Date.now();S.jobName=S.sd.file;showTab('job')}
+    const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').textContent=S.sd.file.replace(/^\//,'');$('#jBar').style.width=pc+'%';$('#jPct').textContent=pc.toFixed(1)+' %';
+    $('#jTime').textContent=fmtT(el)+' / '+(pc>1?'~'+fmtT(el*(100-pc)/pc):'-');$('#jFs').textContent=Math.round(S.fs[1]/10)+' % · '+Math.round(S.fs[0])+' mm/min';
+    $('#bPause').textContent=st.startsWith('Hold')?'▶ Resume':'❚❚ Pause';drawHead()}
+  else if(S.jobStart&&!busy()){S.jobStart=0;$('#jName').textContent='Last job: '+S.jobName.replace(/^\//,'')+' - finished';$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}
+  $('#bPause').disabled=!S.sd;$('#bStop').disabled=!busy();
+  if(S.mode)setChip(S.mode==='STA'?'Wi-Fi · '+S.ip:'AP · '+S.ssid,S.mode==='STA'?'ok':'al');
+}
+
+/* ---------- info ---------- */
+async function refreshAll(){
+  try{const o=await send('$I');for(const l of o){const m=l.match(/Mode=(\w+):SSID=([^:]*):(?:Status=[^:]*:)?IP=([\d.]+)/);if(m){S.mode=m[1];S.ssid=m[2];S.ip=m[3]}const v=l.match(/^\[VER:[^ ]+ (.*?) \(/);if(v)S.fw=v[1]}
+    $('#wMode').textContent=S.mode==='STA'?'Home network':'Own network (AP)';$('#wSsid').textContent=S.ssid;$('#wIp').textContent=S.mode==='STA'?S.ip+' · tinylaser.local':S.ip;$('#fwVer').textContent=S.fw;render();
+    if(S.mode==='AP'&&!localStorage.getItem('tlSkipWifi'))openWifi();
+  }catch(e){log('$I: '+e.message)}
+  try{await send('$Tilt/Show')}catch(e){}
+  loadCfg();loadFiles();
+}
+async function loadCfg(){try{const o=await send('$/tilt');for(const l of o){const m=l.match(/^\s*(\w+):\s*(.*)$/);if(m)S.cfg[m[1]]=m[2]}
+  $$('.sw').forEach(e=>e.classList.toggle('on',S.cfg[e.dataset.k]==='true'))}catch(e){}}
+setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden){raw('?');}},1000);
+setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden&&!cur&&!queue.length)send('$Tilt/Show').catch(()=>{})},3000);
+
+/* ---------- control ---------- */
+$('#bHome').onclick=()=>send('$H').then(()=>toast('Homed')).catch(e=>toast(e.message));
+$('#bUnlock').onclick=()=>send('$X').catch(e=>toast(e.message));
+$$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=+b.dataset.s});
+$$('.jog button[data-j]').forEach(b=>b.onclick=()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];send('$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
+$('#bCenter').onclick=()=>send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message));
+async function frame(b){
+  b=b||{x0:0,y0:0,x1:W,y1:H};
+  if(!await ask('Frame at 1 % power?','The laser traces '+(b.x1-b.x0).toFixed(1)+' x '+(b.y1-b.y0).toFixed(1)+' mm, from X'+b.x0.toFixed(1)+' Y'+b.y0.toFixed(1)+'. Wear laser glasses.','Frame'))return;
+  const c=['G90 G21','G0 X'+b.x0+' Y'+b.y0+' F3000','M3 S10','G1 X'+b.x1+' Y'+b.y0+' F1500','G1 Y'+b.y1,'G1 X'+b.x0,'G1 Y'+b.y0,'M5'];
+  try{for(const l of c)await send(l)}catch(e){raw('M5\n');toast(e.message)}
+}
+$('#bFrame').onclick=()=>frame();
+$('#bFire').onclick=async()=>{
+  if(!await ask('Test fire?','The laser fires at 1 % for about 2 s at the current spot, moving 0.1 mm back and forth. Wear laser glasses.','Fire'))return;
+  const c=['G91 G21','M3 S10','G1 X0.1 F6','G1 X-0.1 F6','M5','G90'];
+  try{for(const l of c)await send(l)}catch(e){raw('M5\n');toast(e.message)}
+};
+
+/* ---------- files ---------- */
+async function loadFiles(){
+  if(busy())return;
+  try{const r=await fetch('/upload?path=%2F');const j=await r.json();files=(j.files||[]).filter(f=>f.size!=='-1');
+    $('#fFree').textContent='· '+j.total+', '+j.used+' used';$('#sCard').textContent=files.length+' files · '+j.total;
+    const L=$('#fList');L.innerHTML='';if(!files.length)L.textContent='No files.';
+    for(const f of files){const d=document.createElement('div');d.className='file';d.innerHTML='<div><div class="n"></div><div class="m"></div></div><span class="go">›</span>';
+      d.querySelector('.n').textContent=f.name;d.querySelector('.m').textContent=fmtB(+f.size);d.onclick=()=>openFile(f);L.appendChild(d)}
+  }catch(e){$('#sCard').textContent='not readable';$('#fList').textContent='TF card not readable.'}
+}
+$('#bReload').onclick=loadFiles;
+$('#bUpload').onclick=()=>$('#upFile').click();
+$('#upFile').onchange=()=>{const f=$('#upFile').files[0];if(!f)return;const x=new XMLHttpRequest(),bar=$('#upBar');bar.style.display='block';
+  x.upload.onprogress=e=>bar.firstElementChild.style.width=(e.loaded/e.total*100)+'%';
+  x.onload=()=>{bar.style.display='none';toast(x.status<300?'Uploaded '+f.name:'Upload failed ('+x.status+')');loadFiles()};
+  x.onerror=()=>{bar.style.display='none';toast('Upload failed')};
+  x.open('PUT','/sd/'+encodeURIComponent(f.name));x.send(f);$('#upFile').value=''};
+
+/* G-code preview: G0/G1/G2/G3 as lines, burn = moves with laser on (M3/M4 and S>0) */
+function parse(txt){
+  let x=0,y=0,rel=false,on=false,s=0,f=1000,t=0,maxS=0,maxF=0;const seg=[];const bb={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
+  for(let l of txt.split('\n')){l=l.replace(/;.*|\(.*?\)/g,'').toUpperCase().trim();if(!l)continue;
+    const w={};for(const m of l.matchAll(/([A-Z])\s*(-?[\d.]+)/g))(w[m[1]]=w[m[1]]||[]).push(+m[2]);
+    const G=w.G||[],M=w.M||[];if(G.includes(90))rel=false;if(G.includes(91))rel=true;
+    if(M.includes(3)||M.includes(4))on=true;if(M.includes(5))on=false;if(w.S)s=w.S[0];if(w.F)f=w.F[0];
+    const mv=G.find(g=>g<=3);if(mv===undefined&&!w.X&&!w.Y)continue;
+    const nx=w.X?(rel?x+w.X[0]:w.X[0]):x,ny=w.Y?(rel?y+w.Y[0]:w.Y[0]):y,cut=(mv!==0)&&on&&s>0,d=Math.hypot(nx-x,ny-y);
+    t+=d/((mv===0?3000:f)/60);if(cut){seg.push([x,y,nx,ny]);maxS=Math.max(maxS,s);maxF=Math.max(maxF,f);for(const [a,b] of [[x,y],[nx,ny]]){bb.x0=Math.min(bb.x0,a);bb.y0=Math.min(bb.y0,b);bb.x1=Math.max(bb.x1,a);bb.y1=Math.max(bb.y1,b)}}
+    x=nx;y=ny}
+  if(!seg.length)bb.x0=bb.y0=bb.x1=bb.y1=0;return{seg,bb,t,maxS,maxF}
+}
+function draw(cv,p,done){
+  const c=cv.getContext('2d'),k=cv.width/W;c.clearRect(0,0,cv.width,cv.height);
+  c.strokeStyle='#c9bfae';c.lineWidth=1;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,cv.height);c.moveTo(0,i*k);c.lineTo(cv.width,i*k);c.globalAlpha=.25;c.stroke();c.globalAlpha=1}
+  if(!p)return;const n=p.seg.length,lim=done==null?n:Math.floor(n*done/100);
+  c.lineWidth=1.4;c.strokeStyle='#3a2a1a';c.beginPath();
+  p.seg.forEach((s,i)=>{if(i===lim){c.stroke();c.strokeStyle='#c9bfae';c.beginPath()}c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)});c.stroke();
+  if(p.seg.length){c.setLineDash([6,4]);c.strokeStyle='#e8720c';c.strokeRect(p.bb.x0*k,(H-p.bb.y1)*k,(p.bb.x1-p.bb.x0)*k,(p.bb.y1-p.bb.y0)*k);c.setLineDash([])}
+}
+async function openFile(f){
+  sel=null;selPath='/'+f.name;$('#pvName').textContent=f.name;$('#pvSize').textContent=fmtB(+f.size);$('#pvTime').textContent='reading…';$('#pvPow').textContent='-';
+  $('#ovFile').classList.add('show');draw($('#pvCv'),null);
+  try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);draw($('#pvCv'),sel);
+    $('#pvSize').textContent=fmtB(+f.size)+' · '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm';
+    $('#pvTime').textContent='~'+fmtT(sel.t);$('#pvPow').textContent=sel.maxS?'S'+sel.maxS+' ('+Math.round(sel.maxS/10)+' %) · F'+sel.maxF:'no laser moves'}
+  catch(e){$('#pvTime').textContent='cannot read the file'}
+}
+$('#pvClose').onclick=()=>$('#ovFile').classList.remove('show');
+$('#pvFrame').onclick=()=>{if(sel&&sel.seg.length)frame(sel.bb)};
+$('#pvRun').onclick=async()=>{
+  if(!sel)return;if(!await ask('Start '+selPath.slice(1)+'?','About '+fmtT(sel.t)+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, up to '+Math.round(sel.maxS/10)+' % power. Never leave the engraver running alone.','Start'))return;
+  $('#ovFile').classList.remove('show');S.jobStart=0;jobPv=sel;send('$SD/Run='+selPath).then(()=>showTab('job')).catch(e=>toast(e.message))};
+$('#pvDel').onclick=async()=>{if(!await ask('Delete '+selPath.slice(1)+'?','The file is removed from the TF card.','Delete'))return;
+  try{const r=await fetch('/sd'+encodeURI(selPath),{method:'DELETE'});toast(r.ok?'Deleted':'Delete failed ('+r.status+')')}catch(e){toast('Delete failed')}$('#ovFile').classList.remove('show');loadFiles()};
+
+/* ---------- job ---------- */
+let jobPv=null;
+async function drawHead(){
+  if(!jobPv&&S.sd){jobPv={seg:[],bb:{}};try{jobPv=parse(await (await fetch('/sd'+encodeURI(S.sd.file))).text())}catch(e){}}
+  const cv=$('#jCv');draw(cv,jobPv,S.sd?S.sd.pct:null);const c=cv.getContext('2d'),k=cv.width/W;c.fillStyle='#ff3b30';c.beginPath();c.arc(S.x*k,(H-S.y)*k,5,0,7);c.fill();
+}
+$('#bPause').onclick=()=>raw(S.state.startsWith('Hold')?'~':'!');
+$('#bStop').onclick=async()=>{if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))raw('\x18')};
+
+/* ---------- settings ---------- */
+$$('.sw').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('on');
+  try{await send('$/tilt/'+b.dataset.k+'='+v);await send('$CD=config.yaml');b.classList.toggle('on',v);toast('Saved')}catch(e){toast(e.message)}});
+$$('.themes button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');try{t?localStorage.setItem('tlTheme',t):localStorage.removeItem('tlTheme')}catch(e){}});
+$('#bFw').onclick=()=>$('#fwFile').click();
+$('#fwFile').onchange=async()=>{const f=$('#fwFile').files[0];$('#fwFile').value='';if(!f)return;
+  if(busy()){toast('Not while a job runs');return}
+  if(!await ask('Install '+f.name+'?','The engraver writes the new firmware and restarts. Keep it powered.','Install'))return;
+  const fd=new FormData();fd.append('firmware',f,f.name);const x=new XMLHttpRequest(),bar=$('#fwBar');bar.style.display='block';
+  x.upload.onprogress=e=>bar.firstElementChild.style.width=(e.loaded/e.total*100)+'%';
+  x.onload=()=>{bar.style.display='none';toast(x.status<300&&/"3"/.test(x.responseText)?'Installed - restarting':'Update failed: '+x.responseText,6000)};
+  x.onerror=()=>{bar.style.display='none';toast('Update failed')};x.open('POST','/updatefw');x.send(fd)};
+
+/* ---------- Wi-Fi ---------- */
+let pickSsid='';
+function openWifi(){$('#ovWifi').classList.add('show');scan()}
+async function scan(){$('#nets').textContent='Scanning…';
+  try{const j=await (await fetch('/command?plain='+encodeURIComponent('[ESP410]json=yes'))).json();const N=$('#nets');N.innerHTML='';
+    const seen=new Set();for(const n of j.data||[]){if(!n.SSID||seen.has(n.SSID))continue;seen.add(n.SSID);const d=document.createElement('div');d.className='net';
+      d.innerHTML='<span></span><span class="s"></span>';d.firstChild.textContent=(n.IS_PROTECTED==='1'?'🔒 ':'')+n.SSID;d.lastChild.textContent=n.SIGNAL+' %';
+      d.onclick=()=>{$$('.net').forEach(e=>e.classList.remove('on'));d.classList.add('on');pickSsid=n.SSID;$('#wJoin').disabled=false;$('#wPass').focus()};N.appendChild(d)}
+    if(!N.children.length)N.textContent='No networks found.'}
+  catch(e){$('#nets').textContent='Scan failed.'}}
+$('#bWifi').onclick=openWifi;$('#wScan').onclick=scan;
+$('#wSkip').onclick=()=>{localStorage.setItem('tlSkipWifi','1');$('#ovWifi').classList.remove('show')};
+$('#wJoin').onclick=async()=>{if(!pickSsid)return;const pw=$('#wPass').value;
+  try{await send('$Sta/SSID='+pickSsid);await send('$Sta/Password='+pw);await send('$WiFi/Mode=STA>AP');
+    $('#ovWifi').classList.remove('show');$('#wPass').value='';
+    await ask('Restarting','The engraver joins '+pickSsid+'. Connect this phone to the same network and open http://tinylaser.local - two short beeps mean it is connected. If it cannot join, it comes back as its own network.','OK');
+    raw('$Bye\n')}catch(e){toast(e.message)}};
+
+/* ---------- tabs ---------- */
+function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='job')drawHead();if(p==='files')loadFiles()}
+$$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
+draw($('#jCv'),null);connect();
+</script>
+</body>
+</html>

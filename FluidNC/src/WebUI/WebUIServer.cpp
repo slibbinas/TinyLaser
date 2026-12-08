@@ -49,6 +49,11 @@
 #include "WebDAV.h"
 #include "UiDir.h"
 
+// Weak default: no built-in page.  A strong definition (t1/modules/WebUi.cpp) sends it and returns true.
+__attribute__((weak)) bool t1_send_ui(AsyncWebServerRequest* request) {
+    return false;
+}
+
 // Upper bound on concurrent WebSocket clients. Each client carries a WSChannel
 // (line-assembly std::string) plus an AsyncWebSocket send queue of up to
 // WS_MAX_QUEUED_MESSAGES malloc'd frames, so this directly bounds WS heap use.
@@ -712,6 +717,10 @@ namespace WebUI {
         const char* fetch_dest = request->hasHeader("Sec-Fetch-Dest") ? request->getHeader("Sec-Fetch-Dest")->value().c_str() : "";
         const char* fetch_site = request->hasHeader("Sec-Fetch-Site") ? request->getHeader("Sec-Fetch-Site")->value().c_str() : "";
         bool forceFallback = request->hasParam("forcefallback") && request->getParam("forcefallback")->value() == "yes";
+        // A board-specific page built into the firmware (TinyLaser) wins; "/?esp3d" still opens LittleFS index.html.
+        if (!forceFallback && !request->hasParam("esp3d") && t1_send_ui(request)) {
+            return;
+        }
         if (!forceFallback && UiDir::redirectToDefault(request)) {
             return;
         }

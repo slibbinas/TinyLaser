@@ -57,3 +57,5 @@ FluidNC/wasm/demo/program.wasm
 
 # Netlify CLI local site-link state (machine-specific, not source)
 .netlify/
+
+t1/modules/generated/
