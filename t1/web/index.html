@@ -127,6 +127,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
   <div class="note" style="margin-top:6px">Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops.</div>
  </div>
  <div class="card"><canvas class="pv" id="jCv" width="560" height="560"></canvas></div>
+ <div class="card"><h3>Recent jobs <span class="note">(this browser)</span></h3><div id="jHist" class="note"></div></div>
 </div></div>
 
 <!-- Settings -->
@@ -221,7 +222,8 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const W=55,H=55;                       // T1 work area, mm
-const S={state:'',x:0,y:0,sd:null,fs:[0,0],tilt:null,mode:'',ssid:'',ip:'',fw:'',jobStart:0,jobName:'',cfg:{},step:1};
+const NAMES={alarm:{},error:{}};
+const S={lastAlarm:0,state:'',x:0,y:0,sd:null,fs:[0,0],tilt:null,mode:'',ssid:'',ip:'',fw:'',jobStart:0,jobName:'',cfg:{},step:1};
 let ws=null,rx='',queue=[],cur=null,files=[],sel=null,selPath=null;
 
 /* ---------- small helpers ---------- */
@@ -248,10 +250,11 @@ function send(cmd){return new Promise((res,rej)=>{queue.push({cmd,res,rej,out:[]
 function pump(){if(cur||!queue.length||!ws||ws.readyState!==1)return;cur=queue.shift();cur.t=setTimeout(()=>{const c=cur;cur=null;c.rej(new Error('timeout'));pump()},30000);raw(cur.cmd+'\n')}
 function line(l){
   if(l[0]==='<'){status(l);return}
+  const al=l.match(/^ALARM:(\d+)/);if(al){S.lastAlarm=+al[1];alarmNote()}
   if(l.startsWith('[MSG:Tilt:')){tilt(l)}
   if(/^\[MSG:(ERR|WARN)/.test(l)||l.startsWith('ALARM'))log(l);
   if(cur){
-    if(l==='ok'||l.startsWith('error')){const c=cur;cur=null;clearTimeout(c.t);(l==='ok'?c.res(c.out):c.rej(new Error(l+' '+c.out.join(' '))));pump()}
+    if(l==='ok'||l.startsWith('error')){const c=cur;cur=null;clearTimeout(c.t);(l==='ok'?c.res(c.out):c.rej(new Error(errText(l,c))));pump()}
     else cur.out.push(l)
   }
 }
@@ -264,6 +267,12 @@ function status(l){
   render();
 }
 function tilt(l){const m=l.match(/angle=([\d.]+)\s+threshold=([\d.]+)/);if(m)S.tilt=[+m[1],+m[2]];else S.tilt=null;render()}
+function errText(l,c){const n=+(l.split(':')[1]||0),why=c.out.filter(x=>/^\[MSG:(ERR|WARN)/.test(x)).map(x=>x.replace(/^\[MSG:\w+:?\s*/,'').replace(/\]$/,'')).join(' ');
+  return(NAMES.error[n]||l)+(why?' - '+why:'')}
+function alarmNote(){const n=S.lastAlarm;
+  if(n===13)toast('Stopped: the engraver tilted (or the tilt sensor failed). Press Clear alarm, then Home.',8000);
+  else if(n&&n!==14)toast('Alarm: '+(NAMES.alarm[n]||n),8000)}
+async function loadNames(){for(const [cmd,k] of [['$A','alarm'],['$E','error']]){try{for(const l of await send(cmd)){const m=l.match(/(\d+): ([^\]]+)/);if(m)NAMES[k][+m[1]]=m[2].trim()}}catch(e){}}}
 function setChip(t,c){const e=$('#netChip');e.textContent=t;e.className='chip '+(c||'')}
 
 function render(){
@@ -273,16 +282,19 @@ function render(){
   const tt=S.tilt?S.tilt[0].toFixed(1)+'° (limit '+S.tilt[1].toFixed(0)+'°)':'-';
   $('#sTilt').textContent=tt;$('#jTilt').textContent=tt;
   const b=$('#bnr');
-  if(alarm){b.textContent='The engraver waits for homing - no job can start before it.';b.className='bnr show'}else b.className='bnr';
+  if(alarm){b.textContent=S.lastAlarm===13?'Stopped because the engraver tilted. Clear the alarm, then home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Clear the alarm, then home.':'The engraver waits for homing - no job can start before it.';b.className='bnr show'+(S.lastAlarm&&S.lastAlarm!==14?' warn':'')}else b.className='bnr';
   $('#bUnlock').style.display=alarm?'block':'none';
   for(const id of ['#bFrame','#bFire','#bCenter','#pvFrame','#pvRun'])$(id).disabled=!idle();
+  if(sel&&sel.out){$('#pvRun').disabled=true;$('#pvFrame').disabled=true}
   $$('.jog button[data-j]').forEach(e=>e.disabled=!(idle()||S.state==='Jog'));
   // job
   if(S.sd){if(!S.jobStart){S.jobStart=Date.now();S.jobName=S.sd.file;showTab('job')}
     const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').textContent=S.sd.file.replace(/^\//,'');$('#jBar').style.width=pc+'%';$('#jPct').textContent=pc.toFixed(1)+' %';
     $('#jTime').textContent=fmtT(el)+' / '+(pc>1?'~'+fmtT(el*(100-pc)/pc):'-');$('#jFs').textContent=Math.round(S.fs[1]/10)+' % · '+Math.round(S.fs[0])+' mm/min';
     $('#bPause').textContent=st.startsWith('Hold')?'▶ Resume':'❚❚ Pause';drawHead()}
-  else if(S.jobStart&&!busy()){S.jobStart=0;$('#jName').textContent='Last job: '+S.jobName.replace(/^\//,'')+' - finished';$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}
+  else if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm');
+    addHistory({n:S.jobName.replace(/^\//,''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;jobPv=null;
+    $('#jName').textContent='Last job: '+S.jobName.replace(/^\//,'')+(ok?' - finished':' - stopped');if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
   $('#bPause').disabled=!S.sd;$('#bStop').disabled=!busy();
   if(S.mode)setChip(S.mode==='STA'?'Wi-Fi · '+S.ip:'AP · '+S.ssid,S.mode==='STA'?'ok':'al');
 }
@@ -294,7 +306,7 @@ async function refreshAll(){
     if(S.mode==='AP'&&!localStorage.getItem('tlSkipWifi'))openWifi();
   }catch(e){log('$I: '+e.message)}
   try{await send('$Tilt/Show')}catch(e){}
-  loadCfg();loadFiles();
+  await loadNames();loadCfg();loadFiles();
 }
 async function loadCfg(){try{const o=await send('$/tilt');for(const l of o){const m=l.match(/^\s*(\w+):\s*(.*)$/);if(m)S.cfg[m[1]]=m[2]}
   $$('.sw').forEach(e=>e.classList.toggle('on',S.cfg[e.dataset.k]==='true'))}catch(e){}}
@@ -303,7 +315,8 @@ setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden&&!cur&&!queue.length
 
 /* ---------- control ---------- */
 $('#bHome').onclick=()=>send('$H').then(()=>toast('Homed')).catch(e=>toast(e.message));
-$('#bUnlock').onclick=()=>send('$X').catch(e=>toast(e.message));
+// after a hard stop (tilt) FluidNC takes no commands until a reset; other alarms clear with $X
+$('#bUnlock').onclick=()=>{if(S.lastAlarm===13){raw('');S.lastAlarm=0}else send('$X').catch(e=>toast(e.message))};
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=+b.dataset.s});
 $$('.jog button[data-j]').forEach(b=>b.onclick=()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];send('$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
 $('#bCenter').onclick=()=>send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message));
@@ -364,7 +377,10 @@ async function openFile(f){
   $('#ovFile').classList.add('show');draw($('#pvCv'),null);
   try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);draw($('#pvCv'),sel);
     $('#pvSize').textContent=fmtB(+f.size)+' · '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm';
-    $('#pvTime').textContent='~'+fmtT(sel.t);$('#pvPow').textContent=sel.maxS?'S'+sel.maxS+' ('+Math.round(sel.maxS/10)+' %) · F'+sel.maxF:'no laser moves'}
+    $('#pvTime').textContent='~'+fmtT(sel.t);$('#pvPow').textContent=sel.maxS?'S'+sel.maxS+' ('+Math.round(sel.maxS/10)+' %) · F'+sel.maxF:'no laser moves';
+    sel.out=sel.seg.length&&(sel.bb.x0<0||sel.bb.y0<0||sel.bb.x1>W||sel.bb.y1>H);
+    if(sel.out){$('#pvSize').innerHTML='';const s=document.createElement('span');s.className='warnt';s.textContent='Outside the 55 x 55 mm field: X'+sel.bb.x0.toFixed(1)+'..'+sel.bb.x1.toFixed(1)+', Y'+sel.bb.y0.toFixed(1)+'..'+sel.bb.y1.toFixed(1);$('#pvSize').appendChild(s)}
+    render()}
   catch(e){$('#pvTime').textContent='cannot read the file'}
 }
 $('#pvClose').onclick=()=>$('#ovFile').classList.remove('show');
@@ -376,6 +392,12 @@ $('#pvDel').onclick=async()=>{if(!await ask('Delete '+selPath.slice(1)+'?','The 
   try{const r=await fetch('/sd'+encodeURI(selPath),{method:'DELETE'});toast(r.ok?'Deleted':'Delete failed ('+r.status+')')}catch(e){toast('Delete failed')}$('#ovFile').classList.remove('show');loadFiles()};
 
 /* ---------- job ---------- */
+function history(){try{return JSON.parse(localStorage.getItem('tlJobs')||'[]')}catch(e){return[]}}
+function addHistory(j){const h=history();h.unshift(j);try{localStorage.setItem('tlJobs',JSON.stringify(h.slice(0,10)))}catch(e){}showHistory()}
+function showHistory(){const H=$('#jHist'),h=history();H.innerHTML='';if(!h.length){H.textContent='No jobs yet.';return}
+  for(const j of h){const d=document.createElement('div');d.className='row';d.innerHTML='<span></span><b></b>';
+    d.firstChild.textContent=new Date(j.t).toLocaleString([], {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+j.n;
+    d.lastChild.textContent=fmtT(j.s)+' · '+j.r;if(j.r!=='finished')d.lastChild.style.color='var(--warn)';H.appendChild(d)}}
 let jobPv=null;
 async function drawHead(){
   if(!jobPv&&S.sd){jobPv={seg:[],bb:{}};try{jobPv=parse(await (await fetch('/sd'+encodeURI(S.sd.file))).text())}catch(e){}}
@@ -470,7 +492,7 @@ $('#imSave').onclick=async()=>{
 /* ---------- tabs ---------- */
 function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='job')drawHead();if(p==='files')loadFiles()}
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
-draw($('#jCv'),null);connect();
+draw($('#jCv'),null);showHistory();connect();
 </script>
 </body>
 </html>
