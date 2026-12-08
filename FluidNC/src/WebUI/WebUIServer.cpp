@@ -1269,7 +1269,13 @@ namespace WebUI {
                         flashsize = partition->size;
                     }
                 }
-                if (flashsize < maxSketchSpace) {
+                // Never rewrite the firmware while a job runs or the laser is on.
+                if (!(state_is(State::Idle) || state_is(State::Alarm)) || inMotionState() ||
+                    gc_state.modal.spindle != SpindleState::Disable) {
+                    pushError(request, ESP_ERROR_UPLOAD_CANCELLED, "Upload rejected, machine is busy");
+                    _upload_status = UploadStatus::FAILED;
+                    log_info("Update rejected: machine is busy");
+                } else if (flashsize < maxSketchSpace) {
                     String msg = String("Upload rejected, not enough space (needs " + String(maxSketchSpace) + ", has " + String(flashsize));
                     pushError(request, ESP_ERROR_NOT_ENOUGH_SPACE, msg.c_str());
                     _upload_status = UploadStatus::FAILED;
