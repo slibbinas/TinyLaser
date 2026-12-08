@@ -143,6 +143,12 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
   <div class="row"><span>Reset when lying on the front</span><button class="sw" id="swReset" data-k="reset_by_pose"></button></div>
   <div class="note">Tilt towards the AP side: own network, two long beeps. The other side: home network, one long beep. Lying on the front: 10 beeps, then all settings are erased; stand it up to cancel.</div>
  </div>
+ <div class="card"><h3>Materials</h3>
+  <div id="matList" class="note"></div>
+  <div class="two"><button class="b sec" id="matExp">Export</button><button class="b sec" id="matImp">Import</button></div>
+  <input type="file" id="matFile" accept=".json" style="display:none">
+  <div class="note" style="margin-top:6px">(tested) - burnt and checked on a T1 Pro. (maker, not checked) - from the Hanboost app. Your own: tune a job in Files → New from image and save it as a material.</div>
+ </div>
  <div class="card"><h3>Firmware</h3>
   <div class="row"><span class="k">Version</span><b id="fwVer">-</b></div>
   <button class="b sec" id="bFw">Update from file…</button>
@@ -196,6 +202,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
  <canvas class="pv" id="imCv" width="560" height="560" style="margin-top:8px"></canvas>
  <div class="row"><span class="k">Result</span><b id="imInfo">choose an image</b></div>
  <label class="note">File name<input type="text" id="imName" class="inp"></label>
+ <button class="b sec" id="imMat">Save these settings as a material…</button>
  <div class="two"><button class="b sec" id="imClose">Close</button><button class="b" id="imSave" disabled>Save to card</button></div>
 </div></div>
 
@@ -306,7 +313,7 @@ async function refreshAll(){
     if(S.mode==='AP'&&!localStorage.getItem('tlSkipWifi'))openWifi();
   }catch(e){log('$I: '+e.message)}
   try{await send('$Tilt/Show')}catch(e){}
-  await loadNames();loadCfg();loadFiles();
+  await loadNames();loadCfg();loadFiles();loadMats();
 }
 async function loadCfg(){try{const o=await send('$/tilt');for(const l of o){const m=l.match(/^\s*(\w+):\s*(.*)$/);if(m)S.cfg[m[1]]=m[2]}
   $$('.sw').forEach(e=>e.classList.toggle('on',S.cfg[e.dataset.k]==='true'))}catch(e){}}
@@ -419,6 +426,13 @@ $('#fwFile').onchange=async()=>{const f=$('#fwFile').files[0];$('#fwFile').value
   x.onload=()=>{bar.style.display='none';toast(x.status<300&&/"3"/.test(x.responseText)?'Installed - restarting':'Update failed: '+x.responseText,6000)};
   x.onerror=()=>{bar.style.display='none';toast('Update failed')};x.open('POST','/updatefw');x.send(fd)};
 
+$('#matExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(MATS,null,1)],{type:'application/json'}));a.download='tinylaser-materials.json';a.click()};
+$('#matImp').onclick=()=>$('#matFile').click();
+$('#matFile').onchange=async()=>{const f=$('#matFile').files[0];$('#matFile').value='';if(!f)return;
+  try{const add=JSON.parse(await f.text());if(!Array.isArray(add))throw new Error('not a list');let n=0;
+    for(const m of add){if(!m||!m.name||!m.mode||!(m.feed>0)||!(m.power>0))continue;const i=MATS.findIndex(x=>x.name===m.name);if(i>=0)MATS[i]=m;else MATS.push(m);n++}
+    await saveMats();showMats();toast('Imported '+n+' materials')}catch(e){toast('Import failed: '+e.message)}};
+
 /* ---------- Wi-Fi ---------- */
 let pickSsid='';
 function openWifi(){$('#ovWifi').classList.add('show');scan()}
@@ -438,11 +452,35 @@ $('#wJoin').onclick=async()=>{if(!pickSsid)return;const pw=$('#wPass').value;
     raw('$Bye\n')}catch(e){toast(e.message)}};
 
 /* ---------- new job from an image (D3, img2gcode.js) ---------- */
-// Only recipes burnt and checked on the T1 go here; everything else is the generator default.
-const RECIPES=[
-  {name:'Portrait - birch plywood 3 mm (tested)',mode:'threshold',thresh:90,blur:1.2,step:0.065,feed:800,power:70},
-  {name:'Custom',mode:null}
+/* Materials (D2). Fixed ones ship with the firmware: "tested" = burnt and judged on our T1 Pro 1.6 W
+   (HanboostT1Pro/DARBAI.md, tests 10-11 and the portrait), "maker" = Hanboost app table, not checked by us.
+   The user's own are kept on the engraver in /flash/materials.json. */
+const FIXED=[
+  {name:'Birch plywood 3 mm - portrait',src:'tested',mode:'threshold',thresh:90,blur:1.2,step:0.065,feed:800,power:70},
+  {name:'Birch plywood 3 mm - fill, even (test 11)',src:'tested',mode:'threshold',thresh:128,blur:0,step:0.1,feed:500,power:80},
+  {name:'Birch plywood 3 mm - fill, lighter (test 6)',src:'tested',mode:'threshold',thresh:128,blur:0,step:0.1,feed:400,power:60},
+  {name:'Plywood, birch, bamboo, leather',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:1000,power:100},
+  {name:'Black acrylic',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:800,power:100},
+  {name:'Anodised aluminium',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:500,power:100},
+  {name:'Cardboard (app: F1200, T1 max is F1000)',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:1000,power:60}
 ];
+let MATS=[];               // user materials from the engraver
+const allMats=()=>FIXED.concat(MATS.map(m=>Object.assign({src:'user'},m)));
+const matLabel=m=>m.name+(m.src==='tested'?' (tested)':m.src==='maker'?' (maker, not checked)':'');
+async function loadMats(){try{const r=await fetch('/flash/materials.json',{cache:'no-store'});MATS=r.ok?await r.json():[]}catch(e){MATS=[]}if(!Array.isArray(MATS))MATS=[];showMats()}
+async function saveMats(){const r=await fetch('/flash/materials.json',{method:'PUT',body:JSON.stringify(MATS,null,1)});if(!r.ok)throw new Error('HTTP '+r.status)}
+function showMats(){
+  const L=$('#matList');if(!L)return;L.innerHTML='';
+  allMats().forEach((m,i)=>{const d=document.createElement('div');d.className='row';d.innerHTML='<span></span><span class="note"></span>';
+    d.firstChild.textContent=matLabel(m);d.lastChild.textContent=m.mode+' · F'+m.feed+' · '+m.power+' %';
+    if(m.src==='user'){const k=i-FIXED.length,b=document.createElement('button');b.className='b sec';b.style.cssText='width:auto;padding:6px 10px;margin:0';b.textContent='…';
+      b.onclick=async()=>{const n=prompt('Rename, or leave empty to delete:',m.name);if(n===null)return;
+        if(n.trim())MATS[k].name=n.trim();else if(await ask('Delete '+m.name+'?','The material is removed from the engraver.','Delete'))MATS.splice(k,1);else return;
+        try{await saveMats();showMats();toast('Saved')}catch(e){toast('Save failed: '+e.message)}};d.appendChild(b)}
+    L.appendChild(d)});
+  const r=$('#imRecipe');if(r){const v=r.value;r.innerHTML='';allMats().forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=matLabel(m);r.appendChild(o)});
+    const o=document.createElement('option');o.value='custom';o.textContent='Custom';r.appendChild(o);r.value=v&&[...r.options].some(x=>x.value===v)?v:'0'}
+}
 const IMDEF={mode:'threshold',w:28,step:0.1,cx:W/2,cy:H/2,feed:800,power:100,thresh:90,blur:1.2,pmin:40,cell:0.5,sparse:80,white:245,cmin:0.4,tones:[215,160,90],overscan:1};
 let imPic=null,imOut=null,imTimer=0;
 const imF={w:'#imW',step:'#imStep',cx:'#imCx',cy:'#imCy',feed:'#imFeed',power:'#imPow',thresh:'#imThr',blur:'#imBlur',pmin:'#imPmin',cell:'#imCell',sparse:'#imSparse'};
@@ -473,12 +511,16 @@ function imRun(){
   $('#imSave').disabled=out||lines.length<5;
 }
 function imLater(){clearTimeout(imTimer);imTimer=setTimeout(imRun,250)}
-$('#bImg').onclick=()=>{const r=$('#imRecipe');if(!r.options.length){RECIPES.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=x.name;r.appendChild(o)})}
-  imSet(IMDEF);r.value=0;imSet(RECIPES[0]);$('#ovImg').classList.add('show')};
+$('#bImg').onclick=()=>{showMats();imSet(IMDEF);$('#imRecipe').value='0';imSet(allMats()[0]);$('#ovImg').classList.add('show')};
 $('#imClose').onclick=()=>$('#ovImg').classList.remove('show');
-$('#imRecipe').onchange=()=>{const x=RECIPES[+$('#imRecipe').value];if(x.mode)imSet(x);imLater()};
-$('#imMode').onchange=()=>{$('#imRecipe').value=RECIPES.length-1;imModeVis();imLater()};
-$$('#ovImg input.inp, #imText').forEach(e=>e.addEventListener('input',()=>{if(e.id!=='imName'&&e.id!=='imText')$('#imRecipe').value=RECIPES.length-1;imLater()}));
+$('#imRecipe').onchange=()=>{const v=$('#imRecipe').value;if(v!=='custom')imSet(allMats()[+v]);imLater()};
+$('#imMode').onchange=()=>{$('#imRecipe').value='custom';imModeVis();imLater()};
+$$('#ovImg input.inp, #imText').forEach(e=>e.addEventListener('input',()=>{if(!['imName','imText','imW','imCx','imCy'].includes(e.id))$('#imRecipe').value='custom';imLater()}));
+$('#imMat').onclick=async()=>{const n=prompt('Material name, e.g. "Oak 4 mm - text":');if(!n||!n.trim())return;
+  const v=k=>parseFloat($(imF[k]).value),m={name:n.trim(),mode:$('#imMode').value,step:v('step'),feed:Math.round(v('feed')),power:Math.round(v('power'))};
+  for(const k of ['thresh','blur','pmin','cell','sparse'])m[k]=v(k);
+  const old=MATS.findIndex(x=>x.name===m.name);if(old>=0){if(!await ask('Replace '+m.name+'?','A material with this name exists.','Replace'))return;MATS[old]=m}else MATS.push(m);
+  try{await saveMats();showMats();$('#imRecipe').value=String(FIXED.length+MATS.findIndex(x=>x.name===m.name));toast('Material saved')}catch(e){toast('Save failed: '+e.message)}};
 $('#imFile').onchange=()=>{const f=$('#imFile').files[0];if(!f)return;const im=new Image();im.onload=()=>{imPic=im;imRun()};im.src=URL.createObjectURL(f);
   $('#imName').value=(f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,24)||'image')+'.nc'};
 $('#imSave').onclick=async()=>{
