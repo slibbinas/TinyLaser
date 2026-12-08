@@ -34,6 +34,8 @@ APP_MAX = 0x2F0000  # app0/app1 in FluidNC/ld/esp32/app3M_spiffs1M_8MB.csv
 
 def run(cmd, capture=False, check=True):
     env = dict(os.environ, PATH=str(PENV) + os.pathsep + os.environ.get("PATH", ""))
+    if cmd[0] == "pio":  # Windows resolves the program with the caller's PATH, not env's
+        cmd = [str(PENV / "pio.exe")] + cmd[1:]
     r = subprocess.run(cmd, cwd=ROOT, env=env, text=True, capture_output=capture)
     if check and r.returncode != 0:
         fail(f"{' '.join(map(str, cmd))} failed\n{(r.stdout or '')[-1500:]}{(r.stderr or '')[-1500:]}")
