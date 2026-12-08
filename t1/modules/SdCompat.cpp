@@ -10,6 +10,13 @@
     there failed here with "sdmmc_card_init failed code 0x106".  When CMD59 is
     refused, the card is used without CRC, as the stock firmware does.
 
+    ESP-IDF waits, before every card command, until MISO reads non-zero, for
+    up to 40 ms.  On the T1, MISO is gpio.12, whose default internal pull-down
+    holds the idle line at 0, so every command waited the full 40 ms: 81 ms
+    per sector, 77 s to count free space on the 4 GB card (measured
+    2026-12-08).  The MISO pull-down is replaced by a pull-up before the card
+    is identified (after boot, so the gpio.12 strapping is not affected).
+
     While a card is being identified, ESP-IDF log lines are copied to the
     FluidNC log, so a card that still fails shows which step refused it.
 
@@ -17,6 +24,9 @@
 */
 
 #include "Logging.h"
+#include "Machine/MachineConfig.h"
+
+#include <driver/gpio.h>
 
 #include <esp_log.h>
 #include <sdmmc_cmd.h>
@@ -42,6 +52,11 @@ static int idf_to_fluidnc_log(const char* format, va_list args) {
 }
 
 esp_err_t __wrap_sdmmc_card_init(const sdmmc_host_t* host, sdmmc_card_t* card) {
+    if (config->_spi && config->_spi->_miso.defined()) {
+        gpio_num_t miso = gpio_num_t(config->_spi->_miso.getNative(Pin::Capabilities::Input | Pin::Capabilities::Native));
+        gpio_pulldown_dis(miso);
+        gpio_pullup_en(miso);
+    }
     vprintf_like_t previous = esp_log_set_vprintf(idf_to_fluidnc_log);
     esp_err_t      err      = __real_sdmmc_card_init(host, card);
     esp_log_set_vprintf(previous);
