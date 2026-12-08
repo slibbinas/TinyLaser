@@ -99,6 +99,7 @@ Laser:
   tool_num: 0
   speed_map: 0=0.000% 1000=100.000%
   off_on_alarm: true  # tilt alarm must switch the laser off
+  s0_with_disable: true # M5 must drive gpio.22 to 0: there is no enable pin, so without this the last S stays on
 
 start:
   must_home: true
