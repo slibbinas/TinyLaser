@@ -99,7 +99,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
   <div class="note">Step, mm</div>
   <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="edge" title="Go to the edge of the work area">Edge</button></div>
   <div class="two"><button class="b sec" id="bFrame">▭ Frame</button><button class="b sec" id="bFire">✶ Test fire</button></div>
-  <div class="note" style="margin-top:6px">Frame traces the work area (or the selected file) at 1 % power. Test fire: 1 % for about 2 s at the current spot - for focusing.</div>
+  <div class="note" style="margin-top:6px">Frame traces the work area (or the selected file) at 1 % power. Test fire: 1 % for about 5 s at the current spot - for focusing.</div>
  </div>
 </div></div>
 
@@ -345,8 +345,8 @@ async function frame(b){
 }
 $('#bFrame').onclick=()=>frame();
 $('#bFire').onclick=async()=>{
-  if(!await ask('Test fire?','The laser fires at 1 % for about 2 s at the current spot, moving 0.1 mm back and forth. Wear laser glasses.','Fire'))return;
-  const c=['G91 G21','M3 S10','G1 X0.1 F6','G1 X-0.1 F6','M5','G90'];
+  if(!await ask('Test fire?','The laser fires at 1 % for about 5 s at the current spot, moving 0.1 mm back and forth. Wear laser glasses.','Fire'))return;
+  const c=['G91 G21','M3 S10','G1 X0.1 F2.4','G1 X-0.1 F2.4','M5','G90'];
   try{for(const l of c)await send(l)}catch(e){raw('M5\n');toast(e.message)}
 };
 
