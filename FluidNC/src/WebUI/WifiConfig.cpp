@@ -750,8 +750,12 @@ namespace WebUI {
 
             // A board-specific module may pick the mode at power-on (TinyLaser: engraver pose).
             if (const char* chosen = boot_wifi_mode()) {
-                _mode->setStringValue(chosen);
-                log_info("WiFi mode " << chosen << " chosen at power-on");
+                // setStringValue() would refuse it: the machine state is still Starting here
+                if (_mode->setDuringStart(chosen) == Error::Ok) {
+                    log_info("WiFi mode " << chosen << " chosen at power-on");
+                } else {
+                    log_warn("WiFi mode " << chosen << " chosen at power-on could not be saved");
+                }
             }
 
             switch (_mode->get()) {

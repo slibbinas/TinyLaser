@@ -336,6 +336,7 @@ public:
     void        setDefault() override;
     void        addWebui(JSONencoder*) override;
     Error       setStringValue(std::string_view s) override;
+    Error       setDuringStart(std::string_view s);  // no machine state check: the state is still Starting
     const char* getStringValue() override;
     const char* getDefaultString() override;
     void        showList();

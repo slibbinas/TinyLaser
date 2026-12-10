@@ -323,6 +323,10 @@ Error EnumSetting::setStringValue(std::string_view s) {
     if (err != Error::Ok) {
         return err;
     }
+    return setDuringStart(s);
+}
+
+Error EnumSetting::setDuringStart(std::string_view s) {
     trim(s);
     std::string                str(s);
     enum_opt_t::const_iterator it = _options->find(str.c_str());
