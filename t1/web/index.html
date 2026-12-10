@@ -374,7 +374,8 @@ function line(l){
 
 /* ---------- status report: <State|MPos:x,y,z|FS:f,s|SD:pct,file|...> ---------- */
 function status(l){
-  const p=l.slice(1,-1).split('|');S.state=p[0];S.sd=null;
+  // Home -> Idle means homed, whoever started it (this page, telnet, another browser): the position is known again
+  const p=l.slice(1,-1).split('|');if(S.state.startsWith('Home')&&p[0]==='Idle')localStorage.removeItem('tlNoHome');S.state=p[0];S.sd=null;
   for(const f of p.slice(1)){const [k,v]=f.split(':');if(!v)continue;const n=v.split(',');
     if(k==='MPos'){S.x=+n[0];S.y=+n[1]}if(k==='FS'){S.fs=[+n[0],+n[1]]}if(k==='SD'){S.sd={pct:+n[0],file:n.slice(1).join(',')}}if(k==='Ov'){S.ov=[+n[0],+n[1],+n[2]]}}
   render();
@@ -624,12 +625,14 @@ async function drawHead(){
   else{p=sel;done=sel?{i:0}:null}
   const cv=$('#jCv');draw(cv,p,done);
   const c=cv.getContext('2d'),k=cv.width/W;
-  if(needHome()){c.fillStyle='#9a8f7d';c.font='600 '+Math.round(cv.width/28)+'px system-ui,sans-serif';c.textAlign='center';c.fillText('Not homed - the head position is not known',cv.width/2,cv.height-14);c.textAlign='start';return}
-  // thin cross lines through the head, so it is found even in a corner (after Home it stands at 0 / 0)
+  // while it homes the head is drawn too (it runs to 0 / 0); before that the position is not known
+  if(needHome()&&!S.state.startsWith('Home')){c.fillStyle='#9a8f7d';c.font='600 '+Math.round(cv.width/28)+'px system-ui,sans-serif';c.textAlign='center';c.fillText('Not homed - the head position is not known',cv.width/2,cv.height-14);c.textAlign='start';return}
+  // the head in the beam's violet (450 nm): a ring with the laser off, filled with it on; thin cross lines
+  // through it, so it is found even in a corner (after Home it stands at 0 / 0)
   const hx=Math.min(Math.max(S.x*k,9),cv.width-9),hy=Math.min(Math.max((H-S.y)*k,9),cv.height-9);
-  c.save();c.strokeStyle='rgba(255,59,48,.45)';c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(hx,0);c.lineTo(hx,cv.height);c.moveTo(0,hy);c.lineTo(cv.width,hy);c.stroke();c.restore();
+  c.save();c.strokeStyle='rgba(124,58,237,.5)';c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(hx,0);c.lineTo(hx,cv.height);c.moveTo(0,hy);c.lineTo(cv.width,hy);c.stroke();c.restore();
   c.beginPath();c.arc(hx,hy,7,0,7);
-  if(S.fs[1]>0){c.fillStyle='#ff3b30';c.fill()}else{c.strokeStyle='#ff3b30';c.lineWidth=2.5;c.stroke()}
+  if(S.fs[1]>0){c.fillStyle='#7c3aed';c.fill();c.strokeStyle='rgba(124,58,237,.35)';c.lineWidth=6;c.stroke()}else{c.strokeStyle='#7c3aed';c.lineWidth=2.5;c.stroke()}
 }
 $('#bStop').onclick=async()=>{if(firing){firing=0;render();return}if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))raw('\x18')};
 
