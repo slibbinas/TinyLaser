@@ -19,5 +19,6 @@ First test build. Not published yet.
   clears the stop without moving. The alarm stays shown after a reload, and presses made while the
   engraver does not answer are dropped, not run later.
 - In the file window Frame and Start home first when the engraver is not homed ("⌂ Home + Start").
-- The Job picture darkens up to the head, not up to the part of the file already read.
+- The Job picture darkens up to the head, not up to the part of the file already read. The head is
+  drawn also on the way to the job and back home: a filled dot with the laser on, a ring with it off.
 - Blue 450 nm beam in the page icon.

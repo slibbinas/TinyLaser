@@ -317,10 +317,11 @@ function render(){
   if(S.sd){if(!S.jobStart){S.jobStart=Date.now();S.jobName=S.sd.file;showTab('job')}
     const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').textContent=S.sd.file.replace(/^\//,'');$('#jBar').style.width=pc+'%';$('#jPct').textContent=pc.toFixed(1)+' %';
     $('#jTime').textContent=fmtT(el)+' / '+(pc>1?'~'+fmtT(el*(100-pc)/pc):'-');$('#jFs').textContent=Math.round(S.fs[1]/10)+' % · '+Math.round(S.fs[0])+' mm/min';
-    $('#bPause').textContent=st.startsWith('Hold')?'▶ Resume':'❚❚ Pause';drawHead()}
+    $('#bPause').textContent=st.startsWith('Hold')?'▶ Resume':'❚❚ Pause'}
   else if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm');
-    addHistory({n:S.jobName.replace(/^\//,''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;jobPv=null;
+    addHistory({n:S.jobName.replace(/^\//,''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
     $('#jName').textContent='Last job: '+S.jobName.replace(/^\//,'')+(ok?' - finished':' - stopped');if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
+  if($('#p-job').classList.contains('on'))drawHead();
   $('#bPause').disabled=!S.sd;$('#bStop').disabled=!busy();
   if(S.mode)setChip(S.mode==='STA'?'Wi-Fi · '+S.ip:'AP · '+S.ssid,S.mode==='STA'?'ok':'al');
 }
@@ -424,7 +425,7 @@ $('#pvFrame').onclick=()=>{if(sel&&sel.seg.length)frame(sel.bb,needHome())};
 $('#pvRun').onclick=async()=>{
   if(!sel)return;if(!await ask('Start '+selPath.slice(1)+'?','About '+fmtT(sel.t)+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, up to '+Math.round(sel.maxS/10)+' % power.'+(needHome()?' It homes first.':'')+' Never leave the engraver running alone.','Start'))return;
   if(needHome()&&!await homeNow())return;
-  $('#ovFile').classList.remove('show');S.jobStart=0;sel.hi=0;sel.hit=0;jobPv=sel;send('$SD/Run='+selPath).then(()=>showTab('job')).catch(e=>toast(e.message))};
+  $('#ovFile').classList.remove('show');S.jobStart=0;sel.hi=0;sel.hit=0;sel.end=null;sel.file=selPath;jobPv=sel;send('$SD/Run='+selPath).then(()=>showTab('job')).catch(e=>toast(e.message))};
 $('#pvDel').onclick=async()=>{if(!await ask('Delete '+selPath.slice(1)+'?','The file is removed from the TF card.','Delete'))return;
   try{const r=await fetch('/sd'+encodeURI(selPath),{method:'DELETE'});toast(r.ok?'Deleted':'Delete failed ('+r.status+')')}catch(e){toast('Delete failed')}$('#ovFile').classList.remove('show');loadFiles()};
 
@@ -440,9 +441,14 @@ function segDist(s,x,y){const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy,t=l?Math.m
 // the burnt part ends at the head: the first segment from the last one found on which the head lies
 // off every segment (on the way to the start, or between burnt lines) the last segment found counts as burnt
 function headAt(p,x,y){const n=p.seg.length,i=p.hi||0;for(let j=i;j<n&&j<i+2000;j++)if(segDist(p.seg[j],x,y)<.05){p.hi=j;p.hit=1;return{i:j,x,y,on:1}}return{i:p.hit?i+1:0}}
+// the head is drawn always (travel, homing too): filled while the laser is on, a ring while it is off;
+// the last job stays drawn until the next one starts
+let pvLoading=0;
 async function drawHead(){
-  if(!jobPv&&S.sd){jobPv={seg:[],bb:{}};try{jobPv=parse(await (await fetch('/sd'+encodeURI(S.sd.file))).text())}catch(e){}}
-  const cv=$('#jCv');draw(cv,jobPv,S.sd&&jobPv?headAt(jobPv,S.x,S.y):null);const c=cv.getContext('2d'),k=cv.width/W;c.fillStyle='#ff3b30';c.beginPath();c.arc(S.x*k,(H-S.y)*k,5,0,7);c.fill();
+  if(S.sd&&(!jobPv||jobPv.file!==S.sd.file)&&!pvLoading){const f=S.sd.file;pvLoading=1;try{jobPv=parse(await (await fetch('/sd'+encodeURI(f))).text())}catch(e){jobPv={seg:[],bb:{}}}jobPv.file=f;pvLoading=0}
+  const cv=$('#jCv');draw(cv,jobPv,!jobPv?null:S.sd?headAt(jobPv,S.x,S.y):jobPv.end||null);
+  const c=cv.getContext('2d'),k=cv.width/W;c.beginPath();c.arc(S.x*k,(H-S.y)*k,5,0,7);
+  if(S.fs[1]>0){c.fillStyle='#ff3b30';c.fill()}else{c.strokeStyle='#ff3b30';c.lineWidth=2;c.stroke()}
 }
 $('#bPause').onclick=()=>raw(S.state.startsWith('Hold')?'~':'!');
 $('#bStop').onclick=async()=>{if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))raw('\x18')};
