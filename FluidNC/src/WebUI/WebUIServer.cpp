@@ -1796,7 +1796,9 @@ namespace WebUI {
             dnsServer.processNextRequest();
         }
 #endif
-        if (_schedule_reboot and _schedule_reboot_time == millis()) {
+        // "time reached", not "this very millisecond": a poll that skips the exact millisecond used to leave the
+        // new firmware written but not started (seen on the T1 Pro 2026-12-11)
+        if (_schedule_reboot and int32_t(millis() - _schedule_reboot_time) >= 0) {
             _schedule_reboot = false;
             protocol_send_event(&fullResetEvent);
         }
