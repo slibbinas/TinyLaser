@@ -13,7 +13,10 @@
 #include <atomic>
 
 namespace {
-    std::atomic<int> pending { int(Beeper::Pattern::None) };
+    // up to 8 queued patterns, 4 bits each, the oldest in the low bits.  The home network is joined
+    // before the main loop runs, so "connected" is requested before the power-on pose beep has played.
+    std::atomic<uint32_t> queued { 0 };
+    constexpr uint32_t    QUEUE_GAP_MS = 500;  // between two queued patterns, so they are felt apart
 
     constexpr uint32_t STEP_RATE_HZ   = 1780;  // the louder of the two audible bench rates (1000 mm/min)
     constexpr int      HALF_SWING     = 53;    // steps each way, ~0.5 mm at 106.66 steps/mm: felt by hand, not only heard
@@ -48,14 +51,30 @@ namespace {
 }
 
 void Beeper::request(Pattern p) {
-    pending.store(int(p));
+    uint32_t q = queued.load();
+    uint32_t n;
+    do {
+        int len = 0;
+        while (len < 8 && ((q >> (4 * len)) & 0xF)) {
+            len++;
+        }
+        if (len == 8) {
+            return;  // full: drop it
+        }
+        n = q | (uint32_t(p) << (4 * len));
+    } while (!queued.compare_exchange_weak(q, n));
 }
 
 void Beeper::poll() {
-    if (pending.load() == int(Pattern::None) || !allowed()) {
+    if (!queued.load() || !allowed()) {
         return;
     }
-    play(Pattern(pending.exchange(int(Pattern::None))));
+    uint32_t q = queued.load();
+    while (!queued.compare_exchange_weak(q, q >> 4)) {}
+    play(Pattern(q & 0xF));
+    if (q >> 4) {
+        delay(QUEUE_GAP_MS);
+    }
 }
 
 void Beeper::play(Pattern p) {

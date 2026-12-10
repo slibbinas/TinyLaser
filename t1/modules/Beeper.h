@@ -18,7 +18,7 @@
 namespace Beeper {
     enum class Pattern { None, Short, Long, Double, DoubleLong };
 
-    void request(Pattern p);  // safe from any task; the newest request wins
+    void request(Pattern p);  // safe from any task; played in order, up to 8 waiting
     void poll();              // main loop only
     void play(Pattern p);     // now, blocking; for power-on, before anything else moves
 }
