@@ -111,9 +111,10 @@ void Beeper::play(Pattern p) {
     Machine::Axes::set_disable(true, false);
 }
 
-// Called by the web server once a firmware upload is accepted (weak hook in WebUIServer.cpp).
+// Called by the web server once a firmware upload is accepted, before anything is written to the flash
+// (weak hook in WebUIServer.cpp).  Played at once: from the main loop it would sound during the flash writes.
 void t1_update_started() {
-    Beeper::request(Beeper::Pattern::Short);
+    Beeper::play(Beeper::Pattern::Short);
 }
 
 // The ELF hash differs for every build, so a new firmware is noticed even when the version string stays the same.
