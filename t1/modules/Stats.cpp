@@ -120,7 +120,11 @@ void Stats::poll() {
     if (counted) {
         unsavedS++;
     }
-    if ((jobWas && !job) || unsavedS >= SAVE_EVERY_S) {
+    // A flash write disables the cache; a step interrupt that lands in that window and reaches flash panics
+    // ("Cache disabled but cached memory region accessed"). So nothing is written while the machine moves:
+    // the seconds wait in RAM and are saved at the end of the job.
+    bool moving = job || state_is(State::Cycle);
+    if ((jobWas && !job) || (unsavedS >= SAVE_EVERY_S && !moving)) {
         save();
     }
     jobWas = job;
