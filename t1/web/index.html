@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1c1c1e">
 <script>(function(){try{var t=localStorage.getItem('tlTheme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
 <style>
-:root{color-scheme:dark;--bg:#1c1c1e;--card:#2a2a2e;--tile:#202024;--line:#3a3a3f;--text:#eee;--muted:#aaa;--accent:#e8720c;--link:#84bcf8;--btnsec:#3c3c42;--btnsec-t:#eee;--danger:#b23434;--ok:#2fbf4f;--warn:#ffb15f;--pv:#f3efe6}
+:root{color-scheme:dark;--bg:#1c1c1e;--card:#2a2a2e;--tile:#202024;--line:#3a3a3f;--text:#eee;--muted:#aaa;--accent:#e8720c;--link:#84bcf8;--btnsec:#3c3c42;--btnsec-t:#eee;--danger:#d93636;--ok:#2fbf4f;--warn:#ffb15f;--pv:#f3efe6}
 [data-theme=light]{color-scheme:light;--bg:#eceef1;--card:#fff;--tile:#f4f5f7;--line:#d9dbe0;--text:#1f2124;--muted:#5f6570;--link:#155fb0;--btnsec:#dcdfe4;--btnsec-t:#26282c;--ok:#1f9a3c;--warn:#9a5b00}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#eceef1;--card:#fff;--tile:#f4f5f7;--line:#d9dbe0;--text:#1f2124;--muted:#5f6570;--link:#155fb0;--btnsec:#dcdfe4;--btnsec-t:#26282c;--ok:#1f9a3c;--warn:#9a5b00}}
 *{box-sizing:border-box}
@@ -33,7 +33,9 @@ a{color:var(--link)}
 button.b{display:block;width:100%;padding:12px 0;border-radius:10px;border:0;background:var(--accent);color:#fff;font:700 15px inherit;margin-top:8px;cursor:pointer}
 button.b.sec{background:var(--btnsec);color:var(--btnsec-t);font-weight:600}
 button.b.red{background:var(--danger)}
-button.b:disabled{opacity:.45;cursor:default}
+button.b.ring{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+button.b.amber{background:transparent;color:var(--warn);box-shadow:inset 0 0 0 2px var(--warn)}
+button.b:disabled{background:var(--btnsec);color:var(--btnsec-t);box-shadow:none;opacity:.4;cursor:default}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .jog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
 .jog button{height:50px;border-radius:10px;background:var(--tile);border:1px solid var(--line);color:var(--text);font:700 15px inherit;cursor:pointer}
@@ -113,8 +115,8 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
    <div class="bar"><i id="jBar"></i></div>
    <label class="note">Material<select id="mSel" class="inp"></select></label>
    <div class="note" id="mInfo" style="margin-top:4px"></div>
-   <div class="grid3"><button class="b" id="bRun" disabled>▶ Start</button><button class="b red" id="bStop" disabled>■ Stop</button><button class="b sec" id="bHome">⌂ Home</button></div>
-   <button class="b sec" id="bUnlock" style="display:none">Clear alarm</button>
+   <div class="grid3"><button class="b" id="bRun" disabled>▶ Start</button><button class="b red" id="bStop" disabled>■ Stop</button><button class="b" id="bHome">⌂ Home</button></div>
+   <button class="b amber" id="bUnlock" style="display:none">⚠ Clear alarm</button>
   </div>
   <div class="card" id="cPic"><canvas class="pv" id="jCv" width="560" height="560"></canvas></div>
   <div class="card" id="cRec"><h3>Recent jobs <span class="note">(this browser)</span></h3><div id="jHist" class="note"></div></div>
@@ -332,7 +334,7 @@ function render(){
   $('#sTilt').textContent=tt;
   const b=$('#bnr');
   if(alarm){b.textContent=S.lastAlarm===13?'Stopped because the engraver tilted. Stand it level, then press Home.':S.lastAlarm===1?'Stopped: the head hit a limit switch (Hard limit). Nothing moves until you press Home.':S.lastAlarm===99?'The engraver is stopped and needs a reset. Press Home.':crit?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Nothing moves until you press Home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Clear the alarm, then home.':'The engraver waits for homing - no job can start before it.';b.className='bnr show'+(S.lastAlarm&&S.lastAlarm!==14?' warn':'')}else b.className='bnr';
-  $('#bUnlock').style.display=alarm?'block':'none';$('#bUnlock').textContent=crit?'Reset':'Clear alarm';
+  $('#bUnlock').style.display=alarm?'block':'none';$('#bUnlock').textContent=crit?'⚠ Reset':'⚠ Clear alarm';
   // not homed (Alarm): Start, Frame and moves home first; Test fire unlocks and burns where the head stands
   const homeable=alarm&&!busy(),free=!acting()&&(idle()||homeable);
   $('#bHome').disabled=acting()||busy();
@@ -355,6 +357,11 @@ function render(){
   if(run){$('#bRun').textContent=hold?'▶ Resume':'❚❚ Pause';$('#bRun').disabled=false}
   else{$('#bRun').textContent=needHome()?'⌂ Home + Start':'▶ Start';$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!free}
   $('#bStop').disabled=!(busy()||acting());$('#mSel').disabled=run;
+  // one filled orange button = the next step: Home when it is all there is to do, ringed when Start already homes;
+  // Pause is grey so that the red Stop stands out while something runs
+  const homeNext=needHome()&&!$('#bHome').disabled,startOn=!$('#bRun').disabled&&!(run&&!hold);
+  $('#bRun').classList.toggle('sec',run&&!hold);
+  $('#bHome').classList.toggle('sec',!homeNext);$('#bHome').classList.toggle('ring',homeNext&&startOn);
   if($('#p-ctl').classList.contains('on'))drawHead();
   if(S.mode)setChip(S.mode==='STA'?'Wi-Fi · '+S.ip:'AP · '+S.ssid,S.mode==='STA'?'ok':'al');
 }
