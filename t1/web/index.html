@@ -14,14 +14,14 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--link)}
-.wrap{max-width:980px;margin:0 auto;padding:12px 12px 40px}
+.wrap{max-width:1040px;margin:0 auto;padding:12px 12px 40px}
 .hdr{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:22px;color:var(--accent)}
 .sp{flex:1}
 .chip{font-size:12px;padding:3px 9px;border-radius:10px;background:var(--tile);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .chip.ok{color:var(--ok);border-color:var(--ok)}.chip.al{color:var(--warn);border-color:var(--warn)}.chip.bad{color:#ff6b5f;border-color:#ff6b5f}
 .links{font-size:13px;margin-bottom:10px}.links a{text-decoration:none}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
 .tabs button{padding:11px 0;border-radius:10px;border:0;background:var(--btnsec);color:var(--btnsec-t);font:600 14px inherit;cursor:pointer}
 .tabs button.on{background:var(--accent);color:#fff}
 .page{display:none}.page.on{display:block}
@@ -81,13 +81,28 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 .q{margin-left:auto;flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font:700 12px/18px system-ui,sans-serif;text-align:center;cursor:help;position:relative;user-select:none}
 .q:hover,.q:focus{color:var(--accent);border-color:var(--accent);outline:none}
 .q:hover::after,.q:focus::after{content:attr(data-tip);position:absolute;right:-4px;top:26px;width:min(300px,80vw);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:400 13px/1.4 system-ui,sans-serif;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:20;white-space:normal}
-/* Control: state | picture, recent jobs | move - each row one height; recent jobs scroll inside.
-   Phone: one column, state, picture, move, recent jobs. */
-#p-ctl .card{margin:0}
 /* Settings: Console beside Backup and About, as tall as both */
 @media(min-width:760px){#cCon{grid-row:span 2;display:flex;flex-direction:column;margin-bottom:10px}#cCon pre.log{flex:1;max-height:none;min-height:0;height:0}}
-@media(min-width:760px){#cRec{contain:size;display:flex;flex-direction:column}#jHist{flex:1;min-height:0;overflow:auto}}
-@media(max-width:759px){#cSt{order:1}#cPic{order:2}#cMove{order:3}#cRec{order:4}#jHist{max-height:240px;overflow:auto}}
+/* Control: the picture | the job, Before start, Move (folded). Phone: the job first, then the picture. */
+.ctl{display:grid;gap:10px}.ctl .card{margin:0}.side{display:flex;flex-direction:column;gap:10px}
+@media(min-width:760px){.ctl{grid-template-columns:1fr 360px;align-items:start}}
+@media(max-width:759px){.side{display:contents}#cSt{order:1}#cPic{order:2}#cPrep{order:3}#cMove{order:4}}
+details.card summary,details.sub summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
+details.card summary::before,details.sub summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}details.sub summary{font-size:13px;color:var(--muted);font-weight:600}
+.made{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:var(--muted)}.made button.b{width:auto;padding:7px 12px;margin:0 0 0 auto;font-size:13px;flex:none}
+#jHist{max-height:420px;overflow:auto}
+/* Image: settings | picture; phone: the picture stays on top, Save and choose at the bottom */
+.img{display:grid;gap:10px}.img .card{margin:0}
+@media(min-width:760px){.img{grid-template-columns:340px 1fr;align-items:start}.imSet{order:-1}.imPv{position:sticky;top:8px}}
+@media(max-width:759px){.imPv{position:sticky;top:0;z-index:6;background:var(--bg);padding-bottom:6px}
+ .imPv:not(.big) canvas.pv{max-height:34vh;width:auto;margin:0 auto}.imPv:not(.big) .pvw{width:fit-content;margin:0 auto}
+ .imSaveBar{position:sticky;bottom:0;background:var(--card);padding:6px 0 2px;margin-top:6px;border-top:1px solid var(--line)}}
+@media(min-width:760px){.imBig{display:none}}
+.imPv .card{position:relative}.imBig{position:absolute;left:20px;top:20px;width:34px;height:34px;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;font-size:18px;cursor:pointer;z-index:2}
+.sec1{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 4px}.sec1:first-child{margin-top:0}
+.imSet label.note{display:block;margin-top:4px}
 .file .x{margin-left:6px;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
 </style>
 </head>
@@ -98,31 +113,37 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
  <div class="sp"></div><span class="chip" id="netChip">connecting…</span>
 </div>
 <div class="links"><span><a href="https://tinyowllabs.com/tinylaser/" target="_blank" rel="noopener">Manual</a> · <a href="https://github.com/slibbinas/TinyLaser/issues" target="_blank" rel="noopener">Feedback</a></span><span class="themeSw" role="group" aria-label="Theme"><button data-m="system" title="System" aria-label="System theme"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button><button data-m="light" title="Light" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></button><button data-m="dark" title="Dark" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg></button></span></div>
-<div class="tabs"><button data-p="ctl" class="on">Control</button><button data-p="files">Files</button><button data-p="set">Settings</button><button data-p="stats">Statistics</button></div>
+<div class="tabs"><button data-p="ctl" class="on">Control</button><button data-p="img">Image</button><button data-p="files">Files</button><button data-p="set">Settings</button><button data-p="stats">Statistics</button></div>
 <div class="bnr" id="bnr"></div>
 
-<!-- Control: state, the chosen file or the running job, the picture, moving -->
-<div class="page on" id="p-ctl"><div class="cols">
+<!-- Control: the picture on the left; on the right the job (state, file, Start / Stop / Home), the steps before
+     a start (Laser switch, Frame, Test fire) and Move, folded, as it is needed only to place the head -->
+<div class="page on" id="p-ctl"><div class="ctl">
+  <div class="card" id="cPic"><canvas class="pv" id="jCv" width="560" height="560"></canvas></div>
+  <div class="side">
   <div class="card" id="cSt">
    <div class="kv">
     <div><span class="k">State</span><b id="sState">-</b></div><div><span class="k">TF card</span><b id="sCard">-</b></div>
     <div><span class="k">Position X / Y</span><b id="sPos">-</b></div><div><span class="k">Tilt</span><b id="sTilt">-</b></div>
    </div>
    <div class="sep"></div>
-   <div class="jrow"><b id="jName" class="jn">No file - choose one in Files</b><span class="q" tabindex="0" data-tip="Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops. A material other than &quot;As in the file&quot; runs the job with feed and laser overrides.">?</span></div>
+   <div class="jrow"><b id="jName" class="jn">No file - choose one in Files or make one in Image</b><span class="q" tabindex="0" data-tip="Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops. A file made in Image shows what it was made with; Edit picture takes you back to change it. For other files a material other than &quot;As in the file&quot; runs the job with feed and laser overrides.">?</span></div>
    <div class="kv" style="margin-top:8px">
     <div><span class="k">Done</span><b id="jPct">-</b></div><div><span class="k">Elapsed / left</span><b id="jTime">-</b></div>
     <div><span class="k">Size · time</span><b id="jInfo">-</b></div><div><span class="k">Laser / feed</span><b id="jFs">-</b></div>
    </div>
    <div class="bar"><i id="jBar"></i></div>
-   <label class="note">Material<select id="mSel" class="inp"></select></label>
-   <div class="note" id="mInfo" style="margin-top:4px"></div>
+   <div class="made" id="jMade" style="display:none"><span id="jMadeT"></span><button class="b ring" id="bEdit">✎ Edit picture</button></div>
+   <div id="mWrap"><label class="note">Material<select id="mSel" class="inp"></select></label>
+   <div class="note" id="mInfo" style="margin-top:4px"></div></div>
    <div class="grid3"><button class="b" id="bRun" disabled>▶ Start</button><button class="b red" id="bStop" disabled>■ Stop</button><button class="b" id="bHome">⌂ Home</button></div>
    <button class="b amber" id="bUnlock" style="display:none">⚠ Clear alarm</button>
   </div>
-  <div class="card" id="cPic"><canvas class="pv" id="jCv" width="560" height="560"></canvas></div>
-  <div class="card" id="cRec"><h3>Recent jobs <span class="note">(this browser)</span></h3><div id="jHist" class="note"></div></div>
-  <div class="card" id="cMove"><h3>Move<span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 30 s where the head stands now - no homing needed; press it (or Stop) again to stop. Moves home first if the engraver is not homed. The Laser switch arms one of them and turns itself off after it.">?</span></h3>
+  <div class="card" id="cPrep"><h3>Before start<span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 30 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser switch arms one of them and turns itself off after it.">?</span></h3>
+   <div class="row"><span><b>Laser</b> <span class="note">- arm it for one Frame or Test fire</span></span><button class="sw" id="swLaser" aria-label="Arm the laser"></button></div>
+   <div class="two"><button class="b sec" id="bFrame" disabled>▭ Frame</button><button class="b sec" id="bFire" disabled>✶ Test fire · 4 s</button></div>
+  </div>
+  <details class="card" id="cMove"><summary><b>Move head</b><span class="note"> - arrows, centre, edge</span></summary>
    <div class="jog">
     <button class="blank"></button><button data-j="Y1">▲ Y+</button><button class="blank"></button>
     <button data-j="X-1">◀ X-</button><button id="bCenter" title="Go to centre">⌖</button><button data-j="X1">X+ ▶</button>
@@ -130,54 +151,82 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
    </div>
    <div class="note">Step, mm</div>
    <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="edge" title="Go to the edge of the work area">Edge</button></div>
-   <div class="row" style="margin-top:8px"><span><b>Laser</b> <span class="note">- arm it for one Frame or Test fire</span></span><button class="sw" id="swLaser" aria-label="Arm the laser"></button></div>
-   <div class="two"><button class="b sec" id="bFrame" disabled>▭ Frame</button><button class="b sec" id="bFire" disabled>✶ Test fire · 4 s</button></div>
+   <div class="note" style="margin-top:6px">Moves home first if the engraver is not homed.</div>
+  </details>
   </div>
 </div></div>
 
-<!-- Files: the TF card and new jobs from an image; a chosen file opens in Control -->
-<div class="page" id="p-files"><div class="cols">
- <div class="card"><h3>TF card <span class="note" id="fFree"></span><span class="q" tabindex="0" data-tip="Tap a file to choose it: it opens in Control, where you frame and start it.">?</span></h3>
-  <div id="fList" class="note">-</div>
-  <div class="two"><button class="b sec" id="bReload">↻ Refresh</button><button class="b sec" id="bUpload">⇪ Upload</button></div>
-  <input type="file" id="upFile" accept=".nc,.gcode,.gc,.ngc,.txt" style="display:none">
-  <div class="bar" id="upBar" style="display:none"><i></i></div>
- </div>
- <div class="card" id="imCard"><h3>New from image</h3>
+<!-- Image: settings on the left in the order of the work, the picture on the right (on a phone: the picture on
+     top, staying in view while the settings scroll, Save and choose always at the bottom) -->
+<div class="page" id="p-img"><div class="img">
+ <div class="imPv"><div class="card">
   <canvas class="pv" id="imCv" width="560" height="560"></canvas>
+  <button class="imBig" id="imBig" title="Larger picture" aria-label="Larger picture">⤡</button>
+  <div class="row"><span class="k">Result</span><b id="imInfo">choose an image</b></div>
+ </div></div>
+ <div class="card imSet">
+  <div class="sec1">1 · Picture</div>
   <div class="two"><button class="b sec" id="imPick">Choose image</button><button class="b sec" id="imShot">Take photo</button></div>
-  <input type="file" id="imFile" accept="image/*" style="display:none"><input type="file" id="imCam" accept="image/*" capture="environment" style="display:none">
-  <div class="two" style="margin-top:6px">
-   <label class="note">Material<select id="imRecipe" class="inp"></select></label>
-   <label class="note">Mode<select id="imMode" class="inp">
-    <option value="threshold">Threshold (contrast)</option><option value="dither">Dots (dither)</option>
-    <option value="lines">Lines (tones)</option><option value="gray">Grey (power)</option><option value="halftone">Halftone</option><option value="sketch">Sketch (outlines)</option></select></label>
-  </div>
-  <div class="grid3 imAdj">
+  <input type="file" id="imFile" accept="image/*,.svg" style="display:none"><input type="file" id="imCam" accept="image/*" capture="environment" style="display:none">
+  <details class="sub"><summary>Test patterns<span class="q" tabindex="0" data-tip="Burn these on a scrap of a new material before a real job. Power x speed: 25 squares, power down the rows, speed across - pick the square you like. Line spacing: the same power at 5 dot sizes - pick where lines just touch. Grey ramp: 10 grey patches put through the mode below - shows which greys of a picture come out different on this material. They use the material's power and feed.">?</span></summary>
+   <div class="grid3"><button class="b sec" id="tGrid">Power x speed</button><button class="b sec" id="tLine">Line spacing</button><button class="b sec" id="tRamp">Grey ramp</button></div>
+  </details>
+  <div class="sec1">2 · Material and what to make</div>
+  <label class="note">Material<select id="imMatSel" class="inp"></select></label>
+  <label class="note">What<select id="imRecipe" class="inp"></select></label>
+  <div class="note" id="imMatNote"></div>
+  <div class="sec1">3 · Look</div>
+  <label class="note">Mode<select id="imMode" class="inp">
+   <option value="threshold">Black and white (threshold)</option><option value="jarvis">Dots, smooth (Jarvis)</option><option value="stucki">Dots, sharp (Stucki)</option><option value="dither">Dots, fine (Floyd-Steinberg)</option>
+   <option value="halftone">Halftone</option><option value="lines">Lines (tones)</option><option value="gray">Grey (power)</option><option value="sketch">Sketch (outlines)</option><option value="cut">Cut (lines of an SVG)</option></select></label>
+  <div class="grid3 imAdj" data-m="threshold jarvis stucki dither halftone lines gray sketch">
    <label class="note">Brightness <b id="imBrV">0</b><input type="range" id="imBr" min="-100" max="100" step="5" value="0"></label>
    <label class="note">Contrast <b id="imCoV">0</b><input type="range" id="imCo" min="-100" max="100" step="5" value="0"></label>
    <label class="note imInv"><input type="checkbox" id="imInv"> Invert</label>
   </div>
   <div class="grid3">
-   <label class="note">Width, mm<input type="number" id="imW" class="inp" step="0.5"></label>
-   <label class="note">Height, mm<input type="number" id="imH" class="inp" disabled></label>
-   <label class="note">Dot, mm<input type="number" id="imStep" class="inp" step="0.005"></label>
-   <label class="note">Centre X<input type="number" id="imCx" class="inp" step="0.5"></label>
-   <label class="note">Centre Y<input type="number" id="imCy" class="inp" step="0.5"></label>
-   <label class="note">Feed, mm/min<input type="number" id="imFeed" class="inp" step="50"></label>
-   <label class="note">Power, %<input type="number" id="imPow" class="inp" step="5" min="1" max="100"></label>
    <label class="note" data-m="threshold">Threshold<input type="number" id="imThr" class="inp" min="1" max="254"></label>
-   <label class="note" data-m="threshold lines">Blur, px<input type="number" id="imBlur" class="inp" step="0.1"></label>
-   <label class="note" data-m="gray">Lightest, %<input type="number" id="imPmin" class="inp" step="5"></label>
+   <label class="note" data-m="sketch">Lines, 0-100<input type="number" id="imSk" class="inp" min="0" max="100" step="5"></label>
    <label class="note" data-m="halftone">Cell, mm<input type="number" id="imCell" class="inp" step="0.1"></label>
    <label class="note" data-m="lines">Sparse, %<input type="number" id="imSparse" class="inp" step="5"></label>
-   <label class="note" data-m="sketch">Lines, 0-100<input type="number" id="imSk" class="inp" min="0" max="100" step="5"></label>
+   <label class="note" data-m="gray">Lightest, %<input type="number" id="imPmin" class="inp" step="5"></label>
+   <label class="note" data-m="threshold lines">Blur, px<input type="number" id="imBlur" class="inp" step="0.1"></label>
   </div>
-  <label class="note">Text under the picture (optional)<input type="text" id="imText" class="inp" maxlength="40"></label>
-  <div class="row"><span class="k">Result</span><b id="imInfo">choose an image</b></div>
-  <label class="note">File name<input type="text" id="imName" class="inp"></label>
-  <div class="two"><button class="b sec" id="imMat">Save as a material…</button><button class="b" id="imSave" disabled>Save and choose</button></div>
+  <div class="note" data-m="cut">Cut follows the lines of an SVG drawing, pass after pass. Choose an .svg file in 1.</div>
+  <div class="sec1">4 · Size and place</div>
+  <div class="grid3">
+   <label class="note">Width, mm<input type="number" id="imW" class="inp" step="0.5"></label>
+   <label class="note">Height, mm<input type="number" id="imH" class="inp" disabled></label>
+   <span></span>
+   <label class="note">Centre X<input type="number" id="imCx" class="inp" step="0.5"></label>
+   <label class="note">Centre Y<input type="number" id="imCy" class="inp" step="0.5"></label>
+  </div>
+  <details class="sub"><summary>More: power, feed, dot, passes</summary>
+   <div class="grid3">
+    <label class="note">Power, %<input type="number" id="imPow" class="inp" step="5" min="1" max="100"></label>
+    <label class="note">Feed, mm/min<input type="number" id="imFeed" class="inp" step="10"></label>
+    <label class="note">Passes<input type="number" id="imPass" class="inp" min="1" max="50" step="1"></label>
+    <label class="note" data-m="threshold jarvis stucki dither halftone lines gray sketch">Dot, mm<input type="number" id="imStep" class="inp" step="0.005"></label>
+   </div>
+   <label class="note" style="margin-top:6px">Text under the picture (optional)<input type="text" id="imText" class="inp" maxlength="40"></label>
+   <button class="b sec" id="imMat">Save as a material…</button>
+  </details>
+  <div class="imSaveBar">
+   <label class="note">File name<input type="text" id="imName" class="inp"></label>
+   <button class="b" id="imSave" disabled>Save and choose →</button>
+  </div>
  </div>
+</div></div>
+
+<!-- Files: the TF card (a chosen file opens in Control) and the jobs run from this browser -->
+<div class="page" id="p-files"><div class="cols">
+ <div class="card"><h3>TF card <span class="note" id="fFree"></span><span class="q" tabindex="0" data-tip="Tap a file to choose it: it opens in Control, where you frame and start it. New files from a picture are made in Image.">?</span></h3>
+  <div id="fList" class="note">-</div>
+  <div class="two"><button class="b sec" id="bReload">↻ Refresh</button><button class="b sec" id="bUpload">⇪ Upload</button></div>
+  <input type="file" id="upFile" accept=".nc,.gcode,.gc,.ngc,.txt" style="display:none">
+  <div class="bar" id="upBar" style="display:none"><i></i></div>
+ </div>
+ <div class="card" id="cRec"><h3>Recent jobs <span class="note">(this browser)</span></h3><div id="jHist" class="note"></div></div>
 </div></div>
 
 <!-- Settings -->
@@ -192,7 +241,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
   <div class="row"><span>Pick Wi-Fi by tilting (10°)</span><button class="sw" id="swPose" data-k="wifi_by_pose"></button></div>
   <div class="row"><span>Reset when lying on the front</span><button class="sw" id="swReset" data-k="reset_by_pose"></button></div>
  </div>
- <div class="card"><h3>Materials<span class="q" tabindex="0" data-tip="(tested) - burnt and checked on a T1 Pro. (maker, not checked) - from the Hanboost app. Your own: tune a job in Files → New from image and save it as a material.">?</span></h3>
+ <div class="card"><h3>Materials<span class="q" tabindex="0" data-tip="Each entry is a material and what to make on it (photo with tones, black and white, fill, outline, cut). Tested - burnt and checked on a T1 Pro. Start values - from other small diode lasers, burn the test patterns in Image first. Hanboost table - from the Hanboost app, not checked. Your own: tune a job in Image and save it under More → Save as a material.">?</span></h3>
   <div id="matList" class="note"></div>
   <div class="two"><button class="b sec" id="matExp">Export</button><button class="b sec" id="matImp">Import</button></div>
   <input type="file" id="matFile" accept=".json" style="display:none">
@@ -362,7 +411,7 @@ function render(){
       addHistory({n:S.jobName.replace(/^\//,''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;S.lastJob=ok?'finished':'stopped';raw('');raw('');if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
       if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
     const nm=selPath?selPath.slice(1):S.jobName?S.jobName.replace(/^\//,''):'';
-    $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file - choose one in Files'}
+    $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file - choose one in Files or make one in Image'}
   const hold=st.startsWith('Hold');
   if(run){$('#bRun').textContent=hold?'▶ Resume':'❚❚ Pause';$('#bRun').disabled=false}
   else{$('#bRun').textContent=needHome()?'⌂ Home + Start':'▶ Start';$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!free}
@@ -494,10 +543,10 @@ function draw(cv,p,done){
 }
 // a chosen file opens in Control: its picture, size, time and power; Frame and Start work on it there
 async function chooseFile(f){
-  sel=null;selPath='/'+f.name;jobPv=null;S.lastJob='';S.jobName='';$('#mSel').value='';
+  sel=null;selPath='/'+f.name;jobPv=null;S.lastJob='';S.jobName='';$('#mSel').value='';madeShow(null);
   $('#jInfo').textContent='reading…';for(const id of ['#jPct','#jTime','#jFs'])$(id).textContent='-';$('#jBar').style.width='0';
   showTab('ctl');
-  try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);
+  try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);madeShow(txt,f.name);
     sel.out=sel.seg.length&&(sel.bb.x0<0||sel.bb.y0<0||sel.bb.x1>W||sel.bb.y1>H);
     const I=$('#jInfo');I.textContent='';
     if(sel.out){const w=document.createElement('span');w.className='warnt';w.textContent='Outside the 55 x 55 mm field: X'+sel.bb.x0.toFixed(1)+'..'+sel.bb.x1.toFixed(1)+', Y'+sel.bb.y0.toFixed(1)+'..'+sel.bb.y1.toFixed(1);I.appendChild(w)}
@@ -506,6 +555,13 @@ async function chooseFile(f){
   catch(e){$('#jInfo').textContent='cannot read the file'}
   showPlan();render()
 }
+// a file made in Image (or a test pattern) says in its first line what it was made with: then Control shows that,
+// offers Edit picture when this browser kept the picture, and hides the material override (it would undo the recipe)
+function madeShow(txt,name){const m=txt&&txt.match(/^; TinyLaser (image|test) ?(.*)/);
+  $('#jMade').style.display=m?'':'none';$('#mWrap').style.display=m?'none':'';if(!m)return;$('#mSel').value='';
+  let t='Test pattern';if(m[1]==='image'){try{const d=JSON.parse(m[2]);t='Made with: '+[d.mat,d.what].filter(Boolean).join(' · ')+(d.changed?' (changed)':'')+' · '+d.mode+(d.passes>1?' · '+d.passes+' passes':'')}catch(e){t='Made in Image'}}
+  $('#jMadeT').textContent=t;$('#bEdit').style.display=m[1]==='image'&&picHas(name)?'':'none'}
+$('#bEdit').onclick=()=>{if(selPath)picBack(selPath.slice(1))};
 /* Material in Control: the job runs with FluidNC feed and laser overrides (10-200 %), so that its fastest
    feed and its strongest power become the material's. Grey images keep their shades, scaled. */
 function ovPlan(){const v=$('#mSel').value;if(!sel||v===''||!sel.maxS||!sel.maxF)return null;const m=allMats()[+v];if(!m)return null;
@@ -521,7 +577,7 @@ function setOv(pct,base){raw(String.fromCharCode(base));let d=pct-100;const up=d
 $('#mSel').onchange=()=>{showPlan();render()};
 async function delFile(f){if(!await ask('Delete '+f.name+'?','The file is removed from the TF card.','Delete'))return;
   try{const r=await fetch('/sd/'+encodeURIComponent(f.name),{method:'DELETE'});toast(r.ok?'Deleted':'Delete failed ('+r.status+')');
-    if(r.ok&&selPath==='/'+f.name){sel=null;selPath=null;jobPv=null;S.lastJob='';$('#jInfo').textContent='-';$('#jFs').textContent='-';render()}}
+    if(r.ok&&selPath==='/'+f.name){sel=null;selPath=null;jobPv=null;S.lastJob='';$('#jInfo').textContent='-';$('#jFs').textContent='-';madeShow(null);render()}}
   catch(e){toast('Delete failed')}loadFiles()}
 $('#bRun').onclick=async()=>{
   if(S.sd){raw(S.state.startsWith('Hold')?'~':'!');return}
@@ -597,96 +653,207 @@ $('#wJoin').onclick=async()=>{if(!pickSsid)return;const pw=$('#wPass').value;
     await ask('Restarting','The engraver joins '+pickSsid+'. Connect this phone to the same network and open http://tinylaser.local - two short beeps mean it is connected. If it cannot join, it comes back as its own network.','OK');
     raw('$Bye\n')}catch(e){toast(e.message)}};
 
-/* ---------- new job from an image (D3, img2gcode.js) ---------- */
-/* Materials (D2). Fixed ones ship with the firmware: "tested" = burnt and judged on our T1 Pro 1.6 W
-   (HanboostT1Pro/DARBAI.md, tests 10-11 and the portrait), "maker" = Hanboost app table, not checked by us.
+/* ---------- Image: a new job from a picture or an SVG (img2gcode.js) ---------- */
+/* Materials: a material and what to make of it (photo with tones, black and white, fill, outline, cut) give the
+   mode, power, feed, dot and passes. The picture's own Brightness / Contrast / Invert stay apart from it.
+   "tested" = burnt and judged on our T1 Pro 1.6 W (HanboostT1Pro/DARBAI.md, tests 10-11 and the portrait);
+   "start" = starting values from other 1.6-5 W diode lasers (HanboostT1Pro/planas/lazerio-rezimai-tyrimas.md),
+   to be checked with the test patterns; "maker" = Hanboost app table, not checked by us.
    The user's own are kept on the engraver in /flash/materials.json. */
+const PURP={tones:'Photo with tones',contrast:'Black and white, portrait',fill:'Fill and text',outline:'Outline',cut:'Cut through'};
+const SRC={tested:'✓ tested on a T1 Pro',start:'start values - burn the test patterns first',maker:'Hanboost table, not checked',user:'yours'};
 const FIXED=[
-  {name:'Birch plywood 3 mm - portrait',src:'tested',mode:'threshold',thresh:90,blur:1.2,step:0.065,feed:800,power:70},
-  {name:'Birch plywood 3 mm - fill, even (test 11)',src:'tested',mode:'threshold',thresh:128,blur:0,step:0.1,feed:500,power:80},
-  {name:'Birch plywood 3 mm - fill, lighter (test 6)',src:'tested',mode:'threshold',thresh:128,blur:0,step:0.1,feed:400,power:60},
-  {name:'Plywood, birch, bamboo, leather',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:1000,power:100},
-  {name:'Black acrylic',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:800,power:100},
-  {name:'Anodised aluminium',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:500,power:100},
-  {name:'Cardboard (app: F1200, T1 max is F1000)',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:1000,power:60}
+  {mat:'Birch plywood 3 mm',purpose:'tones',src:'start',mode:'jarvis',step:0.1,feed:500,power:65,note:'Power and feed from tests 10-11; tones come from dot density, as wood has 2-4 tones by power.'},
+  {mat:'Birch plywood 3 mm',purpose:'contrast',src:'tested',mode:'threshold',thresh:90,blur:1.2,step:0.065,feed:800,power:70},
+  {mat:'Birch plywood 3 mm',purpose:'fill',variant:'even (test 11)',src:'tested',mode:'threshold',thresh:128,blur:0,step:0.1,feed:500,power:80},
+  {mat:'Birch plywood 3 mm',purpose:'fill',variant:'lighter (test 6)',src:'tested',mode:'threshold',thresh:128,blur:0,step:0.1,feed:400,power:60},
+  {mat:'Birch plywood 3 mm',purpose:'outline',src:'start',mode:'sketch',sketch:80,step:0.1,feed:500,power:80},
+  {mat:'Birch plywood 3 mm',purpose:'cut',src:'start',mode:'cut',feed:120,power:100,passes:20,note:'Hard for 1.6 W: other users needed 4-40 passes (glue layers). Focus a little into the wood.'},
+  {mat:'Plywood 1-1.5 mm',purpose:'cut',src:'start',mode:'cut',feed:140,power:100,passes:3,note:'From Snapmaker 1.6 W users. Cardboard and thin leather cut the same way.'},
+  {mat:'Leather, veg-tan',purpose:'tones',src:'start',mode:'gray',pmin:10,step:0.07,feed:1000,power:24,note:'Worked out from a 5 W example; leather takes grey by power better than wood. Burn Power x speed first.'},
+  {mat:'Plywood, bamboo, leather',purpose:'fill',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:1000,power:100},
+  {mat:'Black acrylic',purpose:'fill',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:800,power:100},
+  {mat:'Anodised aluminium',purpose:'fill',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:500,power:100},
+  {mat:'Cardboard',purpose:'fill',variant:'app: F1200, T1 max is F1000',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:1000,power:60}
 ];
 let MATS=[];               // user materials from the engraver
-const allMats=()=>FIXED.concat(MATS.map(m=>Object.assign({src:'user'},m)));
-const matLabel=m=>m.name+(m.src==='tested'?' (tested)':m.src==='maker'?' (maker, not checked)':'');
-async function loadMats(){try{const r=await fetch('/flash/materials.json',{cache:'no-store'});MATS=r.ok?await r.json():[]}catch(e){MATS=[]}if(!Array.isArray(MATS))MATS=[];showMats();if(!imPic){imSet(IMDEF);$('#imRecipe').value='0';imSet(allMats()[0])}}
+// materials saved before "what to make" existed had only a name: the name becomes the material, the mode tells the purpose
+const purposeOf=m=>m.purpose||(m.mode==='cut'?'cut':m.mode==='sketch'?'outline':m.mode==='threshold'?'fill':'tones');
+const allMats=()=>FIXED.map(m=>Object.assign({passes:1},m)).concat(MATS.map(m=>Object.assign({passes:1},m,{src:'user',mat:m.mat||m.name,purpose:purposeOf(m)})));
+const whatLabel=m=>PURP[m.purpose]+(m.variant?' - '+m.variant:'');
+const matLabel=m=>m.mat+' · '+whatLabel(m);
+async function loadMats(){try{const r=await fetch('/flash/materials.json',{cache:'no-store'});MATS=r.ok?await r.json():[]}catch(e){MATS=[]}if(!Array.isArray(MATS))MATS=[];showMats();if(!imPic&&!imSvg){imSet(IMDEF);imPickMat(allMats()[0].mat)}}
 async function saveMats(){const r=await fetch('/flash/materials.json',{method:'PUT',body:JSON.stringify(MATS,null,1)});if(!r.ok)throw new Error('HTTP '+r.status)}
 function showMats(){
   const L=$('#matList');if(!L)return;L.innerHTML='';
-  allMats().forEach((m,i)=>{const d=document.createElement('div');d.className='row';d.innerHTML='<span></span><span class="note"></span>';
-    d.firstChild.textContent=matLabel(m);d.lastChild.textContent=m.mode+' · F'+m.feed+' · '+m.power+' %';
+  allMats().forEach((m,i)=>{const d=document.createElement('div');d.className='row';d.innerHTML='<span><span></span><br><span class="note"></span></span><span class="note"></span>';
+    d.firstChild.firstChild.textContent=matLabel(m);d.firstChild.lastChild.textContent=SRC[m.src];
+    d.lastChild.textContent=m.mode+' · F'+m.feed+' · '+m.power+' %'+(m.passes>1?' · '+m.passes+' passes':'');
     if(m.src==='user'){const k=i-FIXED.length,b=document.createElement('button');b.className='b sec';b.style.cssText='width:auto;padding:6px 10px;margin:0';b.textContent='…';
-      b.onclick=async()=>{const n=prompt('Rename, or leave empty to delete:',m.name);if(n===null)return;
-        if(n.trim())MATS[k].name=n.trim();else if(await ask('Delete '+m.name+'?','The material is removed from the engraver.','Delete'))MATS.splice(k,1);else return;
+      b.onclick=async()=>{const n=prompt('Rename, or leave empty to delete:',m.mat);if(n===null)return;
+        if(n.trim()){MATS[k].mat=n.trim();MATS[k].name=n.trim()}else if(await ask('Delete '+matLabel(m)+'?','The material is removed from the engraver.','Delete'))MATS.splice(k,1);else return;
         try{await saveMats();showMats();toast('Saved')}catch(e){toast('Save failed: '+e.message)}};d.appendChild(b)}
     L.appendChild(d)});
   const ms=$('#mSel');if(ms){const v=ms.value;ms.innerHTML='';const o0=document.createElement('option');o0.value='';o0.textContent='As in the file';ms.appendChild(o0);
-    allMats().forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=matLabel(m)+' · F'+m.feed+' · '+m.power+' %';ms.appendChild(o)});ms.value=[...ms.options].some(x=>x.value===v)?v:'';showPlan()}
-  const r=$('#imRecipe');if(r){const v=r.value;r.innerHTML='';allMats().forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=matLabel(m);r.appendChild(o)});
-    const o=document.createElement('option');o.value='custom';o.textContent='Custom';r.appendChild(o);r.value=v&&[...r.options].some(x=>x.value===v)?v:'0'}
+    allMats().forEach((m,i)=>{if(m.mode==='cut')return;const o=document.createElement('option');o.value=i;o.textContent=matLabel(m)+' · F'+m.feed+' · '+m.power+' %';ms.appendChild(o)});ms.value=[...ms.options].some(x=>x.value===v)?v:'';showPlan()}
+  const r=$('#imMatSel');if(r){const v=r.value;r.innerHTML='';for(const n of [...new Set(allMats().map(m=>m.mat))]){const o=document.createElement('option');o.value=o.textContent=n;r.appendChild(o)}
+    if(v&&[...r.options].some(x=>x.value===v))r.value=v;imRecipes()}
 }
-const IMDEF={mode:'threshold',w:28,step:0.1,cx:W/2,cy:H/2,feed:800,power:100,thresh:90,blur:1.2,pmin:40,cell:0.5,sparse:80,white:245,cmin:0.4,tones:[215,160,90],overscan:1,sketch:80};
-let imPic=null,imOut=null,imTimer=0;
-const imF={w:'#imW',step:'#imStep',cx:'#imCx',cy:'#imCy',feed:'#imFeed',power:'#imPow',thresh:'#imThr',blur:'#imBlur',pmin:'#imPmin',cell:'#imCell',sparse:'#imSparse',sketch:'#imSk'};
-function imSet(o){for(const k in imF)if(o[k]!=null)$(imF[k]).value=o[k];if(o.mode)$('#imMode').value=o.mode;imModeVis()}
-function imModeVis(){const m=$('#imMode').value;$$('#imCard [data-m]').forEach(e=>e.style.display=e.dataset.m.split(' ').includes(m)?'':'none')}
+const IMDEF={mode:'threshold',w:28,step:0.1,cx:W/2,cy:H/2,feed:800,power:100,passes:1,thresh:128,blur:0,pmin:40,cell:0.5,sparse:80,white:245,cmin:0.4,tones:[215,160,90],overscan:1,sketch:80};
+let imPic=null,imSvg=null,imTest=null,imOut=null,imTimer=0,imChanged=false;
+const imF={w:'#imW',step:'#imStep',cx:'#imCx',cy:'#imCy',feed:'#imFeed',power:'#imPow',passes:'#imPass',thresh:'#imThr',blur:'#imBlur',pmin:'#imPmin',cell:'#imCell',sparse:'#imSparse',sketch:'#imSk'};
+// fields that belong to the material: changing one marks the material as changed
+const MATF=['step','feed','power','passes','thresh','blur','pmin','cell','sparse','sketch'];
+function imSet(o){for(const k in imF)if(o[k]!=null)$(imF[k]).value=o[k];else if(MATF.includes(k)&&IMDEF[k]!=null)$(imF[k]).value=IMDEF[k];if(o.mode)$('#imMode').value=o.mode;imModeVis()}
+function imModeVis(){const m=$('#imMode').value;$$('#p-img [data-m]').forEach(e=>e.style.display=e.dataset.m.split(' ').includes(m)?'':'none')}
+function imRecipes(){const r=$('#imRecipe'),v=r.value,mat=$('#imMatSel').value;r.innerHTML='';
+  allMats().forEach((m,i)=>{if(m.mat!==mat)return;const o=document.createElement('option');o.value=i;o.textContent=whatLabel(m);r.appendChild(o)});
+  if(v&&[...r.options].some(x=>x.value===v))r.value=v;imMatNote()}
+function imMatNote(){const m=allMats()[+$('#imRecipe').value],N=$('#imMatNote');if(!m){N.textContent='';return}
+  N.textContent=SRC[m.src]+(m.note?'. '+m.note:'')+(imChanged?' Changed here - Save as a material (under More) to keep it.':'');N.className='note'+(m.src==='start'||imChanged?' warnt':'')}
+function imApply(){const m=allMats()[+$('#imRecipe').value];if(!m)return;imChanged=false;imSet(m);imMatNote();imLater()}
+function imPickMat(name){$('#imMatSel').value=name;imRecipes();$('#imRecipe').selectedIndex=0;imApply()}
 function imParams(){
-  const v=k=>parseFloat($(imF[k]).value),w=v('w'),step=v('step'),ratio=imPic?imPic.height/imPic.width:1,h=Math.round(w*ratio/step)*step;
+  const v=k=>parseFloat($(imF[k]).value),mode=$('#imMode').value,w=v('w'),step=v('step')||0.1;
+  const ratio=mode==='cut'&&imSvg?imSvg.h/imSvg.w:imPic?imPic.height/imPic.width:1,h=mode==='cut'?w*ratio:Math.round(w*ratio/step)*step;
   $('#imH').value=h.toFixed(1);
-  return{mode:$('#imMode').value,w,h,step,cx:v('cx'),cy:v('cy'),feed:Math.round(v('feed')),power:Math.round(v('power')*10),
-    thresh:v('thresh'),blur:v('blur'),pmin:Math.round(v('pmin')*10),cell:v('cell'),sparsePower:Math.round(v('sparse')*10),
+  return{mode,w,h,step,cx:v('cx'),cy:v('cy'),feed:Math.round(v('feed')),power:Math.round(v('power')*10),passes:Math.max(1,Math.min(50,Math.round(v('passes'))||1)),
+    thresh:v('thresh'),blur:v('blur')||0,pmin:Math.round(v('pmin')*10),cell:v('cell'),sparsePower:Math.round(v('sparse')*10),
     sketch:isNaN(v('sketch'))?IMDEF.sketch:v('sketch'),bright:+$('#imBr').value,contrast:+$('#imCo').value,invert:$('#imInv').checked,
     white:IMDEF.white,cmin:IMDEF.cmin,tones:IMDEF.tones,overscan:IMDEF.overscan,grayLevels:0};
 }
 function imGrid(c,k){const cv=c.canvas;c.fillStyle='#f3efe6';c.fillRect(0,0,cv.width,cv.height);
   c.strokeStyle='#c9bfae';c.globalAlpha=.25;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,cv.height);c.moveTo(0,i*k);c.lineTo(cv.width,i*k);c.stroke()}c.globalAlpha=1;ruler(c,k)}
+// what the file was made with: the first line of the G-code, read back in Control
+function imMeta(p){const m=allMats()[+$('#imRecipe').value]||{};return'; TinyLaser image '+JSON.stringify({mat:m.mat||'',what:m.purpose?whatLabel(m):'',mode:p.mode,power:p.power/10,feed:p.feed,passes:p.passes,changed:imChanged})}
+function imResult(lines,min,w,h,out,extra){
+  imOut={lines};const s=document.createElement('span');$('#imInfo').innerHTML='';
+  s.textContent=w.toFixed(1)+' x '+h.toFixed(1)+' mm · ~'+Math.ceil(min)+' min · '+lines.length+' lines'+(extra||'')+(out?' · OUTSIDE the 55 mm field':'');if(out)s.className='warnt';$('#imInfo').appendChild(s);
+  $('#imSave').disabled=out||lines.length<5}
 function imRun(){
-  if(!imPic){const cv=$('#imCv');imGrid(cv.getContext('2d'),cv.width/W);return}const p=imParams(),g=TLImg.prepare(imPic,p),nx=g.w;let L=TLImg.levels(g,p);
+  const cv=$('#imCv'),c=cv.getContext('2d'),k=cv.width/W;imGrid(c,k);
+  if(imTest){const t=parse(imTest.lines.join('\n'));c.strokeStyle='rgba(58,42,26,.9)';c.lineWidth=Math.max(1,.1*k);c.beginPath();
+    for(const s of t.seg){c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)}c.stroke();
+    imResult(imTest.lines,imTest.min,t.bb.x1-t.bb.x0,t.bb.y1-t.bb.y0,t.bb.x0<0||t.bb.y0<0||t.bb.x1>W||t.bb.y1>H,' · '+imTest.info);return}
+  const p=imParams();
+  if(p.mode==='cut'){
+    if(!imSvg){$('#imInfo').textContent='Cut needs an SVG drawing: choose an .svg file';imOut=null;$('#imSave').disabled=true;return}
+    const sc=p.w/imSvg.w,x0=p.cx-p.w/2,yT=p.cy+p.h/2,polys=imSvg.polys.map(pl=>pl.map(([x,y])=>[x0+x*sc,yT-y*sc]));
+    const lines=[imMeta(p)].concat(TLImg.cutGcode(polys,p));
+    c.strokeStyle='#3a2a1a';c.lineWidth=1.6;c.beginPath();for(const pl of polys){c.moveTo(pl[0][0]*k,(H-pl[0][1])*k);for(const q of pl)c.lineTo(q[0]*k,(H-q[1])*k)}c.stroke();
+    const out=x0<0||yT-p.h<0||x0+p.w>W||yT>H;c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-yT)*k,p.w*k,p.h*k);c.setLineDash([]);
+    imResult(lines,TLImg.minutes(lines,p.feed),p.w,p.h,out,' · '+p.passes+(p.passes>1?' passes':' pass'));return}
+  if(!imPic){$('#imInfo').textContent='choose an image';imOut=null;$('#imSave').disabled=true;return}
+  const g=TLImg.prepare(imPic,p),nx=g.w;let L=TLImg.levels(g,p);
   const txt=$('#imText').value.trim();
   if(txt){const th=Math.round(5.5/p.step),gap=Math.round(0.8/p.step);for(let i=0;i<gap;i++)L.push(new Array(nx).fill(0));L=L.concat(TLImg.textRows(txt,'sans-serif',nx,th,p.power))}
-  const lines=TLImg.gcode(L,nx,p),min=TLImg.minutes(lines,p.feed),hh=L.length*p.step;
+  const one=TLImg.gcode(L,nx,p),lines=[imMeta(p)].concat(TLImg.repeat(one,p.passes)),hh=L.length*p.step;
   const x0=p.cx-p.w/2,x1=p.cx+p.w/2,y0=p.cy-hh/2,y1=p.cy+hh/2,out=x0<0||y0<0||x1>W||y1>H;
-  imOut={lines,p};
   // preview: burnt dots on the 55 x 55 mm field
-  const cv=$('#imCv'),c=cv.getContext('2d'),k=cv.width/W;imGrid(c,k);
   const lo=p.mode==='gray'?p.pmin:0;
   L.forEach((row,r)=>row.forEach((s,cc)=>{if(!s)return;const t=.25+.75*Math.max(0,(s-lo)/Math.max(1,p.power-lo));c.fillStyle='rgba(58,42,26,'+t.toFixed(2)+')';c.fillRect((x0+cc*p.step)*k,(H-(y1-r*p.step))*k,p.step*k+.5,p.step*k+.5)}));
   c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-y1)*k,p.w*k,hh*k);c.setLineDash([]);
-  $('#imInfo').innerHTML='';const s=document.createElement('span');
-  s.textContent=p.w.toFixed(1)+' x '+hh.toFixed(1)+' mm · ~'+Math.ceil(min)+' min · '+lines.length+' lines'+(out?' · OUTSIDE the 55 mm field':'');if(out)s.className='warnt';$('#imInfo').appendChild(s);
-  $('#imSave').disabled=out||lines.length<5;
+  imResult(lines,TLImg.minutes(one,p.feed)*p.passes,p.w,hh,out,p.passes>1?' · '+p.passes+' passes':'');
 }
 function imLater(){clearTimeout(imTimer);imTimer=setTimeout(imRun,250)}
-$('#imRecipe').onchange=()=>{const v=$('#imRecipe').value;if(v!=='custom')imSet(allMats()[+v]);imLater()};
-$('#imMode').onchange=()=>{$('#imRecipe').value='custom';imModeVis();imLater()};
-// Brightness, Contrast and Invert belong to the picture, not to the material: they do not switch it to "custom"
+$('#imMatSel').onchange=()=>imPickMat($('#imMatSel').value);
+$('#imRecipe').onchange=imApply;
+$('#imMode').onchange=()=>{imChanged=true;imMatNote();imModeVis();imLater()};
+$('#imBig').onclick=()=>{$('.imPv').classList.toggle('big')};
+// Brightness, Contrast and Invert belong to the picture, not to the material
 $$('#imBr, #imCo, #imInv').forEach(e=>e.addEventListener('input',()=>{$('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imLater()}));
-$$('#imCard input.inp, #imText').forEach(e=>e.addEventListener('input',()=>{if(!['imName','imText','imW','imCx','imCy'].includes(e.id))$('#imRecipe').value='custom';imLater()}));
-$('#imMat').onclick=async()=>{const n=prompt('Material name, e.g. "Oak 4 mm - text":');if(!n||!n.trim())return;
-  const v=k=>parseFloat($(imF[k]).value),m={name:n.trim(),mode:$('#imMode').value,step:v('step'),feed:Math.round(v('feed')),power:Math.round(v('power'))};
-  for(const k of ['thresh','blur','pmin','cell','sparse','sketch'])m[k]=v(k);
-  const old=MATS.findIndex(x=>x.name===m.name);if(old>=0){if(!await ask('Replace '+m.name+'?','A material with this name exists.','Replace'))return;MATS[old]=m}else MATS.push(m);
-  try{await saveMats();showMats();$('#imRecipe').value=String(FIXED.length+MATS.findIndex(x=>x.name===m.name));toast('Material saved')}catch(e){toast('Save failed: '+e.message)}};
+$$('#p-img input.inp, #imText').forEach(e=>e.addEventListener('input',()=>{if(Object.entries(imF).some(([k,s])=>MATF.includes(k)&&s==='#'+e.id)){imChanged=true;imMatNote()}if(e.id!=='imName'){imTest=null;imLater()}}));
+$('#imMat').onclick=async()=>{const cur=allMats()[+$('#imRecipe').value]||{},n=prompt('Material name, e.g. "Oak 4 mm":',cur.mat||'');if(!n||!n.trim())return;
+  const v=k=>parseFloat($(imF[k]).value),mode=$('#imMode').value,purpose=mode==='cut'?'cut':cur.purpose||purposeOf({mode});
+  const m={name:n.trim(),mat:n.trim(),purpose,mode};for(const k of MATF)if(!isNaN(v(k)))m[k]=v(k);m.feed=Math.round(m.feed);m.power=Math.round(m.power);
+  const old=MATS.findIndex(x=>(x.mat||x.name)===m.mat&&purposeOf(x)===purpose&&!x.variant);
+  if(old>=0){if(!await ask('Replace '+matLabel(m)+'?','A material with this name and purpose exists.','Replace'))return;MATS[old]=m}else MATS.push(m);
+  try{await saveMats();showMats();$('#imMatSel').value=m.mat;imRecipes();$('#imRecipe').value=String(FIXED.length+MATS.indexOf(m));imChanged=false;imMatNote();toast('Material saved')}catch(e){toast('Save failed: '+e.message)}};
 // Take photo: phones open the camera (capture), computers fall back to choosing a file.
 // The picture stays in the browser (only the G-code goes to the engraver); a phone photo is cut down once
 // to IM_MAX px on its long side, so each settings change does not work through 12+ megapixels again.
 const IM_MAX=2048;
+function imCanvas(im,w,h){const k=Math.min(1,IM_MAX/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c}
+// SVG: its lines for Cut (sampled about every 0.1 mm of the final size, broken where a path jumps), and a picture for the other modes
+function svgLines(text){
+  const host=document.createElement('div');host.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden';host.innerHTML=text;document.body.appendChild(host);
+  try{const svg=host.querySelector('svg');if(!svg)throw new Error('no <svg> in the file');
+    const bb=svg.getBBox(),ds=Math.max(bb.width,bb.height)/600||1,polys=[];
+    for(const el of svg.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon')){
+      const L=el.getTotalLength?el.getTotalLength():0;if(!(L>0))continue;const m=el.getCTM(),n=Math.min(6000,Math.max(4,Math.ceil(L/ds))),st=L/n;let pl=[],prev=null;
+      for(let i=0;i<=n;i++){const q=el.getPointAtLength(L*i/n),r=new DOMPoint(q.x,q.y).matrixTransform(m),pt=[r.x,r.y];
+        if(prev&&Math.hypot(pt[0]-prev[0],pt[1]-prev[1])>Math.max(2.5*st*Math.hypot(m.a,m.b),ds*3)){if(pl.length>1)polys.push(pl);pl=[]}pl.push(pt);prev=pt}
+      if(pl.length>1)polys.push(pl)}
+    if(!polys.length)throw new Error('no lines found in the SVG');
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const pl of polys)for(const [x,y] of pl){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+    // drop points on a straight line, so long edges are one G1
+    const simp=pl=>{const o=[pl[0]];for(let i=1;i<pl.length-1;i++){const a=o[o.length-1],b=pl[i],c=pl[i+1],cr=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(Math.abs(cr)>ds*ds*0.05)o.push(b)}o.push(pl[pl.length-1]);return o};
+    const w=Math.max(x1-x0,1e-6),h=Math.max(y1-y0,1e-6);
+    svg.setAttribute('width',1600);svg.setAttribute('height',Math.round(1600*(svg.viewBox.baseVal&&svg.viewBox.baseVal.height?svg.viewBox.baseVal.height/svg.viewBox.baseVal.width:h/w)));
+    return{polys:polys.map(pl=>simp(pl.map(([x,y])=>[x-x0,y-y0]))),w,h,img:new XMLSerializer().serializeToString(svg)}}
+  finally{host.remove()}}
+async function imLoad(f){
+  imTest=null;$('#imName').value=(f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,24)||'image')+'.nc';
+  try{if(/\.svg$/i.test(f.name)||f.type==='image/svg+xml'){const s=svgLines(await f.text());imSvg={polys:s.polys,w:s.w,h:s.h};
+      const u=URL.createObjectURL(new Blob([s.img],{type:'image/svg+xml'})),im=new Image();
+      await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});URL.revokeObjectURL(u);imPic=imCanvas(im,im.naturalWidth||1600,im.naturalHeight||1600);
+      toast('SVG: '+s.polys.length+' lines - Cut follows them, the other modes engrave the drawing')}
+    else{const u=URL.createObjectURL(f),im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});URL.revokeObjectURL(u);
+      imPic=imCanvas(im,im.naturalWidth,im.naturalHeight);imSvg=null;if($('#imMode').value==='cut')toast('Cut needs an SVG drawing; pick another mode for a photo',5000)}}
+  catch(e){toast('This file cannot be opened'+(e&&e.message?': '+e.message:''));return}
+  imRun()}
 $('#imPick').onclick=()=>$('#imFile').click();$('#imShot').onclick=()=>$('#imCam').click();
-$('#imFile').onchange=$('#imCam').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
-  im.onload=()=>{URL.revokeObjectURL(u);const k=Math.min(1,IM_MAX/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
-    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);imPic=c;imRun()};
-  im.onerror=()=>{URL.revokeObjectURL(u);toast('This picture cannot be opened')};im.src=u;
-  $('#imName').value=(f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,24)||'image')+'.nc';e.target.value=''};
+$('#imFile').onchange=$('#imCam').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)imLoad(f)};
+
+/* ---------- test patterns: burnt on a scrap of a new material before a real job ---------- */
+// one raster block (all rows burnt at p.power) as G-code without its own start and end lines
+function tBlock(levels,p){const all=TLImg.gcode(levels,levels[0].length,p);return{body:all.slice(3,-2),min:TLImg.minutes(all,p.feed)}}
+function tFill(w,h,step,s){const nx=Math.round(w/step),L=[];for(let r=0;r<Math.round(h/step);r++)L.push(new Array(nx).fill(s));return L}
+function tText(t,w,step,s){return TLImg.textRows(t,'sans-serif',Math.round(w/step),Math.round(2.4/step),s)}
+function tMake(parts,name,info){const lines=['; TinyLaser test '+name,'G21','G90','M3 S0'];let min=0;for(const b of parts){lines.push(...b.body);min+=b.min}lines.push('M5 S0');
+  imTest={lines,min,info};$('#imName').value=name+'.nc';imRun();toast('Test pattern ready - check it on the picture, then Save and choose')}
+// Power x speed: 5 x 5 squares of 5 mm, power 20-100 % down the rows, feed 200-1000 across; labels at the material's power and feed
+$('#tGrid').onclick=()=>{const b=imParams(),pw=[20,40,60,80,100],fd=[200,400,600,800,1000],cell=5,gap=1.5,lab=7,top=4,step=0.1,parts=[];
+  const W0=lab+5*(cell+gap)-gap,H0=top+5*(cell+gap)-gap,x0=b.cx-W0/2,yT=b.cy+H0/2,lp={step,feed:b.feed,power:b.power,overscan:1};
+  fd.forEach((f,c)=>parts.push(tBlock(tText('F'+f,cell+gap-0.5,step,b.power),Object.assign({},lp,{cx:x0+lab+c*(cell+gap)+cell/2,cy:yT-top/2,w:cell+gap-0.5}))));
+  pw.forEach((s,r)=>{const cy=yT-top-r*(cell+gap)-cell/2;parts.push(tBlock(tText(s+'%',lab-1,step,b.power),Object.assign({},lp,{cx:x0+(lab-1)/2,cy,w:lab-1})));
+    fd.forEach((f,c)=>parts.push(tBlock(tFill(cell,cell,step,s*10),{step,feed:f,power:s*10,overscan:1,cx:x0+lab+c*(cell+gap)+cell/2,cy,w:cell})))});
+  tMake(parts,'test-power-speed','power 20-100 % x feed 200-1000')};
+// Line spacing: the material's power and feed at 5 dot sizes
+$('#tLine').onclick=()=>{const b=imParams(),st=[0.06,0.08,0.1,0.15,0.2],cell=6,gap=2,parts=[],W0=5*(cell+gap)-gap,x0=b.cx-W0/2,yT=b.cy+(cell+4)/2;
+  st.forEach((s,i)=>{const cx=x0+i*(cell+gap)+cell/2;parts.push(tBlock(tFill(cell,cell,s,b.power),{step:s,feed:b.feed,power:b.power,overscan:1,cx,cy:yT-cell/2,w:cell}));
+    parts.push(tBlock(tText(String(s),cell+gap-0.5,0.1,b.power),{step:0.1,feed:b.feed,power:b.power,overscan:1,cx,cy:yT-cell-2,w:cell+gap-0.5}))});
+  tMake(parts,'test-line-spacing','dot 0.06-0.2 mm at '+b.power/10+' %, F'+b.feed)};
+// Grey ramp: a picture of 10 grey patches, put through the mode, picture settings, power and feed chosen above
+$('#tRamp').onclick=()=>{const c=document.createElement('canvas');c.width=1000;c.height=260;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1000,260);
+  for(let i=0;i<10;i++){x.fillStyle='rgb('+i*25+','+i*25+','+i*25+')';x.fillRect(i*100+6,0,88,180);x.fillStyle='#000';x.font='bold 54px sans-serif';x.textAlign='center';x.fillText(String(i*25),i*100+50,245)}
+  imPic=c;imSvg=null;imTest=null;$('#imW').value=50;$('#imName').value='test-grey-ramp.nc';if($('#imMode').value==='cut')$('#imMode').value='jarvis';imModeVis();imRun();
+  toast('Grey ramp: 0 (black) to 225 - see which patches come out different')};
+
+/* ---------- Save and choose, and back from Control with Edit picture ---------- */
+// the picture (up to 1200 px) and every setting of the last 5 files made here, so Control can bring them back
+const IMIDS=['imMatSel','imRecipe','imMode','imBr','imCo','imInv','imThr','imSk','imCell','imSparse','imPmin','imBlur','imW','imCx','imCy','imPow','imFeed','imPass','imStep','imText','imName'];
+function picKeep(name){
+  const st={svg:imSvg,f:{},changed:imChanged};for(const id of IMIDS){const e=$('#'+id);st.f[id]=e.type==='checkbox'?e.checked:e.value}
+  if(imPic){const k=Math.min(1,1200/Math.max(imPic.width,imPic.height)),t=document.createElement('canvas');t.width=Math.round(imPic.width*k);t.height=Math.round(imPic.height*k);t.getContext('2d').drawImage(imPic,0,0,t.width,t.height);st.pic=t.toDataURL('image/jpeg',.9)}
+  let idx=[];try{idx=JSON.parse(localStorage.getItem('tlPics')||'[]')}catch(e){}idx=idx.filter(n=>n!==name);idx.unshift(name);
+  for(;;){while(idx.length>5)localStorage.removeItem('tlPic:'+idx.pop());
+    try{localStorage.setItem('tlPic:'+name,JSON.stringify(st));localStorage.setItem('tlPics',JSON.stringify(idx));return}
+    catch(e){if(idx.length<=1)return;localStorage.removeItem('tlPic:'+idx.pop())}}}
+const picHas=name=>!!localStorage.getItem('tlPic:'+name);
+async function picBack(name){let st;try{st=JSON.parse(localStorage.getItem('tlPic:'+name))}catch(e){}if(!st){toast('The picture of this file is not kept in this browser');return}
+  imSvg=st.svg||null;imTest=null;imPic=null;
+  if(st.pic){const im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=st.pic});imPic=imCanvas(im,im.naturalWidth,im.naturalHeight)}
+  $('#imMatSel').value=st.f.imMatSel;imRecipes();
+  for(const id of IMIDS){if(id==='imMatSel')continue;const e=$('#'+id);if(e.type==='checkbox')e.checked=st.f[id];else e.value=st.f[id]}
+  $('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imChanged=!!st.changed;imModeVis();imMatNote();showTab('img');imRun()}
 $('#imSave').onclick=async()=>{
   if(!imOut)return;let n=$('#imName').value.trim().replace(/[^A-Za-z0-9_.-]+/g,'-');if(!/\.(nc|gcode|gc)$/i.test(n))n+='.nc';
   if(files.some(f=>f.name===n)&&!await ask('Replace '+n+'?','A file with this name is already on the card.','Replace'))return;
   $('#imSave').disabled=true;
   try{const r=await fetch('/sd/'+encodeURIComponent(n),{method:'PUT',body:imOut.lines.join('\n')+'\n'});
-    if(!r.ok)throw new Error('HTTP '+r.status);toast('Saved '+n);$('#imSave').disabled=false;await loadFiles();const f=files.find(x=>x.name===n);if(f)chooseFile(f)}
+    if(!r.ok)throw new Error('HTTP '+r.status);if(!imTest)picKeep(n);toast('Saved '+n);$('#imSave').disabled=false;await loadFiles();const f=files.find(x=>x.name===n);if(f)chooseFile(f)}
   catch(e){toast('Save failed: '+e.message);$('#imSave').disabled=false}};
 
 /* ---------- backup: config.yaml and the user's materials in one file ---------- */

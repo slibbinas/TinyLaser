@@ -6,6 +6,9 @@
      gray      - power from darkness, `pmin` for the lightest burnt tone, white above `white`
      halftone  - print raster: cells of `cell` mm, a dot grows from the centre with darkness
      sketch    - pencil outlines: grey / blur(grey) ("colour dodge"), burnt below 150 + `sketch` (0-100)
+     jarvis, stucki - error diffusion over 12 neighbours (smoother than Floyd-Steinberg; LightBurn and
+                 LaserPecker suggest them for photos)
+   cutGcode() follows polylines (an SVG's lines) at `power`, `passes` times; repeat() runs any G-code `passes` times.
    Before any mode the picture can be inverted and get `bright` and `contrast` (-100..100), like the
    THXYLaser app's Brightness / Contrast / Invert; at 0 / 0 / off the picture is as before.
    gcode() is line-for-line the same as the Python generator (tested by t1/web/test/parity.js);
@@ -120,6 +123,21 @@
         errors[nx] = l0;
         L.push(row);
       }
+    } else if (p.mode === 'jarvis' || p.mode === 'stucki') {
+      // [dx, dy, weight]: Jarvis-Judice-Ninke (sum 48) and Stucki (sum 42)
+      const K = p.mode === 'jarvis'
+        ? [[1, 0, 7], [2, 0, 5], [-2, 1, 3], [-1, 1, 5], [0, 1, 7], [1, 1, 5], [2, 1, 3], [-2, 2, 1], [-1, 2, 3], [0, 2, 5], [1, 2, 3], [2, 2, 1]]
+        : [[1, 0, 8], [2, 0, 4], [-2, 1, 2], [-1, 1, 4], [0, 1, 8], [1, 1, 4], [2, 1, 2], [-2, 2, 1], [-1, 2, 2], [0, 2, 4], [1, 2, 2], [2, 2, 1]];
+      const sum = K.reduce((a, k) => a + k[2], 0), e = Float32Array.from(g.d);
+      for (let r = 0; r < ny; r++) {
+        const row = [];
+        for (let c = 0; c < nx; c++) {
+          const v = e[r * nx + c], o = v < 128 ? 0 : 255, err = (v - o) / sum;
+          row.push(o === 0 ? p.power : 0);
+          for (const [dx, dy, w] of K) { const x = c + dx, y = r + dy; if (x >= 0 && x < nx && y < ny) e[y * nx + x] += err * w; }
+        }
+        L.push(row);
+      }
     } else if (p.mode === 'sketch') {
       // flat areas come out white, edges dark, whatever their own tone: lines about 0.6 mm wide;
       // a light pre-blur and the +24 offset keep grain in dark areas from turning into dots
@@ -194,6 +212,25 @@
       lines.push('G0 X' + f2(x0 + segs[segs.length - 1][1] * p.step + dd * p.overscan));
     });
     lines.push('M5 S0', 'G0 X' + f2(p.cx) + ' Y' + f2(p.cy));
+    return lines;
+  };
+
+  // G-code made `passes` times one after the other (cutting, deeper burns)
+  T.repeat = function (lines, passes) { let out = []; for (let i = 0; i < Math.max(1, passes || 1); i++) out = out.concat(lines); return out; };
+
+  // cutting: each polyline [[x, y] mm, ...] at `power` (S) and `feed`, all of them `passes` times;
+  // M4 (dynamic power) keeps the burn even where the head slows down in corners
+  T.cutGcode = function (polys, p) {
+    const lines = ['G21', 'G90', 'M4 S0'];
+    for (let n = 0; n < Math.max(1, p.passes || 1); n++) {
+      for (const pl of polys) {
+        if (pl.length < 2) continue;
+        lines.push('G0 X' + f2(pl[0][0]) + ' Y' + f2(pl[0][1]));
+        lines.push('G1 X' + f2(pl[1][0]) + ' Y' + f2(pl[1][1]) + ' F' + p.feed + ' S' + p.power);
+        for (let i = 2; i < pl.length; i++) lines.push('G1 X' + f2(pl[i][0]) + ' Y' + f2(pl[i][1]));
+      }
+    }
+    lines.push('M5 S0');
     return lines;
   };
 

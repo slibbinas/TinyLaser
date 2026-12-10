@@ -13,12 +13,22 @@ First test build. Not published yet.
   own access point, two - home network.
 - Updates over Wi-Fi (`/updatefw`), refused while a job runs. One short beep when the upload starts, three short
   beeps at the first start of a new firmware. An upload that broke off no longer blocks the next one.
-- Web page built into the firmware, four tabs. Control: state, the chosen file or the running job (progress,
-  time, power), Start / Pause, Stop and Home in one block, the picture with the head, moving, Frame and Test fire,
-  recent jobs. Files: the TF card (a tapped file opens in Control) and New from image (threshold, dots, lines,
-  grey, halftone, text under the picture). Settings: Wi-Fi, power-on pose, materials, firmware update, backup
-  (config.yaml and materials in one file), about, console. Statistics: jobs, laser on-time, moving time,
-  power-ons, Wi-Fi signal, memory. Theme switch in the header.
+- Web page built into the firmware, five tabs. Control: the picture with the head on the left; on the right the
+  job (state, the chosen file or the running job, Start / Pause, Stop and Home), Before start (Laser switch,
+  Frame, Test fire) and Move, folded. Image: settings on the left in the order of the work (picture, material and
+  what to make, look, size and place, more), the picture on the right; on a phone the picture stays on top and
+  Save and choose at the bottom. Files: the TF card (a tapped file opens in Control) and recent jobs. Settings:
+  Wi-Fi, power-on pose, materials, firmware update, backup, about, console. Statistics: jobs, laser on-time,
+  moving time, power-ons, Wi-Fi signal, memory. Theme switch in the header.
+- Materials are a material plus what to make on it: photo with tones, black and white, fill and text, outline,
+  cut through. Each gives the mode, power, feed, dot and passes; entries are marked tested on a T1 Pro, start
+  values (from other small diode lasers, to be checked) or Hanboost table.
+- Image modes: black and white, dots (Jarvis, Stucki, Floyd-Steinberg), halftone, lines, grey by power, sketch,
+  and Cut, which follows the lines of an SVG drawing pass after pass. Passes for every mode.
+- Test patterns in Image: power x speed (25 squares with labels), line spacing (5 dot sizes) and a grey ramp.
+- A file made in Image keeps what it was made with in its first line. Control shows it and, when this browser
+  kept the picture, Edit picture takes you back to Image with the picture and all settings; the material
+  override is only offered for other files.
 - Material in Control: the job runs with feed and laser overrides (10-200 %) so that its fastest feed and
   strongest power become the material's; "As in the file" keeps the file's own values.
 - Frame and Test fire start without a question: the Laser switch above them arms one of them and turns
@@ -34,7 +44,7 @@ First test build. Not published yet.
 - The Control picture darkens up to the head, not up to the part of the file already read. The head is
   drawn also on the way to the job and back home: a filled dot with the laser on, a ring with it off.
 - Blue 450 nm beam in the page icon.
-- New from image: Take photo (a phone opens its camera), Sketch (pencil outlines), Brightness and Contrast
+- Image: Take photo (a phone opens its camera), Sketch (pencil outlines), Brightness and Contrast
   sliders and Invert. The picture stays in the browser and is cut down to 2048 px once; only the G-code
   goes to the engraver.
 - The pictures have a mm ruler along the top and left edges; drag across a picture to measure (on a phone
