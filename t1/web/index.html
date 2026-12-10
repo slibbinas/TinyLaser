@@ -75,7 +75,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 .inp{display:block;width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--tile);color:var(--text);font:15px inherit;margin-top:3px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
 .warnt{color:#ff6b5f}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-variant-numeric:tabular-nums}.kv>div{display:flex;flex-direction:column;min-width:0}.kv .k{color:var(--muted);font-size:12px}.kv b{font-weight:600;overflow-wrap:anywhere}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-variant-numeric:tabular-nums}.kv>div{display:flex;flex-direction:column;min-width:0}.kv .k{color:var(--muted);font-size:12px}.kv b{font-weight:600;overflow-wrap:anywhere}.fx{display:inline-block;text-align:right}
 .sep{border-top:1px solid var(--line);margin:10px 0}
 .card h3,.jrow{display:flex;align-items:center;gap:6px}
 .q{margin-left:auto;flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font:700 12px/18px system-ui,sans-serif;text-align:center;cursor:help;position:relative;user-select:none}
@@ -273,6 +273,8 @@ let armed=false,firing=0,framing=false;  // Laser switch: one Frame or Test fire
 const acting=()=>homing||framing||!!firing;
 
 /* ---------- small helpers ---------- */
+// changing numbers in boxes of a fixed width (ch, right-aligned), so "/" and "·" after them never move
+const fx=(id,a)=>{$(id).innerHTML=a.map(p=>Array.isArray(p)?'<span class="fx" style="min-width:'+p[1]+'ch">'+p[0]+'</span>':String(p).replace(/&/g,'&amp;').replace(/</g,'&lt;')).join('')};
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||2600)}
 function log(t){const e=$('#log');e.textContent=(e.textContent+t+'\n').slice(-6000);e.scrollTop=e.scrollHeight}
 function ask(title,body,yes){return new Promise(r=>{$('#askT').textContent=title;$('#askB').textContent=body;$('#askYes').textContent=yes||'OK';const o=$('#ovAsk');o.classList.add('show');$('#askYes').onclick=()=>{o.classList.remove('show');r(true)};$('#askNo').onclick=()=>{o.classList.remove('show');r(false)}})}
@@ -337,7 +339,7 @@ function render(){
   if(S.state&&!alarm&&S.lastAlarm)setAlarm(0);
   const crit=alarm&&!!CRIT[S.lastAlarm];
   $('#sState').textContent=alarm?'Alarm - home first':st;$('#sState').style.color=alarm?'var(--warn)':st==='Idle'?'var(--ok)':'';
-  $('#sPos').textContent=S.x.toFixed(2)+' / '+S.y.toFixed(2)+' mm';
+  fx('#sPos',[[S.x.toFixed(2),5],' / ',[S.y.toFixed(2),5],' mm']);
   const tt=S.tilt?S.tilt[0].toFixed(1)+'° (limit '+S.tilt[1].toFixed(0)+'°)':'-';
   $('#sTilt').textContent=tt;
   const b=$('#bnr');
@@ -354,8 +356,8 @@ function render(){
   // the chosen file, or the running job
   const run=!!S.sd;
   if(run){if(!S.jobStart){S.jobStart=Date.now();S.jobName=S.sd.file;S.lastJob='';showTab('ctl')}
-    const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').textContent=S.sd.file.replace(/^\//,'');$('#jBar').style.width=pc+'%';$('#jPct').textContent=pc.toFixed(1)+' %';
-    $('#jTime').textContent=fmtT(el)+' / '+(pc>1?'~'+fmtT(el*(100-pc)/pc):'-');$('#jFs').textContent=Math.round(S.fs[1]/10)+' % · '+Math.round(S.fs[0])+' mm/min'+(S.ov&&(S.ov[0]!==100||S.ov[2]!==100)?' · material: F '+S.ov[0]+' %, laser '+S.ov[2]+' %':'')}
+    const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').textContent=S.sd.file.replace(/^\//,'');$('#jBar').style.width=pc+'%';fx('#jPct',[[pc.toFixed(1),5],' %']);
+    fx('#jTime',[[fmtT(el),5],' / ',pc>1?'~'+fmtT(el*(100-pc)/pc):'-']);fx('#jFs',[[Math.round(S.fs[1]/10),3],' % · ',[Math.round(S.fs[0]),4],' mm/min'+(S.ov&&(S.ov[0]!==100||S.ov[2]!==100)?' · material: F '+S.ov[0]+' %, laser '+S.ov[2]+' %':'')])}
   else{if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm');
       addHistory({n:S.jobName.replace(/^\//,''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;S.lastJob=ok?'finished':'stopped';raw('');raw('');if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
       if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
