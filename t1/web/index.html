@@ -70,8 +70,15 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 .warnt{color:#ff6b5f}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-variant-numeric:tabular-nums}.kv>div{display:flex;flex-direction:column;min-width:0}.kv .k{color:var(--muted);font-size:12px}.kv b{font-weight:600;overflow-wrap:anywhere}
 .sep{border-top:1px solid var(--line);margin:10px 0}
-/* phone: state, picture, move, recent jobs - one column in that order */
-@media(max-width:759px){#p-ctl .cols{gap:0}#p-ctl .colw{display:contents}#cSt{order:1}#cPic{order:2}#cMove{order:3}#cRec{order:4}}.jn{display:block;font-size:16px;overflow-wrap:anywhere}
+.card h3,.jrow{display:flex;align-items:center;gap:6px}
+.q{margin-left:auto;flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font:700 12px/18px system-ui,sans-serif;text-align:center;cursor:help;position:relative;user-select:none}
+.q:hover,.q:focus{color:var(--accent);border-color:var(--accent);outline:none}
+.q:hover::after,.q:focus::after{content:attr(data-tip);position:absolute;right:-4px;top:26px;width:min(300px,80vw);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:400 13px/1.4 system-ui,sans-serif;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:20;white-space:normal}
+/* Control: state | picture, recent jobs | move - each row one height; recent jobs scroll inside.
+   Phone: one column, state, picture, move, recent jobs. */
+#p-ctl .card{margin:0}
+@media(min-width:760px){#cRec{contain:size;display:flex;flex-direction:column}#jHist{flex:1;min-height:0;overflow:auto}}
+@media(max-width:759px){#cSt{order:1}#cPic{order:2}#cMove{order:3}#cRec{order:4}#jHist{max-height:240px;overflow:auto}}
 .file .x{margin-left:6px;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
 </style>
 </head>
@@ -87,14 +94,13 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 
 <!-- Control: state, the chosen file or the running job, the picture, moving -->
 <div class="page on" id="p-ctl"><div class="cols">
- <div class="colw">
   <div class="card" id="cSt">
    <div class="kv">
     <div><span class="k">State</span><b id="sState">-</b></div><div><span class="k">TF card</span><b id="sCard">-</b></div>
     <div><span class="k">Position X / Y</span><b id="sPos">-</b></div><div><span class="k">Tilt</span><b id="sTilt">-</b></div>
    </div>
    <div class="sep"></div>
-   <b id="jName" class="jn">No file - choose one in Files</b>
+   <div class="jrow"><b id="jName" class="jn">No file - choose one in Files</b><span class="q" tabindex="0" data-tip="Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops. A material other than &quot;As in the file&quot; runs the job with feed and laser overrides.">?</span></div>
    <div class="kv" style="margin-top:8px">
     <div><span class="k">Done</span><b id="jPct">-</b></div><div><span class="k">Elapsed / left</span><b id="jTime">-</b></div>
     <div><span class="k">Size · time</span><b id="jInfo">-</b></div><div><span class="k">Laser / feed</span><b id="jFs">-</b></div>
@@ -104,13 +110,10 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
    <div class="note" id="mInfo" style="margin-top:4px"></div>
    <div class="grid3"><button class="b" id="bRun" disabled>▶ Start</button><button class="b red" id="bStop" disabled>■ Stop</button><button class="b sec" id="bHome">⌂ Home</button></div>
    <button class="b sec" id="bUnlock" style="display:none">Clear alarm</button>
-   <div class="note" style="margin-top:6px">Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops.</div>
   </div>
-  <div class="card" id="cRec"><h3>Recent jobs <span class="note">(this browser)</span></h3><div id="jHist" class="note"></div></div>
- </div>
- <div class="colw">
   <div class="card" id="cPic"><canvas class="pv" id="jCv" width="560" height="560"></canvas></div>
-  <div class="card" id="cMove"><h3>Move</h3>
+  <div class="card" id="cRec"><h3>Recent jobs <span class="note">(this browser)</span></h3><div id="jHist" class="note"></div></div>
+  <div class="card" id="cMove"><h3>Move<span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 4 s where the head stands now - no homing needed; press it again to stop. The Laser switch arms one of them and turns itself off after it.">?</span></h3>
    <div class="jog">
     <button class="blank"></button><button data-j="Y1">▲ Y+</button><button class="blank"></button>
     <button data-j="X-1">◀ X-</button><button id="bCenter" title="Go to centre">⌖</button><button data-j="X1">X+ ▶</button>
@@ -120,19 +123,16 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
    <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="edge" title="Go to the edge of the work area">Edge</button></div>
    <div class="row" style="margin-top:8px"><span><b>Laser</b> <span class="note">- arm it for one Frame or Test fire</span></span><button class="sw" id="swLaser" aria-label="Arm the laser"></button></div>
    <div class="two"><button class="b sec" id="bFrame" disabled>▭ Frame</button><button class="b sec" id="bFire" disabled>✶ Test fire · 4 s</button></div>
-   <div class="note" style="margin-top:6px">Frame traces the chosen file (or the whole area) at 1 % power. Test fire: 1 % for up to 4 s at the current spot, for focusing; press it again to stop. The Laser switch turns itself off after each.</div>
   </div>
- </div>
 </div></div>
 
 <!-- Files: the TF card and new jobs from an image; a chosen file opens in Control -->
 <div class="page" id="p-files"><div class="cols">
- <div class="card"><h3>TF card <span class="note" id="fFree"></span></h3>
+ <div class="card"><h3>TF card <span class="note" id="fFree"></span><span class="q" tabindex="0" data-tip="Tap a file to choose it: it opens in Control, where you frame and start it.">?</span></h3>
   <div id="fList" class="note">-</div>
   <div class="two"><button class="b sec" id="bReload">↻ Refresh</button><button class="b sec" id="bUpload">⇪ Upload</button></div>
   <input type="file" id="upFile" accept=".nc,.gcode,.gc,.ngc,.txt" style="display:none">
   <div class="bar" id="upBar" style="display:none"><i></i></div>
-  <div class="note" style="margin-top:6px">Tap a file to choose it: it opens in Control, where you frame and start it.</div>
  </div>
  <div class="card" id="imCard"><h3>New from image</h3>
   <input type="file" id="imFile" accept="image/*">
@@ -172,26 +172,22 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
   <div class="row"><span class="k">Address</span><b id="wIp">-</b></div>
   <button class="b sec" id="bWifi">Change network</button>
  </div>
- <div class="card"><h3>At power-on</h3>
+ <div class="card"><h3>At power-on<span class="q" tabindex="0" data-tip="Tilt towards the AP side: own network, one long beep, and one more when it is up. The other side: home network, two beeps, and two more when connected. Standing level: one long - own network, two - home network. Lying on the front: 10 beeps, then all settings are erased; stand it up to cancel.">?</span></h3>
   <div class="row"><span>Pick Wi-Fi by tilting (10°)</span><button class="sw" id="swPose" data-k="wifi_by_pose"></button></div>
   <div class="row"><span>Reset when lying on the front</span><button class="sw" id="swReset" data-k="reset_by_pose"></button></div>
-  <div class="note">Tilt towards the AP side: own network, one long beep, and one more when it is up. The other side: home network, two beeps, and two more when connected. Standing level: one long - own network, two - home network. Lying on the front: 10 beeps, then all settings are erased; stand it up to cancel.</div>
  </div>
- <div class="card"><h3>Materials</h3>
+ <div class="card"><h3>Materials<span class="q" tabindex="0" data-tip="(tested) - burnt and checked on a T1 Pro. (maker, not checked) - from the Hanboost app. Your own: tune a job in Files → New from image and save it as a material.">?</span></h3>
   <div id="matList" class="note"></div>
   <div class="two"><button class="b sec" id="matExp">Export</button><button class="b sec" id="matImp">Import</button></div>
   <input type="file" id="matFile" accept=".json" style="display:none">
-  <div class="note" style="margin-top:6px">(tested) - burnt and checked on a T1 Pro. (maker, not checked) - from the Hanboost app. Your own: tune a job in Files → New from image and save it as a material.</div>
  </div>
- <div class="card"><h3>Firmware</h3>
+ <div class="card"><h3>Firmware<span class="q" tabindex="0" data-tip="One short beep when the engraver takes the file, three short beeps when the new firmware starts for the first time.">?</span></h3>
   <div class="row"><span class="k">Version</span><b id="fwVer">-</b></div>
   <button class="b sec" id="bFw">Update from file…</button>
   <input type="file" id="fwFile" accept=".bin" style="display:none">
   <div class="bar" id="fwBar" style="display:none"><i></i></div>
-  <div class="note" style="margin-top:6px">One short beep when the engraver takes the file, three short beeps when the new firmware starts for the first time.</div>
  </div>
- <div class="card"><h3>Backup</h3>
-  <div class="note">One file with the machine settings (config.yaml) and your own materials. The Wi-Fi password is not in it.</div>
+ <div class="card"><h3>Backup<span class="q" tabindex="0" data-tip="One file with the machine settings (config.yaml) and your own materials. The Wi-Fi password is not in it.">?</span></h3>
   <div class="two"><button class="b sec" id="bkSave">Download backup</button><button class="b sec" id="bkLoad">Restore…</button></div>
   <input type="file" id="bkFile" accept=".json" style="display:none">
  </div>
@@ -206,7 +202,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 </div></div>
 
 <!-- Statistics -->
-<div class="page" id="p-stats"><div class="card"><h3>Statistics</h3>
+<div class="page" id="p-stats"><div class="card"><h3>Statistics<span class="q" tabindex="0" data-tip="Counted by the engraver since TinyLaser 0.1.0: moving time while it runs a job, frames or moves; laser on-time while it moves with the laser on.">?</span></h3>
  <div class="kv">
   <div><span class="k">Jobs</span><b id="stJobs">-</b></div><div><span class="k">Laser on-time</span><b id="stLaser">-</b></div>
   <div><span class="k">Moving time</span><b id="stRun">-</b></div><div><span class="k">Power-ons</span><b id="stBoots">-</b></div>
@@ -220,7 +216,6 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
   <div><span class="k">Lowest ever</span><b id="stMin">-</b></div><div><span class="k">Largest free block</span><b id="stBlk">-</b></div>
   <div><span class="k">TF card</span><b id="stCard">-</b></div>
  </div>
- <div class="note" style="margin-top:10px">Counted by the engraver since TinyLaser 0.1.0: moving time while it runs a job, frames or moves; laser on-time while it moves with the laser on.</div>
 </div></div>
 </div>
 
@@ -263,7 +258,8 @@ function fmtT(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.f
 function fmtB(n){return n>1048576?(n/1048576).toFixed(1)+' MB':n>1024?Math.round(n/1024)+' KB':n+' B'}
 const idle=()=>S.state==='Idle', busy=()=>/^(Run|Hold|Jog|Home|Door)/.test(S.state);
 let homing=false,afterReset=null;
-const needHome=()=>(S.state||'').startsWith('Alarm');
+// Alarm = not homed. 'tlNoHome' = unlocked with $X for a Test fire: the position is not known until Home
+const needHome=()=>(S.state||'').startsWith('Alarm')||localStorage.getItem('tlNoHome')==='1';
 
 /* ---------- WebSocket: commands go in, every engraver line comes out ---------- */
 function connect(){
@@ -287,6 +283,7 @@ function resetNow(){dropQueue('reset');if(cur){clearTimeout(cur.t);cur=null}setA
 function line(l){
   if(l[0]==='<'){status(l);return}
   if(afterReset&&l.startsWith('Grbl '))afterReset();
+  if(l.startsWith('[MSG:Homed'))localStorage.removeItem('tlNoHome');
   const al=l.match(/^ALARM:(\d+)/);if(al){setAlarm(+al[1]);alarmNote()}
   if(l.includes('Reset to continue')&&!CRIT[S.lastAlarm]){setAlarm(1);render()}
   if(l.startsWith('[MSG:Tilt:')){tilt(l)}
@@ -327,9 +324,9 @@ function render(){
   $('#bHome').disabled=homing||busy();
   $('#bCenter').disabled=!idle();
   // Frame and Test fire need the Laser switch; Frame homes first when the engraver is not homed
-  const homeable=alarm&&!homing&&!busy();
+  const homeable=alarm&&!homing&&!busy();  // not homed: Frame and Start home first, Test fire unlocks
   $('#bFrame').disabled=!armed||!!firing||!(idle()||homeable);
-  $('#bFire').disabled=firing?false:!armed||!idle();
+  $('#bFire').disabled=firing?false:!armed||!(idle()||homeable);
   $('#bFire').textContent=firing?'■ Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'✶ Test fire · '+FIRE_S+' s';
   $$('.jog button[data-j]').forEach(e=>e.disabled=!(idle()||S.state==='Jog'));
   // the chosen file, or the running job
@@ -344,7 +341,7 @@ function render(){
     $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file - choose one in Files'}
   const hold=st.startsWith('Hold');
   if(run){$('#bRun').textContent=hold?'▶ Resume':'❚❚ Pause';$('#bRun').disabled=false}
-  else{$('#bRun').textContent=alarm?'⌂ Home + Start':'▶ Start';$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!(idle()||homeable)}
+  else{$('#bRun').textContent=needHome()?'⌂ Home + Start':'▶ Start';$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!(idle()||homeable)}
   $('#bStop').disabled=!busy();$('#mSel').disabled=run;
   if($('#p-ctl').classList.contains('on'))drawHead();
   if(S.mode)setChip(S.mode==='STA'?'Wi-Fi · '+S.ip:'AP · '+S.ssid,S.mode==='STA'?'ok':'al');
@@ -369,7 +366,7 @@ setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden&&!cur&&!queue.length
 async function homeNow(){if(homing||queue.some(c=>c.cmd==='$H')||(cur&&cur.cmd==='$H')){toast('Homing is already on its way');return false}homing=true;render();try{if((S.state||'').startsWith('Alarm')&&CRIT[S.lastAlarm]){toast('Resetting the engraver, then homing');await resetNow()}await send('$H');toast('Homed');return true}catch(e){toast(e.message);return false}finally{homing=false;render()}}
 $('#bHome').onclick=homeNow;
 // after a hard limit, soft limit or tilt FluidNC takes no commands until a reset; other alarms clear with $X
-$('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm])resetNow();else send('$X').then(()=>setTimeout(()=>{if(S.state.startsWith('Alarm')&&!CRIT[S.lastAlarm]&&S.lastAlarm!==14){setAlarm(99);render()}},1000)).catch(e=>toast(e.message))};
+$('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm])resetNow();else send('$X').then(()=>{localStorage.setItem('tlNoHome','1');}).then(()=>setTimeout(()=>{if(S.state.startsWith('Alarm')&&!CRIT[S.lastAlarm]&&S.lastAlarm!==14){setAlarm(99);render()}},1000)).catch(e=>toast(e.message))};
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
 $$('.jog button[data-j]').forEach(b=>b.onclick=()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
 $('#bCenter').onclick=()=>send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message));
@@ -391,7 +388,8 @@ const FIRE_S=4;
 async function testFire(){
   if(firing){firing=0;render();return}
   firing=Date.now();render();
-  try{await send('G91 G21');await send('M3 S10');
+  try{if((S.state||'').startsWith('Alarm')){if(CRIT[S.lastAlarm])await resetNow();await send('$X');localStorage.setItem('tlNoHome','1')}
+    await send('G91 G21');await send('M3 S10');
     for(let i=0;i<2*FIRE_S&&firing;i++){await send('G1 X'+(i%2?'-0.25':'0.25')+' F30');await send('G4 P0')}
     await send('M5');await send('G90')}
   catch(e){raw('M5\n');toast(e.message)}
