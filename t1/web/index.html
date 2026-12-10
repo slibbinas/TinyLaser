@@ -100,6 +100,8 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
     <div><span class="k">Size · time</span><b id="jInfo">-</b></div><div><span class="k">Laser / feed</span><b id="jFs">-</b></div>
    </div>
    <div class="bar"><i id="jBar"></i></div>
+   <label class="note">Material<select id="mSel" class="inp"></select></label>
+   <div class="note" id="mInfo" style="margin-top:4px"></div>
    <div class="grid3"><button class="b" id="bRun" disabled>▶ Start</button><button class="b red" id="bStop" disabled>■ Stop</button><button class="b sec" id="bHome">⌂ Home</button></div>
    <button class="b sec" id="bUnlock" style="display:none">Clear alarm</button>
    <div class="note" style="margin-top:6px">Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops.</div>
@@ -299,7 +301,7 @@ function line(l){
 function status(l){
   const p=l.slice(1,-1).split('|');S.state=p[0];S.sd=null;
   for(const f of p.slice(1)){const [k,v]=f.split(':');if(!v)continue;const n=v.split(',');
-    if(k==='MPos'){S.x=+n[0];S.y=+n[1]}if(k==='FS'){S.fs=[+n[0],+n[1]]}if(k==='SD'){S.sd={pct:+n[0],file:n.slice(1).join(',')}}}
+    if(k==='MPos'){S.x=+n[0];S.y=+n[1]}if(k==='FS'){S.fs=[+n[0],+n[1]]}if(k==='SD'){S.sd={pct:+n[0],file:n.slice(1).join(',')}}if(k==='Ov'){S.ov=[+n[0],+n[1],+n[2]]}}
   render();
 }
 function tilt(l){const m=l.match(/angle=([\d.]+)\s+threshold=([\d.]+)/);if(m)S.tilt=[+m[1],+m[2]];else S.tilt=null;render()}
@@ -334,16 +336,16 @@ function render(){
   const run=!!S.sd;
   if(run){if(!S.jobStart){S.jobStart=Date.now();S.jobName=S.sd.file;S.lastJob='';showTab('ctl')}
     const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').textContent=S.sd.file.replace(/^\//,'');$('#jBar').style.width=pc+'%';$('#jPct').textContent=pc.toFixed(1)+' %';
-    $('#jTime').textContent=fmtT(el)+' / '+(pc>1?'~'+fmtT(el*(100-pc)/pc):'-');$('#jFs').textContent=Math.round(S.fs[1]/10)+' % · '+Math.round(S.fs[0])+' mm/min'}
+    $('#jTime').textContent=fmtT(el)+' / '+(pc>1?'~'+fmtT(el*(100-pc)/pc):'-');$('#jFs').textContent=Math.round(S.fs[1]/10)+' % · '+Math.round(S.fs[0])+' mm/min'+(S.ov&&(S.ov[0]!==100||S.ov[2]!==100)?' · material: F '+S.ov[0]+' %, laser '+S.ov[2]+' %':'')}
   else{if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm');
-      addHistory({n:S.jobName.replace(/^\//,''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;S.lastJob=ok?'finished':'stopped';if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
+      addHistory({n:S.jobName.replace(/^\//,''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;S.lastJob=ok?'finished':'stopped';raw('');raw('');if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
       if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
     const nm=selPath?selPath.slice(1):S.jobName?S.jobName.replace(/^\//,''):'';
     $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file - choose one in Files'}
   const hold=st.startsWith('Hold');
   if(run){$('#bRun').textContent=hold?'▶ Resume':'❚❚ Pause';$('#bRun').disabled=false}
   else{$('#bRun').textContent=alarm?'⌂ Home + Start':'▶ Start';$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!(idle()||homeable)}
-  $('#bStop').disabled=!busy();
+  $('#bStop').disabled=!busy();$('#mSel').disabled=run;
   if($('#p-ctl').classList.contains('on'))drawHead();
   if(S.mode)setChip(S.mode==='STA'?'Wi-Fi · '+S.ip:'AP · '+S.ssid,S.mode==='STA'?'ok':'al');
 }
@@ -439,7 +441,7 @@ function draw(cv,p,done){
 }
 // a chosen file opens in Control: its picture, size, time and power; Frame and Start work on it there
 async function chooseFile(f){
-  sel=null;selPath='/'+f.name;jobPv=null;S.lastJob='';S.jobName='';
+  sel=null;selPath='/'+f.name;jobPv=null;S.lastJob='';S.jobName='';$('#mSel').value='';
   $('#jInfo').textContent='reading…';for(const id of ['#jPct','#jTime','#jFs'])$(id).textContent='-';$('#jBar').style.width='0';
   showTab('ctl');
   try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);
@@ -449,16 +451,30 @@ async function chooseFile(f){
     else I.textContent=(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm · ~'+fmtT(sel.t);
     $('#jFs').textContent=sel.maxS?Math.round(sel.maxS/10)+' % · '+sel.maxF+' mm/min':'no laser moves'}
   catch(e){$('#jInfo').textContent='cannot read the file'}
-  render()
+  showPlan();render()
 }
+/* Material in Control: the job runs with FluidNC feed and laser overrides (10-200 %), so that its fastest
+   feed and its strongest power become the material's. Grey images keep their shades, scaled. */
+function ovPlan(){const v=$('#mSel').value;if(!sel||v===''||!sel.maxS||!sel.maxF)return null;const m=allMats()[+v];if(!m)return null;
+  const want=[m.feed/sel.maxF*100,m.power*10/sel.maxS*100],got=want.map(x=>Math.min(200,Math.max(10,Math.round(x))));
+  return{m,f:got[0],p:got[1],cut:got.some((x,i)=>Math.abs(x-want[i])>1)}}
+function showPlan(){const o=ovPlan(),I=$('#mInfo');I.className='note';
+  if(!sel){I.textContent='';return}
+  if(!o){I.textContent=$('#mSel').value===''?'Power and feed as written in the file.':'';return}
+  I.textContent='Runs at F'+Math.round(sel.maxF*o.f/100)+' ('+o.f+' % of the file) and '+Math.round(sel.maxS*o.p/1000)+' % power ('+o.p+' % of the file).'+(o.cut?' Limited to 10-200 %: the file is too far from this material.':'');if(o.cut)I.className='note warnt'}
+// realtime override bytes: 0x90 / 0x99 reset to 100 %, then steps of 10 and 1 up or down
+function setOv(pct,base){raw(String.fromCharCode(base));let d=pct-100;const up=d>0;d=Math.abs(d);
+  for(let i=0;i<Math.floor(d/10);i++)raw(String.fromCharCode(base+(up?1:2)));for(let i=0;i<d%10;i++)raw(String.fromCharCode(base+(up?3:4)))}
+$('#mSel').onchange=()=>{showPlan();render()};
 async function delFile(f){if(!await ask('Delete '+f.name+'?','The file is removed from the TF card.','Delete'))return;
   try{const r=await fetch('/sd/'+encodeURIComponent(f.name),{method:'DELETE'});toast(r.ok?'Deleted':'Delete failed ('+r.status+')');
     if(r.ok&&selPath==='/'+f.name){sel=null;selPath=null;jobPv=null;S.lastJob='';$('#jInfo').textContent='-';$('#jFs').textContent='-';render()}}
   catch(e){toast('Delete failed')}loadFiles()}
 $('#bRun').onclick=async()=>{
   if(S.sd){raw(S.state.startsWith('Hold')?'~':'!');return}
-  if(!sel)return;if(!await ask('Start '+selPath.slice(1)+'?','About '+fmtT(sel.t)+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, up to '+Math.round(sel.maxS/10)+' % power.'+(needHome()?' It homes first.':'')+' Never leave the engraver running alone.','Start'))return;
+  if(!sel)return;const o=ovPlan();if(!await ask('Start '+selPath.slice(1)+'?','About '+fmtT(o?sel.t*100/o.f:sel.t)+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, '+(o?o.m.name+': F'+Math.round(sel.maxF*o.f/100)+', '+Math.round(sel.maxS*o.p/1000)+' % power':'up to '+Math.round(sel.maxS/10)+' % power')+'.'+(needHome()?' It homes first.':'')+' Never leave the engraver running alone.','Start'))return;
   if(needHome()&&!await homeNow())return;
+  setOv(o?o.f:100,0x90);setOv(o?o.p:100,0x99);
   S.jobStart=0;S.lastJob='';sel.hi=0;sel.hit=0;sel.end=null;sel.file=selPath;jobPv=sel;send('$SD/Run='+selPath).catch(e=>toast(e.message))};
 
 /* ---------- job ---------- */
@@ -553,6 +569,8 @@ function showMats(){
         if(n.trim())MATS[k].name=n.trim();else if(await ask('Delete '+m.name+'?','The material is removed from the engraver.','Delete'))MATS.splice(k,1);else return;
         try{await saveMats();showMats();toast('Saved')}catch(e){toast('Save failed: '+e.message)}};d.appendChild(b)}
     L.appendChild(d)});
+  const ms=$('#mSel');if(ms){const v=ms.value;ms.innerHTML='';const o0=document.createElement('option');o0.value='';o0.textContent='As in the file';ms.appendChild(o0);
+    allMats().forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=matLabel(m)+' · F'+m.feed+' · '+m.power+' %';ms.appendChild(o)});ms.value=[...ms.options].some(x=>x.value===v)?v:'';showPlan()}
   const r=$('#imRecipe');if(r){const v=r.value;r.innerHTML='';allMats().forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=matLabel(m);r.appendChild(o)});
     const o=document.createElement('option');o.value='custom';o.textContent='Custom';r.appendChild(o);r.value=v&&[...r.options].some(x=>x.value===v)?v:'0'}
 }

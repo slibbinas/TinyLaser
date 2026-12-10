@@ -19,6 +19,8 @@ First test build. Not published yet.
   grey, halftone, text under the picture). Settings: Wi-Fi, power-on pose, materials, firmware update, backup
   (config.yaml and materials in one file), about, console. Statistics: jobs, laser on-time, moving time,
   power-ons, Wi-Fi signal, memory. Theme switch in the header.
+- Material in Control: the job runs with feed and laser overrides (10-200 %) so that its fastest feed and
+  strongest power become the material's; "As in the file" keeps the file's own values.
 - Frame and Test fire start without a question: the Laser switch above them arms one of them and turns
   itself off after it. Test fire lasts up to 4 s; a second press stops it within half a second.
 - Moves stop at the edge of the 55 mm field (soft limits); the Edge step goes straight to 0 or 55 mm.
