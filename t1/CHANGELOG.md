@@ -13,14 +13,19 @@ First test build. Not published yet.
   own access point, two - home network.
 - Updates over Wi-Fi (`/updatefw`), refused while a job runs. One short beep when the upload starts, three short
   beeps at the first start of a new firmware. An upload that broke off no longer blocks the next one.
-- Web page built into the firmware: Control (home, move, frame, test fire), Files (TF card, preview, start),
-  New from image (threshold, dots, lines, grey, halftone, text under the picture), Job (progress, pause, stop,
-  recent jobs), Settings (Wi-Fi, power-on pose, materials, firmware update, theme).
+- Web page built into the firmware, four tabs. Control: state, the chosen file or the running job (progress,
+  time, power), Start / Pause, Stop and Home in one block, the picture with the head, moving, Frame and Test fire,
+  recent jobs. Files: the TF card (a tapped file opens in Control) and New from image (threshold, dots, lines,
+  grey, halftone, text under the picture). Settings: Wi-Fi, power-on pose, materials, firmware update, backup
+  (config.yaml and materials in one file), about, console. Statistics: jobs, laser on-time, moving time,
+  power-ons, Wi-Fi signal, memory. Theme switch in the header.
+- Frame and Test fire start without a question: the Laser switch above them arms one of them and turns
+  itself off after it. Test fire lasts up to 4 s; a second press stops it within half a second.
 - Moves stop at the edge of the 55 mm field (soft limits); the Edge step goes straight to 0 or 55 mm.
 - After a limit switch or tilt stop one press of Home resets the engraver and homes it; Reset alone
   clears the stop without moving. The alarm stays shown after a reload, and presses made while the
   engraver does not answer are dropped, not run later.
-- In the file window Frame and Start home first when the engraver is not homed ("⌂ Home + Start").
-- The Job picture darkens up to the head, not up to the part of the file already read. The head is
+- Frame and Start home first when the engraver is not homed ("⌂ Home + Start").
+- The Control picture darkens up to the head, not up to the part of the file already read. The head is
   drawn also on the way to the job and back home: a filled dot with the laser on, a ring with it off.
 - Blue 450 nm beam in the page icon.

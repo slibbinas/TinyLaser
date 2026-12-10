@@ -68,6 +68,11 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 .inp{display:block;width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--tile);color:var(--text);font:15px inherit;margin-top:3px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
 .warnt{color:#ff6b5f}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-variant-numeric:tabular-nums}.kv>div{display:flex;flex-direction:column;min-width:0}.kv .k{color:var(--muted);font-size:12px}.kv b{font-weight:600;overflow-wrap:anywhere}
+.sep{border-top:1px solid var(--line);margin:10px 0}
+/* phone: state, picture, move, recent jobs - one column in that order */
+@media(max-width:759px){#p-ctl .cols{gap:0}#p-ctl .colw{display:contents}#cSt{order:1}#cPic{order:2}#cMove{order:3}#cRec{order:4}}.jn{display:block;font-size:16px;overflow-wrap:anywhere}
+.file .x{margin-left:6px;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
 </style>
 </head>
 <body>
@@ -77,57 +82,84 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
  <div class="sp"></div><span class="chip" id="netChip">connecting…</span>
 </div>
 <div class="links"><span><a href="https://tinyowllabs.com/tinylaser/" target="_blank" rel="noopener">Manual</a> · <a href="https://github.com/slibbinas/TinyLaser/issues" target="_blank" rel="noopener">Feedback</a></span><span class="themeSw" role="group" aria-label="Theme"><button data-m="system" title="System" aria-label="System theme"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button><button data-m="light" title="Light" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></button><button data-m="dark" title="Dark" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg></button></span></div>
-<div class="tabs"><button data-p="ctl" class="on">Control</button><button data-p="files">Files</button><button data-p="job">Job</button><button data-p="set">Settings</button></div>
+<div class="tabs"><button data-p="ctl" class="on">Control</button><button data-p="files">Files</button><button data-p="set">Settings</button><button data-p="stats">Statistics</button></div>
 <div class="bnr" id="bnr"></div>
 
-<!-- Control -->
+<!-- Control: state, the chosen file or the running job, the picture, moving -->
 <div class="page on" id="p-ctl"><div class="cols">
- <div class="card">
-  <div class="row"><span class="k">State</span><b id="sState">-</b></div>
-  <div class="row"><span class="k">Position X / Y</span><b id="sPos">-</b></div>
-  <div class="row"><span class="k">Tilt</span><b id="sTilt">-</b></div>
-  <div class="row"><span class="k">TF card</span><b id="sCard">-</b></div>
-  <button class="b" id="bHome">⌂ Home</button>
-  <button class="b sec" id="bUnlock" style="display:none">Clear alarm</button>
- </div>
- <div class="card"><h3>Move</h3>
-  <div class="jog">
-   <button class="blank"></button><button data-j="Y1">▲ Y+</button><button class="blank"></button>
-   <button data-j="X-1">◀ X-</button><button id="bCenter" title="Go to centre">⌖</button><button data-j="X1">X+ ▶</button>
-   <button class="blank"></button><button data-j="Y-1">▼ Y-</button><button class="blank"></button>
+ <div class="colw">
+  <div class="card" id="cSt">
+   <div class="kv">
+    <div><span class="k">State</span><b id="sState">-</b></div><div><span class="k">TF card</span><b id="sCard">-</b></div>
+    <div><span class="k">Position X / Y</span><b id="sPos">-</b></div><div><span class="k">Tilt</span><b id="sTilt">-</b></div>
+   </div>
+   <div class="sep"></div>
+   <b id="jName" class="jn">No file - choose one in Files</b>
+   <div class="kv" style="margin-top:8px">
+    <div><span class="k">Done</span><b id="jPct">-</b></div><div><span class="k">Elapsed / left</span><b id="jTime">-</b></div>
+    <div><span class="k">Size · time</span><b id="jInfo">-</b></div><div><span class="k">Laser / feed</span><b id="jFs">-</b></div>
+   </div>
+   <div class="bar"><i id="jBar"></i></div>
+   <div class="grid3"><button class="b" id="bRun" disabled>▶ Start</button><button class="b red" id="bStop" disabled>■ Stop</button><button class="b sec" id="bHome">⌂ Home</button></div>
+   <button class="b sec" id="bUnlock" style="display:none">Clear alarm</button>
+   <div class="note" style="margin-top:6px">Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops.</div>
   </div>
-  <div class="note">Step, mm</div>
-  <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="edge" title="Go to the edge of the work area">Edge</button></div>
-  <div class="two"><button class="b sec" id="bFrame">▭ Frame</button><button class="b sec" id="bFire">✶ Test fire</button></div>
-  <div class="note" style="margin-top:6px">Frame traces the work area (or the selected file) at 1 % power. Test fire: 1 % for about <span class="fireS">5</span> s at the current spot - for focusing.</div>
+  <div class="card" id="cRec"><h3>Recent jobs <span class="note">(this browser)</span></h3><div id="jHist" class="note"></div></div>
+ </div>
+ <div class="colw">
+  <div class="card" id="cPic"><canvas class="pv" id="jCv" width="560" height="560"></canvas></div>
+  <div class="card" id="cMove"><h3>Move</h3>
+   <div class="jog">
+    <button class="blank"></button><button data-j="Y1">▲ Y+</button><button class="blank"></button>
+    <button data-j="X-1">◀ X-</button><button id="bCenter" title="Go to centre">⌖</button><button data-j="X1">X+ ▶</button>
+    <button class="blank"></button><button data-j="Y-1">▼ Y-</button><button class="blank"></button>
+   </div>
+   <div class="note">Step, mm</div>
+   <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="edge" title="Go to the edge of the work area">Edge</button></div>
+   <div class="row" style="margin-top:8px"><span><b>Laser</b> <span class="note">- arm it for one Frame or Test fire</span></span><button class="sw" id="swLaser" aria-label="Arm the laser"></button></div>
+   <div class="two"><button class="b sec" id="bFrame" disabled>▭ Frame</button><button class="b sec" id="bFire" disabled>✶ Test fire · 4 s</button></div>
+   <div class="note" style="margin-top:6px">Frame traces the chosen file (or the whole area) at 1 % power. Test fire: 1 % for up to 4 s at the current spot, for focusing; press it again to stop. The Laser switch turns itself off after each.</div>
+  </div>
  </div>
 </div></div>
 
-<!-- Files -->
-<div class="page" id="p-files">
+<!-- Files: the TF card and new jobs from an image; a chosen file opens in Control -->
+<div class="page" id="p-files"><div class="cols">
  <div class="card"><h3>TF card <span class="note" id="fFree"></span></h3>
   <div id="fList" class="note">-</div>
-  <button class="b" id="bImg">＋ New from image</button>
   <div class="two"><button class="b sec" id="bReload">↻ Refresh</button><button class="b sec" id="bUpload">⇪ Upload</button></div>
   <input type="file" id="upFile" accept=".nc,.gcode,.gc,.ngc,.txt" style="display:none">
   <div class="bar" id="upBar" style="display:none"><i></i></div>
+  <div class="note" style="margin-top:6px">Tap a file to choose it: it opens in Control, where you frame and start it.</div>
  </div>
-</div>
-
-<!-- Job -->
-<div class="page" id="p-job"><div class="cols">
- <div class="card">
-  <b id="jName">No job running</b>
-  <div class="bar"><i id="jBar"></i></div>
-  <div class="row"><span class="k">Done</span><b id="jPct">-</b></div>
-  <div class="row"><span class="k">Elapsed / left</span><b id="jTime">-</b></div>
-  <div class="row"><span class="k">Laser / feed</span><b id="jFs">-</b></div>
-  <div class="row"><span class="k">Tilt</span><b id="jTilt">-</b></div>
-  <div class="two"><button class="b sec" id="bPause">❚❚ Pause</button><button class="b red" id="bStop">■ Stop</button></div>
-  <div class="note" style="margin-top:6px">Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops.</div>
+ <div class="card" id="imCard"><h3>New from image</h3>
+  <input type="file" id="imFile" accept="image/*">
+  <div class="two" style="margin-top:6px">
+   <label class="note">Material<select id="imRecipe" class="inp"></select></label>
+   <label class="note">Mode<select id="imMode" class="inp">
+    <option value="threshold">Threshold (contrast)</option><option value="dither">Dots (dither)</option>
+    <option value="lines">Lines (tones)</option><option value="gray">Grey (power)</option><option value="halftone">Halftone</option></select></label>
+  </div>
+  <div class="grid3">
+   <label class="note">Width, mm<input type="number" id="imW" class="inp" step="0.5"></label>
+   <label class="note">Height, mm<input type="number" id="imH" class="inp" disabled></label>
+   <label class="note">Dot, mm<input type="number" id="imStep" class="inp" step="0.005"></label>
+   <label class="note">Centre X<input type="number" id="imCx" class="inp" step="0.5"></label>
+   <label class="note">Centre Y<input type="number" id="imCy" class="inp" step="0.5"></label>
+   <label class="note">Feed, mm/min<input type="number" id="imFeed" class="inp" step="50"></label>
+   <label class="note">Power, %<input type="number" id="imPow" class="inp" step="5" min="1" max="100"></label>
+   <label class="note" data-m="threshold">Threshold<input type="number" id="imThr" class="inp" min="1" max="254"></label>
+   <label class="note" data-m="threshold lines">Blur, px<input type="number" id="imBlur" class="inp" step="0.1"></label>
+   <label class="note" data-m="gray">Lightest, %<input type="number" id="imPmin" class="inp" step="5"></label>
+   <label class="note" data-m="halftone">Cell, mm<input type="number" id="imCell" class="inp" step="0.1"></label>
+   <label class="note" data-m="lines">Sparse, %<input type="number" id="imSparse" class="inp" step="5"></label>
+  </div>
+  <label class="note">Text under the picture (optional)<input type="text" id="imText" class="inp" maxlength="40"></label>
+  <canvas class="pv" id="imCv" width="560" height="560" style="margin-top:8px"></canvas>
+  <div class="row"><span class="k">Result</span><b id="imInfo">choose an image</b></div>
+  <label class="note">File name<input type="text" id="imName" class="inp"></label>
+  <div class="two"><button class="b sec" id="imMat">Save as a material…</button><button class="b" id="imSave" disabled>Save and choose</button></div>
  </div>
- <div class="card"><canvas class="pv" id="jCv" width="560" height="560"></canvas></div>
- <div class="card"><h3>Recent jobs <span class="note">(this browser)</span></h3><div id="jHist" class="note"></div></div>
 </div></div>
 
 <!-- Settings -->
@@ -143,10 +175,6 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
   <div class="row"><span>Reset when lying on the front</span><button class="sw" id="swReset" data-k="reset_by_pose"></button></div>
   <div class="note">Tilt towards the AP side: own network, one long beep, and one more when it is up. The other side: home network, two beeps, and two more when connected. Standing level: one long - own network, two - home network. Lying on the front: 10 beeps, then all settings are erased; stand it up to cancel.</div>
  </div>
- <div class="card"><h3>Test fire</h3>
-  <div class="row"><span>Length, s (1-30)</span><span style="display:flex;gap:8px;align-items:center"><input type="number" id="fireSec" class="inp" min="1" max="30" step="1" style="width:80px;margin:0"><button class="b sec" id="bFire2" style="width:auto;margin:0;padding:10px 14px;white-space:nowrap">✶ Test fire</button></span></div>
-  <div class="note">How long the Test fire button keeps the laser on at 1 %. Saved in this browser.</div>
- </div>
  <div class="card"><h3>Materials</h3>
   <div id="matList" class="note"></div>
   <div class="two"><button class="b sec" id="matExp">Export</button><button class="b sec" id="matImp">Import</button></div>
@@ -158,55 +186,41 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
   <button class="b sec" id="bFw">Update from file…</button>
   <input type="file" id="fwFile" accept=".bin" style="display:none">
   <div class="bar" id="fwBar" style="display:none"><i></i></div>
+  <div class="note" style="margin-top:6px">One short beep when the engraver takes the file, three short beeps when the new firmware starts for the first time.</div>
+ </div>
+ <div class="card"><h3>Backup</h3>
+  <div class="note">One file with the machine settings (config.yaml) and your own materials. The Wi-Fi password is not in it.</div>
+  <div class="two"><button class="b sec" id="bkSave">Download backup</button><button class="b sec" id="bkLoad">Restore…</button></div>
+  <input type="file" id="bkFile" accept=".json" style="display:none">
+ </div>
+ <div class="card"><h3>About</h3>
+  <div class="kv"><div><span class="k">Firmware</span><b id="abVer">-</b></div><div><span class="k">Based on</span><b>FluidNC 4.1.1</b></div></div>
+  <div class="note" style="margin-top:8px">Open-source firmware for the Hanboost T1 / T1 Pro laser engraver by Viktoras Sidlauskas, built on FluidNC.</div>
+  <div class="note" style="margin-top:6px"><a href="https://github.com/slibbinas/TinyLaser" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/slibbinas/TinyLaser/blob/main/t1/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> · <a href="https://tinyowllabs.com/tinylaser/" target="_blank" rel="noopener">Manual</a> · <a href="https://github.com/slibbinas/TinyLaser/issues" target="_blank" rel="noopener">Feedback</a></div>
  </div>
  <div class="card"><h3>Console</h3>
   <pre class="log" id="log"></pre>
  </div>
 </div></div>
+
+<!-- Statistics -->
+<div class="page" id="p-stats"><div class="card"><h3>Statistics</h3>
+ <div class="kv">
+  <div><span class="k">Jobs</span><b id="stJobs">-</b></div><div><span class="k">Laser on-time</span><b id="stLaser">-</b></div>
+  <div><span class="k">Moving time</span><b id="stRun">-</b></div><div><span class="k">Power-ons</span><b id="stBoots">-</b></div>
+  <div><span class="k">Last start</span><b id="stBoot">-</b></div><div><span class="k">Firmware</span><b id="stFw">-</b></div>
+ </div>
+ <div class="sep"></div><div class="note">NETWORK</div>
+ <div class="kv" style="margin-top:6px"><div><span class="k">Wi-Fi</span><b id="stRssi">-</b></div><div><span class="k">IP</span><b id="stIp">-</b></div></div>
+ <div class="sep"></div><div class="note">SYSTEM</div>
+ <div class="kv" style="margin-top:6px">
+  <div><span class="k">Uptime</span><b id="stUp">-</b></div><div><span class="k">Free memory</span><b id="stHeap">-</b></div>
+  <div><span class="k">Lowest ever</span><b id="stMin">-</b></div><div><span class="k">Largest free block</span><b id="stBlk">-</b></div>
+  <div><span class="k">TF card</span><b id="stCard">-</b></div>
+ </div>
+ <div class="note" style="margin-top:10px">Counted by the engraver since TinyLaser 0.1.0: moving time while it runs a job, frames or moves; laser on-time while it moves with the laser on.</div>
+</div></div>
 </div>
-
-<!-- File sheet -->
-<div class="ov" id="ovFile"><div class="sheet">
- <b id="pvName" style="font-size:16px"></b>
- <canvas class="pv" id="pvCv" width="560" height="560" style="margin-top:8px"></canvas>
- <div class="row"><span class="k">Size</span><b id="pvSize">-</b></div>
- <div class="row"><span class="k">Time (estimate)</span><b id="pvTime">-</b></div>
- <div class="row"><span class="k">Max power / feed</span><b id="pvPow">-</b></div>
- <div class="two"><button class="b sec" id="pvFrame">▭ Frame</button><button class="b" id="pvRun">▶ Start</button></div>
- <div class="two"><button class="b sec" id="pvDel">Delete</button><button class="b sec" id="pvClose">Close</button></div>
-</div></div>
-
-<!-- Image sheet (D3) -->
-<div class="ov" id="ovImg"><div class="sheet">
- <b style="font-size:16px">New job from an image</b>
- <input type="file" id="imFile" accept="image/*" style="margin-top:8px">
- <div class="two" style="margin-top:6px">
-  <label class="note">Recipe<select id="imRecipe" class="inp"></select></label>
-  <label class="note">Mode<select id="imMode" class="inp">
-   <option value="threshold">Threshold (contrast)</option><option value="dither">Dots (dither)</option>
-   <option value="lines">Lines (tones)</option><option value="gray">Grey (power)</option><option value="halftone">Halftone</option></select></label>
- </div>
- <div class="grid3">
-  <label class="note">Width, mm<input type="number" id="imW" class="inp" step="0.5"></label>
-  <label class="note">Height, mm<input type="number" id="imH" class="inp" disabled></label>
-  <label class="note">Dot, mm<input type="number" id="imStep" class="inp" step="0.005"></label>
-  <label class="note">Centre X<input type="number" id="imCx" class="inp" step="0.5"></label>
-  <label class="note">Centre Y<input type="number" id="imCy" class="inp" step="0.5"></label>
-  <label class="note">Feed, mm/min<input type="number" id="imFeed" class="inp" step="50"></label>
-  <label class="note">Power, %<input type="number" id="imPow" class="inp" step="5" min="1" max="100"></label>
-  <label class="note" data-m="threshold">Threshold<input type="number" id="imThr" class="inp" min="1" max="254"></label>
-  <label class="note" data-m="threshold lines">Blur, px<input type="number" id="imBlur" class="inp" step="0.1"></label>
-  <label class="note" data-m="gray">Lightest, %<input type="number" id="imPmin" class="inp" step="5"></label>
-  <label class="note" data-m="halftone">Cell, mm<input type="number" id="imCell" class="inp" step="0.1"></label>
-  <label class="note" data-m="lines">Sparse, %<input type="number" id="imSparse" class="inp" step="5"></label>
- </div>
- <label class="note">Text under the picture (optional)<input type="text" id="imText" class="inp" maxlength="40"></label>
- <canvas class="pv" id="imCv" width="560" height="560" style="margin-top:8px"></canvas>
- <div class="row"><span class="k">Result</span><b id="imInfo">choose an image</b></div>
- <label class="note">File name<input type="text" id="imName" class="inp"></label>
- <button class="b sec" id="imMat">Save these settings as a material…</button>
- <div class="two"><button class="b sec" id="imClose">Close</button><button class="b" id="imSave" disabled>Save to card</button></div>
-</div></div>
 
 <!-- Wi-Fi sheet -->
 <div class="ov" id="ovWifi"><div class="sheet">
@@ -237,6 +251,7 @@ const NAMES={alarm:{},error:{}};
 const CRIT={1:1,2:1,13:1,99:1};
 const S={lastAlarm:+(localStorage.getItem('tlAlarm')||0),state:'',x:0,y:0,sd:null,fs:[0,0],tilt:null,mode:'',ssid:'',ip:'',fw:'',jobStart:0,jobName:'',cfg:{},step:1};
 let ws=null,rx='',queue=[],cur=null,files=[],sel=null,selPath=null;
+let armed=false,firing=0;            // Laser switch: one Frame or Test fire; firing = Test fire start time
 
 /* ---------- small helpers ---------- */
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||2600)}
@@ -246,6 +261,7 @@ function fmtT(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.f
 function fmtB(n){return n>1048576?(n/1048576).toFixed(1)+' MB':n>1024?Math.round(n/1024)+' KB':n+' B'}
 const idle=()=>S.state==='Idle', busy=()=>/^(Run|Hold|Jog|Home|Door)/.test(S.state);
 let homing=false,afterReset=null;
+const needHome=()=>(S.state||'').startsWith('Alarm');
 
 /* ---------- WebSocket: commands go in, every engraver line comes out ---------- */
 function connect(){
@@ -302,41 +318,47 @@ function render(){
   $('#sState').textContent=alarm?'Alarm - home first':st;$('#sState').style.color=alarm?'var(--warn)':st==='Idle'?'var(--ok)':'';
   $('#sPos').textContent=S.x.toFixed(2)+' / '+S.y.toFixed(2)+' mm';
   const tt=S.tilt?S.tilt[0].toFixed(1)+'° (limit '+S.tilt[1].toFixed(0)+'°)':'-';
-  $('#sTilt').textContent=tt;$('#jTilt').textContent=tt;
+  $('#sTilt').textContent=tt;
   const b=$('#bnr');
   if(alarm){b.textContent=S.lastAlarm===13?'Stopped because the engraver tilted. Stand it level, then press Home.':S.lastAlarm===1?'Stopped: the head hit a limit switch (Hard limit). Nothing moves until you press Home.':S.lastAlarm===99?'The engraver is stopped and needs a reset. Press Home.':crit?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Nothing moves until you press Home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Clear the alarm, then home.':'The engraver waits for homing - no job can start before it.';b.className='bnr show'+(S.lastAlarm&&S.lastAlarm!==14?' warn':'')}else b.className='bnr';
   $('#bUnlock').style.display=alarm?'block':'none';$('#bUnlock').textContent=crit?'Reset':'Clear alarm';
   $('#bHome').disabled=homing||busy();
-  for(const id of ['#bFrame','#bFire','#bFire2','#bCenter'])$(id).disabled=!idle();
-  // not homed yet: the file window buttons home first
-  const pvOk=idle()||(alarm&&!homing&&!busy());$('#pvFrame').disabled=!pvOk;$('#pvRun').disabled=!pvOk;
-  $('#pvFrame').textContent=alarm?'⌂ Home + Frame':'▭ Frame';$('#pvRun').textContent=alarm?'⌂ Home + Start':'▶ Start';
-  if(sel&&sel.out){$('#pvRun').disabled=true;$('#pvFrame').disabled=true}
+  $('#bCenter').disabled=!idle();
+  // Frame and Test fire need the Laser switch; Frame homes first when the engraver is not homed
+  const homeable=alarm&&!homing&&!busy();
+  $('#bFrame').disabled=!armed||!!firing||!(idle()||homeable);
+  $('#bFire').disabled=firing?false:!armed||!idle();
+  $('#bFire').textContent=firing?'■ Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'✶ Test fire · '+FIRE_S+' s';
   $$('.jog button[data-j]').forEach(e=>e.disabled=!(idle()||S.state==='Jog'));
-  // job
-  if(S.sd){if(!S.jobStart){S.jobStart=Date.now();S.jobName=S.sd.file;showTab('job')}
+  // the chosen file, or the running job
+  const run=!!S.sd;
+  if(run){if(!S.jobStart){S.jobStart=Date.now();S.jobName=S.sd.file;S.lastJob='';showTab('ctl')}
     const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').textContent=S.sd.file.replace(/^\//,'');$('#jBar').style.width=pc+'%';$('#jPct').textContent=pc.toFixed(1)+' %';
-    $('#jTime').textContent=fmtT(el)+' / '+(pc>1?'~'+fmtT(el*(100-pc)/pc):'-');$('#jFs').textContent=Math.round(S.fs[1]/10)+' % · '+Math.round(S.fs[0])+' mm/min';
-    $('#bPause').textContent=st.startsWith('Hold')?'▶ Resume':'❚❚ Pause'}
-  else if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm');
-    addHistory({n:S.jobName.replace(/^\//,''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
-    $('#jName').textContent='Last job: '+S.jobName.replace(/^\//,'')+(ok?' - finished':' - stopped');if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
-  if($('#p-job').classList.contains('on'))drawHead();
-  $('#bPause').disabled=!S.sd;$('#bStop').disabled=!busy();
+    $('#jTime').textContent=fmtT(el)+' / '+(pc>1?'~'+fmtT(el*(100-pc)/pc):'-');$('#jFs').textContent=Math.round(S.fs[1]/10)+' % · '+Math.round(S.fs[0])+' mm/min'}
+  else{if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm');
+      addHistory({n:S.jobName.replace(/^\//,''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;S.lastJob=ok?'finished':'stopped';if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
+      if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
+    const nm=selPath?selPath.slice(1):S.jobName?S.jobName.replace(/^\//,''):'';
+    $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file - choose one in Files'}
+  const hold=st.startsWith('Hold');
+  if(run){$('#bRun').textContent=hold?'▶ Resume':'❚❚ Pause';$('#bRun').disabled=false}
+  else{$('#bRun').textContent=alarm?'⌂ Home + Start':'▶ Start';$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!(idle()||homeable)}
+  $('#bStop').disabled=!busy();
+  if($('#p-ctl').classList.contains('on'))drawHead();
   if(S.mode)setChip(S.mode==='STA'?'Wi-Fi · '+S.ip:'AP · '+S.ssid,S.mode==='STA'?'ok':'al');
 }
 
 /* ---------- info ---------- */
 async function refreshAll(){
   try{const o=await send('$I');for(const l of o){const m=l.match(/Mode=(\w+):SSID=([^:]*):(?:Status=[^:]*:)?IP=([\d.]+)/);if(m){S.mode=m[1];S.ssid=m[2];S.ip=m[3]}const v=l.match(/^\[VER:[^ ]+ (.*?) \(/);if(v)S.fw=v[1]}
-    $('#wMode').textContent=S.mode==='STA'?'Home network':'Own network (AP)';$('#wSsid').textContent=S.ssid;$('#wIp').textContent=S.mode==='STA'?S.ip+' · tinylaser.local':S.ip;$('#fwVer').textContent='TinyLaser {{TINYLASER_VERSION}} · '+S.fw;render();
+    $('#wMode').textContent=S.mode==='STA'?'Home network':'Own network (AP)';$('#wSsid').textContent=S.ssid;$('#wIp').textContent=S.mode==='STA'?S.ip+' · tinylaser.local':S.ip;$('#fwVer').textContent='TinyLaser {{TINYLASER_VERSION}} · '+S.fw;$('#abVer').textContent='TinyLaser {{TINYLASER_VERSION}}';render();
     if(S.mode==='AP'&&!localStorage.getItem('tlSkipWifi'))openWifi();
   }catch(e){log('$I: '+e.message)}
   try{await send('$Tilt/Show')}catch(e){}
   await loadNames();loadCfg();loadFiles();loadMats();
 }
 async function loadCfg(){try{const o=await send('$/tilt');for(const l of o){const m=l.match(/^\s*(\w+):\s*(.*)$/);if(m)S.cfg[m[1]]=m[2]}
-  $$('.sw').forEach(e=>e.classList.toggle('on',S.cfg[e.dataset.k]==='true'))}catch(e){}}
+  $$('.sw[data-k]').forEach(e=>e.classList.toggle('on',S.cfg[e.dataset.k]==='true'))}catch(e){}}
 setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden){raw('?');}},1000);
 setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden&&!cur&&!queue.length)send('$Tilt/Show').catch(()=>{})},3000);
 
@@ -349,35 +371,41 @@ $('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm])resetNow();else send('$X').then(
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
 $$('.jog button[data-j]').forEach(b=>b.onclick=()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
 $('#bCenter').onclick=()=>send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message));
-async function frame(b,home){
-  b=b||{x0:0,y0:0,x1:W,y1:H};
-  if(!await ask('Frame at 1 % power?','The laser traces '+(b.x1-b.x0).toFixed(1)+' x '+(b.y1-b.y0).toFixed(1)+' mm, from X'+b.x0.toFixed(1)+' Y'+b.y0.toFixed(1)+'.'+(home?' It homes first.':'')+' Wear laser glasses.','Frame'))return;
-  if(home&&!await homeNow())return;
-  const c=['G90 G21','G0 X'+b.x0+' Y'+b.y0+' F3000','M3 S10','G1 X'+b.x1+' Y'+b.y0+' F1500','G1 Y'+b.y1,'G1 X'+b.x0,'G1 Y'+b.y0,'M5'];
-  try{for(const l of c)await send(l)}catch(e){raw('M5\n');toast(e.message)}
+// Frame and Test fire start without a question: the Laser switch above them is the one-shot safety catch
+function setArm(v){armed=v;$('#swLaser').classList.toggle('on',v);render()}
+$('#swLaser').onclick=()=>{if(!firing)setArm(!armed)};
+async function frame(){
+  const b=sel&&sel.seg.length&&!sel.out?sel.bb:{x0:0,y0:0,x1:W,y1:H};
+  try{if(needHome()&&!await homeNow())return;
+    for(const l of ['G90 G21','G0 X'+b.x0+' Y'+b.y0+' F3000','M3 S10','G1 X'+b.x1+' Y'+b.y0+' F1500','G1 Y'+b.y1,'G1 X'+b.x0,'G1 Y'+b.y0,'M5'])await send(l)}
+  catch(e){raw('M5\n');toast(e.message)}
+  finally{setArm(false)}
 }
-$('#bFrame').onclick=()=>frame();
-// Test fire: 0.25 mm strokes at F30, 0.5 s each, two per second. FluidNC cannot step slower than
-// about F18 on this machine (one slow 0.1 mm stroke at F2.4 took 0.4 s, measured 2026-12-10).
-function fireSec(){const v=Math.round(+localStorage.getItem('tlFireSec')||5);return Math.min(30,Math.max(1,v))}
-function showFire(){$('#fireSec').value=fireSec();$$('.fireS').forEach(e=>e.textContent=fireSec())}
-$('#fireSec').onchange=()=>{const v=Math.round(+$('#fireSec').value);if(v>=1&&v<=30)localStorage.setItem('tlFireSec',v);showFire()};
-showFire();
+$('#bFrame').onclick=frame;
+// Test fire: 0.25 mm strokes at F30, 0.5 s each. FluidNC cannot step slower than about F18 on this
+// machine (one slow 0.1 mm stroke at F2.4 took 0.4 s, measured 2026-12-10). After each stroke G4 P0
+// waits until it is done, so a second press stops the laser within half a second.
+const FIRE_S=4;
 async function testFire(){
-  if(!await ask('Test fire?','The laser fires at 1 % for about '+fireSec()+' s at the current spot, moving 0.25 mm back and forth. Wear laser glasses.','Fire'))return;
-  const c=['G91 G21','M3 S10'];for(let i=0;i<2*fireSec();i++)c.push('G1 X'+(i%2?'-0.25':'0.25')+' F30');c.push('M5','G90');
-  try{for(const l of c)await send(l)}catch(e){raw('M5\n');toast(e.message)}
+  if(firing){firing=0;render();return}
+  firing=Date.now();render();
+  try{await send('G91 G21');await send('M3 S10');
+    for(let i=0;i<2*FIRE_S&&firing;i++){await send('G1 X'+(i%2?'-0.25':'0.25')+' F30');await send('G4 P0')}
+    await send('M5');await send('G90')}
+  catch(e){raw('M5\n');toast(e.message)}
+  finally{firing=0;setArm(false)}
 }
-$('#bFire').onclick=testFire;$('#bFire2').onclick=testFire;
+$('#bFire').onclick=testFire;
 
 /* ---------- files ---------- */
 async function loadFiles(){
   if(busy())return;
   try{const r=await fetch('/upload?path=%2F');const j=await r.json();files=(j.files||[]).filter(f=>f.size!=='-1');
-    $('#fFree').textContent='· '+j.total+', '+j.used+' used';$('#sCard').textContent=files.length+' files · '+j.total;
+    $('#fFree').textContent='· '+j.total+', '+j.used+' used';$('#sCard').textContent=files.length+' files · '+j.total;S.card=j.total+' · '+j.used+' used';
     const L=$('#fList');L.innerHTML='';if(!files.length)L.textContent='No files.';
-    for(const f of files){const d=document.createElement('div');d.className='file';d.innerHTML='<div><div class="n"></div><div class="m"></div></div><span class="go">›</span>';
-      d.querySelector('.n').textContent=f.name;d.querySelector('.m').textContent=fmtB(+f.size);d.onclick=()=>openFile(f);L.appendChild(d)}
+    for(const f of files){const d=document.createElement('div');d.className='file';d.innerHTML='<div><div class="n"></div><div class="m"></div></div><span class="go">›</span><button class="x" title="Delete">✕</button>';
+      d.querySelector('.n').textContent=f.name;d.querySelector('.m').textContent=fmtB(+f.size);d.onclick=()=>chooseFile(f);
+      d.querySelector('.x').onclick=e=>{e.stopPropagation();delFile(f)};L.appendChild(d)}
   }catch(e){$('#sCard').textContent='not readable';$('#fList').textContent='TF card not readable.'}
 }
 $('#bReload').onclick=loadFiles;
@@ -409,26 +437,29 @@ function draw(cv,p,done){
   p.seg.forEach((s,i)=>{if(i===lim){if(done.on){c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(done.x*k,(H-done.y)*k)}c.stroke();c.strokeStyle='#c9bfae';c.beginPath()}c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)});c.stroke();
   if(p.seg.length){c.setLineDash([6,4]);c.strokeStyle='#e8720c';c.strokeRect(p.bb.x0*k,(H-p.bb.y1)*k,(p.bb.x1-p.bb.x0)*k,(p.bb.y1-p.bb.y0)*k);c.setLineDash([])}
 }
-async function openFile(f){
-  sel=null;selPath='/'+f.name;$('#pvName').textContent=f.name;$('#pvSize').textContent=fmtB(+f.size);$('#pvTime').textContent='reading…';$('#pvPow').textContent='-';
-  $('#ovFile').classList.add('show');draw($('#pvCv'),null);
-  try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);draw($('#pvCv'),sel);
-    $('#pvSize').textContent=fmtB(+f.size)+' · '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm';
-    $('#pvTime').textContent='~'+fmtT(sel.t);$('#pvPow').textContent=sel.maxS?'S'+sel.maxS+' ('+Math.round(sel.maxS/10)+' %) · F'+sel.maxF:'no laser moves';
+// a chosen file opens in Control: its picture, size, time and power; Frame and Start work on it there
+async function chooseFile(f){
+  sel=null;selPath='/'+f.name;jobPv=null;S.lastJob='';S.jobName='';
+  $('#jInfo').textContent='reading…';for(const id of ['#jPct','#jTime','#jFs'])$(id).textContent='-';$('#jBar').style.width='0';
+  showTab('ctl');
+  try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);
     sel.out=sel.seg.length&&(sel.bb.x0<0||sel.bb.y0<0||sel.bb.x1>W||sel.bb.y1>H);
-    if(sel.out){$('#pvSize').innerHTML='';const s=document.createElement('span');s.className='warnt';s.textContent='Outside the 55 x 55 mm field: X'+sel.bb.x0.toFixed(1)+'..'+sel.bb.x1.toFixed(1)+', Y'+sel.bb.y0.toFixed(1)+'..'+sel.bb.y1.toFixed(1);$('#pvSize').appendChild(s)}
-    render()}
-  catch(e){$('#pvTime').textContent='cannot read the file'}
+    const I=$('#jInfo');I.textContent='';
+    if(sel.out){const w=document.createElement('span');w.className='warnt';w.textContent='Outside the 55 x 55 mm field: X'+sel.bb.x0.toFixed(1)+'..'+sel.bb.x1.toFixed(1)+', Y'+sel.bb.y0.toFixed(1)+'..'+sel.bb.y1.toFixed(1);I.appendChild(w)}
+    else I.textContent=(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm · ~'+fmtT(sel.t);
+    $('#jFs').textContent=sel.maxS?Math.round(sel.maxS/10)+' % · '+sel.maxF+' mm/min':'no laser moves'}
+  catch(e){$('#jInfo').textContent='cannot read the file'}
+  render()
 }
-$('#pvClose').onclick=()=>$('#ovFile').classList.remove('show');
-const needHome=()=>(S.state||'').startsWith('Alarm');
-$('#pvFrame').onclick=()=>{if(sel&&sel.seg.length)frame(sel.bb,needHome())};
-$('#pvRun').onclick=async()=>{
+async function delFile(f){if(!await ask('Delete '+f.name+'?','The file is removed from the TF card.','Delete'))return;
+  try{const r=await fetch('/sd/'+encodeURIComponent(f.name),{method:'DELETE'});toast(r.ok?'Deleted':'Delete failed ('+r.status+')');
+    if(r.ok&&selPath==='/'+f.name){sel=null;selPath=null;jobPv=null;S.lastJob='';$('#jInfo').textContent='-';$('#jFs').textContent='-';render()}}
+  catch(e){toast('Delete failed')}loadFiles()}
+$('#bRun').onclick=async()=>{
+  if(S.sd){raw(S.state.startsWith('Hold')?'~':'!');return}
   if(!sel)return;if(!await ask('Start '+selPath.slice(1)+'?','About '+fmtT(sel.t)+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, up to '+Math.round(sel.maxS/10)+' % power.'+(needHome()?' It homes first.':'')+' Never leave the engraver running alone.','Start'))return;
   if(needHome()&&!await homeNow())return;
-  $('#ovFile').classList.remove('show');S.jobStart=0;sel.hi=0;sel.hit=0;sel.end=null;sel.file=selPath;jobPv=sel;send('$SD/Run='+selPath).then(()=>showTab('job')).catch(e=>toast(e.message))};
-$('#pvDel').onclick=async()=>{if(!await ask('Delete '+selPath.slice(1)+'?','The file is removed from the TF card.','Delete'))return;
-  try{const r=await fetch('/sd'+encodeURI(selPath),{method:'DELETE'});toast(r.ok?'Deleted':'Delete failed ('+r.status+')')}catch(e){toast('Delete failed')}$('#ovFile').classList.remove('show');loadFiles()};
+  S.jobStart=0;S.lastJob='';sel.hi=0;sel.hit=0;sel.end=null;sel.file=selPath;jobPv=sel;send('$SD/Run='+selPath).catch(e=>toast(e.message))};
 
 /* ---------- job ---------- */
 function history(){try{return JSON.parse(localStorage.getItem('tlJobs')||'[]')}catch(e){return[]}}
@@ -447,15 +478,14 @@ function headAt(p,x,y){const n=p.seg.length,i=p.hi||0;for(let j=i;j<n&&j<i+2000;
 let pvLoading=0;
 async function drawHead(){
   if(S.sd&&(!jobPv||jobPv.file!==S.sd.file)&&!pvLoading){const f=S.sd.file;pvLoading=1;try{jobPv=parse(await (await fetch('/sd'+encodeURI(f))).text())}catch(e){jobPv={seg:[],bb:{}}}jobPv.file=f;pvLoading=0}
-  const cv=$('#jCv');draw(cv,jobPv,!jobPv?null:S.sd?headAt(jobPv,S.x,S.y):jobPv.end||null);
+  const cv=$('#jCv'),p=jobPv||sel;draw(cv,p,!p?null:S.sd?headAt(p,S.x,S.y):jobPv?jobPv.end||null:{i:0});
   const c=cv.getContext('2d'),k=cv.width/W;c.beginPath();c.arc(S.x*k,(H-S.y)*k,5,0,7);
   if(S.fs[1]>0){c.fillStyle='#ff3b30';c.fill()}else{c.strokeStyle='#ff3b30';c.lineWidth=2;c.stroke()}
 }
-$('#bPause').onclick=()=>raw(S.state.startsWith('Hold')?'~':'!');
 $('#bStop').onclick=async()=>{if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))raw('\x18')};
 
 /* ---------- settings ---------- */
-$$('.sw').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('on');
+$$('.sw[data-k]').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('on');
   try{await send('$/tilt/'+b.dataset.k+'='+v);await send('$CD=config.yaml');b.classList.toggle('on',v);toast('Saved')}catch(e){toast(e.message)}});
 // theme: System / Light / Dark icons in the header, the same switch as the TinyMaker dashboard
 (function(){const de=document.documentElement,mode=()=>{const d=de.getAttribute('data-theme');return d==='light'||d==='dark'?d:'system'};
@@ -512,7 +542,7 @@ const FIXED=[
 let MATS=[];               // user materials from the engraver
 const allMats=()=>FIXED.concat(MATS.map(m=>Object.assign({src:'user'},m)));
 const matLabel=m=>m.name+(m.src==='tested'?' (tested)':m.src==='maker'?' (maker, not checked)':'');
-async function loadMats(){try{const r=await fetch('/flash/materials.json',{cache:'no-store'});MATS=r.ok?await r.json():[]}catch(e){MATS=[]}if(!Array.isArray(MATS))MATS=[];showMats()}
+async function loadMats(){try{const r=await fetch('/flash/materials.json',{cache:'no-store'});MATS=r.ok?await r.json():[]}catch(e){MATS=[]}if(!Array.isArray(MATS))MATS=[];showMats();if(!imPic){imSet(IMDEF);$('#imRecipe').value='0';imSet(allMats()[0])}}
 async function saveMats(){const r=await fetch('/flash/materials.json',{method:'PUT',body:JSON.stringify(MATS,null,1)});if(!r.ok)throw new Error('HTTP '+r.status)}
 function showMats(){
   const L=$('#matList');if(!L)return;L.innerHTML='';
@@ -530,7 +560,7 @@ const IMDEF={mode:'threshold',w:28,step:0.1,cx:W/2,cy:H/2,feed:800,power:100,thr
 let imPic=null,imOut=null,imTimer=0;
 const imF={w:'#imW',step:'#imStep',cx:'#imCx',cy:'#imCy',feed:'#imFeed',power:'#imPow',thresh:'#imThr',blur:'#imBlur',pmin:'#imPmin',cell:'#imCell',sparse:'#imSparse'};
 function imSet(o){for(const k in imF)if(o[k]!=null)$(imF[k]).value=o[k];if(o.mode)$('#imMode').value=o.mode;imModeVis()}
-function imModeVis(){const m=$('#imMode').value;$$('#ovImg [data-m]').forEach(e=>e.style.display=e.dataset.m.split(' ').includes(m)?'':'none')}
+function imModeVis(){const m=$('#imMode').value;$$('#imCard [data-m]').forEach(e=>e.style.display=e.dataset.m.split(' ').includes(m)?'':'none')}
 function imParams(){
   const v=k=>parseFloat($(imF[k]).value),w=v('w'),step=v('step'),ratio=imPic?imPic.naturalHeight/imPic.naturalWidth:1,h=Math.round(w*ratio/step)*step;
   $('#imH').value=h.toFixed(1);
@@ -556,11 +586,9 @@ function imRun(){
   $('#imSave').disabled=out||lines.length<5;
 }
 function imLater(){clearTimeout(imTimer);imTimer=setTimeout(imRun,250)}
-$('#bImg').onclick=()=>{showMats();imSet(IMDEF);$('#imRecipe').value='0';imSet(allMats()[0]);$('#ovImg').classList.add('show')};
-$('#imClose').onclick=()=>$('#ovImg').classList.remove('show');
 $('#imRecipe').onchange=()=>{const v=$('#imRecipe').value;if(v!=='custom')imSet(allMats()[+v]);imLater()};
 $('#imMode').onchange=()=>{$('#imRecipe').value='custom';imModeVis();imLater()};
-$$('#ovImg input.inp, #imText').forEach(e=>e.addEventListener('input',()=>{if(!['imName','imText','imW','imCx','imCy'].includes(e.id))$('#imRecipe').value='custom';imLater()}));
+$$('#imCard input.inp, #imText').forEach(e=>e.addEventListener('input',()=>{if(!['imName','imText','imW','imCx','imCy'].includes(e.id))$('#imRecipe').value='custom';imLater()}));
 $('#imMat').onclick=async()=>{const n=prompt('Material name, e.g. "Oak 4 mm - text":');if(!n||!n.trim())return;
   const v=k=>parseFloat($(imF[k]).value),m={name:n.trim(),mode:$('#imMode').value,step:v('step'),feed:Math.round(v('feed')),power:Math.round(v('power'))};
   for(const k of ['thresh','blur','pmin','cell','sparse'])m[k]=v(k);
@@ -573,11 +601,39 @@ $('#imSave').onclick=async()=>{
   if(files.some(f=>f.name===n)&&!await ask('Replace '+n+'?','A file with this name is already on the card.','Replace'))return;
   $('#imSave').disabled=true;
   try{const r=await fetch('/sd/'+encodeURIComponent(n),{method:'PUT',body:imOut.lines.join('\n')+'\n'});
-    if(!r.ok)throw new Error('HTTP '+r.status);toast('Saved '+n);$('#ovImg').classList.remove('show');await loadFiles();const f=files.find(x=>x.name===n);if(f)openFile(f)}
+    if(!r.ok)throw new Error('HTTP '+r.status);toast('Saved '+n);$('#imSave').disabled=false;await loadFiles();const f=files.find(x=>x.name===n);if(f)chooseFile(f)}
   catch(e){toast('Save failed: '+e.message);$('#imSave').disabled=false}};
 
+/* ---------- backup: config.yaml and the user's materials in one file ---------- */
+$('#bkSave').onclick=async()=>{try{const r=await fetch('/flash/config.yaml',{cache:'no-store'});if(!r.ok)throw new Error('config.yaml HTTP '+r.status);
+  const b={tinylaser:'{{TINYLASER_VERSION}}',saved:new Date().toISOString(),config:await r.text(),materials:MATS},a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,1)],{type:'application/json'}));a.download='tinylaser-backup-'+b.saved.slice(0,10)+'.json';a.click()}
+  catch(e){toast('Backup failed: '+e.message)}};
+$('#bkLoad').onclick=()=>$('#bkFile').click();
+$('#bkFile').onchange=async()=>{const f=$('#bkFile').files[0];$('#bkFile').value='';if(!f)return;
+  try{const b=JSON.parse(await f.text());if(typeof b.config!=='string'||!Array.isArray(b.materials))throw new Error('not a TinyLaser backup');
+    if(busy()){toast('Not while the engraver works');return}
+    if(!await ask('Restore the backup of '+(b.saved||'?').slice(0,10)+'?','config.yaml and your materials are replaced, then the engraver restarts.','Restore'))return;
+    let r=await fetch('/flash/config.yaml',{method:'PUT',body:b.config});if(!r.ok)throw new Error('config.yaml HTTP '+r.status);
+    MATS=b.materials;await saveMats();toast('Restored - restarting',5000);raw('$Bye\n')}
+  catch(e){toast('Restore failed: '+e.message)}};
+
+/* ---------- statistics ($Stats/Show, counted by the engraver) ---------- */
+function fmtH(s){s=+s||0;const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' h '+String(m).padStart(2,'0')+' m':m+' m'}
+async function loadStats(){
+  try{const o=await send('$ST'),v={};for(const l of o){const m=l.match(/Stats: (\w+)=([^\]]*)/);if(m)v[m[1]]=m[2]}
+    $('#stJobs').textContent=(v.jobs||0)+' · '+fmtH(v.jobs_s);$('#stLaser').textContent=fmtH(v.laser_s);$('#stRun').textContent=fmtH(v.run_s);$('#stBoots').textContent=v.boots||'-';
+    const up=+v.uptime_s||0;$('#stBoot').textContent=(v.reset||'-')+' · '+new Date(Date.now()-up*1000).toLocaleString([], {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+    $('#stFw').textContent='TinyLaser {{TINYLASER_VERSION}} · '+S.fw;
+    const q=+v.rssi;$('#stRssi').textContent=v.rssi?q+' dBm ('+(q>-55?'excellent':q>-67?'good':q>-75?'fair':'weak')+')':S.mode==='AP'?'own network':'-';
+    $('#stIp').textContent=S.ip||'-';$('#stUp').textContent=fmtH(up);
+    const kb=x=>x?Math.round(x/1024)+' kB':'-';$('#stHeap').textContent=kb(+v.heap);$('#stMin').textContent=kb(+v.heap_min);$('#stBlk').textContent=kb(+v.heap_block);
+    $('#stCard').textContent=S.card||'-'}
+  catch(e){toast('Statistics: '+e.message)}}
+setInterval(()=>{if($('#p-stats').classList.contains('on')&&!document.hidden&&!cur&&!queue.length)loadStats()},10000);
+
 /* ---------- tabs ---------- */
-function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='job')drawHead();if(p==='files')loadFiles()}
+function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl')drawHead();if(p==='files')loadFiles();if(p==='stats')loadStats()}
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
 draw($('#jCv'),null);showHistory();connect();
 </script>

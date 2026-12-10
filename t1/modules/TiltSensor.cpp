@@ -3,6 +3,7 @@
 
 #include "TiltSensor.h"
 #include "Beeper.h"
+#include "Stats.h"
 
 #include "Machine/MachineConfig.h"
 #include "Machine/I2CBus.h"
@@ -266,6 +267,7 @@ void TiltSensor::init() {
         _ok = detect();
     }
     Beeper::bootCheck();  // queued first: "new firmware" comes before the network beeps
+    Stats::init();
     if (_ok && (_wifi_by_pose || _reset_by_pose)) {
         powerOnPose();
     }
@@ -315,6 +317,7 @@ Error TiltSensor::pollLine(char* line) {
     }
     check();
     Beeper::poll();
+    Stats::poll();
     return Error::NoData;
 }
 
