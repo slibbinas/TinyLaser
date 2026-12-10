@@ -115,7 +115,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
   </div>
   <div class="card" id="cPic"><canvas class="pv" id="jCv" width="560" height="560"></canvas></div>
   <div class="card" id="cRec"><h3>Recent jobs <span class="note">(this browser)</span></h3><div id="jHist" class="note"></div></div>
-  <div class="card" id="cMove"><h3>Move<span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 4 s where the head stands now - no homing needed; press it again to stop. The Laser switch arms one of them and turns itself off after it.">?</span></h3>
+  <div class="card" id="cMove"><h3>Move<span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 30 s where the head stands now - no homing needed; press it (or Stop) again to stop. Moves home first if the engraver is not homed. The Laser switch arms one of them and turns itself off after it.">?</span></h3>
    <div class="jog">
     <button class="blank"></button><button data-j="Y1">▲ Y+</button><button class="blank"></button>
     <button data-j="X-1">◀ X-</button><button id="bCenter" title="Go to centre">⌖</button><button data-j="X1">X+ ▶</button>
@@ -250,7 +250,10 @@ const NAMES={alarm:{},error:{}};
 const CRIT={1:1,2:1,13:1,99:1};
 const S={lastAlarm:+(localStorage.getItem('tlAlarm')||0),state:'',x:0,y:0,sd:null,fs:[0,0],tilt:null,mode:'',ssid:'',ip:'',fw:'',jobStart:0,jobName:'',cfg:{},step:1};
 let ws=null,rx='',queue=[],cur=null,files=[],sel=null,selPath=null;
-let armed=false,firing=0;            // Laser switch: one Frame or Test fire; firing = Test fire start time
+let armed=false,firing=0,framing=false;  // Laser switch: one Frame or Test fire; firing = Test fire start time
+// Frame, Test fire and homing send several commands; the state flips Run / Idle between them, so the buttons
+// follow these flags, not the state, until the action ends
+const acting=()=>homing||framing||!!firing;
 
 /* ---------- small helpers ---------- */
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||2600)}
@@ -323,14 +326,14 @@ function render(){
   const b=$('#bnr');
   if(alarm){b.textContent=S.lastAlarm===13?'Stopped because the engraver tilted. Stand it level, then press Home.':S.lastAlarm===1?'Stopped: the head hit a limit switch (Hard limit). Nothing moves until you press Home.':S.lastAlarm===99?'The engraver is stopped and needs a reset. Press Home.':crit?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Nothing moves until you press Home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Clear the alarm, then home.':'The engraver waits for homing - no job can start before it.';b.className='bnr show'+(S.lastAlarm&&S.lastAlarm!==14?' warn':'')}else b.className='bnr';
   $('#bUnlock').style.display=alarm?'block':'none';$('#bUnlock').textContent=crit?'Reset':'Clear alarm';
-  $('#bHome').disabled=homing||busy();
-  $('#bCenter').disabled=!idle();
-  // Frame and Test fire need the Laser switch; Frame homes first when the engraver is not homed
-  const homeable=alarm&&!homing&&!busy();  // not homed: Frame and Start home first, Test fire unlocks
-  $('#bFrame').disabled=!armed||!!firing||!(idle()||homeable);
-  $('#bFire').disabled=firing?false:!armed||!(idle()||homeable);
-  $('#bFire').textContent=firing?'■ Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'✶ Test fire · '+FIRE_S+' s';
-  $$('.jog button[data-j]').forEach(e=>e.disabled=!(idle()||S.state==='Jog'));
+  // not homed (Alarm): Start, Frame and moves home first; Test fire unlocks and burns where the head stands
+  const homeable=alarm&&!busy(),free=!acting()&&(idle()||homeable);
+  $('#bHome').disabled=acting()||busy();
+  $('#bCenter').disabled=!free;
+  $$('.jog button[data-j]').forEach(e=>e.disabled=!(free||(S.state==='Jog'&&!acting())));
+  $('#bFrame').disabled=!armed||!free;
+  $('#bFire').disabled=firing?false:!armed||!free;
+  $('#bFire').textContent=firing?'■ Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'✶ Test fire · up to '+FIRE_S+' s';
   // the chosen file, or the running job
   const run=!!S.sd;
   if(run){if(!S.jobStart){S.jobStart=Date.now();S.jobName=S.sd.file;S.lastJob='';showTab('ctl')}
@@ -343,8 +346,8 @@ function render(){
     $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file - choose one in Files'}
   const hold=st.startsWith('Hold');
   if(run){$('#bRun').textContent=hold?'▶ Resume':'❚❚ Pause';$('#bRun').disabled=false}
-  else{$('#bRun').textContent=needHome()?'⌂ Home + Start':'▶ Start';$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!(idle()||homeable)}
-  $('#bStop').disabled=!busy();$('#mSel').disabled=run;
+  else{$('#bRun').textContent=needHome()?'⌂ Home + Start':'▶ Start';$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!free}
+  $('#bStop').disabled=!(busy()||acting());$('#mSel').disabled=run;
   if($('#p-ctl').classList.contains('on'))drawHead();
   if(S.mode)setChip(S.mode==='STA'?'Wi-Fi · '+S.ip:'AP · '+S.ssid,S.mode==='STA'?'ok':'al');
 }
@@ -370,23 +373,24 @@ $('#bHome').onclick=homeNow;
 // after a hard limit, soft limit or tilt FluidNC takes no commands until a reset; other alarms clear with $X
 $('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm])resetNow();else send('$X').then(()=>{localStorage.setItem('tlNoHome','1');}).then(()=>setTimeout(()=>{if(S.state.startsWith('Alarm')&&!CRIT[S.lastAlarm]&&S.lastAlarm!==14){setAlarm(99);render()}},1000)).catch(e=>toast(e.message))};
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
-$$('.jog button[data-j]').forEach(b=>b.onclick=()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
-$('#bCenter').onclick=()=>send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message));
+$$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];if(needHome()&&!await homeNow())return;send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
+$('#bCenter').onclick=async()=>{if(needHome()&&!await homeNow())return;send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message))};
 // Frame and Test fire start without a question: the Laser switch above them is the one-shot safety catch
 function setArm(v){armed=v;$('#swLaser').classList.toggle('on',v);render()}
 $('#swLaser').onclick=()=>{if(!firing)setArm(!armed)};
 async function frame(){
   const b=sel&&sel.seg.length&&!sel.out?sel.bb:{x0:0,y0:0,x1:W,y1:H};
+  framing=true;render();
   try{if(needHome()&&!await homeNow())return;
     for(const l of ['G90 G21','G0 X'+b.x0+' Y'+b.y0+' F3000','M3 S10','G1 X'+b.x1+' Y'+b.y0+' F1500','G1 Y'+b.y1,'G1 X'+b.x0,'G1 Y'+b.y0,'M5'])await send(l)}
   catch(e){raw('M5\n');toast(e.message)}
-  finally{setArm(false)}
+  finally{framing=false;setArm(false)}
 }
 $('#bFrame').onclick=frame;
 // Test fire: 0.25 mm strokes at F30, 0.5 s each. FluidNC cannot step slower than about F18 on this
 // machine (one slow 0.1 mm stroke at F2.4 took 0.4 s, measured 2026-12-10). After each stroke G4 P0
 // waits until it is done, so a second press stops the laser within half a second.
-const FIRE_S=4;
+const FIRE_S=30;
 async function testFire(){
   if(firing){firing=0;render();return}
   firing=Date.now();render();
@@ -495,10 +499,12 @@ let pvLoading=0;
 async function drawHead(){
   if(S.sd&&(!jobPv||jobPv.file!==S.sd.file)&&!pvLoading){const f=S.sd.file;pvLoading=1;try{jobPv=parse(await (await fetch('/sd'+encodeURI(f))).text())}catch(e){jobPv={seg:[],bb:{}}}jobPv.file=f;pvLoading=0}
   const cv=$('#jCv'),p=jobPv||sel;draw(cv,p,!p?null:S.sd?headAt(p,S.x,S.y):jobPv?jobPv.end||null:{i:0});
-  const c=cv.getContext('2d'),k=cv.width/W;c.beginPath();c.arc(S.x*k,(H-S.y)*k,5,0,7);
+  const c=cv.getContext('2d'),k=cv.width/W;
+  if(needHome()){c.fillStyle='#9a8f7d';c.font='600 '+Math.round(cv.width/28)+'px system-ui,sans-serif';c.textAlign='center';c.fillText('Not homed - the head position is not known',cv.width/2,cv.height-14);c.textAlign='start';return}
+  c.beginPath();c.arc(S.x*k,(H-S.y)*k,5,0,7);
   if(S.fs[1]>0){c.fillStyle='#ff3b30';c.fill()}else{c.strokeStyle='#ff3b30';c.lineWidth=2;c.stroke()}
 }
-$('#bStop').onclick=async()=>{if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))raw('\x18')};
+$('#bStop').onclick=async()=>{if(firing){firing=0;render();return}if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))raw('\x18')};
 
 /* ---------- settings ---------- */
 $$('.sw[data-k]').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('on');

@@ -22,8 +22,9 @@ First test build. Not published yet.
 - Material in Control: the job runs with feed and laser overrides (10-200 %) so that its fastest feed and
   strongest power become the material's; "As in the file" keeps the file's own values.
 - Frame and Test fire start without a question: the Laser switch above them arms one of them and turns
-  itself off after it. Test fire lasts up to 4 s; a second press stops it within half a second. Test fire
-  needs no homing (it burns where the head stands); Frame and Start home first when needed.
+  itself off after it. Test fire lasts up to 30 s; a second press (or Stop) ends it within half a second.
+  Test fire needs no homing (it burns where the head stands); Frame, Start and moves home first when needed,
+  and the picture shows no head until the position is known.
 - Help texts sit behind ? bubbles (hover, or tap on a phone). Control cards line up in rows of one height.
 - Moves stop at the edge of the 55 mm field (soft limits); the Edge step goes straight to 0 or 55 mm.
 - After a limit switch or tilt stop one press of Home resets the engraver and homes it; Reset alone
