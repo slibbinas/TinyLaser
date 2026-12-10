@@ -44,6 +44,9 @@ First test build. Not published yet.
 - The Control picture darkens up to the head, not up to the part of the file already read. The head is
   drawn also on the way to the job and back home: a filled dot with the laser on, a ring with it off.
 - Blue 450 nm beam in the page icon.
+- Fixed: the engraver restarted 4-6 minutes into laser jobs ("Cache disabled but cached memory region accessed").
+  Statistics are no longer written to flash while it moves, and the laser power set by each step reaches the
+  LEDC channel without code or tables in flash, so any flash write during a job is safe.
 - Image: Take photo (a phone opens its camera), Sketch (pencil outlines), Brightness and Contrast
   sliders and Invert. The picture stays in the browser and is cut down to 2048 px once; only the G-code
   goes to the engraver.
