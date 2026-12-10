@@ -193,8 +193,11 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
   <input type="file" id="fwFile" accept=".bin" style="display:none">
   <div class="bar" id="fwBar" style="display:none"><i></i></div>
  </div>
- <div class="card"><h3>Backup<span class="q" tabindex="0" data-tip="One file with the machine settings (config.yaml) and your own materials. The Wi-Fi password is not in it.">?</span></h3>
-  <div class="two"><button class="b sec" id="bkSave">Download backup</button><button class="b sec" id="bkLoad">Restore…</button></div>
+ <div class="card"><h3>Backup<span class="q" tabindex="0" data-tip="One file with the machine settings (config.yaml) and your own materials. The Wi-Fi network, its password and the statistics are not in it. Backup to SD keeps one copy on the TF card (tinylaser-backup.json); the card cannot be used while a job runs. Reset to defaults puts back the settings TinyLaser came with and removes your own materials; Wi-Fi stays.">?</span></h3>
+  <div class="two"><button class="b sec" id="bkSave">Download backup</button><button class="b sec" id="bkSd">Backup to SD</button></div>
+  <div class="two"><button class="b sec" id="bkLoad">Restore from file</button><button class="b sec" id="bkSdLoad">Restore from SD</button></div>
+  <button class="b sec" id="bkReset">Reset to defaults</button>
+  <script type="text/plain" id="defCfg">{{TINYLASER_CONFIG}}</script>
   <input type="file" id="bkFile" accept=".json" style="display:none">
  </div>
  <div class="card" id="cCon"><h3>Console</h3>
@@ -410,7 +413,7 @@ $('#bFire').onclick=testFire;
 /* ---------- files ---------- */
 async function loadFiles(){
   if(busy())return;
-  try{const r=await fetch('/upload?path=%2F');const j=await r.json();files=(j.files||[]).filter(f=>f.size!=='-1');
+  try{const r=await fetch('/upload?path=%2F');const j=await r.json();files=(j.files||[]).filter(f=>f.size!=='-1'&&f.name!==BK_SD);
     $('#fFree').textContent='· '+j.total+', '+j.used+' used';$('#sCard').textContent=files.length+' files · '+j.total;S.card=j.total+' · '+j.used+' used';
     const L=$('#fList');L.innerHTML='';if(!files.length)L.textContent='No files.';
     for(const f of files){const d=document.createElement('div');d.className='file';d.innerHTML='<div><div class="n"></div><div class="m"></div></div><span class="go">›</span><button class="x" title="Delete">✕</button>';
@@ -667,18 +670,31 @@ $('#imSave').onclick=async()=>{
   catch(e){toast('Save failed: '+e.message);$('#imSave').disabled=false}};
 
 /* ---------- backup: config.yaml and the user's materials in one file ---------- */
-$('#bkSave').onclick=async()=>{try{const r=await fetch('/flash/config.yaml',{cache:'no-store'});if(!r.ok)throw new Error('config.yaml HTTP '+r.status);
-  const b={tinylaser:'{{TINYLASER_VERSION}}',saved:new Date().toISOString(),config:await r.text(),materials:MATS},a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,1)],{type:'application/json'}));a.download='tinylaser-backup-'+b.saved.slice(0,10)+'.json';a.click()}
+const BK_SD='tinylaser-backup.json';
+async function bkMake(){const r=await fetch('/flash/config.yaml',{cache:'no-store'});if(!r.ok)throw new Error('config.yaml HTTP '+r.status);
+  return JSON.stringify({tinylaser:'{{TINYLASER_VERSION}}',saved:new Date().toISOString(),config:await r.text(),materials:MATS},null,1)}
+// config.yaml and the user's materials are replaced, then the engraver restarts
+async function bkPut(config,materials,title,text,btn){
+  if(busy()){toast('Not while the engraver works');return}
+  if(!await ask(title,text,btn))return;
+  const r=await fetch('/flash/config.yaml',{method:'PUT',body:config});if(!r.ok)throw new Error('config.yaml HTTP '+r.status);
+  MATS=materials;await saveMats();toast('Done - restarting',5000);raw('$Bye\n')}
+async function bkRestore(txt){const b=JSON.parse(txt);if(typeof b.config!=='string'||!Array.isArray(b.materials))throw new Error('not a TinyLaser backup');
+  await bkPut(b.config,b.materials,'Restore the backup of '+(b.saved||'?').slice(0,10)+'?','config.yaml and your materials are replaced, then the engraver restarts.','Restore')}
+$('#bkSave').onclick=async()=>{try{const t=await bkMake(),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='tinylaser-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
+  catch(e){toast('Backup failed: '+e.message)}};
+$('#bkSd').onclick=async()=>{if(busy()){toast('The TF card is in use while a job runs');return}
+  try{const r=await fetch('/sd/'+BK_SD,{method:'PUT',body:await bkMake()});if(!r.ok)throw new Error('HTTP '+r.status);toast('Saved to the TF card: '+BK_SD)}
   catch(e){toast('Backup failed: '+e.message)}};
 $('#bkLoad').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=async()=>{const f=$('#bkFile').files[0];$('#bkFile').value='';if(!f)return;
-  try{const b=JSON.parse(await f.text());if(typeof b.config!=='string'||!Array.isArray(b.materials))throw new Error('not a TinyLaser backup');
-    if(busy()){toast('Not while the engraver works');return}
-    if(!await ask('Restore the backup of '+(b.saved||'?').slice(0,10)+'?','config.yaml and your materials are replaced, then the engraver restarts.','Restore'))return;
-    let r=await fetch('/flash/config.yaml',{method:'PUT',body:b.config});if(!r.ok)throw new Error('config.yaml HTTP '+r.status);
-    MATS=b.materials;await saveMats();toast('Restored - restarting',5000);raw('$Bye\n')}
-  catch(e){toast('Restore failed: '+e.message)}};
+  try{await bkRestore(await f.text())}catch(e){toast('Restore failed: '+e.message)}};
+$('#bkSdLoad').onclick=async()=>{if(busy()){toast('The TF card is in use while a job runs');return}
+  try{const r=await fetch('/sd/'+BK_SD,{cache:'no-store'});if(r.status===404)throw new Error('no '+BK_SD+' on the TF card');if(!r.ok)throw new Error('HTTP '+r.status);
+    await bkRestore(await r.text())}catch(e){toast('Restore failed: '+e.message)}};
+$('#bkReset').onclick=async()=>{try{await bkPut($('#defCfg').textContent,[],'Reset to defaults?','The settings TinyLaser came with are put back and your own materials are removed. Wi-Fi and the statistics stay. Then the engraver restarts.','Reset')}
+  catch(e){toast('Reset failed: '+e.message)}};
 
 /* ---------- statistics ($Stats/Show, counted by the engraver) ---------- */
 function fmtH(s){s=+s||0;const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' h '+String(m).padStart(2,'0')+' m':m+' m'}

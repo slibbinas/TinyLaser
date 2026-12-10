@@ -22,6 +22,9 @@ for name in sorted(os.listdir(web)):
 # The firmware version from t1/t1.ini goes into the page, so the page shows what it was built with.
 ver = re.search(r'TINYLASER_VERSION=\\"([^"\\]+)', open(os.path.join(root, "t1", "t1.ini"), encoding="utf-8").read())
 html = html.replace("{{TINYLASER_VERSION}}", ver.group(1) if ver else "dev")
+# The default config.yaml goes into the page for Settings -> Backup -> Reset to defaults.
+cfg = open(os.path.join(root, "t1", "data", "config.yaml"), encoding="utf-8").read()
+html = html.replace("{{TINYLASER_CONFIG}}", cfg.replace("&", "&amp;").replace("<", "&lt;"))
 data = gzip.compress(html.encode("utf-8"), compresslevel=9, mtime=0)
 
 os.makedirs(out_dir, exist_ok=True)
