@@ -245,6 +245,7 @@ function ask(title,body,yes){return new Promise(r=>{$('#askT').textContent=title
 function fmtT(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
 function fmtB(n){return n>1048576?(n/1048576).toFixed(1)+' MB':n>1024?Math.round(n/1024)+' KB':n+' B'}
 const idle=()=>S.state==='Idle', busy=()=>/^(Run|Hold|Jog|Home|Door)/.test(S.state);
+let homing=false,afterReset=null;
 
 /* ---------- WebSocket: commands go in, every engraver line comes out ---------- */
 function connect(){
@@ -263,8 +264,11 @@ function pump(){if(cur||!queue.length||!ws||ws.readyState!==1)return;cur=queue.s
 // a command that got no answer leaves the engraver busy: the queued ones are dropped, not sent one by one later
 function dropQueue(why){const q=queue;queue=[];for(const c of q)c.rej(new Error(why))}
 function setAlarm(n){S.lastAlarm=n;if(n)localStorage.setItem('tlAlarm',n);else localStorage.removeItem('tlAlarm')}
+// Ctrl-X: the engraver drops everything and prints its start line; resolves on that line or after 3 s
+function resetNow(){dropQueue('reset');if(cur){clearTimeout(cur.t);cur=null}setAlarm(0);render();return new Promise(r=>{const t=setTimeout(()=>{afterReset=null;r()},3000);afterReset=()=>{clearTimeout(t);afterReset=null;r()};raw('')})}
 function line(l){
   if(l[0]==='<'){status(l);return}
+  if(afterReset&&l.startsWith('Grbl '))afterReset();
   const al=l.match(/^ALARM:(\d+)/);if(al){setAlarm(+al[1]);alarmNote()}
   if(l.includes('Reset to continue')&&!CRIT[S.lastAlarm]){setAlarm(1);render()}
   if(l.startsWith('[MSG:Tilt:')){tilt(l)}
@@ -300,9 +304,9 @@ function render(){
   const tt=S.tilt?S.tilt[0].toFixed(1)+'° (limit '+S.tilt[1].toFixed(0)+'°)':'-';
   $('#sTilt').textContent=tt;$('#jTilt').textContent=tt;
   const b=$('#bnr');
-  if(alarm){b.textContent=S.lastAlarm===13?'Stopped because the engraver tilted. Press Reset, then Home.':S.lastAlarm===1?'Stopped: the head hit a limit switch (Hard limit). Nothing moves until you press Reset, then Home.':S.lastAlarm===99?'The engraver is stopped and needs a reset. Press Reset, then Home.':crit?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Nothing moves until you press Reset, then Home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Clear the alarm, then home.':'The engraver waits for homing - no job can start before it.';b.className='bnr show'+(S.lastAlarm&&S.lastAlarm!==14?' warn':'')}else b.className='bnr';
+  if(alarm){b.textContent=S.lastAlarm===13?'Stopped because the engraver tilted. Stand it level, then press Home.':S.lastAlarm===1?'Stopped: the head hit a limit switch (Hard limit). Nothing moves until you press Home.':S.lastAlarm===99?'The engraver is stopped and needs a reset. Press Home.':crit?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Nothing moves until you press Home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Clear the alarm, then home.':'The engraver waits for homing - no job can start before it.';b.className='bnr show'+(S.lastAlarm&&S.lastAlarm!==14?' warn':'')}else b.className='bnr';
   $('#bUnlock').style.display=alarm?'block':'none';$('#bUnlock').textContent=crit?'Reset':'Clear alarm';
-  $('#bHome').disabled=crit||busy();
+  $('#bHome').disabled=homing||busy();
   for(const id of ['#bFrame','#bFire','#bCenter','#pvFrame','#pvRun'])$(id).disabled=!idle();
   if(sel&&sel.out){$('#pvRun').disabled=true;$('#pvFrame').disabled=true}
   $$('.jog button[data-j]').forEach(e=>e.disabled=!(idle()||S.state==='Jog'));
@@ -333,9 +337,10 @@ setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden){raw('?');}},1000);
 setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden&&!cur&&!queue.length)send('$Tilt/Show').catch(()=>{})},3000);
 
 /* ---------- control ---------- */
-$('#bHome').onclick=()=>queue.some(c=>c.cmd==='$H')||(cur&&cur.cmd==='$H')?toast('Homing is already on its way'):send('$H').then(()=>toast('Homed')).catch(e=>toast(e.message));
+// in a hard limit, soft limit or tilt alarm Home resets the engraver first, so one press is enough
+$('#bHome').onclick=async()=>{if(homing||queue.some(c=>c.cmd==='$H')||(cur&&cur.cmd==='$H'))return toast('Homing is already on its way');homing=true;render();try{if((S.state||'').startsWith('Alarm')&&CRIT[S.lastAlarm]){toast('Resetting the engraver, then homing');await resetNow()}await send('$H');toast('Homed')}catch(e){toast(e.message)}finally{homing=false;render()}};
 // after a hard limit, soft limit or tilt FluidNC takes no commands until a reset; other alarms clear with $X
-$('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm]){dropQueue('reset');if(cur){clearTimeout(cur.t);cur=null}raw('');setAlarm(0);render()}else send('$X').then(()=>setTimeout(()=>{if(S.state.startsWith('Alarm')&&!CRIT[S.lastAlarm]&&S.lastAlarm!==14){setAlarm(99);render()}},1000)).catch(e=>toast(e.message))};
+$('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm])resetNow();else send('$X').then(()=>setTimeout(()=>{if(S.state.startsWith('Alarm')&&!CRIT[S.lastAlarm]&&S.lastAlarm!==14){setAlarm(99);render()}},1000)).catch(e=>toast(e.message))};
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
 $$('.jog button[data-j]').forEach(b=>b.onclick=()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
 $('#bCenter').onclick=()=>send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message));
