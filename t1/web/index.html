@@ -99,7 +99,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
   <div class="note">Step, mm</div>
   <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="edge" title="Go to the edge of the work area">Edge</button></div>
   <div class="two"><button class="b sec" id="bFrame">▭ Frame</button><button class="b sec" id="bFire">✶ Test fire</button></div>
-  <div class="note" style="margin-top:6px">Frame traces the work area (or the selected file) at 1 % power. Test fire: 1 % for about 5 s at the current spot - for focusing.</div>
+  <div class="note" style="margin-top:6px">Frame traces the work area (or the selected file) at 1 % power. Test fire: 1 % for about <span class="fireS">5</span> s at the current spot - for focusing.</div>
  </div>
 </div></div>
 
@@ -142,6 +142,10 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
   <div class="row"><span>Pick Wi-Fi by tilting (10°)</span><button class="sw" id="swPose" data-k="wifi_by_pose"></button></div>
   <div class="row"><span>Reset when lying on the front</span><button class="sw" id="swReset" data-k="reset_by_pose"></button></div>
   <div class="note">Tilt towards the AP side: own network, two long beeps. The other side: home network, one long beep. Lying on the front: 10 beeps, then all settings are erased; stand it up to cancel.</div>
+ </div>
+ <div class="card"><h3>Test fire</h3>
+  <div class="row"><span>Length, s (1-30)</span><input type="number" id="fireSec" class="inp" min="1" max="30" step="1" style="width:80px"></div>
+  <div class="note">How long the Test fire button keeps the laser on at 1 %. Saved in this browser.</div>
  </div>
  <div class="card"><h3>Materials</h3>
   <div id="matList" class="note"></div>
@@ -344,9 +348,14 @@ async function frame(b){
   try{for(const l of c)await send(l)}catch(e){raw('M5\n');toast(e.message)}
 }
 $('#bFrame').onclick=()=>frame();
+// Test fire length: 0.1 mm there and back, so F = 0.2 mm * 60 / seconds
+function fireSec(){const v=Math.round(+localStorage.getItem('tlFireSec')||5);return Math.min(30,Math.max(1,v))}
+function showFire(){$('#fireSec').value=fireSec();$$('.fireS').forEach(e=>e.textContent=fireSec())}
+$('#fireSec').onchange=()=>{const v=Math.round(+$('#fireSec').value);if(v>=1&&v<=30)localStorage.setItem('tlFireSec',v);showFire()};
+showFire();
 $('#bFire').onclick=async()=>{
-  if(!await ask('Test fire?','The laser fires at 1 % for about 5 s at the current spot, moving 0.1 mm back and forth. Wear laser glasses.','Fire'))return;
-  const c=['G91 G21','M3 S10','G1 X0.1 F2.4','G1 X-0.1 F2.4','M5','G90'];
+  if(!await ask('Test fire?','The laser fires at 1 % for about '+fireSec()+' s at the current spot, moving 0.1 mm back and forth. Wear laser glasses.','Fire'))return;
+  const c=['G91 G21','M3 S10','G1 X0.1 F'+(12/fireSec()).toFixed(3),'G1 X-0.1 F'+(12/fireSec()).toFixed(3),'M5','G90'];
   try{for(const l of c)await send(l)}catch(e){raw('M5\n');toast(e.message)}
 };
 
