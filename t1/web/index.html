@@ -141,10 +141,10 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
  <div class="card"><h3>At power-on</h3>
   <div class="row"><span>Pick Wi-Fi by tilting (10°)</span><button class="sw" id="swPose" data-k="wifi_by_pose"></button></div>
   <div class="row"><span>Reset when lying on the front</span><button class="sw" id="swReset" data-k="reset_by_pose"></button></div>
-  <div class="note">Tilt towards the AP side: own network, two long beeps. The other side: home network, one long beep. Lying on the front: 10 beeps, then all settings are erased; stand it up to cancel.</div>
+  <div class="note">Tilt towards the AP side: own network, one long beep, and one more when it is up. The other side: home network, two beeps, and two more when connected. Standing level: one long - own network, two - home network. Lying on the front: 10 beeps, then all settings are erased; stand it up to cancel.</div>
  </div>
  <div class="card"><h3>Test fire</h3>
-  <div class="row"><span>Length, s (1-30)</span><input type="number" id="fireSec" class="inp" min="1" max="30" step="1" style="width:80px"></div>
+  <div class="row"><span>Length, s (1-30)</span><span style="display:flex;gap:8px;align-items:center"><input type="number" id="fireSec" class="inp" min="1" max="30" step="1" style="width:80px;margin:0"><button class="b sec" id="bFire2" style="width:auto;margin:0;padding:10px 14px;white-space:nowrap">✶ Test fire</button></span></div>
   <div class="note">How long the Test fire button keeps the laser on at 1 %. Saved in this browser.</div>
  </div>
  <div class="card"><h3>Materials</h3>
@@ -307,7 +307,7 @@ function render(){
   if(alarm){b.textContent=S.lastAlarm===13?'Stopped because the engraver tilted. Stand it level, then press Home.':S.lastAlarm===1?'Stopped: the head hit a limit switch (Hard limit). Nothing moves until you press Home.':S.lastAlarm===99?'The engraver is stopped and needs a reset. Press Home.':crit?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Nothing moves until you press Home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Clear the alarm, then home.':'The engraver waits for homing - no job can start before it.';b.className='bnr show'+(S.lastAlarm&&S.lastAlarm!==14?' warn':'')}else b.className='bnr';
   $('#bUnlock').style.display=alarm?'block':'none';$('#bUnlock').textContent=crit?'Reset':'Clear alarm';
   $('#bHome').disabled=homing||busy();
-  for(const id of ['#bFrame','#bFire','#bCenter'])$(id).disabled=!idle();
+  for(const id of ['#bFrame','#bFire','#bFire2','#bCenter'])$(id).disabled=!idle();
   // not homed yet: the file window buttons home first
   const pvOk=idle()||(alarm&&!homing&&!busy());$('#pvFrame').disabled=!pvOk;$('#pvRun').disabled=!pvOk;
   $('#pvFrame').textContent=alarm?'⌂ Home + Frame':'▭ Frame';$('#pvRun').textContent=alarm?'⌂ Home + Start':'▶ Start';
@@ -363,11 +363,12 @@ function fireSec(){const v=Math.round(+localStorage.getItem('tlFireSec')||5);ret
 function showFire(){$('#fireSec').value=fireSec();$$('.fireS').forEach(e=>e.textContent=fireSec())}
 $('#fireSec').onchange=()=>{const v=Math.round(+$('#fireSec').value);if(v>=1&&v<=30)localStorage.setItem('tlFireSec',v);showFire()};
 showFire();
-$('#bFire').onclick=async()=>{
+async function testFire(){
   if(!await ask('Test fire?','The laser fires at 1 % for about '+fireSec()+' s at the current spot, moving 0.25 mm back and forth. Wear laser glasses.','Fire'))return;
   const c=['G91 G21','M3 S10'];for(let i=0;i<2*fireSec();i++)c.push('G1 X'+(i%2?'-0.25':'0.25')+' F30');c.push('M5','G90');
   try{for(const l of c)await send(l)}catch(e){raw('M5\n');toast(e.message)}
-};
+}
+$('#bFire').onclick=testFire;$('#bFire2').onclick=testFire;
 
 /* ---------- files ---------- */
 async function loadFiles(){
