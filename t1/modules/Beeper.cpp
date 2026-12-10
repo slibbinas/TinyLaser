@@ -15,8 +15,8 @@
 namespace {
     std::atomic<int> pending { int(Beeper::Pattern::None) };
 
-    constexpr uint32_t STEP_RATE_HZ   = 1500;  // between the two audible bench rates
-    constexpr int      HALF_SWING     = 12;    // steps each way, ~0.11 mm at 106.66 steps/mm
+    constexpr uint32_t STEP_RATE_HZ   = 1780;  // the louder of the two audible bench rates (1000 mm/min)
+    constexpr int      HALF_SWING     = 53;    // steps each way, ~0.5 mm at 106.66 steps/mm: felt by hand, not only heard
     constexpr uint32_t SHORT_MS       = 150;
     constexpr uint32_t LONG_MS        = 600;
     constexpr uint32_t GAP_MS         = 120;

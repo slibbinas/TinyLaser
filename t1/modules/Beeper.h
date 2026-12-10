@@ -9,7 +9,8 @@
     from any task and played from the main loop only while the machine is
     Idle or in Alarm (never during a job or homing), with the laser off.
     Bench test 2026-12-08: 700 and 1000 mm/min (1250 and 1780 steps/s) were
-    clearly audible, 300 mm/min was not.
+    clearly audible, 300 mm/min was not.  A 0.11 mm swing was too weak to notice
+    on the engraver (2026-12-10), so the swing is 0.5 mm.
 */
 
 #pragma once
