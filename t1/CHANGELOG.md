@@ -11,7 +11,8 @@ First test build. Not published yet.
   Pick it by tilting the engraver at power-on; lying on the front at power-on erases all settings.
   Beeps by the X motor, the same when the network is picked by tilting and when it is up: one long -
   own access point, two - home network.
-- Updates over Wi-Fi (`/updatefw`), refused while a job runs.
+- Updates over Wi-Fi (`/updatefw`), refused while a job runs. One short beep when the upload starts, three short
+  beeps at the first start of a new firmware. An upload that broke off no longer blocks the next one.
 - Web page built into the firmware: Control (home, move, frame, test fire), Files (TF card, preview, start),
   New from image (threshold, dots, lines, grey, halftone, text under the picture), Job (progress, pause, stop,
   recent jobs), Settings (Wi-Fi, power-on pose, materials, firmware update, theme).

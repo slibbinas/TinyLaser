@@ -54,6 +54,9 @@ __attribute__((weak)) bool t1_send_ui(AsyncWebServerRequest* request) {
     return false;
 }
 
+// Weak default: nothing.  t1/modules/Beeper.cpp beeps when a firmware upload is accepted.
+__attribute__((weak)) void t1_update_started() {}
+
 // Upper bound on concurrent WebSocket clients. Each client carries a WSChannel
 // (line-assembly std::string) plus an AsyncWebSocket send queue of up to
 // WS_MAX_QUEUED_MESSAGES malloc'd frames, so this directly bounds WS heap use.
@@ -1292,12 +1295,18 @@ namespace WebUI {
                 }
                 if (_upload_status != UploadStatus::FAILED) {
                     last_upload_update = 0;
+                    if (Update.isRunning()) {
+                        // an earlier upload broke off before its end and would refuse every new one until a restart
+                        Update.abort();
+                        log_info("Update: earlier unfinished upload dropped");
+                    }
                     if (!Update.begin()) {  //start with max available size
                         _upload_status = UploadStatus::FAILED;
                         log_info("Update cancelled");
                         pushError(request, ESP_ERROR_NOT_ENOUGH_SPACE, "Upload rejected, not enough space");
                     } else {
                         log_info("Update 0%");
+                        t1_update_started();
                     }
                 }
             }
@@ -1329,6 +1338,9 @@ namespace WebUI {
                     _upload_status = UploadStatus::SUCCESSFUL;
                 } else {
                     _upload_status = UploadStatus::FAILED;
+                    if (Update.isRunning()) {
+                        Update.abort();
+                    }
                     log_info("Update failed");
                     pushError(request, ESP_ERROR_UPLOAD, "Update upload failed");
                 }

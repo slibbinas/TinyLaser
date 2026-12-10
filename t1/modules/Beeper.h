@@ -16,9 +16,10 @@
 #pragma once
 
 namespace Beeper {
-    enum class Pattern { None, Short, Long, Double };  // Double lasts as long as Long
+    enum class Pattern { None, Short, Long, Double, Triple };  // Double lasts as long as Long
 
     void request(Pattern p);  // safe from any task; played in order, up to 8 waiting
     void poll();              // main loop only
     void play(Pattern p);     // now, blocking; for power-on, before anything else moves
+    void bootCheck();         // at start: three short beeps when this firmware runs for the first time
 }

@@ -265,6 +265,7 @@ void TiltSensor::init() {
     } else {
         _ok = detect();
     }
+    Beeper::bootCheck();  // queued first: "new firmware" comes before the network beeps
     if (_ok && (_wifi_by_pose || _reset_by_pose)) {
         powerOnPose();
     }

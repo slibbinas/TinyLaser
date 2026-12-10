@@ -8,9 +8,13 @@
 #include "State.h"
 #include "System.h"
 #include "GCode.h"
+#include "Logging.h"
 
 #include <Arduino.h>
+#include <Preferences.h>
+#include <esp_app_desc.h>
 #include <atomic>
+#include <cstring>
 
 namespace {
     // up to 8 queued patterns, 4 bits each, the oldest in the low bits.  The home network is joined
@@ -93,8 +97,39 @@ void Beeper::play(Pattern p) {
             delay(GAP_MS);
             tone(DOUBLE_MS);
             break;
+        case Pattern::Triple:
+            for (int i = 0; i < 3; i++) {
+                if (i) {
+                    delay(GAP_MS);
+                }
+                tone(SHORT_MS);
+            }
+            break;
         case Pattern::None:
             break;
     }
     Machine::Axes::set_disable(true, false);
+}
+
+// Called by the web server once a firmware upload is accepted (weak hook in WebUIServer.cpp).
+void t1_update_started() {
+    Beeper::request(Beeper::Pattern::Short);
+}
+
+// The ELF hash differs for every build, so a new firmware is noticed even when the version string stays the same.
+void Beeper::bootCheck() {
+    char sha[17] = {};
+    esp_app_get_elf_sha256(sha, sizeof(sha));
+    Preferences prefs;
+    if (!prefs.begin("tinylaser", false)) {
+        return;
+    }
+    char seen[17] = {};
+    prefs.getString("fw", seen, sizeof(seen));
+    if (strcmp(seen, sha) != 0) {
+        log_info("New firmware installed (" << sha << ")");
+        prefs.putString("fw", sha);
+        request(Pattern::Triple);
+    }
+    prefs.end();
 }
