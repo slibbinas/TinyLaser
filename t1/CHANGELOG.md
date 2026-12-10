@@ -14,3 +14,7 @@ First test build. Not published yet.
 - Web page built into the firmware: Control (home, move, frame, test fire), Files (TF card, preview, start),
   New from image (threshold, dots, lines, grey, halftone, text under the picture), Job (progress, pause, stop,
   recent jobs), Settings (Wi-Fi, power-on pose, materials, firmware update, theme).
+- Moves stop at the edge of the 55 mm field (soft limits); the Edge step goes straight to 0 or 55 mm.
+- After a limit switch or tilt stop the page shows Reset; the alarm stays shown after a reload, and
+  presses made while the engraver does not answer are dropped, not run later.
+- Blue 450 nm beam in the page icon.
