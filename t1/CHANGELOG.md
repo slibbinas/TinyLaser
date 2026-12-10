@@ -18,4 +18,6 @@ First test build. Not published yet.
 - After a limit switch or tilt stop one press of Home resets the engraver and homes it; Reset alone
   clears the stop without moving. The alarm stays shown after a reload, and presses made while the
   engraver does not answer are dropped, not run later.
+- In the file window Frame and Start home first when the engraver is not homed ("⌂ Home + Start").
+- The Job picture darkens up to the head, not up to the part of the file already read.
 - Blue 450 nm beam in the page icon.

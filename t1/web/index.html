@@ -307,7 +307,10 @@ function render(){
   if(alarm){b.textContent=S.lastAlarm===13?'Stopped because the engraver tilted. Stand it level, then press Home.':S.lastAlarm===1?'Stopped: the head hit a limit switch (Hard limit). Nothing moves until you press Home.':S.lastAlarm===99?'The engraver is stopped and needs a reset. Press Home.':crit?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Nothing moves until you press Home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Clear the alarm, then home.':'The engraver waits for homing - no job can start before it.';b.className='bnr show'+(S.lastAlarm&&S.lastAlarm!==14?' warn':'')}else b.className='bnr';
   $('#bUnlock').style.display=alarm?'block':'none';$('#bUnlock').textContent=crit?'Reset':'Clear alarm';
   $('#bHome').disabled=homing||busy();
-  for(const id of ['#bFrame','#bFire','#bCenter','#pvFrame','#pvRun'])$(id).disabled=!idle();
+  for(const id of ['#bFrame','#bFire','#bCenter'])$(id).disabled=!idle();
+  // not homed yet: the file window buttons home first
+  const pvOk=idle()||(alarm&&!homing&&!busy());$('#pvFrame').disabled=!pvOk;$('#pvRun').disabled=!pvOk;
+  $('#pvFrame').textContent=alarm?'⌂ Home + Frame':'▭ Frame';$('#pvRun').textContent=alarm?'⌂ Home + Start':'▶ Start';
   if(sel&&sel.out){$('#pvRun').disabled=true;$('#pvFrame').disabled=true}
   $$('.jog button[data-j]').forEach(e=>e.disabled=!(idle()||S.state==='Jog'));
   // job
@@ -338,15 +341,17 @@ setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden&&!cur&&!queue.length
 
 /* ---------- control ---------- */
 // in a hard limit, soft limit or tilt alarm Home resets the engraver first, so one press is enough
-$('#bHome').onclick=async()=>{if(homing||queue.some(c=>c.cmd==='$H')||(cur&&cur.cmd==='$H'))return toast('Homing is already on its way');homing=true;render();try{if((S.state||'').startsWith('Alarm')&&CRIT[S.lastAlarm]){toast('Resetting the engraver, then homing');await resetNow()}await send('$H');toast('Homed')}catch(e){toast(e.message)}finally{homing=false;render()}};
+async function homeNow(){if(homing||queue.some(c=>c.cmd==='$H')||(cur&&cur.cmd==='$H')){toast('Homing is already on its way');return false}homing=true;render();try{if((S.state||'').startsWith('Alarm')&&CRIT[S.lastAlarm]){toast('Resetting the engraver, then homing');await resetNow()}await send('$H');toast('Homed');return true}catch(e){toast(e.message);return false}finally{homing=false;render()}}
+$('#bHome').onclick=homeNow;
 // after a hard limit, soft limit or tilt FluidNC takes no commands until a reset; other alarms clear with $X
 $('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm])resetNow();else send('$X').then(()=>setTimeout(()=>{if(S.state.startsWith('Alarm')&&!CRIT[S.lastAlarm]&&S.lastAlarm!==14){setAlarm(99);render()}},1000)).catch(e=>toast(e.message))};
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
 $$('.jog button[data-j]').forEach(b=>b.onclick=()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
 $('#bCenter').onclick=()=>send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message));
-async function frame(b){
+async function frame(b,home){
   b=b||{x0:0,y0:0,x1:W,y1:H};
-  if(!await ask('Frame at 1 % power?','The laser traces '+(b.x1-b.x0).toFixed(1)+' x '+(b.y1-b.y0).toFixed(1)+' mm, from X'+b.x0.toFixed(1)+' Y'+b.y0.toFixed(1)+'. Wear laser glasses.','Frame'))return;
+  if(!await ask('Frame at 1 % power?','The laser traces '+(b.x1-b.x0).toFixed(1)+' x '+(b.y1-b.y0).toFixed(1)+' mm, from X'+b.x0.toFixed(1)+' Y'+b.y0.toFixed(1)+'.'+(home?' It homes first.':'')+' Wear laser glasses.','Frame'))return;
+  if(home&&!await homeNow())return;
   const c=['G90 G21','G0 X'+b.x0+' Y'+b.y0+' F3000','M3 S10','G1 X'+b.x1+' Y'+b.y0+' F1500','G1 Y'+b.y1,'G1 X'+b.x0,'G1 Y'+b.y0,'M5'];
   try{for(const l of c)await send(l)}catch(e){raw('M5\n');toast(e.message)}
 }
@@ -397,9 +402,9 @@ function parse(txt){
 function draw(cv,p,done){
   const c=cv.getContext('2d'),k=cv.width/W;c.clearRect(0,0,cv.width,cv.height);
   c.strokeStyle='#c9bfae';c.lineWidth=1;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,cv.height);c.moveTo(0,i*k);c.lineTo(cv.width,i*k);c.globalAlpha=.25;c.stroke();c.globalAlpha=1}
-  if(!p)return;const n=p.seg.length,lim=done==null?n:Math.floor(n*done/100);
+  if(!p)return;const lim=done==null?p.seg.length:done.i;
   c.lineWidth=1.4;c.strokeStyle='#3a2a1a';c.beginPath();
-  p.seg.forEach((s,i)=>{if(i===lim){c.stroke();c.strokeStyle='#c9bfae';c.beginPath()}c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)});c.stroke();
+  p.seg.forEach((s,i)=>{if(i===lim){if(done.on){c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(done.x*k,(H-done.y)*k)}c.stroke();c.strokeStyle='#c9bfae';c.beginPath()}c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)});c.stroke();
   if(p.seg.length){c.setLineDash([6,4]);c.strokeStyle='#e8720c';c.strokeRect(p.bb.x0*k,(H-p.bb.y1)*k,(p.bb.x1-p.bb.x0)*k,(p.bb.y1-p.bb.y0)*k);c.setLineDash([])}
 }
 async function openFile(f){
@@ -414,10 +419,12 @@ async function openFile(f){
   catch(e){$('#pvTime').textContent='cannot read the file'}
 }
 $('#pvClose').onclick=()=>$('#ovFile').classList.remove('show');
-$('#pvFrame').onclick=()=>{if(sel&&sel.seg.length)frame(sel.bb)};
+const needHome=()=>(S.state||'').startsWith('Alarm');
+$('#pvFrame').onclick=()=>{if(sel&&sel.seg.length)frame(sel.bb,needHome())};
 $('#pvRun').onclick=async()=>{
-  if(!sel)return;if(!await ask('Start '+selPath.slice(1)+'?','About '+fmtT(sel.t)+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, up to '+Math.round(sel.maxS/10)+' % power. Never leave the engraver running alone.','Start'))return;
-  $('#ovFile').classList.remove('show');S.jobStart=0;jobPv=sel;send('$SD/Run='+selPath).then(()=>showTab('job')).catch(e=>toast(e.message))};
+  if(!sel)return;if(!await ask('Start '+selPath.slice(1)+'?','About '+fmtT(sel.t)+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, up to '+Math.round(sel.maxS/10)+' % power.'+(needHome()?' It homes first.':'')+' Never leave the engraver running alone.','Start'))return;
+  if(needHome()&&!await homeNow())return;
+  $('#ovFile').classList.remove('show');S.jobStart=0;sel.hi=0;sel.hit=0;jobPv=sel;send('$SD/Run='+selPath).then(()=>showTab('job')).catch(e=>toast(e.message))};
 $('#pvDel').onclick=async()=>{if(!await ask('Delete '+selPath.slice(1)+'?','The file is removed from the TF card.','Delete'))return;
   try{const r=await fetch('/sd'+encodeURI(selPath),{method:'DELETE'});toast(r.ok?'Deleted':'Delete failed ('+r.status+')')}catch(e){toast('Delete failed')}$('#ovFile').classList.remove('show');loadFiles()};
 
@@ -429,9 +436,13 @@ function showHistory(){const H=$('#jHist'),h=history();H.innerHTML='';if(!h.leng
     d.firstChild.textContent=new Date(j.t).toLocaleString([], {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+j.n;
     d.lastChild.textContent=fmtT(j.s)+' · '+j.r;if(j.r!=='finished')d.lastChild.style.color='var(--warn)';H.appendChild(d)}}
 let jobPv=null;
+function segDist(s,x,y){const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((x-s[0])*dx+(y-s[1])*dy)/l)):0;return Math.hypot(s[0]+t*dx-x,s[1]+t*dy-y)}
+// the burnt part ends at the head: the first segment from the last one found on which the head lies
+// off every segment (on the way to the start, or between burnt lines) the last segment found counts as burnt
+function headAt(p,x,y){const n=p.seg.length,i=p.hi||0;for(let j=i;j<n&&j<i+2000;j++)if(segDist(p.seg[j],x,y)<.05){p.hi=j;p.hit=1;return{i:j,x,y,on:1}}return{i:p.hit?i+1:0}}
 async function drawHead(){
   if(!jobPv&&S.sd){jobPv={seg:[],bb:{}};try{jobPv=parse(await (await fetch('/sd'+encodeURI(S.sd.file))).text())}catch(e){}}
-  const cv=$('#jCv');draw(cv,jobPv,S.sd?S.sd.pct:null);const c=cv.getContext('2d'),k=cv.width/W;c.fillStyle='#ff3b30';c.beginPath();c.arc(S.x*k,(H-S.y)*k,5,0,7);c.fill();
+  const cv=$('#jCv');draw(cv,jobPv,S.sd&&jobPv?headAt(jobPv,S.x,S.y):null);const c=cv.getContext('2d'),k=cv.width/W;c.fillStyle='#ff3b30';c.beginPath();c.arc(S.x*k,(H-S.y)*k,5,0,7);c.fill();
 }
 $('#bPause').onclick=()=>raw(S.state.startsWith('Hold')?'~':'!');
 $('#bStop').onclick=async()=>{if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))raw('\x18')};
