@@ -85,7 +85,9 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 @media(min-width:760px){#cCon{grid-row:span 2;display:flex;flex-direction:column;margin-bottom:10px}#cCon pre.log{flex:1;max-height:none;min-height:0;height:0}}
 /* Control: the picture | the job, Before start, Move (folded). Phone: the job first, then the picture. */
 .ctl{display:grid;gap:10px}.ctl .card{margin:0}.side{display:flex;flex-direction:column;gap:10px}
-@media(min-width:760px){.ctl{grid-template-columns:1fr 360px;align-items:start}}
+/* both columns one height: the job card grows and keeps Start / Stop / Home at its bottom */
+@media(min-width:760px){.ctl{grid-template-columns:1fr 360px;align-items:stretch}#cPic{display:flex;align-items:center}
+ #cSt{flex:1;display:flex;flex-direction:column}#cSt>.grid3{margin-top:auto;padding-top:6px}}
 @media(max-width:759px){.side{display:contents}#cSt{order:1}#cPic{order:2}#cPrep{order:3}#cMove{order:4}}
 details.card summary,details.sub summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
 details.card summary::before,details.sub summary::before{content:"▸";color:var(--muted);transition:transform .15s}
@@ -93,12 +95,15 @@ details[open]>summary::before{transform:rotate(90deg)}
 details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}details.sub summary{font-size:13px;color:var(--muted);font-weight:600}
 .made{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:var(--muted)}.made button.b{width:auto;padding:7px 12px;margin:0 0 0 auto;font-size:13px;flex:none}
 #jHist{max-height:420px;overflow:auto}
-/* Image: settings | picture; phone: the picture stays on top, Save and choose at the bottom */
+/* Image: settings | picture with the result, file name and Save and choose under it; the settings card is as
+   tall as the picture card and scrolls inside when it has more. Phone: the picture block stays on top. */
 .img{display:grid;gap:10px}.img .card{margin:0}
-@media(min-width:760px){.img{grid-template-columns:340px 1fr;align-items:start}.imSet{order:-1}.imPv{position:sticky;top:8px}}
+@media(min-width:760px){.img{grid-template-columns:340px 1fr;align-items:stretch}.imSet{order:-1;contain:size;overflow:auto}}
 @media(max-width:759px){.imPv{position:sticky;top:0;z-index:6;background:var(--bg);padding-bottom:6px}
- .imPv:not(.big) canvas.pv{max-height:34vh;width:auto;margin:0 auto}.imPv:not(.big) .pvw{width:fit-content;margin:0 auto}
- .imSaveBar{position:sticky;bottom:0;background:var(--card);padding:6px 0 2px;margin-top:6px;border-top:1px solid var(--line)}}
+ .imPv:not(.big) canvas.pv{max-height:30vh;width:auto;margin:0 auto}.imPv:not(.big) .pvw{width:fit-content;margin:0 auto}}
+.imSaveBar{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.imSaveBar button.b{width:auto;padding:11px 16px;margin:0}
+.lbl{display:flex;align-items:center;gap:6px;margin-top:4px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.imSet .inp{padding:7px 8px;font-size:14px}.q.warn{color:var(--warn);border-color:var(--warn)}
 @media(min-width:760px){.imBig{display:none}}
 .imPv .card{position:relative}.imBig{position:absolute;left:20px;top:20px;width:34px;height:34px;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;font-size:18px;cursor:pointer;z-index:2}
 .sec1{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 4px}.sec1:first-child{margin-top:0}
@@ -163,6 +168,10 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
   <canvas class="pv" id="imCv" width="560" height="560"></canvas>
   <button class="imBig" id="imBig" title="Larger picture" aria-label="Larger picture">⤡</button>
   <div class="row"><span class="k">Result</span><b id="imInfo">choose an image</b></div>
+  <div class="imSaveBar">
+   <label class="note">File name<input type="text" id="imName" class="inp"></label>
+   <button class="b" id="imSave" disabled>Save and choose →</button>
+  </div>
  </div></div>
  <div class="card imSet">
   <div class="sec1">1 · Picture</div>
@@ -172,9 +181,10 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
    <div class="grid3"><button class="b sec" id="tGrid">Power x speed</button><button class="b sec" id="tLine">Line spacing</button><button class="b sec" id="tRamp">Grey ramp</button></div>
   </details>
   <div class="sec1">2 · Material and what to make</div>
-  <label class="note">Material<select id="imMatSel" class="inp"></select></label>
-  <label class="note">What<select id="imRecipe" class="inp"></select></label>
-  <div class="note" id="imMatNote"></div>
+  <div class="two">
+   <label class="note">Material<select id="imMatSel" class="inp"></select></label>
+   <div><div class="lbl note">What<span class="q" id="imMatQ" tabindex="0" data-tip="">?</span></div><select id="imRecipe" class="inp"></select></div>
+  </div>
   <div class="sec1">3 · Look</div>
   <label class="note">Mode<select id="imMode" class="inp">
    <option value="threshold">Black and white (threshold)</option><option value="jarvis">Dots, smooth (Jarvis)</option><option value="stucki">Dots, sharp (Stucki)</option><option value="dither">Dots, fine (Floyd-Steinberg)</option>
@@ -194,10 +204,9 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
   </div>
   <div class="note" data-m="cut">Cut follows the lines of an SVG drawing, pass after pass. Choose an .svg file in 1.</div>
   <div class="sec1">4 · Size and place</div>
-  <div class="grid3">
-   <label class="note">Width, mm<input type="number" id="imW" class="inp" step="0.5"></label>
-   <label class="note">Height, mm<input type="number" id="imH" class="inp" disabled></label>
-   <span></span>
+  <div class="grid4">
+   <label class="note">Width<input type="number" id="imW" class="inp" step="0.5"></label>
+   <label class="note">Height<input type="number" id="imH" class="inp" disabled></label>
    <label class="note">Centre X<input type="number" id="imCx" class="inp" step="0.5"></label>
    <label class="note">Centre Y<input type="number" id="imCy" class="inp" step="0.5"></label>
   </div>
@@ -211,10 +220,6 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
    <label class="note" style="margin-top:6px">Text under the picture (optional)<input type="text" id="imText" class="inp" maxlength="40"></label>
    <button class="b sec" id="imMat">Save as a material…</button>
   </details>
-  <div class="imSaveBar">
-   <label class="note">File name<input type="text" id="imName" class="inp"></label>
-   <button class="b" id="imSave" disabled>Save and choose →</button>
-  </div>
  </div>
 </div></div>
 
@@ -404,7 +409,7 @@ function render(){
   $('#bFire').textContent=firing?'■ Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'✶ Test fire · up to '+FIRE_S+' s';
   // the chosen file, or the running job
   const run=!!S.sd;
-  if(run){if(!S.jobStart){S.jobStart=Date.now();S.jobName=S.sd.file;S.lastJob='';showTab('ctl')}
+  if(run){if(!S.jobStart){S.jobStart=Date.now();trail=[];S.jobName=S.sd.file;S.lastJob='';showTab('ctl')}
     const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').textContent=S.sd.file.replace(/^\//,'');$('#jBar').style.width=pc+'%';fx('#jPct',[[pc.toFixed(1),5],' %']);
     fx('#jTime',[[fmtT(el),5],' / ',pc>1?'~'+fmtT(el*(100-pc)/pc):'-']);fx('#jFs',[[Math.round(S.fs[1]/10),3],' % · ',[Math.round(S.fs[0]),4],' mm/min'+(S.ov&&(S.ov[0]!==100||S.ov[2]!==100)?' · material: F '+S.ov[0]+' %, laser '+S.ov[2]+' %':'')])}
   else{if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm');
@@ -543,7 +548,7 @@ function draw(cv,p,done){
 }
 // a chosen file opens in Control: its picture, size, time and power; Frame and Start work on it there
 async function chooseFile(f){
-  sel=null;selPath='/'+f.name;jobPv=null;S.lastJob='';S.jobName='';$('#mSel').value='';madeShow(null);
+  sel=null;selPath='/'+f.name;jobPv=null;trail=[];S.lastJob='';S.jobName='';$('#mSel').value='';madeShow(null);
   $('#jInfo').textContent='reading…';for(const id of ['#jPct','#jTime','#jFs'])$(id).textContent='-';$('#jBar').style.width='0';
   showTab('ctl');
   try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);madeShow(txt,f.name);
@@ -600,14 +605,31 @@ function segDist(s,x,y){const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy,t=l?Math.m
 function headAt(p,x,y){const n=p.seg.length,i=p.hi||0;for(let j=i;j<n&&j<i+2000;j++)if(segDist(p.seg[j],x,y)<.05){p.hi=j;p.hit=1;return{i:j,x,y,on:1}}return{i:p.hit?i+1:0}}
 // the head is drawn always (travel, homing too): filled while the laser is on, a ring while it is off;
 // the last job stays drawn until the next one starts
-let pvLoading=0;
+// A job started elsewhere (telnet, another browser) has to be read from the card while it runs; when the card
+// will not give it, the burnt path is drawn from the head's own way with the laser on (trail), retried every 10 s.
+let pvLoading=0,pvRetry=0,trail=[];
 async function drawHead(){
-  if(S.sd&&(!jobPv||jobPv.file!==S.sd.file)&&!pvLoading){const f=S.sd.file;pvLoading=1;try{jobPv=parse(await (await fetch('/sd'+encodeURI(f))).text())}catch(e){jobPv={seg:[],bb:{}}}jobPv.file=f;pvLoading=0}
-  const cv=$('#jCv'),p=jobPv||sel;draw(cv,p,!p?null:S.sd?headAt(p,S.x,S.y):jobPv?jobPv.end||null:{i:0});
+  if(S.sd&&(!jobPv||jobPv.file!==S.sd.file)){
+    if(sel&&selPath===S.sd.file){jobPv=sel;jobPv.file=selPath}
+    else if(!pvLoading&&Date.now()>pvRetry){const f=S.sd.file;pvLoading=1;
+      try{const r=await fetch('/sd'+encodeURI(f));if(!r.ok)throw 0;const p=parse(await r.text());if(!p.seg.length)throw 0;jobPv=p;jobPv.file=f}catch(e){pvRetry=Date.now()+10000}pvLoading=0}}
+  if(S.sd&&S.fs[1]>0){const l=trail[trail.length-1];if(!l||l[2]!==S.x||l[3]!==S.y)trail.push([l&&l[4]?l[2]:S.x,l&&l[4]?l[3]:S.y,S.x,S.y,1])}
+  else if(S.sd){const l=trail[trail.length-1];if(l)l[4]=0}
+  // what to draw: the running job darkened up to the head; else the last job (its file, or its trail); else the chosen file
+  const tp=()=>{const bb={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};for(const s of trail){bb.x0=Math.min(bb.x0,s[0],s[2]);bb.y0=Math.min(bb.y0,s[1],s[3]);bb.x1=Math.max(bb.x1,s[0],s[2]);bb.y1=Math.max(bb.y1,s[1],s[3])}return{seg:trail,bb}};
+  const pv=jobPv&&jobPv.seg.length?jobPv:null;let p,done;
+  if(S.sd){if(pv){p=pv;done=headAt(pv,S.x,S.y)}else{p=tp();done=null}}
+  else if(pv){p=pv;done=pv.end||null}
+  else if(trail.length){p=tp();done=null}
+  else{p=sel;done=sel?{i:0}:null}
+  const cv=$('#jCv');draw(cv,p,done);
   const c=cv.getContext('2d'),k=cv.width/W;
   if(needHome()){c.fillStyle='#9a8f7d';c.font='600 '+Math.round(cv.width/28)+'px system-ui,sans-serif';c.textAlign='center';c.fillText('Not homed - the head position is not known',cv.width/2,cv.height-14);c.textAlign='start';return}
-  c.beginPath();c.arc(S.x*k,(H-S.y)*k,5,0,7);
-  if(S.fs[1]>0){c.fillStyle='#ff3b30';c.fill()}else{c.strokeStyle='#ff3b30';c.lineWidth=2;c.stroke()}
+  // thin cross lines through the head, so it is found even in a corner (after Home it stands at 0 / 0)
+  const hx=Math.min(Math.max(S.x*k,9),cv.width-9),hy=Math.min(Math.max((H-S.y)*k,9),cv.height-9);
+  c.save();c.strokeStyle='rgba(255,59,48,.45)';c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(hx,0);c.lineTo(hx,cv.height);c.moveTo(0,hy);c.lineTo(cv.width,hy);c.stroke();c.restore();
+  c.beginPath();c.arc(hx,hy,7,0,7);
+  if(S.fs[1]>0){c.fillStyle='#ff3b30';c.fill()}else{c.strokeStyle='#ff3b30';c.lineWidth=2.5;c.stroke()}
 }
 $('#bStop').onclick=async()=>{if(firing){firing=0;render();return}if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))raw('\x18')};
 
@@ -709,8 +731,10 @@ function imModeVis(){const m=$('#imMode').value;$$('#p-img [data-m]').forEach(e=
 function imRecipes(){const r=$('#imRecipe'),v=r.value,mat=$('#imMatSel').value;r.innerHTML='';
   allMats().forEach((m,i)=>{if(m.mat!==mat)return;const o=document.createElement('option');o.value=i;o.textContent=whatLabel(m);r.appendChild(o)});
   if(v&&[...r.options].some(x=>x.value===v))r.value=v;imMatNote()}
-function imMatNote(){const m=allMats()[+$('#imRecipe').value],N=$('#imMatNote');if(!m){N.textContent='';return}
-  N.textContent=SRC[m.src]+(m.note?'. '+m.note:'')+(imChanged?' Changed here - Save as a material (under More) to keep it.':'');N.className='note'+(m.src==='start'||imChanged?' warnt':'')}
+// where the values come from sits behind the ? next to What, amber when they still need a test or were changed here
+function imMatNote(){const m=allMats()[+$('#imRecipe').value],Q=$('#imMatQ');if(!m){Q.dataset.tip='';return}
+  Q.dataset.tip=SRC[m.src]+'. '+(m.note?m.note+' ':'')+'Mode '+m.mode+', '+m.power+' %, F'+m.feed+(m.passes>1?', '+m.passes+' passes':'')+'.'+(imChanged?' Changed here - Save as a material (under More) to keep it.':'');
+  Q.classList.toggle('warn',m.src==='start'||imChanged);Q.textContent=m.src==='start'||imChanged?'!':'?'}
 function imApply(){const m=allMats()[+$('#imRecipe').value];if(!m)return;imChanged=false;imSet(m);imMatNote();imLater()}
 function imPickMat(name){$('#imMatSel').value=name;imRecipes();$('#imRecipe').selectedIndex=0;imApply()}
 function imParams(){
