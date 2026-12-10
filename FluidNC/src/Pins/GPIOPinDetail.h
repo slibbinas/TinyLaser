@@ -35,6 +35,7 @@ namespace Pins {
         PinAttributes getAttr() const override;
 
         void     setDuty(uint32_t duty) override;
+        PwmPin*  pwm() override { return _pwm; }
         uint32_t maxDuty() override { return _pwm->period(); };
 
         int8_t driveStrength() override { return _driveStrength; }

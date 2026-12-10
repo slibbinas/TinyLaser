@@ -124,6 +124,7 @@ public:
 
     inline void     setDuty(uint32_t duty) const { _detail->setDuty(duty); }
     inline uint32_t maxDuty() const { return _detail->maxDuty(); }
+    inline PwmPin*  pwm() const { return _detail->pwm(); }
 
     inline bool read() const { return _detail->read() != 0; }
 

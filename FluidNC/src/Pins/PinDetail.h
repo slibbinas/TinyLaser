@@ -13,6 +13,7 @@
 #include <vector>
 
 class InputPin;
+class PwmPin;
 
 namespace Pins {
 
@@ -36,6 +37,8 @@ namespace Pins {
         virtual void          synchronousWrite(bool high);
         virtual void          setDuty(uint32_t duty) {};
         virtual uint32_t      maxDuty() { return 0; }
+        // the LEDC channel behind a PWM pin, or nullptr: lets the step ISR set the duty without a virtual call
+        virtual PwmPin*       pwm() { return nullptr; }
         virtual bool          read()                                               = 0;
         virtual void          setAttr(PinAttributes value, uint32_t frequency = 0) = 0;
         virtual PinAttributes getAttr() const                                      = 0;

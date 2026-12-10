@@ -23,10 +23,12 @@ namespace Spindles {
         Laser& operator=(const Laser&) = delete;
         Laser& operator=(Laser&&)      = delete;
 
-        bool isRateAdjusted() override;
-        void config_message() override;
-        void init() override;
-        void set_direction(bool Clockwise) override {};
+        bool       isRateAdjusted() override;
+        void       config_message() override;
+        void       init() override;
+        void       set_direction(bool Clockwise) override {};
+        void       setSpeedfromISR(uint32_t dev_speed) override;
+        IsrSpeedFn isr_speed_fn() override;
 
         void group(Configuration::HandlerBase& handler) override {
             // pwm_freq is the only item that the PWM class adds to OnOff
@@ -50,5 +52,10 @@ namespace Spindles {
         }
 
         ~Laser() {}
+
+    private:
+        // Set in init() for setSpeedfromISR(): the output's LEDC channel and whether there is an enable pin
+        PwmPin* _isr_pwm    = nullptr;
+        bool    _isr_enable = false;
     };
 }
