@@ -138,7 +138,8 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
  </div>
  <div class="card" id="imCard"><h3>New from image</h3>
   <canvas class="pv" id="imCv" width="560" height="560"></canvas>
-  <input type="file" id="imFile" accept="image/*" style="margin-top:8px">
+  <div class="two"><button class="b sec" id="imPick">Choose image</button><button class="b sec" id="imShot">Take photo</button></div>
+  <input type="file" id="imFile" accept="image/*" style="display:none"><input type="file" id="imCam" accept="image/*" capture="environment" style="display:none">
   <div class="two" style="margin-top:6px">
    <label class="note">Material<select id="imRecipe" class="inp"></select></label>
    <label class="note">Mode<select id="imMode" class="inp">
@@ -586,7 +587,7 @@ const imF={w:'#imW',step:'#imStep',cx:'#imCx',cy:'#imCy',feed:'#imFeed',power:'#
 function imSet(o){for(const k in imF)if(o[k]!=null)$(imF[k]).value=o[k];if(o.mode)$('#imMode').value=o.mode;imModeVis()}
 function imModeVis(){const m=$('#imMode').value;$$('#imCard [data-m]').forEach(e=>e.style.display=e.dataset.m.split(' ').includes(m)?'':'none')}
 function imParams(){
-  const v=k=>parseFloat($(imF[k]).value),w=v('w'),step=v('step'),ratio=imPic?imPic.naturalHeight/imPic.naturalWidth:1,h=Math.round(w*ratio/step)*step;
+  const v=k=>parseFloat($(imF[k]).value),w=v('w'),step=v('step'),ratio=imPic?imPic.height/imPic.width:1,h=Math.round(w*ratio/step)*step;
   $('#imH').value=h.toFixed(1);
   return{mode:$('#imMode').value,w,h,step,cx:v('cx'),cy:v('cy'),feed:Math.round(v('feed')),power:Math.round(v('power')*10),
     thresh:v('thresh'),blur:v('blur'),pmin:Math.round(v('pmin')*10),cell:v('cell'),sparsePower:Math.round(v('sparse')*10),
@@ -619,8 +620,16 @@ $('#imMat').onclick=async()=>{const n=prompt('Material name, e.g. "Oak 4 mm - te
   for(const k of ['thresh','blur','pmin','cell','sparse'])m[k]=v(k);
   const old=MATS.findIndex(x=>x.name===m.name);if(old>=0){if(!await ask('Replace '+m.name+'?','A material with this name exists.','Replace'))return;MATS[old]=m}else MATS.push(m);
   try{await saveMats();showMats();$('#imRecipe').value=String(FIXED.length+MATS.findIndex(x=>x.name===m.name));toast('Material saved')}catch(e){toast('Save failed: '+e.message)}};
-$('#imFile').onchange=()=>{const f=$('#imFile').files[0];if(!f)return;const im=new Image();im.onload=()=>{imPic=im;imRun()};im.src=URL.createObjectURL(f);
-  $('#imName').value=(f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,24)||'image')+'.nc'};
+// Take photo: phones open the camera (capture), computers fall back to choosing a file.
+// The picture stays in the browser (only the G-code goes to the engraver); a phone photo is cut down once
+// to IM_MAX px on its long side, so each settings change does not work through 12+ megapixels again.
+const IM_MAX=2048;
+$('#imPick').onclick=()=>$('#imFile').click();$('#imShot').onclick=()=>$('#imCam').click();
+$('#imFile').onchange=$('#imCam').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=()=>{URL.revokeObjectURL(u);const k=Math.min(1,IM_MAX/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);imPic=c;imRun()};
+  im.onerror=()=>{URL.revokeObjectURL(u);toast('This picture cannot be opened')};im.src=u;
+  $('#imName').value=(f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,24)||'image')+'.nc';e.target.value=''};
 $('#imSave').onclick=async()=>{
   if(!imOut)return;let n=$('#imName').value.trim().replace(/[^A-Za-z0-9_.-]+/g,'-');if(!/\.(nc|gcode|gc)$/i.test(n))n+='.nc';
   if(files.some(f=>f.name===n)&&!await ask('Replace '+n+'?','A file with this name is already on the card.','Replace'))return;
