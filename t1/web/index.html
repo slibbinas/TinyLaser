@@ -50,7 +50,10 @@ button.b:disabled{opacity:.45;cursor:default}
 .file .go{margin-left:auto;color:var(--accent);font-weight:700;font-size:20px}
 .bar{height:12px;border-radius:6px;background:var(--tile);border:1px solid var(--line);overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s}
-canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
+canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block;cursor:crosshair}
+.pvw{position:relative}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pvw .mb{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;line-height:0}
+.pvw .mb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}.pvw .mb.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:30}
 .ov.show{display:flex}
 .sheet{background:var(--card);border-radius:18px 18px 0 0;padding:14px;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-top:1px solid var(--line)}
@@ -436,10 +439,35 @@ function parse(txt){
     x=nx;y=ny}
   if(!seg.length)bb.x0=bb.y0=bb.x1=bb.y1=0;return{seg,bb,t,maxS,maxF}
 }
+// mm ruler inside the top and left edges, counted from the home corner (bottom left): 1 / 5 / 10 mm ticks
+function ruler(c,k){const f=Math.max(11,Math.round(c.canvas.width/46)),T=i=>i%10?(i%5?5:9):15;
+  c.save();c.strokeStyle='#8a7d68';c.fillStyle='#6f6453';c.lineWidth=1;c.font='600 '+f+'px system-ui,sans-serif';c.beginPath();
+  for(let i=1;i<W;i++){c.moveTo(i*k,0);c.lineTo(i*k,T(i))}for(let i=1;i<H;i++){c.moveTo(0,(H-i)*k);c.lineTo(T(i),(H-i)*k)}c.stroke();
+  c.textAlign='center';c.textBaseline='top';for(let i=10;i<W;i+=10)c.fillText(i,i*k,17);
+  c.textAlign='left';c.textBaseline='middle';for(let i=10;i<H;i+=10)c.fillText(i,18,(H-i)*k);c.fillText('mm',18,17+f/2);c.restore()}
+// Measure: drag across a picture (always with a mouse; on a touch screen after the ruler button, so a finger still scrolls)
+function measure(cv){const w=document.createElement('div');w.className='pvw';cv.parentNode.insertBefore(w,cv);w.appendChild(cv);
+  const o=document.createElement('canvas');o.className='mz';o.width=cv.width;o.height=cv.height;w.appendChild(o);
+  const b=document.createElement('button');b.className='mb';b.title='Measure: drag across the picture';b.setAttribute('aria-label','Measure');
+  b.innerHTML='<svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>';w.appendChild(b);
+  const oc=o.getContext('2d'),k=cv.width/W;let on=false,a=null;
+  const pt=e=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width;return[(e.clientX-r.left)*s,(e.clientY-r.top)*s]};
+  const paint=(p,q)=>{oc.clearRect(0,0,o.width,o.height);if(!p)return;
+    const dx=Math.abs(q[0]-p[0])/k,dy=Math.abs(q[1]-p[1])/k,t=Math.hypot(dx,dy).toFixed(1)+' mm  ·  x '+dx.toFixed(1)+'  y '+dy.toFixed(1);
+    oc.strokeStyle='#e8720c';oc.fillStyle='#e8720c';oc.lineWidth=2;oc.beginPath();oc.moveTo(p[0],p[1]);oc.lineTo(q[0],q[1]);oc.stroke();
+    for(const e of [p,q]){oc.beginPath();oc.arc(e[0],e[1],4,0,7);oc.fill()}
+    oc.font='600 '+Math.max(13,Math.round(o.width/34))+'px system-ui,sans-serif';const tw=oc.measureText(t).width+14,th=Math.max(13,Math.round(o.width/34))+12;
+    let lx=Math.min(Math.max((p[0]+q[0])/2-tw/2,4),o.width-tw-4),ly=Math.min(Math.max((p[1]+q[1])/2-th-10,4),o.height-th-4);
+    oc.fillStyle='#1f2124e6';oc.beginPath();oc.roundRect(lx,ly,tw,th,6);oc.fill();oc.fillStyle='#fff';oc.textBaseline='middle';oc.fillText(t,lx+7,ly+th/2)};
+  b.onclick=()=>{on=!on;b.classList.toggle('on',on);cv.style.touchAction=on?'none':'';if(!on)paint(null)};
+  cv.addEventListener('pointerdown',e=>{if(!on&&e.pointerType!=='mouse')return;a=pt(e);cv.setPointerCapture(e.pointerId);paint(null)});
+  cv.addEventListener('pointermove',e=>{if(a)paint(a,pt(e))});
+  const end=e=>{if(!a)return;const q=pt(e);if(Math.hypot(q[0]-a[0],q[1]-a[1])<4)paint(null);a=null};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{a=null;paint(null)})}
 function draw(cv,p,done){
   const c=cv.getContext('2d'),k=cv.width/W;c.clearRect(0,0,cv.width,cv.height);
   c.strokeStyle='#c9bfae';c.lineWidth=1;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,cv.height);c.moveTo(0,i*k);c.lineTo(cv.width,i*k);c.globalAlpha=.25;c.stroke();c.globalAlpha=1}
-  if(!p)return;const lim=done==null?p.seg.length:done.i;
+  ruler(c,k);if(!p)return;const lim=done==null?p.seg.length:done.i;
   c.lineWidth=1.4;c.strokeStyle='#3a2a1a';c.beginPath();
   p.seg.forEach((s,i)=>{if(i===lim){if(done.on){c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(done.x*k,(H-done.y)*k)}c.stroke();c.strokeStyle='#c9bfae';c.beginPath()}c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)});c.stroke();
   if(p.seg.length){c.setLineDash([6,4]);c.strokeStyle='#e8720c';c.strokeRect(p.bb.x0*k,(H-p.bb.y1)*k,(p.bb.x1-p.bb.x0)*k,(p.bb.y1-p.bb.y0)*k);c.setLineDash([])}
@@ -594,7 +622,7 @@ function imParams(){
     white:IMDEF.white,cmin:IMDEF.cmin,tones:IMDEF.tones,overscan:IMDEF.overscan,grayLevels:0};
 }
 function imGrid(c,k){const cv=c.canvas;c.fillStyle='#f3efe6';c.fillRect(0,0,cv.width,cv.height);
-  c.strokeStyle='#c9bfae';c.globalAlpha=.25;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,cv.height);c.moveTo(0,i*k);c.lineTo(cv.width,i*k);c.stroke()}c.globalAlpha=1}
+  c.strokeStyle='#c9bfae';c.globalAlpha=.25;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,cv.height);c.moveTo(0,i*k);c.lineTo(cv.width,i*k);c.stroke()}c.globalAlpha=1;ruler(c,k)}
 function imRun(){
   if(!imPic){const cv=$('#imCv');imGrid(cv.getContext('2d'),cv.width/W);return}const p=imParams(),g=TLImg.prepare(imPic,p),nx=g.w;let L=TLImg.levels(g,p);
   const txt=$('#imText').value.trim();
@@ -669,7 +697,7 @@ setInterval(()=>{if($('#p-stats').classList.contains('on')&&!document.hidden&&!c
 /* ---------- tabs ---------- */
 function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl')drawHead();if(p==='files')loadFiles();if(p==='stats')loadStats()}
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
-draw($('#jCv'),null);imRun();showHistory();connect();
+measure($('#jCv'));measure($('#imCv'));draw($('#jCv'),null);imRun();showHistory();connect();
 </script>
 </body>
 </html>
