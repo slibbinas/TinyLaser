@@ -23,6 +23,7 @@ namespace {
     constexpr uint32_t SHORT_MS       = 150;
     constexpr uint32_t LONG_MS        = 600;
     constexpr uint32_t GAP_MS         = 120;
+    constexpr uint32_t DOUBLE_MS      = (LONG_MS - GAP_MS) / 2;  // two beeps in the time of one long
     constexpr AxisMask X_MASK         = AxisMask(1) << X_AXIS;
 
     void tone(uint32_t ms) {
@@ -88,14 +89,9 @@ void Beeper::play(Pattern p) {
             tone(LONG_MS);
             break;
         case Pattern::Double:
-            tone(SHORT_MS);
+            tone(DOUBLE_MS);
             delay(GAP_MS);
-            tone(SHORT_MS);
-            break;
-        case Pattern::DoubleLong:
-            tone(LONG_MS);
-            delay(GAP_MS * 2);
-            tone(LONG_MS);
+            tone(DOUBLE_MS);
             break;
         case Pattern::None:
             break;

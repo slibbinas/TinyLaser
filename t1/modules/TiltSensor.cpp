@@ -242,15 +242,16 @@ void TiltSensor::powerOnPose() {
 
     if (lean >= _wifi_pose_deg) {
         powerOnWifiMode = "AP";
-        Beeper::request(Beeper::Pattern::DoubleLong);
+        Beeper::request(Beeper::Pattern::Long);
     } else if (lean <= -_wifi_pose_deg) {
         powerOnWifiMode = "STA>AP";
-        Beeper::request(Beeper::Pattern::Long);
+        Beeper::request(Beeper::Pattern::Double);
     }
     log_info("Tilt: power-on lean " << lean << " deg, WiFi " << (powerOnWifiMode ? powerOnWifiMode : "as saved"));
 
-    WiFi.onEvent([](arduino_event_id_t, arduino_event_info_t) { Beeper::request(Beeper::Pattern::Double); },
-                 ARDUINO_EVENT_WIFI_AP_STACONNECTED);
+    // the same signal again once the network is up: one long - own access point, two - home network
+    WiFi.onEvent([](arduino_event_id_t, arduino_event_info_t) { Beeper::request(Beeper::Pattern::Long); },
+                 ARDUINO_EVENT_WIFI_AP_START);
     WiFi.onEvent([](arduino_event_id_t, arduino_event_info_t) { Beeper::request(Beeper::Pattern::Double); },
                  ARDUINO_EVENT_WIFI_STA_GOT_IP);
 }
