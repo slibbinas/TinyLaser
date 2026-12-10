@@ -25,7 +25,7 @@ axes:
     max_rate_mm_per_min: 1000
     acceleration_mm_per_sec2: 200
     max_travel_mm: 55
-    soft_limits: false
+    soft_limits: true
     homing:
       cycle: 1
       positive_direction: false   # original $23=3 / Homing/DirInvert=XY
@@ -47,7 +47,7 @@ axes:
     max_rate_mm_per_min: 1000
     acceleration_mm_per_sec2: 100
     max_travel_mm: 55
-    soft_limits: false
+    soft_limits: true
     homing:
       cycle: 1
       positive_direction: false

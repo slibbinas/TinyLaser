@@ -97,7 +97,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
    <button class="blank"></button><button data-j="Y-1">▼ Y-</button><button class="blank"></button>
   </div>
   <div class="note">Step, mm</div>
-  <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="55">55</button></div>
+  <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="edge" title="Go to the edge of the work area">Edge</button></div>
   <div class="two"><button class="b sec" id="bFrame">▭ Frame</button><button class="b sec" id="bFire">✶ Test fire</button></div>
   <div class="note" style="margin-top:6px">Frame traces the work area (or the selected file) at 1 % power. Test fire: 1 % for about 2 s at the current spot - for focusing.</div>
  </div>
@@ -230,7 +230,10 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const W=55,H=55;                       // T1 work area, mm
 const NAMES={alarm:{},error:{}};
-const S={lastAlarm:0,state:'',x:0,y:0,sd:null,fs:[0,0],tilt:null,mode:'',ssid:'',ip:'',fw:'',jobStart:0,jobName:'',cfg:{},step:1};
+// alarms after which FluidNC takes no commands until a reset: 1 hard limit, 2 soft limit, 13 tilt;
+// 99 = such an alarm whose number this page did not see ($X answered ok, but the engraver stayed in Alarm)
+const CRIT={1:1,2:1,13:1,99:1};
+const S={lastAlarm:+(localStorage.getItem('tlAlarm')||0),state:'',x:0,y:0,sd:null,fs:[0,0],tilt:null,mode:'',ssid:'',ip:'',fw:'',jobStart:0,jobName:'',cfg:{},step:1};
 let ws=null,rx='',queue=[],cur=null,files=[],sel=null,selPath=null;
 
 /* ---------- small helpers ---------- */
@@ -254,10 +257,14 @@ function connect(){
 }
 function raw(c){if(ws&&ws.readyState===1)ws.send(c)}
 function send(cmd){return new Promise((res,rej)=>{queue.push({cmd,res,rej,out:[]});pump()})}
-function pump(){if(cur||!queue.length||!ws||ws.readyState!==1)return;cur=queue.shift();cur.t=setTimeout(()=>{const c=cur;cur=null;c.rej(new Error('timeout'));pump()},30000);raw(cur.cmd+'\n')}
+function pump(){if(cur||!queue.length||!ws||ws.readyState!==1)return;cur=queue.shift();cur.t=setTimeout(()=>{const c=cur;cur=null;c.rej(new Error('timeout'));dropQueue('engraver did not answer')},30000);raw(cur.cmd+'\n')}
+// a command that got no answer leaves the engraver busy: the queued ones are dropped, not sent one by one later
+function dropQueue(why){const q=queue;queue=[];for(const c of q)c.rej(new Error(why))}
+function setAlarm(n){S.lastAlarm=n;if(n)localStorage.setItem('tlAlarm',n);else localStorage.removeItem('tlAlarm')}
 function line(l){
   if(l[0]==='<'){status(l);return}
-  const al=l.match(/^ALARM:(\d+)/);if(al){S.lastAlarm=+al[1];alarmNote()}
+  const al=l.match(/^ALARM:(\d+)/);if(al){setAlarm(+al[1]);alarmNote()}
+  if(l.includes('Reset to continue')&&!CRIT[S.lastAlarm]){setAlarm(1);render()}
   if(l.startsWith('[MSG:Tilt:')){tilt(l)}
   if(/^\[MSG:(ERR|WARN)/.test(l)||l.startsWith('ALARM'))log(l);
   if(cur){
@@ -284,13 +291,16 @@ function setChip(t,c){const e=$('#netChip');e.textContent=t;e.className='chip '+
 
 function render(){
   const st=S.state||'-',alarm=st.startsWith('Alarm');
+  if(S.state&&!alarm&&S.lastAlarm)setAlarm(0);
+  const crit=alarm&&!!CRIT[S.lastAlarm];
   $('#sState').textContent=alarm?'Alarm - home first':st;$('#sState').style.color=alarm?'var(--warn)':st==='Idle'?'var(--ok)':'';
   $('#sPos').textContent=S.x.toFixed(2)+' / '+S.y.toFixed(2)+' mm';
   const tt=S.tilt?S.tilt[0].toFixed(1)+'° (limit '+S.tilt[1].toFixed(0)+'°)':'-';
   $('#sTilt').textContent=tt;$('#jTilt').textContent=tt;
   const b=$('#bnr');
-  if(alarm){b.textContent=S.lastAlarm===13?'Stopped because the engraver tilted. Clear the alarm, then home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Clear the alarm, then home.':'The engraver waits for homing - no job can start before it.';b.className='bnr show'+(S.lastAlarm&&S.lastAlarm!==14?' warn':'')}else b.className='bnr';
-  $('#bUnlock').style.display=alarm?'block':'none';
+  if(alarm){b.textContent=S.lastAlarm===13?'Stopped because the engraver tilted. Press Reset, then Home.':S.lastAlarm===1?'Stopped: the head hit a limit switch (Hard limit). Nothing moves until you press Reset, then Home.':S.lastAlarm===99?'The engraver is stopped and needs a reset. Press Reset, then Home.':crit?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Nothing moves until you press Reset, then Home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Clear the alarm, then home.':'The engraver waits for homing - no job can start before it.';b.className='bnr show'+(S.lastAlarm&&S.lastAlarm!==14?' warn':'')}else b.className='bnr';
+  $('#bUnlock').style.display=alarm?'block':'none';$('#bUnlock').textContent=crit?'Reset':'Clear alarm';
+  $('#bHome').disabled=crit||busy();
   for(const id of ['#bFrame','#bFire','#bCenter','#pvFrame','#pvRun'])$(id).disabled=!idle();
   if(sel&&sel.out){$('#pvRun').disabled=true;$('#pvFrame').disabled=true}
   $$('.jog button[data-j]').forEach(e=>e.disabled=!(idle()||S.state==='Jog'));
@@ -321,11 +331,11 @@ setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden){raw('?');}},1000);
 setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden&&!cur&&!queue.length)send('$Tilt/Show').catch(()=>{})},3000);
 
 /* ---------- control ---------- */
-$('#bHome').onclick=()=>send('$H').then(()=>toast('Homed')).catch(e=>toast(e.message));
-// after a hard stop (tilt) FluidNC takes no commands until a reset; other alarms clear with $X
-$('#bUnlock').onclick=()=>{if(S.lastAlarm===13){raw('');S.lastAlarm=0}else send('$X').catch(e=>toast(e.message))};
-$$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=+b.dataset.s});
-$$('.jog button[data-j]').forEach(b=>b.onclick=()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];send('$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
+$('#bHome').onclick=()=>queue.some(c=>c.cmd==='$H')||(cur&&cur.cmd==='$H')?toast('Homing is already on its way'):send('$H').then(()=>toast('Homed')).catch(e=>toast(e.message));
+// after a hard limit, soft limit or tilt FluidNC takes no commands until a reset; other alarms clear with $X
+$('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm]){dropQueue('reset');if(cur){clearTimeout(cur.t);cur=null}raw('');setAlarm(0);render()}else send('$X').then(()=>setTimeout(()=>{if(S.state.startsWith('Alarm')&&!CRIT[S.lastAlarm]&&S.lastAlarm!==14){setAlarm(99);render()}},1000)).catch(e=>toast(e.message))};
+$$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
+$$('.jog button[data-j]').forEach(b=>b.onclick=()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
 $('#bCenter').onclick=()=>send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message));
 async function frame(b){
   b=b||{x0:0,y0:0,x1:W,y1:H};
