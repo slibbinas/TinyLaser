@@ -5,6 +5,9 @@
      lines     - tone from line spacing: dark every line, mid every 2nd, light every 4th (`sparsePower`)
      gray      - power from darkness, `pmin` for the lightest burnt tone, white above `white`
      halftone  - print raster: cells of `cell` mm, a dot grows from the centre with darkness
+     sketch    - pencil outlines: grey / blur(grey) ("colour dodge"), burnt below 150 + `sketch` (0-100)
+   Before any mode the picture can be inverted and get `bright` and `contrast` (-100..100), like the
+   THXYLaser app's Brightness / Contrast / Invert; at 0 / 0 / off the picture is as before.
    gcode() is line-for-line the same as the Python generator (tested by t1/web/test/parity.js);
    the image preparation (resize, unsharp mask, blur) is close but not identical to PIL.
    Works in the browser and in node (module.exports). */
@@ -117,6 +120,15 @@
         errors[nx] = l0;
         L.push(row);
       }
+    } else if (p.mode === 'sketch') {
+      // flat areas come out white, edges dark, whatever their own tone: lines about 0.6 mm wide;
+      // a light pre-blur and the +24 offset keep grain in dark areas from turning into dots
+      const s0 = pilGauss(g, 1), b = pilGauss(g, Math.max(2, Math.round(0.6 / p.step))), cut = 150 + p.sketch;
+      for (let r = 0; r < ny; r++) {
+        const row = [];
+        for (let c = 0; c < nx; c++) { const i = r * nx + c, s = 255 * (s0.d[i] + 24) / (b.d[i] + 24); row.push(s < cut ? p.power : 0); }
+        L.push(row);
+      }
     } else if (p.mode === 'halftone') {
       const cp = Math.max(1, Math.round(p.cell / p.step)), order = [];
       for (let i = 0; i < cp; i++) for (let j = 0; j < cp; j++) order.push([(i + 0.5 - cp / 2) ** 2 + (j + 0.5 - cp / 2) ** 2, i, j]);
@@ -208,6 +220,10 @@
     for (let i = 0; i < sw * sh; i++) g0[i] = Math.floor((full[i * 4] * 299 + full[i * 4 + 1] * 587 + full[i * 4 + 2] * 114) / 1000); // Pillow L
     let g = autocontrast({ w: sw, h: sh, d: g0 }, 1);
     if (p.gamma && p.gamma !== 1) g = { w: g.w, h: g.h, d: g.d.map(v => Math.floor(255 * Math.pow(v / 255, p.gamma))) };
+    if (p.invert || p.bright || p.contrast) {
+      const C = (p.contrast || 0) * 2.55, f = 259 * (C + 255) / (255 * (259 - C)), B = (p.bright || 0) * 2.55;
+      g = { w: g.w, h: g.h, d: g.d.map(v => Math.min(255, Math.max(0, Math.round(f * ((p.invert ? 255 - v : v) - 128) + 128 + B)))) };
+    }
     const c2 = document.createElement('canvas'); c2.width = sw; c2.height = sh;
     const x2 = c2.getContext('2d'), id = x2.createImageData(sw, sh);
     for (let i = 0; i < sw * sh; i++) { id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = g.d[i]; id.data[i * 4 + 3] = 255; }

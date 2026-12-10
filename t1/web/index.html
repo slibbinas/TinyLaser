@@ -53,6 +53,8 @@ button.b:disabled{background:var(--btnsec);color:var(--btnsec-t);box-shadow:none
 .bar{height:12px;border-radius:6px;background:var(--tile);border:1px solid var(--line);overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s}
 canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block;cursor:crosshair}
+.imAdj{align-items:end;margin-top:4px}.imAdj input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:6px 0 4px}
+.imInv{display:flex;align-items:center;gap:6px;padding-bottom:6px}.imInv input{accent-color:var(--accent);width:18px;height:18px;margin:0}
 .pvw{position:relative}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pvw .mb{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;line-height:0}
 .pvw .mb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}.pvw .mb.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -149,7 +151,12 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
    <label class="note">Material<select id="imRecipe" class="inp"></select></label>
    <label class="note">Mode<select id="imMode" class="inp">
     <option value="threshold">Threshold (contrast)</option><option value="dither">Dots (dither)</option>
-    <option value="lines">Lines (tones)</option><option value="gray">Grey (power)</option><option value="halftone">Halftone</option></select></label>
+    <option value="lines">Lines (tones)</option><option value="gray">Grey (power)</option><option value="halftone">Halftone</option><option value="sketch">Sketch (outlines)</option></select></label>
+  </div>
+  <div class="grid3 imAdj">
+   <label class="note">Brightness <b id="imBrV">0</b><input type="range" id="imBr" min="-100" max="100" step="5" value="0"></label>
+   <label class="note">Contrast <b id="imCoV">0</b><input type="range" id="imCo" min="-100" max="100" step="5" value="0"></label>
+   <label class="note imInv"><input type="checkbox" id="imInv"> Invert</label>
   </div>
   <div class="grid3">
    <label class="note">Width, mm<input type="number" id="imW" class="inp" step="0.5"></label>
@@ -164,6 +171,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
    <label class="note" data-m="gray">Lightest, %<input type="number" id="imPmin" class="inp" step="5"></label>
    <label class="note" data-m="halftone">Cell, mm<input type="number" id="imCell" class="inp" step="0.1"></label>
    <label class="note" data-m="lines">Sparse, %<input type="number" id="imSparse" class="inp" step="5"></label>
+   <label class="note" data-m="sketch">Lines, 0-100<input type="number" id="imSk" class="inp" min="0" max="100" step="5"></label>
   </div>
   <label class="note">Text under the picture (optional)<input type="text" id="imText" class="inp" maxlength="40"></label>
   <div class="row"><span class="k">Result</span><b id="imInfo">choose an image</b></div>
@@ -619,9 +627,9 @@ function showMats(){
   const r=$('#imRecipe');if(r){const v=r.value;r.innerHTML='';allMats().forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=matLabel(m);r.appendChild(o)});
     const o=document.createElement('option');o.value='custom';o.textContent='Custom';r.appendChild(o);r.value=v&&[...r.options].some(x=>x.value===v)?v:'0'}
 }
-const IMDEF={mode:'threshold',w:28,step:0.1,cx:W/2,cy:H/2,feed:800,power:100,thresh:90,blur:1.2,pmin:40,cell:0.5,sparse:80,white:245,cmin:0.4,tones:[215,160,90],overscan:1};
+const IMDEF={mode:'threshold',w:28,step:0.1,cx:W/2,cy:H/2,feed:800,power:100,thresh:90,blur:1.2,pmin:40,cell:0.5,sparse:80,white:245,cmin:0.4,tones:[215,160,90],overscan:1,sketch:80};
 let imPic=null,imOut=null,imTimer=0;
-const imF={w:'#imW',step:'#imStep',cx:'#imCx',cy:'#imCy',feed:'#imFeed',power:'#imPow',thresh:'#imThr',blur:'#imBlur',pmin:'#imPmin',cell:'#imCell',sparse:'#imSparse'};
+const imF={w:'#imW',step:'#imStep',cx:'#imCx',cy:'#imCy',feed:'#imFeed',power:'#imPow',thresh:'#imThr',blur:'#imBlur',pmin:'#imPmin',cell:'#imCell',sparse:'#imSparse',sketch:'#imSk'};
 function imSet(o){for(const k in imF)if(o[k]!=null)$(imF[k]).value=o[k];if(o.mode)$('#imMode').value=o.mode;imModeVis()}
 function imModeVis(){const m=$('#imMode').value;$$('#imCard [data-m]').forEach(e=>e.style.display=e.dataset.m.split(' ').includes(m)?'':'none')}
 function imParams(){
@@ -629,6 +637,7 @@ function imParams(){
   $('#imH').value=h.toFixed(1);
   return{mode:$('#imMode').value,w,h,step,cx:v('cx'),cy:v('cy'),feed:Math.round(v('feed')),power:Math.round(v('power')*10),
     thresh:v('thresh'),blur:v('blur'),pmin:Math.round(v('pmin')*10),cell:v('cell'),sparsePower:Math.round(v('sparse')*10),
+    sketch:isNaN(v('sketch'))?IMDEF.sketch:v('sketch'),bright:+$('#imBr').value,contrast:+$('#imCo').value,invert:$('#imInv').checked,
     white:IMDEF.white,cmin:IMDEF.cmin,tones:IMDEF.tones,overscan:IMDEF.overscan,grayLevels:0};
 }
 function imGrid(c,k){const cv=c.canvas;c.fillStyle='#f3efe6';c.fillRect(0,0,cv.width,cv.height);
@@ -652,10 +661,12 @@ function imRun(){
 function imLater(){clearTimeout(imTimer);imTimer=setTimeout(imRun,250)}
 $('#imRecipe').onchange=()=>{const v=$('#imRecipe').value;if(v!=='custom')imSet(allMats()[+v]);imLater()};
 $('#imMode').onchange=()=>{$('#imRecipe').value='custom';imModeVis();imLater()};
+// Brightness, Contrast and Invert belong to the picture, not to the material: they do not switch it to "custom"
+$$('#imBr, #imCo, #imInv').forEach(e=>e.addEventListener('input',()=>{$('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imLater()}));
 $$('#imCard input.inp, #imText').forEach(e=>e.addEventListener('input',()=>{if(!['imName','imText','imW','imCx','imCy'].includes(e.id))$('#imRecipe').value='custom';imLater()}));
 $('#imMat').onclick=async()=>{const n=prompt('Material name, e.g. "Oak 4 mm - text":');if(!n||!n.trim())return;
   const v=k=>parseFloat($(imF[k]).value),m={name:n.trim(),mode:$('#imMode').value,step:v('step'),feed:Math.round(v('feed')),power:Math.round(v('power'))};
-  for(const k of ['thresh','blur','pmin','cell','sparse'])m[k]=v(k);
+  for(const k of ['thresh','blur','pmin','cell','sparse','sketch'])m[k]=v(k);
   const old=MATS.findIndex(x=>x.name===m.name);if(old>=0){if(!await ask('Replace '+m.name+'?','A material with this name exists.','Replace'))return;MATS[old]=m}else MATS.push(m);
   try{await saveMats();showMats();$('#imRecipe').value=String(FIXED.length+MATS.findIndex(x=>x.name===m.name));toast('Material saved')}catch(e){toast('Save failed: '+e.message)}};
 // Take photo: phones open the camera (capture), computers fall back to choosing a file.

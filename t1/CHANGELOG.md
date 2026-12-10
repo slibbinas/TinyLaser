@@ -34,3 +34,12 @@ First test build. Not published yet.
 - The Control picture darkens up to the head, not up to the part of the file already read. The head is
   drawn also on the way to the job and back home: a filled dot with the laser on, a ring with it off.
 - Blue 450 nm beam in the page icon.
+- New from image: Take photo (a phone opens its camera), Sketch (pencil outlines), Brightness and Contrast
+  sliders and Invert. The picture stays in the browser and is cut down to 2048 px once; only the G-code
+  goes to the engraver.
+- The pictures have a mm ruler along the top and left edges; drag across a picture to measure (on a phone
+  after the ruler button).
+- Backup like the TinyMaker dashboard: Download backup, Backup to SD, Restore from file, Restore from SD and
+  Reset to defaults (settings TinyLaser came with, own materials removed, Wi-Fi kept).
+- Control buttons: one orange button is the next step (Home when that is all there is to do), Stop is red
+  only while there is something to stop, an alarm is amber, buttons that cannot be pressed are grey.
