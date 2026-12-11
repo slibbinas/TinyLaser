@@ -86,8 +86,12 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 /* Control: the picture | the job, Before start, Move (folded). Phone: the job first, then the picture. */
 .ctl{display:grid;gap:10px}.ctl .card{margin:0}.side{display:flex;flex-direction:column;gap:10px}
 /* both columns one height: the job card grows and keeps Start / Stop / Home at its bottom */
-@media(min-width:760px){.ctl{grid-template-columns:1fr 360px;align-items:stretch}#cPic{display:flex;align-items:center}
- #cSt{flex:1;display:flex;flex-direction:column}#cSt>.grid3{margin-top:auto;padding-top:6px}}
+/* the picture field: the same width in Control and Image (both side columns 360 px), centred in its card */
+@media(min-width:760px){.ctl{grid-template-columns:1fr 360px;align-items:stretch}#cPic{display:flex;align-items:center;justify-content:center}#cPic>.pvw{width:100%}
+ #cSt{flex:1;display:flex;flex-direction:column}#cSt>.grid3{margin-top:auto;padding-top:6px}
+ /* Move head as low as Before start: the arrows on the left, the steps in a column on the right */
+ .mvGrid{display:grid;grid-template-columns:1fr 74px;gap:10px;align-items:start;margin-top:6px}#cMove .jog{margin:0;gap:4px}#cMove .jog button{height:28px;font-size:13px}#cMove summary{min-height:22px}
+ #cMove #steps{grid-template-columns:1fr 1fr}#cMove .seg button{padding:5px 0}.mvNote{display:none}}
 @media(max-width:759px){.side{display:contents}#cSt{order:1}#cPic{order:2}#cPrep{order:3}#cMove{order:4}}
 details.card summary,details.sub summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
 details.card summary::before,details.sub summary::before{content:"▸";color:var(--muted);transition:transform .15s}
@@ -98,7 +102,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 /* Image: settings | picture with the result, file name and Save and choose under it; the settings card is as
    tall as the picture card and scrolls inside when it has more. Phone: the picture block stays on top. */
 .img{display:grid;gap:10px}.img .card{margin:0}
-@media(min-width:760px){.img{grid-template-columns:340px 1fr;align-items:stretch}.imSet{order:-1;contain:size;overflow:auto}}
+@media(min-width:760px){.img{grid-template-columns:360px 1fr;align-items:stretch}.imSet{order:-1;contain:size;overflow:auto}}
 @media(max-width:759px){.imPv{position:sticky;top:0;z-index:6;background:var(--bg);padding-bottom:6px}
  .imPv:not(.big) canvas.pv{max-height:30vh;width:auto;margin:0 auto}.imPv:not(.big) .pvw{width:fit-content;margin:0 auto}}
 .imSaveBar{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.imSaveBar button.b{width:auto;padding:11px 16px;margin:0}
@@ -144,19 +148,21 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
    <div class="grid3"><button class="b" id="bRun" disabled>▶ Start</button><button class="b red" id="bStop" disabled>■ Stop</button><button class="b" id="bHome">⌂ Home</button></div>
    <button class="b amber" id="bUnlock" style="display:none">⚠ Clear alarm</button>
   </div>
-  <div class="card" id="cPrep"><h3>Before start<span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 30 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser switch arms one of them and turns itself off after it.">?</span></h3>
-   <div class="row"><span><b>Laser</b> <span class="note">- arm it for one Frame or Test fire</span></span><button class="sw" id="swLaser" aria-label="Arm the laser"></button></div>
+  <details class="card" id="cPrep" open><summary><b>Before start</b><span class="note"> - Laser, Frame, Test fire</span><span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 30 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser switch arms one of them and turns itself off after it.">?</span></summary>
+   <div class="row" style="margin-top:8px"><span><b>Laser</b> <span class="note">- arm it for one Frame or Test fire</span></span><button class="sw" id="swLaser" aria-label="Arm the laser"></button></div>
    <div class="two"><button class="b sec" id="bFrame" disabled>▭ Frame</button><button class="b sec" id="bFire" disabled>✶ Test fire · 4 s</button></div>
-  </div>
+  </details>
   <details class="card" id="cMove"><summary><b>Move head</b><span class="note"> - arrows, centre, edge</span></summary>
-   <div class="jog">
-    <button class="blank"></button><button data-j="Y1">▲ Y+</button><button class="blank"></button>
-    <button data-j="X-1">◀ X-</button><button id="bCenter" title="Go to centre">⌖</button><button data-j="X1">X+ ▶</button>
-    <button class="blank"></button><button data-j="Y-1">▼ Y-</button><button class="blank"></button>
+   <div class="mvGrid">
+    <div class="jog">
+     <button class="blank"></button><button data-j="Y1">▲ Y+</button><button class="blank"></button>
+     <button data-j="X-1">◀ X-</button><button id="bCenter" title="Go to centre">⌖</button><button data-j="X1">X+ ▶</button>
+     <button class="blank"></button><button data-j="Y-1">▼ Y-</button><button class="blank"></button>
+    </div>
+    <div><div class="note">Step, mm</div>
+    <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="edge" title="Go to the edge of the work area">Edge</button></div></div>
    </div>
-   <div class="note">Step, mm</div>
-   <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="edge" title="Go to the edge of the work area">Edge</button></div>
-   <div class="note" style="margin-top:6px">Moves home first if the engraver is not homed.</div>
+   <div class="note mvNote" style="margin-top:6px">Moves home first if the engraver is not homed.</div>
   </details>
   </div>
 </div></div>
@@ -967,6 +973,13 @@ setInterval(()=>{if($('#p-stats').classList.contains('on')&&!document.hidden&&!c
 /* ---------- tabs ---------- */
 function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl')drawHead();if(p==='files')loadFiles();if(p==='stats')loadStats();if(p==='set'){fwPaint();fwCheck(false)}}
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
+// Computer: Before start and Move head share the space below the job - one open, the other folded, so the column
+// keeps the picture's height. Phone: one long column anyway, so both stay open.
+const wide=matchMedia('(min-width:760px)');
+const accordion=()=>{if(!wide.matches){$('#cPrep').open=true;$('#cMove').open=true}else if($('#cPrep').open&&$('#cMove').open)$('#cMove').open=false};
+$('#cMove').addEventListener('toggle',()=>{if(wide.matches)$('#cPrep').open=!$('#cMove').open});
+$('#cPrep').addEventListener('toggle',()=>{if(!wide.matches)return;if($('#cPrep').open)$('#cMove').open=false;else if(!$('#cMove').open)$('#cMove').open=true});
+wide.addEventListener('change',accordion);accordion();
 measure($('#jCv'));measure($('#imCv'));draw($('#jCv'),null);imRun();showHistory();connect();
 </script>
 </body>
