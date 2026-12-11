@@ -1,0 +1,277 @@
+<header class="hero">
+  <span class="badge">User Manual · v{{VERSION}}</span>
+  <h1>TinyLaser</h1>
+  <p class="tag">Open firmware for the Hanboost T1 / T1 Pro laser engraver - a web page in the engraver itself, no app to install</p>
+  <p class="author">by <b>Viktoras Šidlauskas</b> · <a href="https://github.com/slibbinas">@slibbinas</a> · <a href="https://github.com/slibbinas/TinyLaser">github.com/slibbinas/TinyLaser</a></p>
+  <img src="images/control.png" alt="The TinyLaser web page: Control with a job on the 55 x 55 mm area">
+</header>
+
+<div class="wrap">
+
+<a class="toggle-theme float" id="tocBtn" href="#toc">&#9776; Contents</a>
+<script>/* Back to the table of contents - shown once it has scrolled out of view. */
+addEventListener("scroll",function(){var t=document.getElementById("toc"),b=document.getElementById("tocBtn");if(t&&b)b.classList.toggle("on",t.getBoundingClientRect().bottom<0);},{passive:true});</script>
+<nav class="toc" id="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#intro">What TinyLaser adds</a></li>
+    <li><a href="#safety">Safety first</a></li>
+    <li><a href="#quickstart">Quick start</a></li>
+    <li><a href="#install">Installing TinyLaser (first time)</a></li>
+    <li><a href="#wifi">Wi-Fi: its own network or yours</a></li>
+    <li><a href="#control">Control: run a job</a></li>
+    <li><a href="#framing">Framing and moving the head</a></li>
+    <li><a href="#image">Image: a picture becomes a job</a></li>
+    <li><a href="#materials">Materials and calibration</a></li>
+    <li><a href="#cut">Cutting with passes</a></li>
+    <li><a href="#files">Files on the TF card</a></li>
+    <li><a href="#settings">Settings</a></li>
+    <li><a href="#stats">Statistics</a></li>
+    <li><a href="#update">Updating the firmware</a></li>
+    <li><a href="#back">Going back to the original firmware</a></li>
+    <li><a href="#privacy">Install count and crash reports</a></li>
+    <li><a href="#faq">Troubleshooting &amp; FAQ</a></li>
+    <li><a href="#credits">Credits</a></li>
+  </ol>
+</nav>
+
+<section>
+  <h2 class="sec" id="intro"><span class="num">1</span>What TinyLaser adds</h2>
+  <p>TinyLaser replaces the engraver's original firmware. The engraver then serves its own web page: you open it in any browser - on a phone, a tablet or a computer - and work from there. <b>There is no app to install</b> and no account.</p>
+  <ul>
+    <li><b>Material + "what to make"</b>: pick the material and whether you want a photo with tones, black and white, fill and text, an outline or a cut - power, speed, dot size and passes follow.</li>
+    <li><b>Calibration</b>: test patterns burnt on a scrap (power x speed grid, line spacing, grey ramp).</li>
+    <li><b>Framing</b>: Frame traces the outline of the job at 1 % power; with Test fire you move the beam by hand to the exact spot.</li>
+    <li><b>Image to job in the browser</b>: photo, camera or SVG, nine modes, brightness and contrast, drawing tools, a mm ruler.</li>
+    <li><b>Cutting with passes</b>: any file from the TF card runs several times in a row; the engraver runs the passes itself.</li>
+    <li><b>Updates over Wi-Fi</b>, signed, from GitHub; a Stable and a Beta channel.</li>
+    <li><b>Tilt protection</b>: the engraver stops and switches the laser off if it tilts more than 15° while it moves or the laser is on.</li>
+    <li><b>The motors are the buzzer</b>: the T1 has no speaker, so the X motor beeps the network and update signals.</li>
+  </ul>
+  <div class="note">💡 Not ready to flash? The <a href="https://slibbinas.github.io/TinyLaser/demo/"><b>live demo</b></a> is the real web page driving a pretend engraver - try every button without an engraver.</div>
+</section>
+
+<section>
+  <h2 class="sec" id="safety"><span class="num">2</span>Safety first</h2>
+  <div class="warn">⚠️ A diode laser engraver like the T1 is a <b>Class 4 laser</b>. It can start fires and damage your eyes and skin, including from reflected light. Wear laser safety glasses for its wavelength (about 450 nm), <b>never leave it running alone</b>, and keep a way to put out a fire at hand.</div>
+  <ul>
+    <li>The T1 has no lid: it stands on the work piece. Touch the piece only between jobs - the tilt protection stops the engraver when it is moved.</li>
+    <li>Burn only materials that are safe to burn. PVC, vinyl and other chlorine plastics give off toxic gas; keep the room ventilated.</li>
+    <li>TinyLaser is a beta. Use it at your own risk.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="sec" id="quickstart"><span class="num">3</span>Quick start</h2>
+  <ol class="steps">
+    <li><b>Install</b> TinyLaser with the web flasher - and make the backup of the original firmware first (<a href="#install">section 4</a>).</li>
+    <li>The engraver opens its own network <b>TinyLaser-XXXX</b> (password <code>12345678</code>) and gives one long beep. Join it with your phone; open <code>http://192.168.0.1</code> if no page opens by itself.</li>
+    <li>Settings → Wi-Fi → <b>Change network</b>: pick your home network and type its password. The engraver restarts, joins it with two beeps and is then at <b><code>http://tinylaser.local</code></b>.</li>
+    <li><b>Home</b> (Control): the head drives to its corner. No job, Frame or move starts before it.</li>
+    <li><b>Image</b>: choose a picture, pick the material and what to make, then <b>Save and choose</b>.</li>
+    <li><b>Control</b>: switch on Laser aim, press <b>Frame</b> to see where it burns, then <b>Start</b>.</li>
+  </ol>
+</section>
+
+<section>
+  <h2 class="sec" id="install"><span class="num">4</span>Installing TinyLaser (first time)</h2>
+  <p>This one-time step is done over USB. <b>After it, every update comes over Wi-Fi</b> (see <a href="#update">Updating the firmware</a>).</p>
+  <img class="shot" style="max-width:min(100%,620px)" src="images/flasher.png" alt="The web flasher with TinyLaser selected">
+  <ol class="steps">
+    <li>Connect the engraver to your computer by USB.</li>
+    <li>Open <a href="https://flash.tinyowllabs.com/tinylaser"><b>flash.tinyowllabs.com/tinylaser</b></a> in <b>Chrome or Edge</b> (they support Web Serial; Firefox and Safari don't).</li>
+    <li>Click <b>Connect</b> and pick the engraver's serial port (USB CH340). Unsure which one? Unplug and replug the cable and watch which entry appears.</li>
+    <li><b>Back up first.</b> The flasher saves the engraver's whole 8 MB flash to your computer. Keep that file: it is the only way back to the original firmware - we do not distribute it.</li>
+    <li><b>Install</b> TinyLaser. The engraver restarts when it finishes and opens its own network (one long beep).</li>
+  </ol>
+  <div class="note">🔌 <b>Windows doesn't see the engraver?</b> Install the CH340 USB driver, then try again. If writing stops partway, connect again (the next try uses a slower speed), use a short data cable and plug it straight into the computer.</div>
+</section>
+
+<section>
+  <h2 class="sec" id="wifi"><span class="num">5</span>Wi-Fi: its own network or yours</h2>
+  <p>The engraver works in two ways:</p>
+  <div class="table-scroll"><table>
+    <tr><th>Mode</th><th>How you connect</th><th>Address</th><th>Beeps</th></tr>
+    <tr><td><b>Its own network</b> (access point)</td><td>Join <b>TinyLaser-XXXX</b>, password <code>12345678</code> - works anywhere, no router needed</td><td><code>http://192.168.0.1</code></td><td>one long</td></tr>
+    <tr><td><b>Your home Wi-Fi</b></td><td>Any device on the same network</td><td><code>http://tinylaser.local</code> or its IP</td><td>two</td></tr>
+  </table></div>
+  <p>Set the home network in Settings → Wi-Fi → <b>Change network</b>. If the home network cannot be reached at power-on, the engraver comes back as its own network (one long beep), so you can always reach it.</p>
+  <h3>Picking the network by tilting</h3>
+  <p>With <b>Settings → At power-on → Pick Wi-Fi by tilting</b> on, the engraver chooses by how it stands while it powers on - no screen or button needed:</p>
+  <ul>
+    <li>Tilted towards the AP side: its own network - long, pause, long.</li>
+    <li>Tilted the other way: your home network - two, pause, two.</li>
+    <li>Standing level: it keeps the last choice - one long for its own network, two for home.</li>
+  </ul>
+  <div class="note">💡 <b>tinylaser.local does not open on Android?</b> Some phones do not resolve <code>.local</code> names. Use the engraver's IP address: it is in Settings → Wi-Fi and Statistics, or in your router's list of devices.</div>
+</section>
+
+<section>
+  <h2 class="sec" id="control"><span class="num">6</span>Control: run a job</h2>
+  <img class="shot" src="images/control.png" alt="Control: the job on the work area, material, passes and Start, Stop, Home">
+  <p>The picture shows the 55 x 55 mm work area with the chosen file, the head (a violet marker) and, during a job, what has been burnt so far.</p>
+  <ul>
+    <li><b>Home</b> drives the head to its corner. It is orange while the engraver is not homed - no job, Frame or move starts before it. <b>Home + Start</b> homes first by itself.</li>
+    <li><b>Material</b>: for a file made in Image it shows what it was made with. For any other file, a material other than <i>As in the file</i> runs the job with feed and laser overrides; the line under it shows the speed and power it will use.</li>
+    <li><b>Passes</b>: runs the file that many times in a row - see <a href="#cut">Cutting with passes</a>.</li>
+    <li><b>Start / Pause / Stop</b>: Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops.</li>
+    <li><b>Clear alarm</b> appears after an alarm (for example the tilt protection): clear it, then Home.</li>
+  </ul>
+  <p>While a job runs the card shows done %, elapsed and remaining time, laser power and feed, and "pass 2 / 3" when it has passes.</p>
+</section>
+
+<section>
+  <h2 class="sec" id="framing"><span class="num">7</span>Framing and moving the head</h2>
+  <h3>Before start</h3>
+  <ul>
+    <li><b>Laser aim</b> arms one Frame, Test fire or hand move and turns itself off after it.</li>
+    <li><b>Frame</b> homes first if needed, then traces the outline of the chosen file (or the whole area) at 1 % power.</li>
+    <li><b>Test fire</b> burns at 1 % for up to 60 s where the head stands - no homing needed. Press it (or Stop) again to stop.</li>
+  </ul>
+  <h3>Moving the head by hand</h3>
+  <ul>
+    <li><b>Laser aim off</b>: drag the head marker on the picture. A pulsing target shows the place; let go and the head drives there, without the beam.</li>
+    <li><b>Laser aim on</b>: the head waits for Frame or Test fire.</li>
+    <li><b>During Test fire</b>: drag it the same way and the beam stays on while it moves - <b>hand framing</b>: you see on the material exactly where the job will go.</li>
+  </ul>
+  <p><b>Move head</b> also has arrows, steps, centre and edge buttons for exact moves.</p>
+</section>
+
+<section>
+  <h2 class="sec" id="image"><span class="num">8</span>Image: a picture becomes a job</h2>
+  <img class="shot" src="images/image.png" alt="Image: a photo turned into a job, with the drawing tools">
+  <ol class="steps">
+    <li><b>Choose image</b> (a file) or <b>Take photo</b> (the phone camera). An <b>SVG</b> drawing is needed for cutting.</li>
+    <li>Pick the <b>Material</b> and <b>What</b> to make. Power, feed, dot size, mode and passes follow from them; the <b>?</b> next to What tells where the values come from.</li>
+    <li>Set the <b>size</b> (width or height, in mm) and the <b>position</b> on the 55 x 55 mm area.</li>
+    <li>Adjust <b>Brightness</b>, <b>Contrast</b> or <b>Invert</b> if the picture needs it.</li>
+    <li><b>Save and choose</b>: the job is saved to the TF card and opens in Control.</li>
+  </ol>
+  <h3>Modes</h3>
+  <div class="table-scroll"><table>
+    <tr><th>Mode</th><th>Good for</th></tr>
+    <tr><td>Black and white (threshold)</td><td>Text, logos, portraits with strong contrast</td></tr>
+    <tr><td>Dots, smooth (Jarvis) · sharp (Stucki) · fine (Floyd-Steinberg)</td><td>Photos with tones, made of dots</td></tr>
+    <tr><td>Halftone</td><td>Photos in a regular dot grid</td></tr>
+    <tr><td>Lines (tones)</td><td>Tones made of line lengths</td></tr>
+    <tr><td>Grey (power)</td><td>Tones by laser power - works on some materials only</td></tr>
+    <tr><td>Sketch (outlines)</td><td>Edges of a picture, like a drawing</td></tr>
+    <tr><td>Cut (lines of an SVG)</td><td>Cutting along the lines of an SVG drawing, pass after pass</td></tr>
+  </table></div>
+  <p>The laser has few power levels, so Brightness and Contrast work on the picture before the mode turns it into dots or lines.</p>
+  <h3>Drawing tools</h3>
+  <p>The ✎ button opens a bar over the picture: <b>Pen</b>, <b>Line</b>, <b>Rectangle</b>, <b>Circle</b> (with <b>Fill</b>), <b>Text</b> (click, or drag for its height), <b>Eraser</b>, <b>Undo / Redo</b>, line widths and <b>Blank</b> to start from an empty area. What you draw goes through the same mode and material as the picture.</p>
+  <h3>Ruler and measuring</h3>
+  <p>The picture has mm rulers along its sides. Switch on the ruler button and drag on the picture to measure a distance.</p>
+</section>
+
+<section>
+  <h2 class="sec" id="materials"><span class="num">9</span>Materials and calibration</h2>
+  <p>Each material entry is a material and what to make on it. Its note tells how far to trust it:</p>
+  <ul>
+    <li><b>Tested on a T1 Pro</b> - burnt and checked.</li>
+    <li><b>Start values</b> - from other small diode lasers: burn the test patterns first.</li>
+    <li><b>Hanboost table</b> - from the original app, not checked.</li>
+    <li><b>Your own</b> - tune a job in Image and keep it with More → <b>Save as a material</b>. Export and Import in Settings move them between browsers and engravers.</li>
+  </ul>
+  <h3>Test patterns</h3>
+  <p>Burn these on a scrap of a new material before a real job (Image → Test patterns). They use the material's power and feed.</p>
+  <ul>
+    <li><b>Power x speed</b>: 25 squares, power down the rows, speed across - pick the square you like.</li>
+    <li><b>Line spacing</b>: the same power at 5 dot sizes - pick where the lines just touch.</li>
+    <li><b>Grey ramp</b>: 10 grey patches through the chosen mode - shows which greys of a picture come out different on this material.</li>
+  </ul>
+  <img class="shot" style="max-width:min(100%,340px)" src="images/calibration-grid.jpg" alt="A power x speed test grid on 3 mm birch plywood">
+</section>
+
+<section>
+  <h2 class="sec" id="cut"><span class="num">10</span>Cutting with passes</h2>
+  <p>A 1.6 W diode cuts thin material in several passes. There are two ways:</p>
+  <ul>
+    <li><b>From Image</b>: pick a material with <b>What: Cut through</b> and an SVG drawing. The passes are written into the file itself.</li>
+    <li><b>From Control</b>, for any file on the TF card - also one made in LightBurn or LaserGRBL: set <b>Passes</b>. A Cut material fills it in. The engraver runs the file that many times by itself, <b>also with the page closed</b>; Stop ends all passes.</li>
+  </ul>
+  <div class="note">💡 The pass count shows only in the browser that started the job. It is kept on the TF card as <code>tinylaser-passes.nc</code>, which the Files list hides.</div>
+</section>
+
+<section>
+  <h2 class="sec" id="files"><span class="num">11</span>Files on the TF card</h2>
+  <img class="shot" src="images/files.png" alt="Files: the TF card list">
+  <p>Tap a file to choose it: it opens in Control, where you frame and start it. <b>Upload</b> adds G-code files from your computer (for example from LightBurn or LaserGRBL); <b>✕</b> deletes a file. Recent jobs lists the last ten jobs in this browser.</p>
+</section>
+
+<section>
+  <h2 class="sec" id="settings"><span class="num">12</span>Settings</h2>
+  <img class="shot" src="images/settings.png" alt="Settings: Wi-Fi, At power-on, Materials, Firmware, Backup, Console">
+  <div class="table-scroll"><table>
+    <tr><th>Card</th><th>What it does</th></tr>
+    <tr><td><b>Wi-Fi</b></td><td>The mode, network and address; <b>Change network</b>.</td></tr>
+    <tr><td><b>At power-on</b></td><td><b>Pick Wi-Fi by tilting</b> (see <a href="#wifi">Wi-Fi</a>). <b>Reset when lying on the front</b>: powered on lying on its front it beeps 10 times, then erases all settings - stand it up to cancel.</td></tr>
+    <tr><td><b>Materials</b></td><td>All materials with their source; rename or delete your own; Export and Import.</td></tr>
+    <tr><td><b>Firmware</b></td><td>Installed and latest version, Stable or Beta channel, <b>Install latest</b>, a specific version, <b>Update from file</b>, how many engravers run TinyLaser, and the switch for the anonymous reports.</td></tr>
+    <tr><td><b>Backup</b></td><td>One file with the machine settings and your own materials (not the Wi-Fi or the statistics): <b>Download backup</b>, <b>Backup to SD</b>, <b>Restore from file</b> or <b>from SD</b>, <b>Reset to defaults</b> (Wi-Fi stays).</td></tr>
+    <tr><td><b>Console</b></td><td>The engraver's messages, for troubleshooting.</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2 class="sec" id="stats"><span class="num">13</span>Statistics</h2>
+  <img class="shot" src="images/statistics.png" alt="Statistics: jobs, laser time, Wi-Fi, memory">
+  <p>Counted by the engraver itself: jobs and their time, laser on-time, moving time, power-ons and the last start. Also the Wi-Fi signal and IP, uptime, free memory and the TF card - and how many engravers run TinyLaser.</p>
+</section>
+
+<section>
+  <h2 class="sec" id="update"><span class="num">14</span>Updating the firmware</h2>
+  <p>Settings → Firmware → <b>Install latest</b>. The engraver downloads the release from GitHub and installs it <b>only if it carries the TinyLaser signature</b>; then it restarts and the page reloads by itself and shows "Updated: TinyLaser x → y". All it needs is power and the home network (not its own one) - no cable.</p>
+  <ul>
+    <li><b>Stable</b> gets tested releases; <b>Beta</b> also the newest test releases. Stable is the default - pick Beta only if you want to test.</li>
+    <li><b>A specific version</b> installs an older or newer one from the list.</li>
+    <li><b>Update from file</b> installs a <code>firmware.bin</code> from a <a href="https://github.com/slibbinas/TinyLaser/releases">GitHub Release</a> page.</li>
+    <li>Beeps: one short when the update starts, three short when the new firmware starts the first time.</li>
+  </ul>
+  <div class="note">💡 An update is refused while a job runs or the laser is on.</div>
+</section>
+
+<section>
+  <h2 class="sec" id="back"><span class="num">15</span>Going back to the original firmware</h2>
+  <p>Open the <a href="https://flash.tinyowllabs.com/tinylaser">web flasher</a>, connect the engraver by USB and use <b>Restore</b> with the backup you made before installing. The engraver is then exactly as it came from Hanboost. The T1 runs on an ESP32 chip, so flashing changes no hardware - only the program in its memory.</p>
+  <div class="warn">⚠️ Without your own backup there is no way back to the original firmware: we do not distribute it.</div>
+</section>
+
+<section>
+  <h2 class="sec" id="privacy"><span class="num">16</span>Install count and crash reports</h2>
+  <p>With <b>Settings → Firmware → Anonymous install count and crash reports</b> on (the default), the engraver sends:</p>
+  <ul>
+    <li>once per firmware version: a hash of its chip id, the version and its laser hours - so we know how many engravers run which version;</li>
+    <li>after a crash, a watchdog or a power dip: the reason and where in the firmware it happened - kept until the engraver is online.</li>
+  </ul>
+  <p>No name, network, IP address or job data leaves the engraver. Switch it off and nothing is sent.</p>
+</section>
+
+<section>
+  <h2 class="sec" id="faq"><span class="num">17</span>Troubleshooting &amp; FAQ</h2>
+  <h3>"The engraver waits for homing"</h3>
+  <p>Press <b>Home</b>. After power-on, an alarm or Clear alarm the position is unknown, so no job, Frame or move starts before it.</p>
+  <h3>It stopped and says it tilted</h3>
+  <p>The tilt protection stopped it and switched the laser off. Stand it level, press <b>Clear alarm</b>, then <b>Home</b>.</p>
+  <h3>Every command says "Invalid $ statement" and Statistics is empty</h3>
+  <p>The engraver started in its safe mode after a crash and did not load its settings. Restart it (power off and on). If it keeps happening, send feedback - with the reports on, the crash is already reported.</p>
+  <h3>Does it work on Android, iPhone, a tablet?</h3>
+  <p>Yes - it is a web page. Join the same Wi-Fi as the engraver (or its own network) and open its address in the browser. Only the very first install needs a computer with Chrome or Edge.</p>
+  <h3>The photo comes out too dark or too light</h3>
+  <p>Burn the test patterns on that material, then pick the square you like and adjust Brightness and Contrast. Grey (power) mode works on some materials only; a Dots mode usually gives the best tones.</p>
+  <h3>Something else?</h3>
+  <p>Use <b>Feedback</b> at the top of the engraver's page - the version is attached by itself - or open an <a href="https://github.com/slibbinas/TinyLaser/issues">issue</a>.</p>
+</section>
+
+<section>
+  <h2 class="sec" id="credits">Credits</h2>
+  <p><b>TinyLaser</b> is created and maintained by <b>Viktoras Šidlauskas</b> (<a href="https://github.com/slibbinas">@slibbinas</a>), an independent project not affiliated with or endorsed by Hanboost. Hanboost and T1 are trademarks of their owners.</p>
+  <ul>
+    <li><a href="https://github.com/bdring/FluidNC">FluidNC</a> by Bart Dring and contributors - the motion and laser control TinyLaser is built on.</li>
+    <li><a href="https://github.com/gnea/grbl">Grbl</a> by Sungeon (Sonny) Jeon; the Wi-Fi and web parts build on <a href="https://github.com/luc-github/ESP3D-WEBUI">ESP3D-WEBUI</a>.</li>
+  </ul>
+  <p>TinyLaser is licensed under GPL-3.0, like FluidNC.</p>
+</section>
+
+</div>
