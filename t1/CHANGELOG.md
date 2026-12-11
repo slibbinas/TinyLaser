@@ -2,6 +2,12 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.10
+
+Eleventh test build (beta).
+
+- Statistics shows the community too: how many engravers run TinyLaser and the version most of them are on.
+
 ## 0.1.9
 
 Tenth test build (beta).

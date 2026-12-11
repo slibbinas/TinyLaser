@@ -306,12 +306,14 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 </div></div>
 
 <!-- Statistics -->
-<div class="page" id="p-stats"><div class="card"><h3>Statistics<span class="q" tabindex="0" data-tip="Counted by the engraver since TinyLaser 0.1.0: moving time while it runs a job, frames or moves; laser on-time while it moves with the laser on.">?</span></h3>
+<div class="page" id="p-stats"><div class="card"><h3>Statistics<span class="q" tabindex="0" data-tip="Counted by the engraver since TinyLaser 0.1.0: moving time while it runs a job, frames or moves; laser on-time while it moves with the laser on. Community: how many engravers run TinyLaser and the version most of them are on, from the anonymous install reports (needs the internet in this browser).">?</span></h3>
  <div class="kv">
   <div><span class="k">Jobs</span><b id="stJobs">-</b></div><div><span class="k">Laser on-time</span><b id="stLaser">-</b></div>
   <div><span class="k">Moving time</span><b id="stRun">-</b></div><div><span class="k">Power-ons</span><b id="stBoots">-</b></div>
   <div><span class="k">Last start</span><b id="stBoot">-</b></div><div><span class="k">Firmware</span><b id="stFw">-</b></div>
  </div>
+ <div id="stComBox" style="display:none"><div class="sep"></div><div class="note">COMMUNITY</div>
+ <div class="kv" style="margin-top:6px"><div><span class="k">TinyLaser engravers</span><b id="stCom">-</b></div><div><span class="k">Most on</span><b id="stComTop">-</b></div></div></div>
  <div class="sep"></div><div class="note">NETWORK</div>
  <div class="kv" style="margin-top:6px"><div><span class="k">Wi-Fi</span><b id="stRssi">-</b></div><div><span class="k">IP</span><b id="stIp">-</b></div></div>
  <div class="sep"></div><div class="note">SYSTEM</div>
@@ -1105,14 +1107,15 @@ async function loadStats(){
 setInterval(()=>{if($('#p-stats').classList.contains('on')&&!document.hidden&&!cur&&!queue.length)loadStats()},10000);
 
 /* ---------- tabs ---------- */
-function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(armed)armFx()}if(p==='files')loadFiles();if(p==='stats')loadStats();if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
+function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(armed)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
 // Anonymous install count and crash reports (firmware Telemetry module, $TE), and the count of engravers on TinyLaser
 async function teleShow(){try{for(const l of await send('$TE')){const m=l.match(/Telemetry: (on|off)/);if(m)$('#swTele').classList.toggle('on',m[1]==='on')}}catch(e){}}
 $('#swTele').onclick=async()=>{const v=!$('#swTele').classList.contains('on');try{const r=await send('$TE='+(v?1:0));if(r.some(l=>/error=busy/.test(l)))toast('Not while the engraver works');teleShow()}catch(e){toast(e.message)}};
 let comDone=false;
 function comShow(){if(comDone)return;comDone=true;
   fetch('https://tinymaker-stats.slibbinas.workers.dev/stats').then(r=>r.json()).then(s=>{if(!s.lasers)return;let top='',n=0;const bv=s.lasers_by_version||{};
-    for(const v in bv)if(bv[v]>n){n=bv[v];top=v}$('#fwCom').textContent=String(s.lasers);$('#fwComTop').textContent=top?' · most on '+top:'';$('#fwComRow').style.display=''})
+    for(const v in bv)if(bv[v]>n){n=bv[v];top=v}$('#fwCom').textContent=String(s.lasers);$('#fwComTop').textContent=top?' · most on '+top:'';$('#fwComRow').style.display='';
+    $('#stCom').textContent=String(s.lasers);$('#stComTop').textContent=top||'-';$('#stComBox').style.display=''})
   .catch(()=>{comDone=false})}  // offline (its own network): try again next time
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
 // Computer: Before start and Move head share the space below the job - one open, the other folded, so the column
