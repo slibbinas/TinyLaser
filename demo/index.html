@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TinyLaser - live demo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M12.2 7.9a5.6 5.6 0 0 1 7.6 0' fill='none' stroke='%234da3ff' stroke-width='1.8' stroke-linecap='round'/><rect x='10.8' y='10.3' width='10.4' height='4' rx='1' fill='%23a3561c'/><rect x='14.9' y='14' width='2.2' height='2' fill='%23a3561c'/><path d='M16 16v8' stroke='%233c78ff' stroke-width='2.4' stroke-linecap='round' opacity='.45'/><path d='M16 16v8' stroke='%237db2ff' stroke-width='1.2' stroke-linecap='round'/><path d='M7 24.3h18' stroke='%23e8720c' stroke-width='1.9' stroke-linecap='round'/><circle cx='16' cy='24.3' r='1.4' fill='%23ffd9b0'/></svg>">
+<meta name="theme-color" content="#1c1c1e">
+<script>(function(){try{var t=localStorage.getItem('tlTheme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
+<style>
+:root{color-scheme:dark;--bg:#1c1c1e;--card:#2a2a2e;--tile:#202024;--line:#3a3a3f;--text:#eee;--muted:#aaa;--accent:#e8720c;--link:#84bcf8;--btnsec:#3c3c42;--btnsec-t:#eee;--danger:#d93636;--ok:#2fbf4f;--warn:#ffb15f;--pv:#f3efe6}
+[data-theme=light]{color-scheme:light;--bg:#eceef1;--card:#fff;--tile:#f4f5f7;--line:#d9dbe0;--text:#1f2124;--muted:#5f6570;--link:#155fb0;--btnsec:#dcdfe4;--btnsec-t:#26282c;--ok:#1f9a3c;--warn:#9a5b00}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#eceef1;--card:#fff;--tile:#f4f5f7;--line:#d9dbe0;--text:#1f2124;--muted:#5f6570;--link:#155fb0;--btnsec:#dcdfe4;--btnsec-t:#26282c;--ok:#1f9a3c;--warn:#9a5b00}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link)}
+.wrap{max-width:1040px;margin:0 auto;padding:12px 12px 40px}
+.hdr{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:22px;color:var(--accent)}
+.sp{flex:1}
+.chip{font-size:12px;padding:3px 9px;border-radius:10px;background:var(--tile);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.al{color:var(--warn);border-color:var(--warn)}.chip.bad{color:#ff6b5f;border-color:#ff6b5f}
+.links{font-size:13px;margin-bottom:10px}.links a{text-decoration:none}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.tabs button{padding:11px 0;border-radius:10px;border:0;background:var(--btnsec);color:var(--btnsec-t);font:600 14px inherit;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#fff}
+.page{display:none}.page.on{display:block}
+.cols{display:grid;gap:10px}@media(min-width:760px){.cols{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 8px;font-size:15px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.row:last-child{border-bottom:0}.row .k{color:var(--muted)}
+button.b{display:block;width:100%;padding:12px 0;border-radius:10px;border:0;background:var(--accent);color:#fff;font:700 15px inherit;margin-top:8px;cursor:pointer}
+button.b.sec{background:var(--btnsec);color:var(--btnsec-t);font-weight:600}
+button.b.red{background:var(--danger)}
+button.b.ring{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+button.b.amber{background:transparent;color:var(--warn);box-shadow:inset 0 0 0 2px var(--warn)}
+button.b:disabled{background:var(--btnsec);color:var(--btnsec-t);box-shadow:none;opacity:.4;cursor:default}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.jog button{height:50px;border-radius:10px;background:var(--tile);border:1px solid var(--line);color:var(--text);font:700 15px inherit;cursor:pointer}
+.jog .blank{visibility:hidden}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+.seg button{padding:7px 0;border-radius:8px;background:var(--tile);border:1px solid var(--line);color:var(--text);font:600 13px inherit;cursor:pointer}
+.seg button.on{border-color:var(--accent);color:var(--accent)}
+.note{font-size:13px;color:var(--muted)}
+.bnr{background:var(--accent);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;display:none}
+.bnr.show{display:block}.bnr.warn{background:#7b2f2f}
+.file{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.file:last-child{border-bottom:0}
+.file .n{font-weight:600;word-break:break-all}.file .m{font-size:12px;color:var(--muted)}
+.file .go{margin-left:auto;color:var(--accent);font-weight:700;font-size:20px}
+.bar{height:12px;border-radius:6px;background:var(--tile);border:1px solid var(--line);overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s}
+canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
+.imAdj{align-items:end;margin-top:4px}.imAdj input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:6px 0 4px}
+.imInv{display:flex;align-items:center;gap:6px;padding-bottom:6px}.imInv input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+.pvw{position:relative}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pvw .mb{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;line-height:0}
+.pvw .mb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}.pvw .mb.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:30}
+.ov.show{display:flex}
+.sheet{background:var(--card);border-radius:18px 18px 0 0;padding:14px;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-top:1px solid var(--line)}
+@media(min-width:760px){.ov{align-items:center}.sheet{border-radius:18px}}
+.net{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.net.on{color:var(--accent);font-weight:700}.net .s{margin-left:auto;color:var(--muted);font-size:12px}
+input[type=password],input[type=text]{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--tile);color:var(--text);font:15px inherit;margin-top:6px}
+.sw{width:44px;height:26px;border-radius:13px;background:var(--btnsec);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--accent)}.sw.on::after{left:21px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:none;z-index:40;max-width:90vw}
+.toast.show{display:block}
+pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;max-height:180px;overflow:auto;white-space:pre-wrap;margin:6px 0 0}
+.links{display:flex;align-items:center}.themeSw{margin-left:auto;display:inline-flex;gap:1px}.themeSw button{background:none;border:0;padding:5px;margin:0;cursor:pointer;color:var(--muted);line-height:0;border-radius:7px}.themeSw svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.themeSw button:hover{color:var(--text)}.themeSw button[aria-pressed=true]{color:var(--accent)}
+.inp{display:block;width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--tile);color:var(--text);font:15px inherit;margin-top:3px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.warnt{color:#ff6b5f}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-variant-numeric:tabular-nums}.kv>div{display:flex;flex-direction:column;min-width:0}.kv .k{color:var(--muted);font-size:12px}.kv b{font-weight:600;overflow-wrap:anywhere}.fx{display:inline-block;text-align:right}
+.sep{border-top:1px solid var(--line);margin:10px 0}
+.card h3,.jrow{display:flex;align-items:center;gap:6px}
+.q{margin-left:auto;flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font:700 12px/18px system-ui,sans-serif;text-align:center;cursor:help;position:relative;user-select:none}
+.q:hover,.q:focus{color:var(--accent);border-color:var(--accent);outline:none}
+.q:hover::after,.q:focus::after{content:attr(data-tip);position:absolute;right:-4px;top:26px;width:min(300px,80vw);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:400 13px/1.4 system-ui,sans-serif;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:20;white-space:normal}
+/* Settings: Console beside Backup and About, as tall as both */
+@media(min-width:760px){#cCon{grid-row:span 2;display:flex;flex-direction:column;margin-bottom:10px}#cCon pre.log{flex:1;max-height:none;min-height:0;height:0}}
+/* Control: the picture | the job, Before start, Move (folded). Phone: the job first, then the picture. */
+.ctl{display:grid;gap:10px}.ctl .card{margin:0}.side{display:flex;flex-direction:column;gap:10px}
+/* both columns one height: the job card grows and keeps Start / Stop / Home at its bottom */
+/* the picture field: the same width in Control and Image (both side columns 360 px), centred in its card */
+@media(min-width:760px){.ctl{grid-template-columns:1fr 360px;align-items:stretch}#cPic{display:flex;align-items:center;justify-content:center}#cPic>.pvw{width:100%}
+ #cSt{flex:1;display:flex;flex-direction:column}#cSt>.grid3{margin-top:auto;padding-top:6px}
+ /* Move head as low as Before start: the arrows on the left, the steps in a column on the right */
+ .mvGrid{display:grid;grid-template-columns:1fr 74px;gap:10px;align-items:start;margin-top:6px}#cMove .jog{margin:0;gap:4px}#cMove .jog button{height:28px;font-size:13px}#cMove summary{min-height:22px}
+ #cMove #steps{grid-template-columns:1fr 1fr}#cMove .seg button{padding:5px 0}.mvNote{display:none}}
+@media(max-width:759px){.side{display:contents}#cSt{order:1}#cPic{order:2}#cPrep{order:3}#cMove{order:4}}
+details.card summary,details.sub summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
+details.card summary::before,details.sub summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}details.sub summary{font-size:13px;color:var(--muted);font-weight:600}
+.made{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:var(--muted)}.made button.b{width:auto;padding:7px 12px;margin:0 0 0 auto;font-size:13px;flex:none}
+#jHist{max-height:420px;overflow:auto}
+/* Image: settings | picture; the settings card is as tall as the picture card and scrolls inside when it has more.
+   Phone: the same picture (full width, pen and ruler buttons on its corners), the settings below it. */
+.img{display:grid;gap:10px}.img .card{margin:0}
+/* the result, file name and Save and choose sit at the bottom of the settings card (always in view) */
+@media(min-width:760px){.img{grid-template-columns:360px 1fr;align-items:stretch}.imSet{order:-1;contain:size;overflow:auto;display:flex;flex-direction:column}
+ .imSaveBar{margin-top:auto}}
+.imSaveBar{position:sticky;bottom:-12px;background:var(--card);padding:6px 0 4px;border-top:1px solid var(--line);margin-top:10px}
+.imSaveRow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.imSaveRow button.b{width:auto;padding:11px 14px;margin:0}
+/* drawing tools: a bar over the bottom of the picture, opened with the pen button in its corner */
+.dOpen{position:absolute;left:20px;bottom:20px;width:34px;height:34px;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;font-size:17px;cursor:pointer;z-index:3}
+.dOpen.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.dBar{position:absolute;left:60px;right:62px;bottom:20px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px;border-radius:10px;background:#f3efe6e6;border:1px solid #c9bfae}
+.dBar[hidden]{display:none}.dBar .dFill{color:#6f6453}
+.dBar button{min-width:32px;height:30px;padding:0 7px;border-radius:7px;border:1px solid #c9bfae;background:#fffaf0;color:#3a2a1a;font:600 15px inherit;cursor:pointer}
+.dBar button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.dBar button:disabled{opacity:.35;cursor:default}
+.dBar select.inp{width:auto;padding:4px 5px;margin:0;font-size:13px;background:#fffaf0;color:#3a2a1a;border-color:#c9bfae}.dSep{width:1px;height:22px;background:#c9bfae;margin:0 2px}
+.dFill{display:flex;align-items:center;gap:4px}.dFill input{accent-color:var(--accent);margin:0}#dBlank{margin-left:auto;font-size:13px}
+.fwNotes{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}.fwNotes a{text-decoration:none}
+.lbl{display:flex;align-items:center;gap:6px;margin-top:4px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.imSet .inp{padding:7px 8px;font-size:14px}.q.warn{color:var(--warn);border-color:var(--warn)}
+.imPv .card{position:relative}
+.sec1{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 4px}.sec1:first-child{margin-top:0}
+.imSet label.note{display:block;margin-top:4px}
+.file .x{margin-left:6px;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
+</style>
+</head>
+<body>
+<script>
+/* TinyLaser live demo: a pretend engraver in the browser behind the real web page (after TinyMakerWiFi's
+   scripts/dev/demo_shim.js). build_demo.py puts this before the page's own scripts. It answers the page's
+   fetch() calls (TF card, materials) and its WebSocket commands (status, Home, moves, Frame, Test fire, jobs,
+   update check) the way the T1 Pro does, slowed to be watchable. Nothing leaves the browser except the
+   release list read from GitHub. {"square-10mm.nc": "; Demo: a 10 mm square, filled\n; fill 10 x 10 mm at X5 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X5 Y40 F1000\nM3 S0\nG1 X5 Y40.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y50.0 S0 F1000\nG1 X15 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-a.nc": "; Demo: a 5 mm square, filled\n; fill 5 x 5 mm at X22 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X22 Y40 F1000\nM3 S0\nG1 X22 Y40.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y45.0 S0 F1000\nG1 X27 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-b.nc": "; Demo: another 5 mm square\n; fill 5 x 5 mm at X32 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X32 Y40 F1000\nM3 S0\nG1 X32 Y40.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y45.0 S0 F1000\nG1 X37 S800 F500\nM5\nG0 X0 Y0\n"} and 0.1.4 are filled in by build_demo.py. */
+window.PFILES = {"square-10mm.nc": "; Demo: a 10 mm square, filled\n; fill 10 x 10 mm at X5 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X5 Y40 F1000\nM3 S0\nG1 X5 Y40.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y50.0 S0 F1000\nG1 X15 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-a.nc": "; Demo: a 5 mm square, filled\n; fill 5 x 5 mm at X22 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X22 Y40 F1000\nM3 S0\nG1 X22 Y40.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y45.0 S0 F1000\nG1 X27 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-b.nc": "; Demo: another 5 mm square\n; fill 5 x 5 mm at X32 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X32 Y40 F1000\nM3 S0\nG1 X32 Y40.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y45.0 S0 F1000\nG1 X37 S800 F500\nM5\nG0 X0 Y0\n"};
+window.FW = { state: 'Alarm', x: 0, y: 0, sd: '', s: 0, job: null, jog: null };
+localStorage.setItem('tlSkipWifi', '1');
+if (!localStorage.getItem('tlJobs')) localStorage.setItem('tlJobs', JSON.stringify([{ n: 'square-10mm.nc', t: Date.now() - 3600e3, s: 151, r: 'finished' }]));
+const _f = window.fetch;
+window.fetch = async (u, o) => {
+  u = String(u);
+  if (/^https:/.test(u)) return _f(u, o);  // GitHub: release list, dates and notes
+  const m = (o && o.method) || 'GET';
+  if (u.startsWith('/upload')) return new Response(JSON.stringify({ files: Object.keys(PFILES).map(n => ({ name: n, size: String(PFILES[n].length) })), total: '3.69 GB', used: '608 KB' }));
+  if (u.startsWith('/sd/')) {
+    const n = decodeURIComponent(u.slice(4));
+    if (m === 'DELETE') { delete PFILES[n]; return new Response(''); }
+    if (m === 'PUT') { PFILES[n] = o.body; return new Response('', { status: 201 }); }
+    return PFILES[n] != null ? new Response(PFILES[n]) : new Response('', { status: 404 });
+  }
+  if (u.startsWith('/flash/')) return m === 'GET' ? new Response(u.includes('config') ? 'name: Hanboost T1 (TinyLaser)\n' : '[]') : new Response('', { status: 201 });
+  if (u.startsWith('/updatefw')) return new Response('{"status":"3"}');
+  return new Response('', { status: 404 });
+};
+class FakeWS {
+  constructor() { this.readyState = 1; window.WSI = this; setTimeout(() => this.onopen && this.onopen(), 10); this.iv = setInterval(() => this.tick(), 250); }
+  emit(l) { this.onmessage && this.onmessage({ data: l + '\n' }); }
+  tick() {
+    const j = FW.job;
+    if (FW.jog) { const g = FW.jog, dx = g.x - FW.x, dy = g.y - FW.y, d = Math.hypot(dx, dy), st = g.f / 60 * .25; if (d <= st) { FW.x = g.x; FW.y = g.y; FW.jog = null; FW.state = 'Idle'; } else { FW.x += dx / d * st; FW.y += dy / d * st; } }
+    if (j && FW.state === 'Run') {
+      j.i = Math.min(j.seg.length - 1, j.i + Math.max(1, Math.round(j.seg.length / 80))); const s = j.seg[j.i]; FW.x = (s[0] + s[2]) / 2; FW.y = (s[1] + s[3]) / 2; FW.s = 800;
+      FW.sd = (100 * j.i / (j.seg.length - 1)).toFixed(1) + ',/' + j.name;
+      if (j.i >= j.seg.length - 1) { FW.job = null; FW.sd = ''; FW.state = 'Idle'; FW.s = 0; FW.x = 0; FW.y = 0; }
+    }
+    this.emit('<' + FW.state + '|MPos:' + FW.x.toFixed(3) + ',' + FW.y.toFixed(3) + ',0.000|FS:' + (FW.job ? 500 : 0) + ',' + FW.s + (FW.sd ? '|SD:' + FW.sd : '') + '>');
+  }
+  send(c) {
+    if (c === '\x18') { FW.job = null; FW.jog = null; FW.sd = ''; FW.s = 0; FW.state = 'Alarm'; setTimeout(() => { this.emit('ALARM:3'); this.emit('Grbl 4.1 [FluidNC]'); }, 100); return; }
+    if (c === '!') { if (FW.job) FW.state = 'Hold:0'; FW.s = 0; return; }
+    if (c === '~') { if (FW.job) FW.state = 'Run'; return; }
+    if (c === '?' || c.charCodeAt(0) >= 0x80) return;
+    c = c.trim();
+    const ok = (ms) => setTimeout(() => this.emit('ok'), ms || 5);
+    if (c.startsWith('$H')) { FW.state = 'Home'; setTimeout(() => { FW.state = 'Idle'; FW.x = 0; FW.y = 0; this.emit('[MSG:Homed:XY]'); this.emit('ok'); }, 1200); return; }
+    if (c.startsWith('$I')) { setTimeout(() => { this.emit('[VER:4.1 FluidNC v4.1.1 (demo) (esp32-wifi) :]'); this.emit('[MSG:Mode=STA:SSID=Home:Status=Connected:IP=192.168.1.146:MAC=x]'); this.emit('ok'); }, 5); return; }
+    if (c.startsWith('$ST')) { setTimeout(() => { for (const l of ['run_s=7380', 'laser_s=3120', 'jobs=12', 'jobs_s=6900', 'boots=41', 'uptime_s=3725', 'reset=power-on', 'rssi=-58', 'heap=82000', 'heap_min=46000', 'heap_block=73000']) this.emit('[MSG:Stats: ' + l + ']'); this.emit('ok'); }, 5); return; }
+    if (c.startsWith('$FW/Check=')) { const ch = c.slice(10); setTimeout(() => { this.emit('ok'); this.emit('[MSG:INFO: FW: check installed=0.1.4 latest=0.1.4 channel=' + ch + ' state=current]'); }, 900); return; }
+    if (c.startsWith('$FW/Install=')) { ok(); let p = 0; const t = setInterval(() => { this.emit('[MSG:INFO: FW: progress=' + p + (p === 100 ? ' installed - restarting' : '') + ']'); if (p === 100) { clearInterval(t); setTimeout(() => this.onopen && this.onopen(), 2500); } p += 10; }, 400); return; }
+    if (c.startsWith('$SD/Run=')) { const n = c.slice(9); const p = parse(PFILES[n] || ''); FW.job = { name: n, seg: p.seg, i: 0 }; FW.state = 'Run'; ok(); return; }
+    let m = c.match(/^\$J=G9([01]) G21 (.*)/);
+    if (m) { const g = { x: FW.x, y: FW.y, f: +((m[2].match(/F([\d.]+)/) || [0, 1000])[1]) }; for (const w of m[2].matchAll(/([XY])(-?[\d.]+)/g)) { const v = +w[2], k = w[1].toLowerCase(); g[k] = Math.max(0, Math.min(55, m[1] === '0' ? v : FW[k] + v)); } FW.jog = g; FW.state = 'Jog'; ok(); return; }
+    if (c.startsWith('M3')) FW.s = 10;
+    if (c.startsWith('M5')) FW.s = 0;
+    m = c.match(/^G0 X([\d.]+) Y([\d.]+)/); if (m) { FW.x = +m[1]; FW.y = +m[2]; }
+    if (c.includes('G91')) FW.rel = 1;
+    if (c.includes('G90')) FW.rel = 0;
+    m = c.match(/^G1 (?:X(-?[\d.]+))? ?(?:Y(-?[\d.]+))?/); if (m && !FW.rel) { if (m[1]) FW.x = +m[1]; if (m[2]) FW.y = +m[2]; }  // Frame traces the box
+    ok(c.startsWith('G4') ? 500 : c.startsWith('G1') ? 300 : 5);
+  }
+  close() {}
+}
+window.WebSocket = FakeWS;
+</script>
+<script>addEventListener('load',function go(){if(!document.querySelector('#imStep').value){setTimeout(go,100);return}const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);imSetBase(c);$('#imW').value=45;$('#imName').value='sample.nc';imRun()};im.src='data:image/png;base64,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'})</script>
+<div style="position:sticky;top:0;z-index:50;background:#7a3d00;color:#fff;font:600 13px system-ui,sans-serif;padding:7px 10px;text-align:center">LIVE DEMO - the real TinyLaser web page with a pretend engraver in your browser. Start with &#8962; Home. <a href="https://github.com/slibbinas/TinyLaser" target="_blank" rel="noopener" style="color:#ffd9b0">GitHub</a></div>
+<div class="wrap">
+<div class="hdr">
+ <div class="logo"><svg width='26' height='26' viewBox='0 0 32 32'><path d='M12.2 7.9a5.6 5.6 0 0 1 7.6 0' fill='none' stroke='#4da3ff' stroke-width='1.8' stroke-linecap='round'/><rect x='10.8' y='10.3' width='10.4' height='4' rx='1' fill='#a3561c'/><rect x='14.9' y='14' width='2.2' height='2' fill='#a3561c'/><path d='M16 16v8' stroke='#3c78ff' stroke-width='2.4' stroke-linecap='round' opacity='.45'/><path d='M16 16v8' stroke='#7db2ff' stroke-width='1.2' stroke-linecap='round'/><path d='M7 24.3h18' stroke='#e8720c' stroke-width='1.9' stroke-linecap='round'/><circle cx='16' cy='24.3' r='1.4' fill='#ffd9b0'/></svg>TinyLaser</div>
+ <div class="sp"></div><span class="chip" id="netChip">connecting…</span>
+</div>
+<div class="links"><span><a href="https://tinyowllabs.com/tinylaser/" target="_blank" rel="noopener">Manual</a> · <a href="https://github.com/slibbinas/TinyLaser/issues" target="_blank" rel="noopener">Feedback</a></span><span class="themeSw" role="group" aria-label="Theme"><button data-m="system" title="System" aria-label="System theme"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button><button data-m="light" title="Light" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></button><button data-m="dark" title="Dark" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg></button></span></div>
+<div class="tabs"><button data-p="ctl" class="on">Control</button><button data-p="img">Image</button><button data-p="files">Files</button><button data-p="set">Settings</button><button data-p="stats">Statistics</button></div>
+<div class="bnr" id="bnr"></div>
+
+<!-- Control: the picture on the left; on the right the job (state, file, Start / Stop / Home), the steps before
+     a start (Laser switch, Frame, Test fire) and Move, folded, as it is needed only to place the head -->
+<div class="page on" id="p-ctl"><div class="ctl">
+  <div class="card" id="cPic"><canvas class="pv" id="jCv" width="560" height="560"></canvas></div>
+  <div class="side">
+  <div class="card" id="cSt">
+   <div class="kv">
+    <div><span class="k">State</span><b id="sState">-</b></div><div><span class="k">TF card</span><b id="sCard">-</b></div>
+    <div><span class="k">Position X / Y</span><b id="sPos">-</b></div><div><span class="k">Tilt</span><b id="sTilt">-</b></div>
+   </div>
+   <div class="sep"></div>
+   <div class="jrow"><b id="jName" class="jn">No file - choose one in Files or make one in Image</b><span class="q" tabindex="0" data-tip="Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops. A file made in Image shows what it was made with; Edit picture takes you back to change it. For other files a material other than &quot;As in the file&quot; runs the job with feed and laser overrides.">?</span></div>
+   <div class="kv" style="margin-top:8px">
+    <div><span class="k">Done</span><b id="jPct">-</b></div><div><span class="k">Elapsed / left</span><b id="jTime">-</b></div>
+    <div><span class="k">Size · time</span><b id="jInfo">-</b></div><div><span class="k">Laser / feed</span><b id="jFs">-</b></div>
+   </div>
+   <div class="bar"><i id="jBar"></i></div>
+   <div class="made" id="jMade" style="display:none"><span id="jMadeT"></span><button class="b ring" id="bEdit">✎ Edit picture</button></div>
+   <div id="mWrap"><label class="note">Material<select id="mSel" class="inp"></select></label>
+   <div class="note" id="mInfo" style="margin-top:4px"></div></div>
+   <div class="grid3"><button class="b" id="bRun" disabled>▶ Start</button><button class="b red" id="bStop" disabled>■ Stop</button><button class="b" id="bHome">⌂ Home</button></div>
+   <button class="b amber" id="bUnlock" style="display:none">⚠ Clear alarm</button>
+  </div>
+  <details class="card" id="cPrep" open><summary><b>Before start</b><span class="note"> - Laser, Frame, Test fire</span><span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 30 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser switch arms one of them and turns itself off after it. Hand framing: with the Laser switch on, drag the head on the picture to a place - a pulsing target shows it; let go and the head goes there with the beam at 1 %, then the laser goes off.">?</span></summary>
+   <div class="row" style="margin-top:8px"><span><b>Laser</b> <span class="note">- arm it for one Frame or Test fire</span></span><button class="sw" id="swLaser" aria-label="Arm the laser"></button></div>
+   <div class="two"><button class="b sec" id="bFrame" disabled>▭ Frame</button><button class="b sec" id="bFire" disabled>✶ Test fire · 4 s</button></div>
+  </details>
+  <details class="card" id="cMove"><summary><b>Move head</b><span class="note"> - arrows, centre, edge</span></summary>
+   <div class="mvGrid">
+    <div class="jog">
+     <button class="blank"></button><button data-j="Y1">▲ Y+</button><button class="blank"></button>
+     <button data-j="X-1">◀ X-</button><button id="bCenter" title="Go to centre">⌖</button><button data-j="X1">X+ ▶</button>
+     <button class="blank"></button><button data-j="Y-1">▼ Y-</button><button class="blank"></button>
+    </div>
+    <div><div class="note">Step, mm</div>
+    <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="edge" title="Go to the edge of the work area">Edge</button></div></div>
+   </div>
+   <div class="note mvNote" style="margin-top:6px">Moves home first if the engraver is not homed.</div>
+  </details>
+  </div>
+</div></div>
+
+<!-- Image: settings on the left in the order of the work, the picture on the right (on a phone: the picture on
+     top, the settings below it, Save and choose at the bottom of the screen) -->
+<div class="page" id="p-img"><div class="img">
+ <div class="imPv"><div class="card">
+  <canvas class="pv" id="imCv" width="560" height="560"></canvas>
+  <button class="dOpen" id="dOpen" title="Drawing tools" aria-label="Drawing tools">✎</button>
+  <div class="dBar" id="dBar" hidden>
+   <button data-t="pen" title="Pen: draw by hand">✎</button><button data-t="line" title="Line">╱</button><button data-t="rect" title="Rectangle">▭</button><button data-t="circle" title="Circle or ellipse">◯</button><button data-t="text" title="Text: click, or drag for its height">T</button><button data-t="erase" title="Eraser: paints white">⌫</button>
+   <span class="dSep"></span><button id="dUndo" title="Undo">↶</button><button id="dRedo" title="Redo">↷</button>
+   <select id="dW" class="inp" title="Line width"><option value="0.3">0.3 mm</option><option value="0.6" selected>0.6 mm</option><option value="1.2">1.2 mm</option><option value="2.5">2.5 mm</option></select>
+   <label class="note dFill"><input type="checkbox" id="dFill"> Fill</label>
+   <button id="dBlank" title="An empty white field to draw on">Blank</button>
+  </div>
+ </div></div>
+ <div class="card imSet">
+  <div class="sec1">1 · Picture</div>
+  <div class="two"><button class="b sec" id="imPick">Choose image</button><button class="b sec" id="imShot">Take photo</button></div>
+  <input type="file" id="imFile" accept="image/*,.svg" style="display:none"><input type="file" id="imCam" accept="image/*" capture="environment" style="display:none">
+  <details class="sub"><summary>Test patterns<span class="q" tabindex="0" data-tip="Burn these on a scrap of a new material before a real job. Power x speed: 25 squares, power down the rows, speed across - pick the square you like. Line spacing: the same power at 5 dot sizes - pick where lines just touch. Grey ramp: 10 grey patches put through the mode below - shows which greys of a picture come out different on this material. They use the material's power and feed.">?</span></summary>
+   <div class="grid3"><button class="b sec" id="tGrid">Power x speed</button><button class="b sec" id="tLine">Line spacing</button><button class="b sec" id="tRamp">Grey ramp</button></div>
+  </details>
+  <div class="sec1">2 · Material and what to make</div>
+  <div class="two">
+   <label class="note">Material<select id="imMatSel" class="inp"></select></label>
+   <div><div class="lbl note">What<span class="q" id="imMatQ" tabindex="0" data-tip="">?</span></div><select id="imRecipe" class="inp"></select></div>
+  </div>
+  <div class="sec1">3 · Look</div>
+  <label class="note">Mode<select id="imMode" class="inp">
+   <option value="threshold">Black and white (threshold)</option><option value="jarvis">Dots, smooth (Jarvis)</option><option value="stucki">Dots, sharp (Stucki)</option><option value="dither">Dots, fine (Floyd-Steinberg)</option>
+   <option value="halftone">Halftone</option><option value="lines">Lines (tones)</option><option value="gray">Grey (power)</option><option value="sketch">Sketch (outlines)</option><option value="cut">Cut (lines of an SVG)</option></select></label>
+  <div class="grid3 imAdj" data-m="threshold jarvis stucki dither halftone lines gray sketch">
+   <label class="note">Brightness <b id="imBrV">0</b><input type="range" id="imBr" min="-100" max="100" step="5" value="0"></label>
+   <label class="note">Contrast <b id="imCoV">0</b><input type="range" id="imCo" min="-100" max="100" step="5" value="0"></label>
+   <label class="note imInv"><input type="checkbox" id="imInv"> Invert</label>
+  </div>
+  <div class="grid3">
+   <label class="note" data-m="threshold">Threshold<input type="number" id="imThr" class="inp" min="1" max="254"></label>
+   <label class="note" data-m="sketch">Lines, 0-100<input type="number" id="imSk" class="inp" min="0" max="100" step="5"></label>
+   <label class="note" data-m="halftone">Cell, mm<input type="number" id="imCell" class="inp" step="0.1"></label>
+   <label class="note" data-m="lines">Sparse, %<input type="number" id="imSparse" class="inp" step="5"></label>
+   <label class="note" data-m="gray">Lightest, %<input type="number" id="imPmin" class="inp" step="5"></label>
+   <label class="note" data-m="threshold lines">Blur, px<input type="number" id="imBlur" class="inp" step="0.1"></label>
+  </div>
+  <div class="note" data-m="cut">Cut follows the lines of an SVG drawing, pass after pass. Choose an .svg file in 1.</div>
+  <div class="sec1">4 · Size and place</div>
+  <div class="grid4">
+   <label class="note">Width<input type="number" id="imW" class="inp" step="0.5"></label>
+   <label class="note">Height<input type="number" id="imH" class="inp" disabled></label>
+   <label class="note">Centre X<input type="number" id="imCx" class="inp" step="0.5"></label>
+   <label class="note">Centre Y<input type="number" id="imCy" class="inp" step="0.5"></label>
+  </div>
+  <details class="sub"><summary>More: power, feed, dot, passes</summary>
+   <div class="grid3">
+    <label class="note">Power, %<input type="number" id="imPow" class="inp" step="5" min="1" max="100"></label>
+    <label class="note">Feed, mm/min<input type="number" id="imFeed" class="inp" step="10"></label>
+    <label class="note">Passes<input type="number" id="imPass" class="inp" min="1" max="50" step="1"></label>
+    <label class="note" data-m="threshold jarvis stucki dither halftone lines gray sketch">Dot, mm<input type="number" id="imStep" class="inp" step="0.005"></label>
+   </div>
+   <label class="note" style="margin-top:6px">Text under the picture (optional)<input type="text" id="imText" class="inp" maxlength="40"></label>
+   <button class="b sec" id="imMat">Save as a material…</button>
+  </details>
+  <div class="imSaveBar">
+   <div class="row"><span class="k">Result</span><b id="imInfo">choose an image</b></div>
+   <div class="imSaveRow"><label class="note">File name<input type="text" id="imName" class="inp"></label>
+   <button class="b" id="imSave" disabled>Save and choose →</button></div>
+  </div>
+ </div>
+</div></div>
+
+<!-- Files: the TF card (a chosen file opens in Control) and the jobs run from this browser -->
+<div class="page" id="p-files"><div class="cols">
+ <div class="card"><h3>TF card <span class="note" id="fFree"></span><span class="q" tabindex="0" data-tip="Tap a file to choose it: it opens in Control, where you frame and start it. New files from a picture are made in Image.">?</span></h3>
+  <div id="fList" class="note">-</div>
+  <div class="two"><button class="b sec" id="bReload">↻ Refresh</button><button class="b sec" id="bUpload">⇪ Upload</button></div>
+  <input type="file" id="upFile" accept=".nc,.gcode,.gc,.ngc,.txt" style="display:none">
+  <div class="bar" id="upBar" style="display:none"><i></i></div>
+ </div>
+ <div class="card" id="cRec"><h3>Recent jobs <span class="note">(this browser)</span></h3><div id="jHist" class="note"></div></div>
+</div></div>
+
+<!-- Settings -->
+<div class="page" id="p-set"><div class="cols">
+ <div class="card"><h3>Wi-Fi<span class="q" tabindex="0" data-tip="First start: with no home network saved the engraver opens its own network TinyLaser-XXXX (password 12345678) and gives one long beep. Join it with the phone; if no page opens by itself, open http://192.168.0.1. In &quot;Change network&quot; pick your home network and type its password: the engraver restarts, joins it with two beeps and is then at http://tinylaser.local. If the home network cannot be reached it comes back as its own network (one long beep). Switching later (At power-on: Pick Wi-Fi by tilting on): power it on tilted towards the AP side for its own network - long, pause, long; tilted the other way for the home network - two, pause, two. Powered on standing level it keeps the last choice: one long - own network, two - home network.">?</span></h3>
+  <div class="row"><span class="k">Mode</span><b id="wMode">-</b></div>
+  <div class="row"><span class="k">Network</span><b id="wSsid">-</b></div>
+  <div class="row"><span class="k">Address</span><b id="wIp">-</b></div>
+  <button class="b sec" id="bWifi">Change network</button>
+ </div>
+ <div class="card"><h3>At power-on<span class="q" tabindex="0" data-tip="Tilt towards the AP side: own network, one long beep, and one more when it is up. The other side: home network, two beeps, and two more when connected. Standing level: one long - own network, two - home network. Lying on the front: 10 beeps, then all settings are erased; stand it up to cancel.">?</span></h3>
+  <div class="row"><span>Pick Wi-Fi by tilting (10°)</span><button class="sw" id="swPose" data-k="wifi_by_pose"></button></div>
+  <div class="row"><span>Reset when lying on the front</span><button class="sw" id="swReset" data-k="reset_by_pose"></button></div>
+ </div>
+ <div class="card"><h3>Materials<span class="q" tabindex="0" data-tip="Each entry is a material and what to make on it (photo with tones, black and white, fill, outline, cut). Tested - burnt and checked on a T1 Pro. Start values - from other small diode lasers, burn the test patterns in Image first. Hanboost table - from the Hanboost app, not checked. Your own: tune a job in Image and save it under More → Save as a material.">?</span></h3>
+  <div id="matList" class="note"></div>
+  <div class="two"><button class="b sec" id="matExp">Export</button><button class="b sec" id="matImp">Import</button></div>
+  <input type="file" id="matFile" accept=".json" style="display:none">
+ </div>
+ <div class="card"><h3>Firmware<span class="q" tabindex="0" data-tip="The engraver downloads new firmware from GitHub itself and installs it only if it carries the TinyLaser signature. Stable gets tested releases; Beta also the newest test releases. Needs the home network (not the engraver's own one) and an idle engraver. One short beep when the update starts, three short beeps when the new firmware starts for the first time. A firmware.bin from a GitHub Release page can also be installed from a file.">?</span></h3>
+  <div class="row"><span class="k">Installed</span><b><span id="fwVer">-</span><span id="fwVerD" class="note"></span></b></div>
+  <div class="row"><span class="k">Channel</span><span class="seg" id="fwCh" style="margin:0;width:150px;grid-template-columns:1fr 1fr"><button data-c="stable">Stable</button><button data-c="beta">Beta</button></span></div>
+  <div class="row"><span class="k" id="fwLatestK">Latest</span><b><span id="fwLatest">-</span><span id="fwLatestD" class="note"></span></b></div>
+  <div class="note" id="fwMsg"></div>
+  <div class="note fwNotes" id="fwNotes"></div>
+  <button class="b" id="fwInstLatest" disabled>Install latest</button>
+  <div class="two" id="fwPickRow" style="display:none;align-items:end;grid-template-columns:1fr auto"><label class="note">A specific version<select id="fwPick" class="inp"></select></label><button class="b sec" id="fwInstPick" disabled style="padding:11px 14px">Install</button></div>
+  <button class="b sec" id="bFw">Update from file…</button>
+  <input type="file" id="fwFile" accept=".bin" style="display:none">
+  <div class="bar" id="fwBar" style="display:none"><i></i></div>
+ </div>
+ <div class="card"><h3>Backup<span class="q" tabindex="0" data-tip="One file with the machine settings (config.yaml) and your own materials. The Wi-Fi network, its password and the statistics are not in it. Backup to SD keeps one copy on the TF card (tinylaser-backup.json); the card cannot be used while a job runs. Reset to defaults puts back the settings TinyLaser came with and removes your own materials; Wi-Fi stays.">?</span></h3>
+  <div class="two"><button class="b sec" id="bkSave">Download backup</button><button class="b sec" id="bkSd">Backup to SD</button></div>
+  <div class="two"><button class="b sec" id="bkLoad">Restore from file</button><button class="b sec" id="bkSdLoad">Restore from SD</button></div>
+  <button class="b sec" id="bkReset">Reset to defaults</button>
+  <script type="text/plain" id="defCfg"># Hanboost T1 / T1 Pro, board THMG L1 MINI V1.3 (ESP32, 8 MB flash)
+#
+# Pins were read from the original firmware image (Hanboost V1.0.6), not from
+# a schematic.  Values marked "check" still need a test on the engraver:
+# direction and enable polarity, limit switch polarity, accelerometer up axis.
+# Motion settings repeat the original firmware's $$ values ($100-$131).
+
+board: THMG L1 MINI V1.3
+name: Hanboost T1 (TinyLaser)
+meta: TinyLaser
+
+kinematics:
+  Cartesian:
+
+stepping:
+  engine: RMT
+  idle_ms: 25         # original $1=25
+  pulse_us: 10        # original $0=10
+  dir_delay_us: 0
+  disable_delay_us: 0
+
+axes:
+  x:
+    steps_per_mm: 106.66
+    max_rate_mm_per_min: 1000
+    acceleration_mm_per_sec2: 200
+    max_travel_mm: 55
+    soft_limits: true
+    homing:
+      cycle: 1
+      positive_direction: false   # original $23=3 / Homing/DirInvert=XY
+      mpos_mm: 0
+      feed_mm_per_min: 300
+      seek_mm_per_min: 500
+      settle_ms: 250
+    motor0:
+      limit_neg_pin: gpio.36:low  # check: original Limits/Invert=On
+      hard_limits: true
+      pulloff_mm: 1
+      stepstick:
+        step_pin: gpio.21
+        direction_pin: gpio.19
+        disable_pin: gpio.27      # check: original EnableInvert=Off
+
+  y:
+    steps_per_mm: 106.66
+    max_rate_mm_per_min: 1000
+    acceleration_mm_per_sec2: 100
+    max_travel_mm: 55
+    soft_limits: true
+    homing:
+      cycle: 1
+      positive_direction: false
+      mpos_mm: 0
+      feed_mm_per_min: 300
+      seek_mm_per_min: 500
+      settle_ms: 250
+    motor0:
+      limit_neg_pin: gpio.35:low  # check
+      hard_limits: true
+      pulloff_mm: 1
+      stepstick:
+        step_pin: gpio.5
+        direction_pin: gpio.26:low  # original Stepper/DirInvert=Y
+        disable_pin: gpio.18
+
+spi:
+  sck_pin: gpio.14
+  miso_pin: gpio.12
+  mosi_pin: gpio.13
+
+sdcard:
+  cs_pin: gpio.15
+  card_detect_pin: NO_PIN
+
+i2c0:
+  sda_pin: gpio.0
+  scl_pin: gpio.4
+  frequency: 400000
+
+tilt:
+  i2c_num: 0
+  threshold_deg: 15   # original $gravity_threshold=15
+  up_axis: +X         # sensor stands vertical; checked 2026-12-08: level = 0.9 deg
+  wifi_by_pose: true  # lean at power-on: towards ap_side = own access point, other way = home network
+  wifi_pose_deg: 10
+  ap_side: -Y         # measured 2026-12-08: lying on the AP side reads g = (0, -1, 0)
+  reset_by_pose: true # lying on reset_side at power-on: 10 beeps, then all saved settings erased
+  reset_side: -Z      # measured 2026-12-08: lying on the front reads g = (0, 0, -0.97)
+
+lc_pwm:
+  pin: gpio.32        # original "LC PWM on GPIO(32)", constant, not tied to M3/S
+  frequency_hz: 1000  # original $LC/PWM/Freq=1000
+  duty_percent: 10    # original $LC/PWM/Duty=10
+
+Laser:
+  output_pin: gpio.22 # laser power: stock code sets the spindle output pin to 22 (0x400ddc5c)
+  pwm_hz: 1000        # original Spindle/PWM/Frequency=1000
+  tool_num: 0
+  speed_map: 0=0.000% 1000=100.000%
+  off_on_alarm: true  # tilt alarm must switch the laser off
+  s0_with_disable: true # M5 must drive gpio.22 to 0: there is no enable pin, so without this the last S stays on
+
+start:
+  must_home: true
+</script>
+  <input type="file" id="bkFile" accept=".json" style="display:none">
+ </div>
+ <div class="card" id="cCon"><h3>Console</h3>
+  <pre class="log" id="log"></pre>
+ </div>
+ <div class="card"><h3>About</h3>
+  <div class="kv"><div><span class="k">Firmware</span><b id="abVer">-</b></div><div><span class="k">Based on</span><b>FluidNC 4.1.1</b></div></div>
+  <div class="note" style="margin-top:8px">Open-source firmware for the Hanboost T1 / T1 Pro laser engraver by Viktoras Sidlauskas, built on FluidNC.</div>
+  <div class="note" style="margin-top:6px"><a href="https://github.com/slibbinas/TinyLaser" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/slibbinas/TinyLaser/blob/main/t1/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> · <a href="https://tinyowllabs.com/tinylaser/" target="_blank" rel="noopener">Manual</a> · <a href="https://github.com/slibbinas/TinyLaser/issues" target="_blank" rel="noopener">Feedback</a></div>
+ </div>
+</div></div>
+
+<!-- Statistics -->
+<div class="page" id="p-stats"><div class="card"><h3>Statistics<span class="q" tabindex="0" data-tip="Counted by the engraver since TinyLaser 0.1.0: moving time while it runs a job, frames or moves; laser on-time while it moves with the laser on.">?</span></h3>
+ <div class="kv">
+  <div><span class="k">Jobs</span><b id="stJobs">-</b></div><div><span class="k">Laser on-time</span><b id="stLaser">-</b></div>
+  <div><span class="k">Moving time</span><b id="stRun">-</b></div><div><span class="k">Power-ons</span><b id="stBoots">-</b></div>
+  <div><span class="k">Last start</span><b id="stBoot">-</b></div><div><span class="k">Firmware</span><b id="stFw">-</b></div>
+ </div>
+ <div class="sep"></div><div class="note">NETWORK</div>
+ <div class="kv" style="margin-top:6px"><div><span class="k">Wi-Fi</span><b id="stRssi">-</b></div><div><span class="k">IP</span><b id="stIp">-</b></div></div>
+ <div class="sep"></div><div class="note">SYSTEM</div>
+ <div class="kv" style="margin-top:6px">
+  <div><span class="k">Uptime</span><b id="stUp">-</b></div><div><span class="k">Free memory</span><b id="stHeap">-</b></div>
+  <div><span class="k">Lowest ever</span><b id="stMin">-</b></div><div><span class="k">Largest free block</span><b id="stBlk">-</b></div>
+  <div><span class="k">TF card</span><b id="stCard">-</b></div>
+ </div>
+</div></div>
+</div>
+
+<!-- Wi-Fi sheet -->
+<div class="ov" id="ovWifi"><div class="sheet">
+ <b style="font-size:16px">Connect to your Wi-Fi</b>
+ <p class="note">The engraver will join your network and be reachable at <b>tinylaser.local</b>. You can skip this and keep working over its own network.</p>
+ <div id="nets" class="note">Scanning…</div>
+ <input type="password" id="wPass" placeholder="Password" autocomplete="off">
+ <button class="b" id="wJoin" disabled>Connect</button>
+ <div class="two"><button class="b sec" id="wScan">↻ Scan again</button><button class="b sec" id="wSkip">Skip</button></div>
+</div></div>
+
+<!-- Confirm -->
+<div class="ov" id="ovAsk"><div class="sheet">
+ <b id="askT" style="font-size:16px"></b><p class="note" id="askB"></p>
+ <div class="two"><button class="b sec" id="askNo">Cancel</button><button class="b" id="askYes">OK</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>/* Image -> raster G-code for the TinyLaser page (D3).
+   A port of HanboostT1Pro/tools/nuotrauka2gcode.py (bench-tested recipes):
+     threshold - dark below `thresh` after a `blur` burns at `power` (portrait recipe: 90, 1.2, 0.065 mm, F800 S700)
+     dither    - Floyd-Steinberg dots at `power`
+     lines     - tone from line spacing: dark every line, mid every 2nd, light every 4th (`sparsePower`)
+     gray      - power from darkness, `pmin` for the lightest burnt tone, white above `white`
+     halftone  - print raster: cells of `cell` mm, a dot grows from the centre with darkness
+     sketch    - pencil outlines: grey / blur(grey) ("colour dodge"), burnt below 150 + `sketch` (0-100)
+     jarvis, stucki - error diffusion over 12 neighbours (smoother than Floyd-Steinberg; LightBurn and
+                 LaserPecker suggest them for photos)
+   cutGcode() follows polylines (an SVG's lines) at `power`, `passes` times; repeat() runs any G-code `passes` times.
+   Before any mode the picture can be inverted and get `bright` and `contrast` (-100..100), like the
+   THXYLaser app's Brightness / Contrast / Invert; at 0 / 0 / off the picture is as before.
+   gcode() is line-for-line the same as the Python generator (tested by t1/web/test/parity.js);
+   the image preparation (resize, unsharp mask, blur) is close but not identical to PIL.
+   Works in the browser and in node (module.exports). */
+(function (root) {
+  'use strict';
+  const T = {};
+
+  // ---- grey-image helpers: {w, h, d: Float32Array 0..255} ----
+
+  // Pillow ImageFilter.GaussianBlur(radius): three extended box blurs on 8-bit data
+  // (libImaging/BoxBlur.c), reproduced with the same integer and float32 arithmetic.
+  function pilBoxLine(line, n, fr) {
+    const fround = Math.fround, radius = Math.trunc(fr);
+    const ww = Math.trunc(fround(16777216 / fround(fround(fr * 2) + 1)));
+    const fw = Math.trunc((16777216 - (radius * 2 + 1) * ww) / 2);
+    const lastx = n - 1, edgeA = Math.min(radius + 1, n), edgeB = Math.max(n - radius - 1, 0);
+    const out = new Uint8Array(n);
+    let acc = line[0] * (radius + 1);
+    for (let x = 0; x < edgeA - 1; x++) acc += line[x];
+    acc += line[lastx] * (radius - edgeA + 1);
+    const save = (x, bulk) => { out[x] = Math.floor((bulk + 8388608) / 16777216); };
+    const step = (x, sub, add, l, r) => { acc += line[add] - line[sub]; save(x, acc * ww + (line[l] + line[r]) * fw); };
+    if (edgeA <= edgeB) {
+      for (let x = 0; x < edgeA; x++) step(x, 0, x + radius, 0, x + radius + 1);
+      for (let x = edgeA; x < edgeB; x++) step(x, x - radius - 1, x + radius, x - radius - 1, x + radius + 1);
+      for (let x = edgeB; x <= lastx; x++) step(x, x - radius - 1, lastx, x - radius - 1, lastx);
+    } else {
+      for (let x = 0; x < edgeB; x++) step(x, 0, x + radius, 0, x + radius + 1);
+      for (let x = edgeB; x < edgeA; x++) step(x, 0, lastx, 0, lastx);
+      for (let x = edgeA; x <= lastx; x++) step(x, x - radius - 1, lastx, x - radius - 1, lastx);
+    }
+    return out;
+  }
+  function pilGauss(img, radius) {
+    if (!(radius > 0)) return img;
+    const fround = Math.fround, passes = 3;
+    const sigma2 = fround(fround(radius * radius) / passes);
+    const L = fround(Math.sqrt(12.0 * sigma2 + 1.0)), l = fround(Math.floor((L - 1.0) / 2.0));
+    let a = fround((2 * l + 1) * (l * (l + 1) - 3 * sigma2));
+    a = fround(a / (6 * (sigma2 - (l + 1) * (l + 1))));
+    const fr = fround(l + a), { w, h } = img;
+    let rows = [];
+    for (let y = 0; y < h; y++) { let line = new Uint8Array(w); for (let x = 0; x < w; x++) line[x] = Math.round(img.d[y * w + x]); for (let i = 0; i < passes; i++) line = pilBoxLine(line, w, fr); rows.push(line); }
+    const out = new Float32Array(w * h);
+    for (let x = 0; x < w; x++) { let col = new Uint8Array(h); for (let y = 0; y < h; y++) col[y] = rows[y][x]; for (let i = 0; i < passes; i++) col = pilBoxLine(col, h, fr); for (let y = 0; y < h; y++) out[y * w + x] = col[y]; }
+    return { w, h, d: out };
+  }
+  T.pilGauss = pilGauss;
+
+  // PIL ImageFilter.UnsharpMask(radius=2, percent=80, threshold=3), on Pillow's own blur
+  function unsharp(img, radius, percent, threshold) {
+    const b = pilGauss(img, radius), out = new Float32Array(img.d.length);
+    for (let i = 0; i < out.length; i++) {
+      const diff = img.d[i] - b.d[i];
+      out[i] = Math.abs(diff) >= threshold ? Math.min(255, Math.max(0, img.d[i] + diff * percent / 100)) : img.d[i];
+    }
+    return { w: img.w, h: img.h, d: out };
+  }
+  T.unsharp = unsharp;
+
+  // PIL ImageOps.autocontrast(cutoff=1)
+  function autocontrast(img, cutoff) {
+    const hist = new Array(256).fill(0), n = img.d.length;
+    for (let i = 0; i < n; i++) hist[Math.round(img.d[i])]++;
+    const cut = n * cutoff / 100;
+    let lo = 0, acc = 0; while (lo < 255 && acc + hist[lo] <= cut) { acc += hist[lo]; lo++; }
+    let hi = 255; acc = 0; while (hi > 0 && acc + hist[hi] <= cut) { acc += hist[hi]; hi--; }
+    if (hi <= lo) return img;
+    const out = new Float32Array(n), sc = 255 / (hi - lo);
+    for (let i = 0; i < n; i++) out[i] = Math.min(255, Math.max(0, Math.round((img.d[i] - lo) * sc)));
+    return { w: img.w, h: img.h, d: out };
+  }
+  T.autocontrast = autocontrast;
+
+  // ---- levels: rows top-down, each row nx powers (0 = off) ----
+  T.levels = function (g, p) {
+    const { w: nx, h: ny } = g, L = [];
+    const px = (img, c, r) => img.d[r * nx + c];
+    if (p.mode === 'threshold') {
+      const b = pilGauss(g, p.blur);
+      for (let r = 0; r < ny; r++) { const row = []; for (let c = 0; c < nx; c++) row.push(px(b, c, r) < p.thresh ? p.power : 0); L.push(row); }
+    } else if (p.mode === 'lines') {
+      const b = pilGauss(g, p.blur), [light, mid, dark] = p.tones;
+      for (let r = 0; r < ny; r++) {
+        const row = [];
+        for (let c = 0; c < nx; c++) {
+          const v = px(b, c, r);
+          if (v < dark) { row.push(p.power); continue; }
+          const every = v < mid ? 2 : v < light ? 4 : 0;
+          row.push(every && r % every === 0 ? p.sparsePower : 0);
+        }
+        L.push(row);
+      }
+    } else if (p.mode === 'dither') {
+      // Pillow convert('1') (libImaging/Convert.c tobilevel): integer Floyd-Steinberg, the same rounding
+      const errors = new Int32Array(nx + 1), clip8 = v => v < 0 ? 0 : v > 255 ? 255 : v;
+      for (let r = 0; r < ny; r++) {
+        const row = [];
+        let l = 0, l0 = 0, l1 = 0;
+        for (let c = 0; c < nx; c++) {
+          l = clip8(Math.round(g.d[r * nx + c]) + Math.trunc((l + errors[c + 1]) / 16));
+          const out = l > 128 ? 255 : 0;
+          row.push(out === 0 ? p.power : 0);
+          l -= out;
+          const l2 = l, d2 = l + l;
+          l += d2; errors[c] = l + l0;
+          l += d2; l0 = l + l1; l1 = l2;
+          l += d2;
+        }
+        errors[nx] = l0;
+        L.push(row);
+      }
+    } else if (p.mode === 'jarvis' || p.mode === 'stucki') {
+      // [dx, dy, weight]: Jarvis-Judice-Ninke (sum 48) and Stucki (sum 42)
+      const K = p.mode === 'jarvis'
+        ? [[1, 0, 7], [2, 0, 5], [-2, 1, 3], [-1, 1, 5], [0, 1, 7], [1, 1, 5], [2, 1, 3], [-2, 2, 1], [-1, 2, 3], [0, 2, 5], [1, 2, 3], [2, 2, 1]]
+        : [[1, 0, 8], [2, 0, 4], [-2, 1, 2], [-1, 1, 4], [0, 1, 8], [1, 1, 4], [2, 1, 2], [-2, 2, 1], [-1, 2, 2], [0, 2, 4], [1, 2, 2], [2, 2, 1]];
+      const sum = K.reduce((a, k) => a + k[2], 0), e = Float32Array.from(g.d);
+      for (let r = 0; r < ny; r++) {
+        const row = [];
+        for (let c = 0; c < nx; c++) {
+          const v = e[r * nx + c], o = v < 128 ? 0 : 255, err = (v - o) / sum;
+          row.push(o === 0 ? p.power : 0);
+          for (const [dx, dy, w] of K) { const x = c + dx, y = r + dy; if (x >= 0 && x < nx && y < ny) e[y * nx + x] += err * w; }
+        }
+        L.push(row);
+      }
+    } else if (p.mode === 'sketch') {
+      // flat areas come out white, edges dark, whatever their own tone: lines about 0.6 mm wide;
+      // a light pre-blur and the +24 offset keep grain in dark areas from turning into dots
+      const s0 = pilGauss(g, 1), b = pilGauss(g, Math.max(2, Math.round(0.6 / p.step))), cut = 150 + p.sketch;
+      for (let r = 0; r < ny; r++) {
+        const row = [];
+        for (let c = 0; c < nx; c++) { const i = r * nx + c, s = 255 * (s0.d[i] + 24) / (b.d[i] + 24); row.push(s < cut ? p.power : 0); }
+        L.push(row);
+      }
+    } else if (p.mode === 'halftone') {
+      const cp = Math.max(1, Math.round(p.cell / p.step)), order = [];
+      for (let i = 0; i < cp; i++) for (let j = 0; j < cp; j++) order.push([(i + 0.5 - cp / 2) ** 2 + (j + 0.5 - cp / 2) ** 2, i, j]);
+      order.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+      const rank = {}; order.forEach((o, k) => { rank[o[1] + ',' + o[2]] = k; });
+      const n = cp * cp;
+      for (let r = 0; r < ny; r++) {
+        const row = [];
+        for (let c = 0; c < nx; c++) {
+          const v = px(g, c, r);
+          if (v >= p.white) { row.push(0); continue; }
+          const cov = p.cmin + (1 - p.cmin) * (255 - v) / 255;
+          row.push(rank[(c % cp) + ',' + (r % cp)] < Math.ceil(cov * n - 1e-9) ? p.power : 0);
+        }
+        L.push(row);
+      }
+    } else { // gray
+      for (let r = 0; r < ny; r++) {
+        const row = [];
+        for (let c = 0; c < nx; c++) {
+          const v = px(g, c, r);
+          if (v >= p.white) { row.push(0); continue; }
+          let dk = (255 - v) / 255;
+          if (p.grayLevels > 0) dk = Math.min(p.grayLevels - 1, Math.floor(dk * p.grayLevels)) / Math.max(1, p.grayLevels - 1);
+          row.push(pyRound(p.pmin + (p.power - p.pmin) * dk));
+        }
+        L.push(row);
+      }
+    }
+    return L;
+  };
+
+  // Python round(): half to even
+  function pyRound(x) { const f = Math.floor(x), d = x - f; if (d > 0.5) return f + 1; if (d < 0.5) return f; return f % 2 === 0 ? f : f + 1; }
+
+  // Python f'{v:.2f}' (round half to even on the exact binary value)
+  function f2(v) {
+    const a = Math.abs(v).toFixed(20), frac = a.split('.')[1];
+    let s = v.toFixed(2);                               // JS: ties go up
+    if (frac.slice(2) === '5' + '0'.repeat(17) && (+frac[1]) % 2 === 0) {  // exact binary tie: Python rounds to even
+      s = (v < 0 ? '-' : '') + a.split('.')[0] + '.' + frac.slice(0, 2);
+    }
+    return s === '-0.00' ? '0.00' : s;
+  }
+  T.f2 = f2;
+
+  // ---- G-code, the same as nuotrauka2gcode.py ----
+  T.gcode = function (levels, nx, p) {
+    const x0 = p.cx - p.w / 2, yTop = p.cy + levels.length * p.step / 2, lines = ['G21', 'G90', 'M3 S0'];
+    levels.forEach((row, r) => {
+      const y = yTop - (r + 0.5) * p.step;
+      let segs = [], c = 0;
+      while (c < nx) { const s = row[c], st = c; while (c < nx && row[c] === s) c++; segs.push([st, c, s]); }
+      const burn = segs.filter(sg => sg[2] > 0);
+      if (!burn.length) return;
+      const first = burn[0][0], last = burn[burn.length - 1][1];
+      segs = segs.filter(sg => sg[0] >= first && sg[1] <= last);
+      const fwd = r % 2 === 0;
+      if (!fwd) segs = segs.slice().reverse().map(([st, e, s]) => [e, st, s]);
+      const dd = fwd ? 1 : -1;
+      lines.push('G0 X' + f2(x0 + segs[0][0] * p.step - dd * p.overscan) + ' Y' + f2(y), 'G1 X' + f2(x0 + segs[0][0] * p.step) + ' F' + p.feed + ' S0');
+      for (const [, e, s] of segs) lines.push(s > 0 ? 'G1 X' + f2(x0 + e * p.step) + ' S' + s : 'G0 X' + f2(x0 + e * p.step));
+      lines.push('G0 X' + f2(x0 + segs[segs.length - 1][1] * p.step + dd * p.overscan));
+    });
+    lines.push('M5 S0', 'G0 X' + f2(p.cx) + ' Y' + f2(p.cy));
+    return lines;
+  };
+
+  // G-code made `passes` times one after the other (cutting, deeper burns)
+  T.repeat = function (lines, passes) { let out = []; for (let i = 0; i < Math.max(1, passes || 1); i++) out = out.concat(lines); return out; };
+
+  // cutting: each polyline [[x, y] mm, ...] at `power` (S) and `feed`, all of them `passes` times;
+  // M4 (dynamic power) keeps the burn even where the head slows down in corners
+  T.cutGcode = function (polys, p) {
+    const lines = ['G21', 'G90', 'M4 S0'];
+    for (let n = 0; n < Math.max(1, p.passes || 1); n++) {
+      for (const pl of polys) {
+        if (pl.length < 2) continue;
+        lines.push('G0 X' + f2(pl[0][0]) + ' Y' + f2(pl[0][1]));
+        lines.push('G1 X' + f2(pl[1][0]) + ' Y' + f2(pl[1][1]) + ' F' + p.feed + ' S' + p.power);
+        for (let i = 2; i < pl.length; i++) lines.push('G1 X' + f2(pl[i][0]) + ' Y' + f2(pl[i][1]));
+      }
+    }
+    lines.push('M5 S0');
+    return lines;
+  };
+
+  // minutes, as the Python estimate (G0 at 1000 mm/min)
+  T.minutes = function (lines, feed) {
+    let t = 0, x = null, y = null;
+    for (const l of lines) {
+      let nx = null, ny = null;
+      for (const tok of l.split(' ')) { if (tok[0] === 'X') nx = parseFloat(tok.slice(1)); else if (tok[0] === 'Y') ny = parseFloat(tok.slice(1)); }
+      nx = nx === null ? x : nx; ny = ny === null ? y : ny;
+      if (x !== null && nx !== null && ny !== null) t += Math.hypot(nx - x, ny - y) / (l.startsWith('G0') ? 1000 : feed);
+      x = nx; y = ny;
+    }
+    return t;
+  };
+
+  // ---- browser only: picture -> prepared grey image nx x ny ----
+  T.prepare = function (source, p) {
+    const sw = source.naturalWidth || source.width, sh = source.naturalHeight || source.height;
+    const nx = Math.round(p.w / p.step), ny = Math.round(p.h / p.step);
+    const c1 = document.createElement('canvas'); c1.width = sw; c1.height = sh;
+    const x1 = c1.getContext('2d'); x1.fillStyle = '#fff'; x1.fillRect(0, 0, sw, sh); x1.drawImage(source, 0, 0); // transparent -> white
+    const full = x1.getImageData(0, 0, sw, sh).data, g0 = new Float32Array(sw * sh);
+    for (let i = 0; i < sw * sh; i++) g0[i] = Math.floor((full[i * 4] * 299 + full[i * 4 + 1] * 587 + full[i * 4 + 2] * 114) / 1000); // Pillow L
+    let g = autocontrast({ w: sw, h: sh, d: g0 }, 1);
+    if (p.gamma && p.gamma !== 1) g = { w: g.w, h: g.h, d: g.d.map(v => Math.floor(255 * Math.pow(v / 255, p.gamma))) };
+    if (p.invert || p.bright || p.contrast) {
+      const C = (p.contrast || 0) * 2.55, f = 259 * (C + 255) / (255 * (259 - C)), B = (p.bright || 0) * 2.55;
+      g = { w: g.w, h: g.h, d: g.d.map(v => Math.min(255, Math.max(0, Math.round(f * ((p.invert ? 255 - v : v) - 128) + 128 + B)))) };
+    }
+    const c2 = document.createElement('canvas'); c2.width = sw; c2.height = sh;
+    const x2 = c2.getContext('2d'), id = x2.createImageData(sw, sh);
+    for (let i = 0; i < sw * sh; i++) { id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = g.d[i]; id.data[i * 4 + 3] = 255; }
+    x2.putImageData(id, 0, 0);
+    const c3 = document.createElement('canvas'); c3.width = nx; c3.height = ny;
+    const x3 = c3.getContext('2d'); x3.imageSmoothingEnabled = true; x3.imageSmoothingQuality = 'high'; x3.drawImage(c2, 0, 0, nx, ny);
+    const small = x3.getImageData(0, 0, nx, ny).data, d = new Float32Array(nx * ny);
+    for (let i = 0; i < nx * ny; i++) d[i] = small[i * 4];
+    const u = unsharp({ w: nx, h: ny, d }, 2, 80, 3);
+    for (let i = 0; i < u.d.length; i++) u.d[i] = Math.round(u.d[i]);
+    return u;
+  };
+
+  // browser only: a text line as levels rows (burnt at power), bold in the given font family
+  T.textRows = function (text, family, nx, rows, power) {
+    const sc = 8, W = nx * sc, H = rows * sc, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); let size = H;
+    for (; size > 4; size -= 2) { x.font = 'bold ' + size + 'px ' + family; const m = x.measureText(text); if (m.width <= W * 0.92 && m.actualBoundingBoxAscent + m.actualBoundingBoxDescent <= H * 0.95) break; }
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#000'; x.font = 'bold ' + size + 'px ' + family; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, H / 2);
+    const s = document.createElement('canvas'); s.width = nx; s.height = rows; const sx = s.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(c, 0, 0, nx, rows);
+    const d = sx.getImageData(0, 0, nx, rows).data, out = [];
+    for (let r = 0; r < rows; r++) { const row = []; for (let cc = 0; cc < nx; cc++) row.push(d[(r * nx + cc) * 4] < 140 ? power : 0); out.push(row); }
+    return out;
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = T; else root.TLImg = T;
+})(this);
+</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const W=55,H=55;                       // T1 work area, mm
+const NAMES={alarm:{},error:{}};
+// alarms after which FluidNC takes no commands until a reset: 1 hard limit, 2 soft limit, 13 tilt;
+// 99 = such an alarm whose number this page did not see ($X answered ok, but the engraver stayed in Alarm)
+const CRIT={1:1,2:1,13:1,99:1};
+const S={lastAlarm:+(localStorage.getItem('tlAlarm')||0),state:'',x:0,y:0,sd:null,fs:[0,0],tilt:null,mode:'',ssid:'',ip:'',fw:'',jobStart:0,jobName:'',cfg:{},step:1};
+let ws=null,rx='',queue=[],cur=null,files=[],sel=null,selPath=null;
+let armed=false,firing=0,framing=false;  // Laser switch: one Frame or Test fire; firing = Test fire start time
+// Frame, Test fire and homing send several commands; the state flips Run / Idle between them, so the buttons
+// follow these flags, not the state, until the action ends
+const acting=()=>homing||framing||!!firing;
+
+/* ---------- small helpers ---------- */
+// changing numbers in boxes of a fixed width (ch, right-aligned), so "/" and "·" after them never move
+const fx=(id,a)=>{$(id).innerHTML=a.map(p=>Array.isArray(p)?'<span class="fx" style="min-width:'+p[1]+'ch">'+p[0]+'</span>':String(p).replace(/&/g,'&amp;').replace(/</g,'&lt;')).join('')};
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||2600)}
+function log(t){const e=$('#log');e.textContent=(e.textContent+t+'\n').slice(-6000);e.scrollTop=e.scrollHeight}
+function ask(title,body,yes){return new Promise(r=>{$('#askT').textContent=title;$('#askB').textContent=body;$('#askYes').textContent=yes||'OK';const o=$('#ovAsk');o.classList.add('show');$('#askYes').onclick=()=>{o.classList.remove('show');r(true)};$('#askNo').onclick=()=>{o.classList.remove('show');r(false)}})}
+function fmtT(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+function fmtB(n){return n>1048576?(n/1048576).toFixed(1)+' MB':n>1024?Math.round(n/1024)+' KB':n+' B'}
+const idle=()=>S.state==='Idle', busy=()=>/^(Run|Hold|Jog|Home|Door)/.test(S.state);
+let homing=false,afterReset=null;
+// Alarm = not homed. 'tlNoHome' = unlocked with $X for a Test fire: the position is not known until Home
+const needHome=()=>(S.state||'').startsWith('Alarm')||localStorage.getItem('tlNoHome')==='1';
+
+/* ---------- WebSocket: commands go in, every engraver line comes out ---------- */
+function connect(){
+  ws=new WebSocket('ws://'+location.host+'/',['arduino']);ws.binaryType='arraybuffer';
+  // back after a firmware update: reload, so the page is the one the new firmware carries
+  ws.onopen=()=>{if(fwReboot){location.reload();return}queue=[];cur=null;send('$Report/Interval=300').catch(()=>{});refreshAll()};
+  ws.onmessage=e=>{
+    if(typeof e.data==='string'){if(e.data.startsWith('PING:'))return;rx+=e.data}else rx+=new TextDecoder().decode(e.data);
+    let i;while((i=rx.indexOf('\n'))>=0){const l=rx.slice(0,i).replace(/\r$/,'');rx=rx.slice(i+1);if(l)line(l)}
+  };
+  ws.onclose=()=>{setChip('offline','bad');setTimeout(connect,2000)};
+  ws.onerror=()=>ws.close();
+}
+function raw(c){if(ws&&ws.readyState===1)ws.send(c)}
+function send(cmd){return new Promise((res,rej)=>{queue.push({cmd,res,rej,out:[]});pump()})}
+function pump(){if(cur||!queue.length||!ws||ws.readyState!==1)return;cur=queue.shift();cur.t=setTimeout(()=>{const c=cur;cur=null;c.rej(new Error('timeout'));dropQueue('engraver did not answer')},30000);raw(cur.cmd+'\n')}
+// a command that got no answer leaves the engraver busy: the queued ones are dropped, not sent one by one later
+function dropQueue(why){const q=queue;queue=[];for(const c of q)c.rej(new Error(why))}
+function setAlarm(n){S.lastAlarm=n;if(n)localStorage.setItem('tlAlarm',n);else localStorage.removeItem('tlAlarm')}
+// Ctrl-X: the engraver drops everything and prints its start line; resolves on that line or after 3 s
+function resetNow(){dropQueue('reset');if(cur){clearTimeout(cur.t);cur=null}setAlarm(0);render();return new Promise(r=>{const t=setTimeout(()=>{afterReset=null;r()},3000);afterReset=()=>{clearTimeout(t);afterReset=null;r()};raw('')})}
+function line(l){
+  if(l[0]==='<'){status(l);return}
+  if(afterReset&&l.startsWith('Grbl '))afterReset();
+  if(l.startsWith('[MSG:Homed'))localStorage.removeItem('tlNoHome');
+  const al=l.match(/^ALARM:(\d+)/);if(al){setAlarm(+al[1]);alarmNote()}
+  if(l.includes('Reset to continue')&&!CRIT[S.lastAlarm]){setAlarm(1);render()}
+  if(l.startsWith('[MSG:Tilt:')){tilt(l)}
+  const fwm=l.match(/^\[MSG:(?:INFO: )?FW: (.*)\]$/);if(fwm)fwLine(fwm[1]);
+  if(/^\[MSG:(ERR|WARN)/.test(l)||l.startsWith('ALARM'))log(l);
+  if(cur){
+    if(l==='ok'||l.startsWith('error')){const c=cur;cur=null;clearTimeout(c.t);(l==='ok'?c.res(c.out):c.rej(new Error(errText(l,c))));pump()}
+    else cur.out.push(l)
+  }
+}
+
+/* ---------- status report: <State|MPos:x,y,z|FS:f,s|SD:pct,file|...> ---------- */
+function status(l){
+  // Home -> Idle means homed, whoever started it (this page, telnet, another browser): the position is known again
+  const p=l.slice(1,-1).split('|');if(S.state.startsWith('Home')&&p[0]==='Idle')localStorage.removeItem('tlNoHome');S.state=p[0];S.sd=null;
+  for(const f of p.slice(1)){const [k,v]=f.split(':');if(!v)continue;const n=v.split(',');
+    if(k==='MPos'){S.x=+n[0];S.y=+n[1]}if(k==='FS'){S.fs=[+n[0],+n[1]]}if(k==='SD'){S.sd={pct:+n[0],file:n.slice(1).join(',')}}if(k==='Ov'){S.ov=[+n[0],+n[1],+n[2]]}}
+  render();
+}
+function tilt(l){const m=l.match(/angle=([\d.]+)\s+threshold=([\d.]+)/);if(m)S.tilt=[+m[1],+m[2]];else S.tilt=null;render()}
+function errText(l,c){const n=+(l.split(':')[1]||0),why=c.out.filter(x=>/^\[MSG:(ERR|WARN)/.test(x)).map(x=>x.replace(/^\[MSG:\w+:?\s*/,'').replace(/\]$/,'')).join(' ');
+  return(NAMES.error[n]||l)+(why?' - '+why:'')}
+function alarmNote(){const n=S.lastAlarm;
+  if(n===13)toast('Stopped: the engraver tilted (or the tilt sensor failed). Press Clear alarm, then Home.',8000);
+  else if(n&&n!==14)toast('Alarm: '+(NAMES.alarm[n]||n),8000)}
+async function loadNames(){for(const [cmd,k] of [['$A','alarm'],['$E','error']]){try{for(const l of await send(cmd)){const m=l.match(/(\d+): ([^\]]+)/);if(m)NAMES[k][+m[1]]=m[2].trim()}}catch(e){}}}
+function setChip(t,c){const e=$('#netChip');e.textContent=t;e.className='chip '+(c||'')}
+
+function render(){
+  const st=S.state||'-',alarm=st.startsWith('Alarm');
+  if(S.state&&!alarm&&S.lastAlarm)setAlarm(0);
+  const crit=alarm&&!!CRIT[S.lastAlarm];
+  $('#sState').textContent=alarm?'Alarm - home first':st;$('#sState').style.color=alarm?'var(--warn)':st==='Idle'?'var(--ok)':'';
+  fx('#sPos',[[S.x.toFixed(2),5],' / ',[S.y.toFixed(2),5],' mm']);
+  const tt=S.tilt?S.tilt[0].toFixed(1)+'° (limit '+S.tilt[1].toFixed(0)+'°)':'-';
+  $('#sTilt').textContent=tt;
+  const b=$('#bnr');
+  if(alarm){b.textContent=S.lastAlarm===13?'Stopped because the engraver tilted. Stand it level, then press Home.':S.lastAlarm===1?'Stopped: the head hit a limit switch (Hard limit). Nothing moves until you press Home.':S.lastAlarm===99?'The engraver is stopped and needs a reset. Press Home.':crit?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Nothing moves until you press Home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Clear the alarm, then home.':'The engraver waits for homing - no job can start before it.';b.className='bnr show'+(S.lastAlarm&&S.lastAlarm!==14?' warn':'')}else b.className='bnr';
+  $('#bUnlock').style.display=alarm?'block':'none';$('#bUnlock').textContent=crit?'⚠ Reset':'⚠ Clear alarm';
+  // not homed (Alarm): Start, Frame and moves home first; Test fire unlocks and burns where the head stands
+  const homeable=alarm&&!busy(),free=!acting()&&(idle()||homeable);
+  $('#bHome').disabled=acting()||busy();
+  $('#bCenter').disabled=!free;
+  $$('.jog button[data-j]').forEach(e=>e.disabled=!(free||(S.state==='Jog'&&!acting())));
+  $('#bFrame').disabled=!armed||!free;
+  $('#bFire').disabled=firing?false:!armed||!free;
+  $('#bFire').textContent=firing?'■ Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'✶ Test fire · up to '+FIRE_S+' s';
+  // the chosen file, or the running job
+  const run=!!S.sd;
+  if(run){if(!S.jobStart){S.jobStart=Date.now();trail=[];S.jobName=S.sd.file;S.lastJob='';showTab('ctl')}
+    const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').textContent=S.sd.file.replace(/^\//,'');$('#jBar').style.width=pc+'%';fx('#jPct',[[pc.toFixed(1),5],' %']);
+    fx('#jTime',[[fmtT(el),5],' / ',pc>1?'~'+fmtT(el*(100-pc)/pc):'-']);fx('#jFs',[[Math.round(S.fs[1]/10),3],' % · ',[Math.round(S.fs[0]),4],' mm/min'+(S.ov&&(S.ov[0]!==100||S.ov[2]!==100)?' · material: F '+S.ov[0]+' %, laser '+S.ov[2]+' %':'')])}
+  else{if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm');
+      addHistory({n:S.jobName.replace(/^\//,''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;S.lastJob=ok?'finished':'stopped';raw('');raw('');if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
+      if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
+    const nm=selPath?selPath.slice(1):S.jobName?S.jobName.replace(/^\//,''):'';
+    $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file - choose one in Files or make one in Image'}
+  const hold=st.startsWith('Hold');
+  if(run){$('#bRun').textContent=hold?'▶ Resume':'❚❚ Pause';$('#bRun').disabled=false}
+  else{$('#bRun').textContent=needHome()?'⌂ Home + Start':'▶ Start';$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!free}
+  $('#bStop').disabled=!(busy()||acting());$('#mSel').disabled=run;
+  // one filled orange button = the next step: Home when it is all there is to do, ringed when Start already homes;
+  // Pause is grey so that the red Stop stands out while something runs
+  const homeNext=needHome()&&!$('#bHome').disabled,startOn=!$('#bRun').disabled&&!(run&&!hold);
+  $('#bRun').classList.toggle('sec',run&&!hold);
+  $('#bHome').classList.toggle('sec',!homeNext);$('#bHome').classList.toggle('ring',homeNext&&startOn);
+  if($('#p-ctl').classList.contains('on'))drawHead();
+  if($('#p-set').classList.contains('on'))fwPaint();
+  if(S.mode)setChip(S.mode==='STA'?'Wi-Fi · '+S.ip:'AP · '+S.ssid,S.mode==='STA'?'ok':'al');
+}
+
+/* ---------- info ---------- */
+async function refreshAll(){
+  try{const o=await send('$I');for(const l of o){const m=l.match(/Mode=(\w+):SSID=([^:]*):(?:Status=[^:]*:)?IP=([\d.]+)/);if(m){S.mode=m[1];S.ssid=m[2];S.ip=m[3]}const v=l.match(/^\[VER:[^ ]+ .*? \((?:main-)?([^)]+)\)/);if(v)S.fw=v[1]}  // the build (git commit) only, as "TinyLaser 0.1.0 (7ac01719)"
+    $('#wMode').textContent=S.mode==='STA'?'Home network':'Own network (AP)';$('#wSsid').textContent=S.ssid;$('#wIp').textContent=S.mode==='STA'?S.ip+' · tinylaser.local':S.ip;$('#fwVer').textContent='TinyLaser 0.1.4'+(S.fw?' ('+S.fw+')':'');$('#abVer').textContent='TinyLaser 0.1.4';render();
+    if(S.mode==='AP'&&!localStorage.getItem('tlSkipWifi'))openWifi();
+  }catch(e){log('$I: '+e.message)}
+  try{await send('$Tilt/Show')}catch(e){}
+  await loadNames();loadCfg();loadFiles();loadMats();
+}
+async function loadCfg(){try{const o=await send('$/tilt');for(const l of o){const m=l.match(/^\s*(\w+):\s*(.*)$/);if(m)S.cfg[m[1]]=m[2]}
+  $$('.sw[data-k]').forEach(e=>e.classList.toggle('on',S.cfg[e.dataset.k]==='true'))}catch(e){}}
+setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden){raw('?');}},1000);
+setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden&&!cur&&!queue.length)send('$Tilt/Show').catch(()=>{})},3000);
+
+/* ---------- control ---------- */
+// in a hard limit, soft limit or tilt alarm Home resets the engraver first, so one press is enough
+async function homeNow(){if(homing||queue.some(c=>c.cmd==='$H')||(cur&&cur.cmd==='$H')){toast('Homing is already on its way');return false}homing=true;render();try{if((S.state||'').startsWith('Alarm')&&CRIT[S.lastAlarm]){toast('Resetting the engraver, then homing');await resetNow()}await send('$H');toast('Homed');return true}catch(e){toast(e.message);return false}finally{homing=false;render()}}
+$('#bHome').onclick=homeNow;
+// after a hard limit, soft limit or tilt FluidNC takes no commands until a reset; other alarms clear with $X
+$('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm])resetNow();else send('$X').then(()=>{localStorage.setItem('tlNoHome','1');}).then(()=>setTimeout(()=>{if(S.state.startsWith('Alarm')&&!CRIT[S.lastAlarm]&&S.lastAlarm!==14){setAlarm(99);render()}},1000)).catch(e=>toast(e.message))};
+$$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
+$$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];if(needHome()&&!await homeNow())return;send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
+$('#bCenter').onclick=async()=>{if(needHome()&&!await homeNow())return;send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message))};
+// Frame and Test fire start without a question: the Laser switch above them is the one-shot safety catch
+function setArm(v){armed=v;$('#swLaser').classList.toggle('on',v);if(v)armFx();render()}
+/* Hand framing: with the Laser armed, the head marker fills, a light wave pulses around it and four arrows show for
+   a moment. Drag it: a pulsing target follows the pointer while the head stays. Let go: the head goes there with the
+   beam at 1 % (the real marker shows where it is on the way) and the pointer is not taken until it has arrived;
+   then the laser goes off, the target goes away and the switch turns itself off. */
+let handTgt=null,handGoing=false,fxT0=0,fxRaf=0;
+function armFx(){fxT0=performance.now();if(!fxRaf)fxRaf=requestAnimationFrame(fxDraw)}
+function fxWave(c,x,y,t,r0,col){for(const d of [0,.5]){const q=((t%1300)/1300+d)%1;c.beginPath();c.arc(x,y,r0+q*24,0,7);c.strokeStyle='rgba('+col+','+(.55*(1-q)).toFixed(2)+')';c.lineWidth=3;c.stroke()}}
+function fxDraw(t){const o=$('#jFx');if(!o){fxRaf=0;return}const c=o.getContext('2d'),k=o.width/W;c.clearRect(0,0,o.width,o.height);
+  if((!armed&&!handTgt)||needHome()||!$('#p-ctl').classList.contains('on')){fxRaf=0;return}
+  const cl=(v,m)=>Math.min(Math.max(v,9),m-9),hx=cl(S.x*k,o.width),hy=cl((H-S.y)*k,o.height);
+  if(handTgt){const tx=cl(handTgt[0]*k,o.width),ty=cl((H-handTgt[1])*k,o.height);
+    c.save();c.setLineDash([5,5]);c.strokeStyle='rgba(124,58,237,.6)';c.lineWidth=1.5;c.beginPath();c.moveTo(hx,hy);c.lineTo(tx,ty);c.stroke();c.restore();
+    fxWave(c,tx,ty,t-fxT0,6,'124,58,237');c.beginPath();c.arc(tx,ty,6,0,7);c.strokeStyle='#7c3aed';c.lineWidth=2;c.stroke();
+    c.beginPath();c.moveTo(tx-11,ty);c.lineTo(tx-4,ty);c.moveTo(tx+4,ty);c.lineTo(tx+11,ty);c.moveTo(tx,ty-11);c.lineTo(tx,ty-4);c.moveTo(tx,ty+4);c.lineTo(tx,ty+11);c.stroke()}
+  else{fxWave(c,hx,hy,t-fxT0,9,'124,58,237');
+    const a=1-Math.max(0,(t-fxT0-1800)/700);  // arrows: 1.8 s, then they fade
+    if(a>0){c.save();c.globalAlpha=a;c.fillStyle='#7c3aed';c.translate(hx,hy);for(let i=0;i<4;i++){c.beginPath();c.moveTo(0,-34);c.lineTo(-7,-24);c.lineTo(7,-24);c.closePath();c.fill();c.rotate(Math.PI/2)}c.restore()}}
+  fxRaf=requestAnimationFrame(fxDraw)}
+(function(){const cv=$('#jCv');let drag=false;
+  const pt=e=>{const r=cv.getBoundingClientRect(),k=cv.width/W,px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
+    return[Math.min(W,Math.max(0,px/k)),Math.min(H,Math.max(0,H-py/k)),px,py]};
+  const near=p=>{const k=cv.width/W;return Math.hypot(p[2]-Math.min(Math.max(S.x*k,9),cv.width-9),p[3]-Math.min(Math.max((H-S.y)*k,9),cv.height-9))<26};
+  const can=()=>armed&&!handGoing&&!needHome()&&idle()&&!acting()&&!S.sd;
+  cv.addEventListener('pointermove',e=>{const p=pt(e);if(drag){handTgt=p;return}cv.style.cursor=handGoing?'wait':can()&&near(p)?'grab':''});
+  cv.addEventListener('pointerdown',e=>{const p=pt(e);if(handGoing){e.stopImmediatePropagation();return}if(!can()||!near(p))return;e.preventDefault();e.stopImmediatePropagation();
+    cv.setPointerCapture(e.pointerId);drag=true;handTgt=p;cv.style.cursor='grabbing';cv.style.touchAction='none';armFx()});
+  const end=async()=>{if(!drag)return;drag=false;cv.style.touchAction='';const t=handTgt;
+    if(!t||Math.hypot(t[0]-S.x,t[1]-S.y)<.2){handTgt=null;cv.style.cursor='';return}
+    handGoing=true;framing=true;cv.style.cursor='wait';render();let beam=false;
+    try{await send('M3 S10');beam=true;await send('$J=G90 G21 X'+t[0].toFixed(2)+' Y'+t[1].toFixed(2)+' F1500');
+      await new Promise(r=>setTimeout(r,400));  // the jog starts; then wait until the head is there and stands
+      for(let i=0;i<300&&!(S.state==='Idle'&&Math.hypot(t[0]-S.x,t[1]-S.y)<.1);i++){if(!framing)break;await new Promise(r=>setTimeout(r,100))}}
+    catch(e){toast(e.message)}
+    try{if(beam)await send('M5')}catch(e){raw('M5\n')}
+    handTgt=null;handGoing=false;framing=false;cv.style.cursor='';setArm(false)};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)})();
+$('#swLaser').onclick=()=>{if(!firing)setArm(!armed)};
+async function frame(){
+  const b=sel&&sel.seg.length&&!sel.out?sel.bb:{x0:0,y0:0,x1:W,y1:H};
+  framing=true;render();
+  try{if(needHome()&&!await homeNow())return;
+    for(const l of ['G90 G21','G0 X'+b.x0+' Y'+b.y0+' F3000','M3 S10','G1 X'+b.x1+' Y'+b.y0+' F1500','G1 Y'+b.y1,'G1 X'+b.x0,'G1 Y'+b.y0,'M5'])await send(l)}
+  catch(e){raw('M5\n');toast(e.message)}
+  finally{framing=false;setArm(false)}
+}
+$('#bFrame').onclick=frame;
+// Test fire: 0.25 mm strokes at F30, 0.5 s each. FluidNC cannot step slower than about F18 on this
+// machine (one slow 0.1 mm stroke at F2.4 took 0.4 s, measured 2026-12-10). After each stroke G4 P0
+// waits until it is done, so a second press stops the laser within half a second.
+const FIRE_S=30;
+async function testFire(){
+  if(firing){firing=0;render();return}
+  firing=Date.now();render();
+  try{if((S.state||'').startsWith('Alarm')){if(CRIT[S.lastAlarm])await resetNow();await send('$X');localStorage.setItem('tlNoHome','1')}
+    await send('G91 G21');await send('M3 S10');
+    for(let i=0;i<2*FIRE_S&&firing;i++){await send('G1 X'+(i%2?'-0.25':'0.25')+' F30');await send('G4 P0')}
+    await send('M5');await send('G90')}
+  catch(e){raw('M5\n');toast(e.message)}
+  finally{firing=0;setArm(false)}
+}
+$('#bFire').onclick=testFire;
+
+/* ---------- files ---------- */
+async function loadFiles(){
+  if(busy())return;
+  try{const r=await fetch('/upload?path=%2F');const j=await r.json();files=(j.files||[]).filter(f=>f.size!=='-1'&&f.name!==BK_SD);
+    $('#fFree').textContent='· '+j.total+', '+j.used+' used';$('#sCard').textContent=files.length+' files · '+j.total;S.card=j.total+' · '+j.used+' used';
+    const L=$('#fList');L.innerHTML='';if(!files.length)L.textContent='No files.';
+    for(const f of files){const d=document.createElement('div');d.className='file';d.innerHTML='<div><div class="n"></div><div class="m"></div></div><span class="go">›</span><button class="x" title="Delete">✕</button>';
+      d.querySelector('.n').textContent=f.name;d.querySelector('.m').textContent=fmtB(+f.size);d.onclick=()=>chooseFile(f);
+      d.querySelector('.x').onclick=e=>{e.stopPropagation();delFile(f)};L.appendChild(d)}
+  }catch(e){$('#sCard').textContent='not readable';$('#fList').textContent='TF card not readable.'}
+}
+$('#bReload').onclick=loadFiles;
+$('#bUpload').onclick=()=>$('#upFile').click();
+$('#upFile').onchange=()=>{const f=$('#upFile').files[0];if(!f)return;const x=new XMLHttpRequest(),bar=$('#upBar');bar.style.display='block';
+  x.upload.onprogress=e=>bar.firstElementChild.style.width=(e.loaded/e.total*100)+'%';
+  x.onload=()=>{bar.style.display='none';toast(x.status<300?'Uploaded '+f.name:'Upload failed ('+x.status+')');loadFiles()};
+  x.onerror=()=>{bar.style.display='none';toast('Upload failed')};
+  x.open('PUT','/sd/'+encodeURIComponent(f.name));x.send(f);$('#upFile').value=''};
+
+/* G-code preview: G0/G1/G2/G3 as lines, burn = moves with laser on (M3/M4 and S>0) */
+function parse(txt){
+  let x=0,y=0,rel=false,on=false,s=0,f=1000,t=0,maxS=0,maxF=0;const seg=[];const bb={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
+  for(let l of txt.split('\n')){l=l.replace(/;.*|\(.*?\)/g,'').toUpperCase().trim();if(!l)continue;
+    const w={};for(const m of l.matchAll(/([A-Z])\s*(-?[\d.]+)/g))(w[m[1]]=w[m[1]]||[]).push(+m[2]);
+    const G=w.G||[],M=w.M||[];if(G.includes(90))rel=false;if(G.includes(91))rel=true;
+    if(M.includes(3)||M.includes(4))on=true;if(M.includes(5))on=false;if(w.S)s=w.S[0];if(w.F)f=w.F[0];
+    const mv=G.find(g=>g<=3);if(mv===undefined&&!w.X&&!w.Y)continue;
+    const nx=w.X?(rel?x+w.X[0]:w.X[0]):x,ny=w.Y?(rel?y+w.Y[0]:w.Y[0]):y,cut=(mv!==0)&&on&&s>0,d=Math.hypot(nx-x,ny-y);
+    t+=d/((mv===0?3000:f)/60);if(cut){seg.push([x,y,nx,ny]);maxS=Math.max(maxS,s);maxF=Math.max(maxF,f);for(const [a,b] of [[x,y],[nx,ny]]){bb.x0=Math.min(bb.x0,a);bb.y0=Math.min(bb.y0,b);bb.x1=Math.max(bb.x1,a);bb.y1=Math.max(bb.y1,b)}}
+    x=nx;y=ny}
+  if(!seg.length)bb.x0=bb.y0=bb.x1=bb.y1=0;return{seg,bb,t,maxS,maxF}
+}
+// mm ruler inside the top and left edges, counted from the home corner (bottom left): 1 / 5 / 10 mm ticks
+function ruler(c,k){const f=Math.max(11,Math.round(c.canvas.width/46)),T=i=>i%10?(i%5?5:9):15;
+  c.save();c.strokeStyle='#8a7d68';c.fillStyle='#6f6453';c.lineWidth=1;c.font='600 '+f+'px system-ui,sans-serif';c.beginPath();
+  for(let i=1;i<W;i++){c.moveTo(i*k,0);c.lineTo(i*k,T(i))}for(let i=1;i<H;i++){c.moveTo(0,(H-i)*k);c.lineTo(T(i),(H-i)*k)}c.stroke();
+  c.textAlign='center';c.textBaseline='top';for(let i=10;i<W;i+=10)c.fillText(i,i*k,17);
+  c.textAlign='left';c.textBaseline='middle';for(let i=10;i<H;i+=10)c.fillText(i,18,(H-i)*k);c.fillText('mm',18,17+f/2);c.restore()}
+// Measure: after the ruler button, drag across a picture (mouse or finger); off, a finger scrolls and a click does nothing
+function measure(cv){const w=document.createElement('div');w.className='pvw';cv.parentNode.insertBefore(w,cv);w.appendChild(cv);
+  const o=document.createElement('canvas');o.className='mz';o.width=cv.width;o.height=cv.height;w.appendChild(o);
+  const b=document.createElement('button');b.className='mb';b.title='Measure: drag across the picture';b.setAttribute('aria-label','Measure');
+  b.innerHTML='<svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>';w.appendChild(b);
+  const oc=o.getContext('2d'),k=cv.width/W;let on=false,a=null;
+  const pt=e=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width;return[(e.clientX-r.left)*s,(e.clientY-r.top)*s]};
+  const paint=(p,q)=>{oc.clearRect(0,0,o.width,o.height);if(!p)return;
+    const dx=Math.abs(q[0]-p[0])/k,dy=Math.abs(q[1]-p[1])/k,t=Math.hypot(dx,dy).toFixed(1)+' mm  ·  x '+dx.toFixed(1)+'  y '+dy.toFixed(1);
+    oc.strokeStyle='#e8720c';oc.fillStyle='#e8720c';oc.lineWidth=2;oc.beginPath();oc.moveTo(p[0],p[1]);oc.lineTo(q[0],q[1]);oc.stroke();
+    for(const e of [p,q]){oc.beginPath();oc.arc(e[0],e[1],4,0,7);oc.fill()}
+    oc.font='600 '+Math.max(13,Math.round(o.width/34))+'px system-ui,sans-serif';const tw=oc.measureText(t).width+14,th=Math.max(13,Math.round(o.width/34))+12;
+    let lx=Math.min(Math.max((p[0]+q[0])/2-tw/2,4),o.width-tw-4),ly=Math.min(Math.max((p[1]+q[1])/2-th-10,4),o.height-th-4);
+    oc.fillStyle='#1f2124e6';oc.beginPath();oc.roundRect(lx,ly,tw,th,6);oc.fill();oc.fillStyle='#fff';oc.textBaseline='middle';oc.fillText(t,lx+7,ly+th/2)};
+  b.onclick=()=>{on=!on;b.classList.toggle('on',on);cv.style.touchAction=on?'none':'';cv.style.cursor=on?'crosshair':'';if(!on)paint(null)};
+  cv.addEventListener('pointerdown',e=>{if(!on)return;a=pt(e);cv.setPointerCapture(e.pointerId);paint(null)});
+  cv.addEventListener('pointermove',e=>{if(a)paint(a,pt(e))});
+  const end=e=>{if(!a)return;const q=pt(e);if(Math.hypot(q[0]-a[0],q[1]-a[1])<4)paint(null);a=null};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{a=null;paint(null)})}
+function draw(cv,p,done){
+  const c=cv.getContext('2d'),k=cv.width/W;c.clearRect(0,0,cv.width,cv.height);
+  c.strokeStyle='#c9bfae';c.lineWidth=1;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,cv.height);c.moveTo(0,i*k);c.lineTo(cv.width,i*k);c.globalAlpha=.25;c.stroke();c.globalAlpha=1}
+  ruler(c,k);if(!p)return;const lim=done==null?p.seg.length:done.i;
+  c.lineWidth=1.4;c.strokeStyle='#3a2a1a';c.beginPath();
+  p.seg.forEach((s,i)=>{if(i===lim){if(done.on){c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(done.x*k,(H-done.y)*k)}c.stroke();c.strokeStyle='#c9bfae';c.beginPath()}c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)});c.stroke();
+  if(p.seg.length){c.setLineDash([6,4]);c.strokeStyle='#e8720c';c.strokeRect(p.bb.x0*k,(H-p.bb.y1)*k,(p.bb.x1-p.bb.x0)*k,(p.bb.y1-p.bb.y0)*k);c.setLineDash([])}
+}
+// a chosen file opens in Control: its picture, size, time and power; Frame and Start work on it there
+async function chooseFile(f){
+  sel=null;selPath='/'+f.name;jobPv=null;trail=[];S.lastJob='';S.jobName='';$('#mSel').value='';madeShow(null);
+  $('#jInfo').textContent='reading…';for(const id of ['#jPct','#jTime','#jFs'])$(id).textContent='-';$('#jBar').style.width='0';
+  showTab('ctl');
+  try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);madeShow(txt,f.name);
+    sel.out=sel.seg.length&&(sel.bb.x0<0||sel.bb.y0<0||sel.bb.x1>W||sel.bb.y1>H);
+    const I=$('#jInfo');I.textContent='';
+    if(sel.out){const w=document.createElement('span');w.className='warnt';w.textContent='Outside the 55 x 55 mm field: X'+sel.bb.x0.toFixed(1)+'..'+sel.bb.x1.toFixed(1)+', Y'+sel.bb.y0.toFixed(1)+'..'+sel.bb.y1.toFixed(1);I.appendChild(w)}
+    else I.textContent=(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm · ~'+fmtT(sel.t);
+    $('#jFs').textContent=sel.maxS?Math.round(sel.maxS/10)+' % · '+sel.maxF+' mm/min':'no laser moves'}
+  catch(e){$('#jInfo').textContent='cannot read the file'}
+  showPlan();render()
+}
+// a file made in Image (or a test pattern) says in its first line what it was made with: then Control shows that,
+// offers Edit picture when this browser kept the picture, and hides the material override (it would undo the recipe)
+function madeShow(txt,name){const m=txt&&txt.match(/^; TinyLaser (image|test) ?(.*)/);
+  $('#jMade').style.display=m?'':'none';$('#mWrap').style.display=m?'none':'';if(!m)return;$('#mSel').value='';
+  let t='Test pattern';if(m[1]==='image'){try{const d=JSON.parse(m[2]);t='Made with: '+[d.mat,d.what].filter(Boolean).join(' · ')+(d.changed?' (changed)':'')+' · '+d.mode+(d.passes>1?' · '+d.passes+' passes':'')}catch(e){t='Made in Image'}}
+  $('#jMadeT').textContent=t;$('#bEdit').style.display=m[1]==='image'&&picHas(name)?'':'none'}
+$('#bEdit').onclick=()=>{if(selPath)picBack(selPath.slice(1))};
+/* Material in Control: the job runs with FluidNC feed and laser overrides (10-200 %), so that its fastest
+   feed and its strongest power become the material's. Grey images keep their shades, scaled. */
+function ovPlan(){const v=$('#mSel').value;if(!sel||v===''||!sel.maxS||!sel.maxF)return null;const m=allMats()[+v];if(!m)return null;
+  const want=[m.feed/sel.maxF*100,m.power*10/sel.maxS*100],got=want.map(x=>Math.min(200,Math.max(10,Math.round(x))));
+  return{m,f:got[0],p:got[1],cut:got.some((x,i)=>Math.abs(x-want[i])>1)}}
+function showPlan(){const o=ovPlan(),I=$('#mInfo');I.className='note';
+  if(!sel){I.textContent='';return}
+  if(!o){I.textContent=$('#mSel').value===''?'Power and feed as written in the file.':'';return}
+  I.textContent='Runs at F'+Math.round(sel.maxF*o.f/100)+' ('+o.f+' % of the file) and '+Math.round(sel.maxS*o.p/1000)+' % power ('+o.p+' % of the file).'+(o.cut?' Limited to 10-200 %: the file is too far from this material.':'');if(o.cut)I.className='note warnt'}
+// realtime override bytes: 0x90 / 0x99 reset to 100 %, then steps of 10 and 1 up or down
+function setOv(pct,base){raw(String.fromCharCode(base));let d=pct-100;const up=d>0;d=Math.abs(d);
+  for(let i=0;i<Math.floor(d/10);i++)raw(String.fromCharCode(base+(up?1:2)));for(let i=0;i<d%10;i++)raw(String.fromCharCode(base+(up?3:4)))}
+$('#mSel').onchange=()=>{showPlan();render()};
+async function delFile(f){if(!await ask('Delete '+f.name+'?','The file is removed from the TF card.','Delete'))return;
+  try{const r=await fetch('/sd/'+encodeURIComponent(f.name),{method:'DELETE'});toast(r.ok?'Deleted':'Delete failed ('+r.status+')');
+    if(r.ok&&selPath==='/'+f.name){sel=null;selPath=null;jobPv=null;S.lastJob='';$('#jInfo').textContent='-';$('#jFs').textContent='-';madeShow(null);render()}}
+  catch(e){toast('Delete failed')}loadFiles()}
+$('#bRun').onclick=async()=>{
+  if(S.sd){raw(S.state.startsWith('Hold')?'~':'!');return}
+  if(!sel)return;const o=ovPlan();if(!await ask('Start '+selPath.slice(1)+'?','About '+fmtT(o?sel.t*100/o.f:sel.t)+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, '+(o?o.m.name+': F'+Math.round(sel.maxF*o.f/100)+', '+Math.round(sel.maxS*o.p/1000)+' % power':'up to '+Math.round(sel.maxS/10)+' % power')+'.'+(needHome()?' It homes first.':'')+' Never leave the engraver running alone.','Start'))return;
+  if(needHome()&&!await homeNow())return;
+  setOv(o?o.f:100,0x90);setOv(o?o.p:100,0x99);
+  S.jobStart=0;S.lastJob='';sel.hi=0;sel.hit=0;sel.end=null;sel.file=selPath;jobPv=sel;send('$SD/Run='+selPath).catch(e=>toast(e.message))};
+
+/* ---------- job ---------- */
+function history(){try{return JSON.parse(localStorage.getItem('tlJobs')||'[]')}catch(e){return[]}}
+function addHistory(j){const h=history();h.unshift(j);try{localStorage.setItem('tlJobs',JSON.stringify(h.slice(0,10)))}catch(e){}showHistory()}
+function showHistory(){const H=$('#jHist'),h=history();H.innerHTML='';if(!h.length){H.textContent='No jobs yet.';return}
+  for(const j of h){const d=document.createElement('div');d.className='row';d.innerHTML='<span></span><b></b>';
+    d.firstChild.textContent=new Date(j.t).toLocaleString([], {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+j.n;
+    d.lastChild.textContent=fmtT(j.s)+' · '+j.r;if(j.r!=='finished')d.lastChild.style.color='var(--warn)';H.appendChild(d)}}
+let jobPv=null;
+function segDist(s,x,y){const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((x-s[0])*dx+(y-s[1])*dy)/l)):0;return Math.hypot(s[0]+t*dx-x,s[1]+t*dy-y)}
+// the burnt part ends at the head: the first segment from the last one found on which the head lies
+// off every segment (on the way to the start, or between burnt lines) the last segment found counts as burnt
+function headAt(p,x,y){const n=p.seg.length,i=p.hi||0;for(let j=i;j<n&&j<i+2000;j++)if(segDist(p.seg[j],x,y)<.05){p.hi=j;p.hit=1;return{i:j,x,y,on:1}}return{i:p.hit?i+1:0}}
+// the head is drawn always (travel, homing too): filled while the laser is on, a ring while it is off;
+// the last job stays drawn until the next one starts
+// A job started elsewhere (telnet, another browser) has to be read from the card while it runs; when the card
+// will not give it, the burnt path is drawn from the head's own way with the laser on (trail), retried every 10 s.
+let pvLoading=0,pvRetry=0,trail=[];
+async function drawHead(){
+  if(S.sd&&(!jobPv||jobPv.file!==S.sd.file)){
+    if(sel&&selPath===S.sd.file){jobPv=sel;jobPv.file=selPath}
+    else if(!pvLoading&&Date.now()>pvRetry){const f=S.sd.file;pvLoading=1;
+      try{const r=await fetch('/sd'+encodeURI(f));if(!r.ok)throw 0;const p=parse(await r.text());if(!p.seg.length)throw 0;jobPv=p;jobPv.file=f}catch(e){pvRetry=Date.now()+10000}pvLoading=0}}
+  if(S.sd&&S.fs[1]>0){const l=trail[trail.length-1];if(!l||l[2]!==S.x||l[3]!==S.y)trail.push([l&&l[4]?l[2]:S.x,l&&l[4]?l[3]:S.y,S.x,S.y,1])}
+  else if(S.sd){const l=trail[trail.length-1];if(l)l[4]=0}
+  // what to draw: the running job darkened up to the head; else the last job (its file, or its trail); else the chosen file
+  const tp=()=>{const bb={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};for(const s of trail){bb.x0=Math.min(bb.x0,s[0],s[2]);bb.y0=Math.min(bb.y0,s[1],s[3]);bb.x1=Math.max(bb.x1,s[0],s[2]);bb.y1=Math.max(bb.y1,s[1],s[3])}return{seg:trail,bb}};
+  const pv=jobPv&&jobPv.seg.length?jobPv:null;let p,done;
+  if(S.sd){if(pv){p=pv;done=headAt(pv,S.x,S.y)}else{p=tp();done=null}}
+  else if(pv){p=pv;done=pv.end||null}
+  else if(trail.length){p=tp();done=null}
+  else{p=sel;done=sel?{i:0}:null}
+  const cv=$('#jCv');draw(cv,p,done);
+  const c=cv.getContext('2d'),k=cv.width/W;
+  // while it homes the head is drawn too (it runs to 0 / 0); before that the position is not known
+  if(needHome()&&!S.state.startsWith('Home')){c.fillStyle='#9a8f7d';c.font='600 '+Math.round(cv.width/28)+'px system-ui,sans-serif';c.textAlign='center';c.fillText('Not homed - the head position is not known',cv.width/2,cv.height-14);c.textAlign='start';return}
+  // the head in the beam's violet (450 nm): a ring with the laser off, filled with it on; thin cross lines
+  // through it, so it is found even in a corner (after Home it stands at 0 / 0)
+  const hx=Math.min(Math.max(S.x*k,9),cv.width-9),hy=Math.min(Math.max((H-S.y)*k,9),cv.height-9);
+  c.save();c.strokeStyle='rgba(124,58,237,.5)';c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(hx,0);c.lineTo(hx,cv.height);c.moveTo(0,hy);c.lineTo(cv.width,hy);c.stroke();c.restore();
+  c.beginPath();c.arc(hx,hy,7,0,7);
+  if(S.fs[1]>0){c.fillStyle='#7c3aed';c.fill();c.strokeStyle='rgba(124,58,237,.35)';c.lineWidth=6;c.stroke()}
+  else{if(armed){c.fillStyle='rgba(124,58,237,.35)';c.fill()}c.strokeStyle='#7c3aed';c.lineWidth=2.5;c.stroke()}  // armed: filled lightly, it can be dragged
+}
+$('#bStop').onclick=async()=>{if(firing){firing=0;render();return}if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))raw('\x18')};
+
+/* ---------- settings ---------- */
+$$('.sw[data-k]').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('on');
+  try{await send('$/tilt/'+b.dataset.k+'='+v);await send('$CD=config.yaml');b.classList.toggle('on',v);toast('Saved')}catch(e){toast(e.message)}});
+// theme: System / Light / Dark icons in the header, the same switch as the TinyMaker dashboard
+(function(){const de=document.documentElement,mode=()=>{const d=de.getAttribute('data-theme');return d==='light'||d==='dark'?d:'system'};
+  const mark=()=>$$('.themeSw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===mode())));
+  $$('.themeSw button').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='system'){de.removeAttribute('data-theme');try{localStorage.removeItem('tlTheme')}catch(e){}}else{de.setAttribute('data-theme',m);try{localStorage.setItem('tlTheme',m)}catch(e){}}mark()});
+  mark()})();
+/* Update from GitHub (t1/modules/SelfUpdate.h): the engraver fetches and checks the signed release itself;
+   it answers with [MSG:INFO: FW: ...] lines, read in fwLine(). The version list comes straight from gh-pages. */
+const FW_PAGES='https://slibbinas.github.io/TinyLaser/';
+let fwState={latest:'',newer:false,checkedAt:0,working:false},fwReboot=false;
+// a new firmware is going in: the page says so and reloads as soon as the engraver answers again (ws.onopen)
+function fwRebooting(){fwReboot=true;$('#fwMsg').textContent='Installed - the engraver restarts, this page reloads when it is back…';toast('Installed - the page reloads when the engraver is back',8000)}
+const fwCh=()=>localStorage.getItem('tlFwCh')==='beta'?'beta':'stable';
+function fwPaint(){$$('#fwCh button').forEach(b=>b.classList.toggle('on',b.dataset.c===fwCh()));
+  const can=!busy()&&!acting()&&!fwState.working;
+  $('#fwInstLatest').disabled=!can||!fwState.newer;$('#fwInstLatest').classList.toggle('sec',!fwState.newer);
+  $('#fwInstPick').disabled=!can||!$('#fwPick').value||$('#fwPick').value==='0.1.4';$('#bFw').disabled=!can}
+function fwCheck(force){if(!force&&Date.now()-fwState.checkedAt<300000)return;fwState.checkedAt=Date.now();
+  $('#fwMsg').textContent='Checking GitHub for '+fwCh()+' releases…';send('$FW/Check='+fwCh()).catch(e=>{$('#fwMsg').textContent=e.message});fwVersions()}
+async function fwVersions(){await fwReleases();try{const r=await fetch(FW_PAGES+'versions.txt',{cache:'no-store'});if(!r.ok)throw 0;
+    const list=(await r.text()).split('\n').map(s=>s.trim()).filter(s=>/^\d+\.\d+\.\d+$/.test(s)),S2=$('#fwPick');S2.innerHTML='';
+    for(const v of list){const o=document.createElement('option'),d=fwRel[v];o.value=v;o.textContent=v+(d?' · '+d.date+(d.pre?' beta':''):'')+(v==='0.1.4'?' (installed)':'');S2.appendChild(o)}
+    $('#fwPickRow').style.display=list.length?'':'none';fwPaint()}
+  catch(e){$('#fwPickRow').style.display='none'}}
+// Dates and release notes straight from GitHub (as TinyMakerWiFi): version -> {date, url, pre}
+let fwRel={};
+async function fwReleases(){try{const r=await fetch('https://api.github.com/repos/slibbinas/TinyLaser/releases?per_page=30',{cache:'no-store'});if(!r.ok)throw 0;
+    fwRel={};for(const x of await r.json()){const v=String(x.tag_name||'').replace(/^v/,'');if(v)fwRel[v]={date:String(x.published_at||'').slice(0,10),url:x.html_url,pre:!!x.prerelease}}}
+  catch(e){}fwNotes()}
+function fwNotes(){const N=$('#fwNotes');N.innerHTML='';const inst='0.1.4',d=fwRel[inst],l=fwRel[fwState.latest];
+  $('#fwVerD').textContent=d?' · '+d.date:'';$('#fwLatestD').textContent=l&&fwState.latest?' · '+l.date:'';
+  for(const [v,x] of [[inst,d],[fwState.latest,fwState.latest!==inst?l:null]]){if(!x)continue;
+    const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent='📝 '+v+' release notes ↗';N.appendChild(a)}}
+function fwLine(t){
+  let m=t.match(/^check installed=(\S+) latest=(\S+) channel=(\S+) state=(\S+)/);
+  if(m){fwState.latest=m[2];fwState.newer=m[4]==='newer';$('#fwLatest').textContent=m[2];$('#fwLatestK').textContent=m[3]==='beta'?'Latest (beta)':'Latest';fwNotes();
+    $('#fwMsg').textContent=fwState.newer?'A newer firmware is available.':cmpV(m[1],m[2])>0?'You run a newer test release than the '+m[3]+' channel.':'Firmware is up to date.';fwPaint();return}
+  m=t.match(/^progress=(\d+)/);if(m&&/installed/.test(t))fwRebooting();
+  if(m){fwState.working=true;const b=$('#fwBar');b.style.display='block';b.firstElementChild.style.width=m[1]+'%';
+    $('#fwMsg').textContent=+m[1]>=100?'Installed - the engraver restarts…':'Downloading and checking: '+m[1]+' %';fwPaint();return}
+  m=t.match(/^error=(.*)/);
+  if(m){fwState.working=false;$('#fwBar').style.display='none';$('#fwMsg').textContent='Update: '+m[1];fwPaint()}}
+const cmpV=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]<y[i]?-1:1;return 0};
+async function fwInstall(what,label){if(busy()){toast('Not while a job runs');return}
+  if(!await ask('Install '+label+'?','The engraver downloads it from GitHub, checks the TinyLaser signature and restarts. Keep it powered; it takes about a minute.','Install'))return;
+  fwState.working=true;fwPaint();$('#fwMsg').textContent='Starting the update…';send('$FW/Install='+what).catch(e=>{fwState.working=false;$('#fwMsg').textContent=e.message;fwPaint()})}
+$$('#fwCh button').forEach(b=>b.onclick=()=>{localStorage.setItem('tlFwCh',b.dataset.c);fwState.newer=false;$('#fwLatest').textContent='-';fwPaint();fwCheck(true)});
+$('#fwInstLatest').onclick=()=>fwInstall(fwCh(),fwState.latest+' ('+fwCh()+')');
+$('#fwPick').onchange=fwPaint;
+$('#fwInstPick').onclick=()=>fwInstall($('#fwPick').value,$('#fwPick').value);
+$('#bFw').onclick=()=>$('#fwFile').click();
+$('#fwFile').onchange=async()=>{const f=$('#fwFile').files[0];$('#fwFile').value='';if(!f)return;
+  if(busy()){toast('Not while a job runs');return}
+  if(!await ask('Install '+f.name+'?','The engraver writes the new firmware and restarts. Keep it powered.','Install'))return;
+  const fd=new FormData();fd.append('firmware',f,f.name);const x=new XMLHttpRequest(),bar=$('#fwBar');bar.style.display='block';
+  x.upload.onprogress=e=>bar.firstElementChild.style.width=(e.loaded/e.total*100)+'%';
+  x.onload=()=>{bar.style.display='none';const ok=x.status<300&&/"3"/.test(x.responseText);toast(ok?'Installed - restarting':'Update failed: '+x.responseText,6000);if(ok)fwRebooting()};
+  x.onerror=()=>{bar.style.display='none';toast('Update failed')};x.open('POST','/updatefw');x.send(fd)};
+
+$('#matExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(MATS,null,1)],{type:'application/json'}));a.download='tinylaser-materials.json';a.click()};
+$('#matImp').onclick=()=>$('#matFile').click();
+$('#matFile').onchange=async()=>{const f=$('#matFile').files[0];$('#matFile').value='';if(!f)return;
+  try{const add=JSON.parse(await f.text());if(!Array.isArray(add))throw new Error('not a list');let n=0;
+    for(const m of add){if(!m||!m.name||!m.mode||!(m.feed>0)||!(m.power>0))continue;const i=MATS.findIndex(x=>x.name===m.name);if(i>=0)MATS[i]=m;else MATS.push(m);n++}
+    await saveMats();showMats();toast('Imported '+n+' materials')}catch(e){toast('Import failed: '+e.message)}};
+
+/* ---------- Wi-Fi ---------- */
+let pickSsid='';
+function openWifi(){$('#ovWifi').classList.add('show');scan()}
+async function scan(){$('#nets').textContent='Scanning…';
+  try{const j=await (await fetch('/command?plain='+encodeURIComponent('[ESP410]json=yes'))).json();const N=$('#nets');N.innerHTML='';
+    const seen=new Set();for(const n of j.data||[]){if(!n.SSID||seen.has(n.SSID))continue;seen.add(n.SSID);const d=document.createElement('div');d.className='net';
+      d.innerHTML='<span></span><span class="s"></span>';d.firstChild.textContent=(n.IS_PROTECTED==='1'?'🔒 ':'')+n.SSID;d.lastChild.textContent=n.SIGNAL+' %';
+      d.onclick=()=>{$$('.net').forEach(e=>e.classList.remove('on'));d.classList.add('on');pickSsid=n.SSID;$('#wJoin').disabled=false;$('#wPass').focus()};N.appendChild(d)}
+    if(!N.children.length)N.textContent='No networks found.'}
+  catch(e){$('#nets').textContent='Scan failed.'}}
+$('#bWifi').onclick=openWifi;$('#wScan').onclick=scan;
+$('#wSkip').onclick=()=>{localStorage.setItem('tlSkipWifi','1');$('#ovWifi').classList.remove('show')};
+$('#wJoin').onclick=async()=>{if(!pickSsid)return;const pw=$('#wPass').value;
+  try{await send('$Sta/SSID='+pickSsid);await send('$Sta/Password='+pw);await send('$WiFi/Mode=STA>AP');
+    $('#ovWifi').classList.remove('show');$('#wPass').value='';
+    await ask('Restarting','The engraver joins '+pickSsid+'. Connect this phone to the same network and open http://tinylaser.local - two short beeps mean it is connected. If it cannot join, it comes back as its own network.','OK');
+    raw('$Bye\n')}catch(e){toast(e.message)}};
+
+/* ---------- Image: a new job from a picture or an SVG (img2gcode.js) ---------- */
+/* Materials: a material and what to make of it (photo with tones, black and white, fill, outline, cut) give the
+   mode, power, feed, dot and passes. The picture's own Brightness / Contrast / Invert stay apart from it.
+   "tested" = burnt and judged on our T1 Pro 1.6 W (HanboostT1Pro/DARBAI.md, tests 10-11 and the portrait);
+   "start" = starting values from other 1.6-5 W diode lasers (HanboostT1Pro/planas/lazerio-rezimai-tyrimas.md),
+   to be checked with the test patterns; "maker" = Hanboost app table, not checked by us.
+   The user's own are kept on the engraver in /flash/materials.json. */
+const PURP={tones:'Photo with tones',contrast:'Black and white, portrait',fill:'Fill and text',outline:'Outline',cut:'Cut through'};
+const SRC={tested:'✓ tested on a T1 Pro',start:'start values - burn the test patterns first',maker:'Hanboost table, not checked',user:'yours'};
+const FIXED=[
+  {mat:'Birch plywood 3 mm',purpose:'tones',src:'start',mode:'jarvis',step:0.1,feed:500,power:65,note:'Power and feed from tests 10-11; tones come from dot density, as wood has 2-4 tones by power.'},
+  {mat:'Birch plywood 3 mm',purpose:'contrast',src:'tested',mode:'threshold',thresh:90,blur:1.2,step:0.065,feed:800,power:70},
+  {mat:'Birch plywood 3 mm',purpose:'fill',variant:'even (test 11)',src:'tested',mode:'threshold',thresh:128,blur:0,step:0.1,feed:500,power:80},
+  {mat:'Birch plywood 3 mm',purpose:'fill',variant:'lighter (test 6)',src:'tested',mode:'threshold',thresh:128,blur:0,step:0.1,feed:400,power:60},
+  {mat:'Birch plywood 3 mm',purpose:'outline',src:'start',mode:'sketch',sketch:80,step:0.1,feed:500,power:80},
+  {mat:'Birch plywood 3 mm',purpose:'cut',src:'start',mode:'cut',feed:120,power:100,passes:20,note:'Hard for 1.6 W: other users needed 4-40 passes (glue layers). Focus a little into the wood.'},
+  {mat:'Plywood 1-1.5 mm',purpose:'cut',src:'start',mode:'cut',feed:140,power:100,passes:3,note:'From Snapmaker 1.6 W users. Cardboard and thin leather cut the same way.'},
+  {mat:'Leather, veg-tan',purpose:'tones',src:'start',mode:'gray',pmin:10,step:0.07,feed:1000,power:24,note:'Worked out from a 5 W example; leather takes grey by power better than wood. Burn Power x speed first.'},
+  {mat:'Plywood, bamboo, leather',purpose:'fill',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:1000,power:100},
+  {mat:'Black acrylic',purpose:'fill',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:800,power:100},
+  {mat:'Anodised aluminium',purpose:'fill',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:500,power:100},
+  {mat:'Cardboard',purpose:'fill',variant:'app: F1200, T1 max is F1000',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:1000,power:60}
+];
+let MATS=[];               // user materials from the engraver
+// materials saved before "what to make" existed had only a name: the name becomes the material, the mode tells the purpose
+const purposeOf=m=>m.purpose||(m.mode==='cut'?'cut':m.mode==='sketch'?'outline':m.mode==='threshold'?'fill':'tones');
+const allMats=()=>FIXED.map(m=>Object.assign({passes:1},m)).concat(MATS.map(m=>Object.assign({passes:1},m,{src:'user',mat:m.mat||m.name,purpose:purposeOf(m)})));
+const whatLabel=m=>PURP[m.purpose]+(m.variant?' - '+m.variant:'');
+const matLabel=m=>m.mat+' · '+whatLabel(m);
+async function loadMats(){try{const r=await fetch('/flash/materials.json',{cache:'no-store'});MATS=r.ok?await r.json():[]}catch(e){MATS=[]}if(!Array.isArray(MATS))MATS=[];showMats();if(!imPic&&!imSvg){imSet(IMDEF);imPickMat(allMats()[0].mat)}}
+async function saveMats(){const r=await fetch('/flash/materials.json',{method:'PUT',body:JSON.stringify(MATS,null,1)});if(!r.ok)throw new Error('HTTP '+r.status)}
+function showMats(){
+  const L=$('#matList');if(!L)return;L.innerHTML='';
+  allMats().forEach((m,i)=>{const d=document.createElement('div');d.className='row';d.innerHTML='<span><span></span><br><span class="note"></span></span><span class="note"></span>';
+    d.firstChild.firstChild.textContent=matLabel(m);d.firstChild.lastChild.textContent=SRC[m.src];
+    d.lastChild.textContent=m.mode+' · F'+m.feed+' · '+m.power+' %'+(m.passes>1?' · '+m.passes+' passes':'');
+    if(m.src==='user'){const k=i-FIXED.length,b=document.createElement('button');b.className='b sec';b.style.cssText='width:auto;padding:6px 10px;margin:0';b.textContent='…';
+      b.onclick=async()=>{const n=prompt('Rename, or leave empty to delete:',m.mat);if(n===null)return;
+        if(n.trim()){MATS[k].mat=n.trim();MATS[k].name=n.trim()}else if(await ask('Delete '+matLabel(m)+'?','The material is removed from the engraver.','Delete'))MATS.splice(k,1);else return;
+        try{await saveMats();showMats();toast('Saved')}catch(e){toast('Save failed: '+e.message)}};d.appendChild(b)}
+    L.appendChild(d)});
+  const ms=$('#mSel');if(ms){const v=ms.value;ms.innerHTML='';const o0=document.createElement('option');o0.value='';o0.textContent='As in the file';ms.appendChild(o0);
+    allMats().forEach((m,i)=>{if(m.mode==='cut')return;const o=document.createElement('option');o.value=i;o.textContent=matLabel(m)+' · F'+m.feed+' · '+m.power+' %';ms.appendChild(o)});ms.value=[...ms.options].some(x=>x.value===v)?v:'';showPlan()}
+  const r=$('#imMatSel');if(r){const v=r.value;r.innerHTML='';for(const n of [...new Set(allMats().map(m=>m.mat))]){const o=document.createElement('option');o.value=o.textContent=n;r.appendChild(o)}
+    if(v&&[...r.options].some(x=>x.value===v))r.value=v;imRecipes()}
+}
+const IMDEF={mode:'threshold',w:28,step:0.1,cx:W/2,cy:H/2,feed:800,power:100,passes:1,thresh:128,blur:0,pmin:40,cell:0.5,sparse:80,white:245,cmin:0.4,tones:[215,160,90],overscan:1,sketch:80};
+let imPic=null,imSvg=null,imTest=null,imOut=null,imTimer=0,imChanged=false;
+const imF={w:'#imW',step:'#imStep',cx:'#imCx',cy:'#imCy',feed:'#imFeed',power:'#imPow',passes:'#imPass',thresh:'#imThr',blur:'#imBlur',pmin:'#imPmin',cell:'#imCell',sparse:'#imSparse',sketch:'#imSk'};
+// fields that belong to the material: changing one marks the material as changed
+const MATF=['step','feed','power','passes','thresh','blur','pmin','cell','sparse','sketch'];
+function imSet(o){for(const k in imF)if(o[k]!=null)$(imF[k]).value=o[k];else if(MATF.includes(k)&&IMDEF[k]!=null)$(imF[k]).value=IMDEF[k];if(o.mode)$('#imMode').value=o.mode;imModeVis()}
+function imModeVis(){const m=$('#imMode').value;$$('#p-img [data-m]').forEach(e=>e.style.display=e.dataset.m.split(' ').includes(m)?'':'none')}
+function imRecipes(){const r=$('#imRecipe'),v=r.value,mat=$('#imMatSel').value;r.innerHTML='';
+  allMats().forEach((m,i)=>{if(m.mat!==mat)return;const o=document.createElement('option');o.value=i;o.textContent=whatLabel(m);r.appendChild(o)});
+  if(v&&[...r.options].some(x=>x.value===v))r.value=v;imMatNote()}
+// where the values come from sits behind the ? next to What, amber when they still need a test or were changed here
+function imMatNote(){const m=allMats()[+$('#imRecipe').value],Q=$('#imMatQ');if(!m){Q.dataset.tip='';return}
+  Q.dataset.tip=SRC[m.src]+'. '+(m.note?m.note+' ':'')+'Mode '+m.mode+', '+m.power+' %, F'+m.feed+(m.passes>1?', '+m.passes+' passes':'')+'.'+(imChanged?' Changed here - Save as a material (under More) to keep it.':'');
+  Q.classList.toggle('warn',m.src==='start'||imChanged);Q.textContent=m.src==='start'||imChanged?'!':'?'}
+function imApply(){const m=allMats()[+$('#imRecipe').value];if(!m)return;imChanged=false;imSet(m);imMatNote();imLater()}
+function imPickMat(name){$('#imMatSel').value=name;imRecipes();$('#imRecipe').selectedIndex=0;imApply()}
+function imParams(){
+  const v=k=>parseFloat($(imF[k]).value),mode=$('#imMode').value,w=v('w'),step=v('step')||0.1;
+  const ratio=mode==='cut'&&imSvg?imSvg.h/imSvg.w:imPic?imPic.height/imPic.width:1,h=mode==='cut'?w*ratio:Math.round(w*ratio/step)*step;
+  $('#imH').value=h.toFixed(1);
+  return{mode,w,h,step,cx:v('cx'),cy:v('cy'),feed:Math.round(v('feed')),power:Math.round(v('power')*10),passes:Math.max(1,Math.min(50,Math.round(v('passes'))||1)),
+    thresh:v('thresh'),blur:v('blur')||0,pmin:Math.round(v('pmin')*10),cell:v('cell'),sparsePower:Math.round(v('sparse')*10),
+    sketch:isNaN(v('sketch'))?IMDEF.sketch:v('sketch'),bright:+$('#imBr').value,contrast:+$('#imCo').value,invert:$('#imInv').checked,
+    white:IMDEF.white,cmin:IMDEF.cmin,tones:IMDEF.tones,overscan:IMDEF.overscan,grayLevels:0};
+}
+function imGrid(c,k){const cv=c.canvas;c.fillStyle='#f3efe6';c.fillRect(0,0,cv.width,cv.height);
+  c.strokeStyle='#c9bfae';c.globalAlpha=.25;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,cv.height);c.moveTo(0,i*k);c.lineTo(cv.width,i*k);c.stroke()}c.globalAlpha=1;ruler(c,k)}
+// what the file was made with: the first line of the G-code, read back in Control
+function imMeta(p){const m=allMats()[+$('#imRecipe').value]||{};return'; TinyLaser image '+JSON.stringify({mat:m.mat||'',what:m.purpose?whatLabel(m):'',mode:p.mode,power:p.power/10,feed:p.feed,passes:p.passes,changed:imChanged})}
+function imResult(lines,min,w,h,out,extra){
+  imOut={lines};const s=document.createElement('span');$('#imInfo').innerHTML='';
+  s.textContent=w.toFixed(1)+' x '+h.toFixed(1)+' mm · ~'+Math.ceil(min)+' min · '+lines.length+' lines'+(extra||'')+(out?' · OUTSIDE the 55 mm field':'');if(out)s.className='warnt';$('#imInfo').appendChild(s);
+  $('#imSave').disabled=out||lines.length<5}
+function imRun(){
+  const cv=$('#imCv'),c=cv.getContext('2d'),k=cv.width/W;imGrid(c,k);
+  if(imTest){const t=parse(imTest.lines.join('\n'));c.strokeStyle='rgba(58,42,26,.9)';c.lineWidth=Math.max(1,.1*k);c.beginPath();
+    for(const s of t.seg){c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)}c.stroke();
+    imResult(imTest.lines,imTest.min,t.bb.x1-t.bb.x0,t.bb.y1-t.bb.y0,t.bb.x0<0||t.bb.y0<0||t.bb.x1>W||t.bb.y1>H,' · '+imTest.info);return}
+  const p=imParams();
+  if(p.mode==='cut'){
+    if(!imSvg){$('#imInfo').textContent='Cut needs an SVG drawing: choose an .svg file';imOut=null;$('#imSave').disabled=true;return}
+    const sc=p.w/imSvg.w,x0=p.cx-p.w/2,yT=p.cy+p.h/2,polys=imSvg.polys.map(pl=>pl.map(([x,y])=>[x0+x*sc,yT-y*sc]));
+    const lines=[imMeta(p)].concat(TLImg.cutGcode(polys,p));
+    c.strokeStyle='#3a2a1a';c.lineWidth=1.6;c.beginPath();for(const pl of polys){c.moveTo(pl[0][0]*k,(H-pl[0][1])*k);for(const q of pl)c.lineTo(q[0]*k,(H-q[1])*k)}c.stroke();
+    const out=x0<0||yT-p.h<0||x0+p.w>W||yT>H;c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-yT)*k,p.w*k,p.h*k);c.setLineDash([]);
+    imResult(lines,TLImg.minutes(lines,p.feed),p.w,p.h,out,' · '+p.passes+(p.passes>1?' passes':' pass'));return}
+  if(!imPic){$('#imInfo').textContent='choose an image';imOut=null;$('#imSave').disabled=true;return}
+  const g=TLImg.prepare(imPic,p),nx=g.w;let L=TLImg.levels(g,p);
+  const txt=$('#imText').value.trim();
+  if(txt){const th=Math.round(5.5/p.step),gap=Math.round(0.8/p.step);for(let i=0;i<gap;i++)L.push(new Array(nx).fill(0));L=L.concat(TLImg.textRows(txt,'sans-serif',nx,th,p.power))}
+  const one=TLImg.gcode(L,nx,p),lines=[imMeta(p)].concat(TLImg.repeat(one,p.passes)),hh=L.length*p.step;
+  const x0=p.cx-p.w/2,x1=p.cx+p.w/2,y0=p.cy-hh/2,y1=p.cy+hh/2,out=x0<0||y0<0||x1>W||y1>H;
+  // preview: burnt dots on the 55 x 55 mm field
+  const lo=p.mode==='gray'?p.pmin:0;
+  L.forEach((row,r)=>row.forEach((s,cc)=>{if(!s)return;const t=.25+.75*Math.max(0,(s-lo)/Math.max(1,p.power-lo));c.fillStyle='rgba(58,42,26,'+t.toFixed(2)+')';c.fillRect((x0+cc*p.step)*k,(H-(y1-r*p.step))*k,p.step*k+.5,p.step*k+.5)}));
+  c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-y1)*k,p.w*k,hh*k);c.setLineDash([]);
+  imResult(lines,TLImg.minutes(one,p.feed)*p.passes,p.w,hh,out,p.passes>1?' · '+p.passes+' passes':'');
+}
+function imLater(){clearTimeout(imTimer);imTimer=setTimeout(imRun,250)}
+$('#imMatSel').onchange=()=>imPickMat($('#imMatSel').value);
+$('#imRecipe').onchange=imApply;
+$('#imMode').onchange=()=>{imChanged=true;imMatNote();imModeVis();imLater()};
+// Brightness, Contrast and Invert belong to the picture, not to the material
+$$('#imBr, #imCo, #imInv').forEach(e=>e.addEventListener('input',()=>{$('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imLater()}));
+$$('#p-img input.inp, #imText').forEach(e=>e.addEventListener('input',()=>{if(Object.entries(imF).some(([k,s])=>MATF.includes(k)&&s==='#'+e.id)){imChanged=true;imMatNote()}if(e.id!=='imName'){imTest=null;imLater()}}));
+$('#imMat').onclick=async()=>{const cur=allMats()[+$('#imRecipe').value]||{},n=prompt('Material name, e.g. "Oak 4 mm":',cur.mat||'');if(!n||!n.trim())return;
+  const v=k=>parseFloat($(imF[k]).value),mode=$('#imMode').value,purpose=mode==='cut'?'cut':cur.purpose||purposeOf({mode});
+  const m={name:n.trim(),mat:n.trim(),purpose,mode};for(const k of MATF)if(!isNaN(v(k)))m[k]=v(k);m.feed=Math.round(m.feed);m.power=Math.round(m.power);
+  const old=MATS.findIndex(x=>(x.mat||x.name)===m.mat&&purposeOf(x)===purpose&&!x.variant);
+  if(old>=0){if(!await ask('Replace '+matLabel(m)+'?','A material with this name and purpose exists.','Replace'))return;MATS[old]=m}else MATS.push(m);
+  try{await saveMats();showMats();$('#imMatSel').value=m.mat;imRecipes();$('#imRecipe').value=String(FIXED.length+MATS.indexOf(m));imChanged=false;imMatNote();toast('Material saved')}catch(e){toast('Save failed: '+e.message)}};
+// Take photo: phones open the camera (capture), computers fall back to choosing a file.
+// The picture stays in the browser (only the G-code goes to the engraver); a phone photo is cut down once
+// to IM_MAX px on its long side, so each settings change does not work through 12+ megapixels again.
+const IM_MAX=2048;
+function imCanvas(im,w,h){const k=Math.min(1,IM_MAX/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c}
+// SVG: its lines for Cut (sampled about every 0.1 mm of the final size, broken where a path jumps), and a picture for the other modes
+function svgLines(text){
+  const host=document.createElement('div');host.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden';host.innerHTML=text;document.body.appendChild(host);
+  try{const svg=host.querySelector('svg');if(!svg)throw new Error('no <svg> in the file');
+    const bb=svg.getBBox(),ds=Math.max(bb.width,bb.height)/600||1,polys=[];
+    for(const el of svg.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon')){
+      const L=el.getTotalLength?el.getTotalLength():0;if(!(L>0))continue;const m=el.getCTM(),n=Math.min(6000,Math.max(4,Math.ceil(L/ds))),st=L/n;let pl=[],prev=null;
+      for(let i=0;i<=n;i++){const q=el.getPointAtLength(L*i/n),r=new DOMPoint(q.x,q.y).matrixTransform(m),pt=[r.x,r.y];
+        if(prev&&Math.hypot(pt[0]-prev[0],pt[1]-prev[1])>Math.max(2.5*st*Math.hypot(m.a,m.b),ds*3)){if(pl.length>1)polys.push(pl);pl=[]}pl.push(pt);prev=pt}
+      if(pl.length>1)polys.push(pl)}
+    if(!polys.length)throw new Error('no lines found in the SVG');
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const pl of polys)for(const [x,y] of pl){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+    // drop points on a straight line, so long edges are one G1
+    const simp=pl=>{const o=[pl[0]];for(let i=1;i<pl.length-1;i++){const a=o[o.length-1],b=pl[i],c=pl[i+1],cr=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(Math.abs(cr)>ds*ds*0.05)o.push(b)}o.push(pl[pl.length-1]);return o};
+    const w=Math.max(x1-x0,1e-6),h=Math.max(y1-y0,1e-6);
+    svg.setAttribute('width',1600);svg.setAttribute('height',Math.round(1600*(svg.viewBox.baseVal&&svg.viewBox.baseVal.height?svg.viewBox.baseVal.height/svg.viewBox.baseVal.width:h/w)));
+    return{polys:polys.map(pl=>simp(pl.map(([x,y])=>[x-x0,y-y0]))),w,h,img:new XMLSerializer().serializeToString(svg)}}
+  finally{host.remove()}}
+async function imLoad(f){
+  imTest=null;$('#imName').value=(f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,24)||'image')+'.nc';
+  try{if(/\.svg$/i.test(f.name)||f.type==='image/svg+xml'){const s=svgLines(await f.text());imSvg={polys:s.polys,w:s.w,h:s.h};
+      const u=URL.createObjectURL(new Blob([s.img],{type:'image/svg+xml'})),im=new Image();
+      await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});URL.revokeObjectURL(u);imSetBase(imCanvas(im,im.naturalWidth||1600,im.naturalHeight||1600));
+      toast('SVG: '+s.polys.length+' lines - Cut follows them, the other modes engrave the drawing')}
+    else{const u=URL.createObjectURL(f),im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});URL.revokeObjectURL(u);
+      imSetBase(imCanvas(im,im.naturalWidth,im.naturalHeight));imSvg=null;if($('#imMode').value==='cut')toast('Cut needs an SVG drawing; pick another mode for a photo',5000)}}
+  catch(e){toast('This file cannot be opened'+(e&&e.message?': '+e.message:''));return}
+  imRun()}
+$('#imPick').onclick=()=>$('#imFile').click();$('#imShot').onclick=()=>$('#imCam').click();
+$('#imFile').onchange=$('#imCam').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)imLoad(f)};
+
+/* ---------- drawing on the picture (Pen, Line, Rectangle, Circle, Text, Eraser, Undo / Redo), as in THXYLaser ----------
+   The objects are kept in the picture's own pixels on top of the loaded picture (imBase) and drawn into it in black
+   (the eraser in white), so they go through the same mode, sliders and material as the picture. Blank = a white field. */
+let imBase=null,dObjs=[],dRedo=[],dTool='',dDrag=null;
+function imSetBase(c){imBase=c;dObjs=[];dRedo=[];imCompose()}
+function dPaint(x,o){x.save();x.lineCap=x.lineJoin='round';x.lineWidth=o.lw;x.strokeStyle=x.fillStyle=o.t==='erase'?'#fff':'#000';x.beginPath();
+  if(o.t==='pen'||o.t==='erase'){o.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(o.pts.length===1)x.lineTo(o.pts[0][0]+.1,o.pts[0][1]);x.stroke()}
+  else if(o.t==='line'){x.moveTo(o.a[0],o.a[1]);x.lineTo(o.b[0],o.b[1]);x.stroke()}
+  else if(o.t==='rect'){x.rect(Math.min(o.a[0],o.b[0]),Math.min(o.a[1],o.b[1]),Math.abs(o.b[0]-o.a[0]),Math.abs(o.b[1]-o.a[1]));o.fill?x.fill():x.stroke()}
+  else if(o.t==='circle'){x.ellipse((o.a[0]+o.b[0])/2,(o.a[1]+o.b[1])/2,Math.abs(o.b[0]-o.a[0])/2,Math.abs(o.b[1]-o.a[1])/2,0,0,7);o.fill?x.fill():x.stroke()}
+  else if(o.t==='text'){x.font='bold '+o.size+'px sans-serif';x.textBaseline='middle';x.fillText(o.str,o.a[0],o.a[1])}
+  x.restore()}
+function imCompose(){if(!imBase){imPic=null}else{const c=document.createElement('canvas');c.width=imBase.width;c.height=imBase.height;const x=c.getContext('2d');x.drawImage(imBase,0,0);dObjs.forEach(o=>dPaint(x,o));imPic=c}
+  $('#dUndo').disabled=!dObjs.length;$('#dRedo').disabled=!dRedo.length}
+// field mm <-> the picture's pixels, by where the picture stands now (width, centre)
+function dMap(){const p=imParams(),k=$('#imCv').width/W;return{p,k,s:imBase.width/p.w,x0:p.cx-p.w/2,yT:p.cy+p.h/2}}
+function dPt(e){const cv=$('#imCv'),r=cv.getBoundingClientRect(),m=dMap(),px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
+  return[(px/m.k-m.x0)*m.s,(m.yT-(H-py/m.k))*m.s]}
+function dTools(t){dTool=dTool===t?'':t;$$('#dBar button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===dTool));$('#imCv').style.cursor=dTool?'crosshair':'';$('#imCv').style.touchAction=dTool?'none':''}
+$$('#dBar button[data-t]').forEach(b=>b.onclick=()=>{if($('#imMode').value==='cut'){toast('Drawing is for engraving; Cut follows an SVG');return}
+  if(!imBase){imSetBase(dBlankCanvas());imRun()}dTools(b.dataset.t)});
+const dBlankCanvas=()=>{const c=document.createElement('canvas');c.width=c.height=1200;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,1200);return c};
+$('#dBlank').onclick=async()=>{if((imBase||dObjs.length)&&!await ask('Start on an empty field?','The picture and the drawing go away.','Empty field'))return;
+  imTest=null;imSvg=null;imSetBase(dBlankCanvas());if($('#imMode').value==='cut')$('#imMode').value='threshold';imModeVis();$('#imName').value='drawing.nc';imRun();if(!dTool)dTools('pen')};
+// the pen button in the picture's corner shows the tools over the picture; closing them ends drawing
+$('#dOpen').onclick=()=>{const b=$('#dBar');b.hidden=!b.hidden;$('#dOpen').classList.toggle('on',!b.hidden);if(b.hidden&&dTool)dTools(dTool)};
+$('#dUndo').onclick=()=>{if(dObjs.length){dRedo.push(dObjs.pop());imCompose();imRun()}};
+$('#dRedo').onclick=()=>{if(dRedo.length){dObjs.push(dRedo.pop());imCompose();imRun()}};
+(function(){const cv=$('#imCv');let snap=null;
+  cv.addEventListener('pointerdown',e=>{if(!dTool||!imBase)return;e.preventDefault();cv.setPointerCapture(e.pointerId);imTest=null;
+    const m=dMap(),a=dPt(e),lw=+$('#dW').value*m.s;snap=cv.getContext('2d').getImageData(0,0,cv.width,cv.height);
+    dDrag={t:dTool,a,b:a,pts:[a],lw,fill:$('#dFill').checked}});
+  cv.addEventListener('pointermove',e=>{if(!dDrag)return;const q=dPt(e);if(dDrag.t==='pen'||dDrag.t==='erase')dDrag.pts.push(q);else dDrag.b=q;
+    // live: the object over the last preview, scaled from the picture's pixels to the field
+    const c=cv.getContext('2d'),m=dMap();c.putImageData(snap,0,0);c.save();c.translate(m.x0*m.k,(H-m.yT)*m.k);c.scale(m.k/m.s,m.k/m.s);
+    const o=Object.assign({},dDrag);if(o.t==='text')o.size=Math.max(Math.abs(o.b[1]-o.a[1]),5*m.s),o.str='Text';dPaint(c,o);c.restore()});
+  const end=async()=>{if(!dDrag)return;const o=dDrag,m=dMap();dDrag=null;
+    if(o.t==='text'){const s=prompt('Text:');if(!s||!s.trim()){imRun();return}o.str=s.trim();const h=Math.abs(o.b[1]-o.a[1]);o.size=h>1*m.s?h:5*m.s;o.a=[Math.min(o.a[0],o.b[0]),(o.a[1]+o.b[1])/2]}
+    dObjs.push(o);dRedo=[];imCompose();imRun()};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{dDrag=null;imRun()})})();
+
+/* ---------- test patterns: burnt on a scrap of a new material before a real job ---------- */
+// one raster block (all rows burnt at p.power) as G-code without its own start and end lines
+function tBlock(levels,p){const all=TLImg.gcode(levels,levels[0].length,p);return{body:all.slice(3,-2),min:TLImg.minutes(all,p.feed)}}
+function tFill(w,h,step,s){const nx=Math.round(w/step),L=[];for(let r=0;r<Math.round(h/step);r++)L.push(new Array(nx).fill(s));return L}
+function tText(t,w,step,s){return TLImg.textRows(t,'sans-serif',Math.round(w/step),Math.round(2.4/step),s)}
+function tMake(parts,name,info){const lines=['; TinyLaser test '+name,'G21','G90','M3 S0'];let min=0;for(const b of parts){lines.push(...b.body);min+=b.min}lines.push('M5 S0');
+  imTest={lines,min,info};$('#imName').value=name+'.nc';imRun();toast('Test pattern ready - check it on the picture, then Save and choose')}
+// Power x speed: 5 x 5 squares of 5 mm, power 20-100 % down the rows, feed 200-1000 across; labels at the material's power and feed
+$('#tGrid').onclick=()=>{const b=imParams(),pw=[20,40,60,80,100],fd=[200,400,600,800,1000],cell=5,gap=1.5,lab=7,top=4,step=0.1,parts=[];
+  const W0=lab+5*(cell+gap)-gap,H0=top+5*(cell+gap)-gap,x0=b.cx-W0/2,yT=b.cy+H0/2,lp={step,feed:b.feed,power:b.power,overscan:1};
+  fd.forEach((f,c)=>parts.push(tBlock(tText('F'+f,cell+gap-0.5,step,b.power),Object.assign({},lp,{cx:x0+lab+c*(cell+gap)+cell/2,cy:yT-top/2,w:cell+gap-0.5}))));
+  pw.forEach((s,r)=>{const cy=yT-top-r*(cell+gap)-cell/2;parts.push(tBlock(tText(s+'%',lab-1,step,b.power),Object.assign({},lp,{cx:x0+(lab-1)/2,cy,w:lab-1})));
+    fd.forEach((f,c)=>parts.push(tBlock(tFill(cell,cell,step,s*10),{step,feed:f,power:s*10,overscan:1,cx:x0+lab+c*(cell+gap)+cell/2,cy,w:cell})))});
+  tMake(parts,'test-power-speed','power 20-100 % x feed 200-1000')};
+// Line spacing: the material's power and feed at 5 dot sizes
+$('#tLine').onclick=()=>{const b=imParams(),st=[0.06,0.08,0.1,0.15,0.2],cell=6,gap=2,parts=[],W0=5*(cell+gap)-gap,x0=b.cx-W0/2,yT=b.cy+(cell+4)/2;
+  st.forEach((s,i)=>{const cx=x0+i*(cell+gap)+cell/2;parts.push(tBlock(tFill(cell,cell,s,b.power),{step:s,feed:b.feed,power:b.power,overscan:1,cx,cy:yT-cell/2,w:cell}));
+    parts.push(tBlock(tText(String(s),cell+gap-0.5,0.1,b.power),{step:0.1,feed:b.feed,power:b.power,overscan:1,cx,cy:yT-cell-2,w:cell+gap-0.5}))});
+  tMake(parts,'test-line-spacing','dot 0.06-0.2 mm at '+b.power/10+' %, F'+b.feed)};
+// Grey ramp: a picture of 10 grey patches, put through the mode, picture settings, power and feed chosen above
+$('#tRamp').onclick=()=>{const c=document.createElement('canvas');c.width=1000;c.height=260;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1000,260);
+  for(let i=0;i<10;i++){x.fillStyle='rgb('+i*25+','+i*25+','+i*25+')';x.fillRect(i*100+6,0,88,180);x.fillStyle='#000';x.font='bold 54px sans-serif';x.textAlign='center';x.fillText(String(i*25),i*100+50,245)}
+  imSetBase(c);imSvg=null;imTest=null;$('#imW').value=50;$('#imName').value='test-grey-ramp.nc';if($('#imMode').value==='cut')$('#imMode').value='jarvis';imModeVis();imRun();
+  toast('Grey ramp: 0 (black) to 225 - see which patches come out different')};
+
+/* ---------- Save and choose, and back from Control with Edit picture ---------- */
+// the picture (up to 1200 px) and every setting of the last 5 files made here, so Control can bring them back
+const IMIDS=['imMatSel','imRecipe','imMode','imBr','imCo','imInv','imThr','imSk','imCell','imSparse','imPmin','imBlur','imW','imCx','imCy','imPow','imFeed','imPass','imStep','imText','imName'];
+function picKeep(name){
+  const st={svg:imSvg,f:{},changed:imChanged};for(const id of IMIDS){const e=$('#'+id);st.f[id]=e.type==='checkbox'?e.checked:e.value}
+  if(imPic){const k=Math.min(1,1200/Math.max(imPic.width,imPic.height)),t=document.createElement('canvas');t.width=Math.round(imPic.width*k);t.height=Math.round(imPic.height*k);t.getContext('2d').drawImage(imPic,0,0,t.width,t.height);st.pic=t.toDataURL('image/jpeg',.9)}
+  let idx=[];try{idx=JSON.parse(localStorage.getItem('tlPics')||'[]')}catch(e){}idx=idx.filter(n=>n!==name);idx.unshift(name);
+  for(;;){while(idx.length>5)localStorage.removeItem('tlPic:'+idx.pop());
+    try{localStorage.setItem('tlPic:'+name,JSON.stringify(st));localStorage.setItem('tlPics',JSON.stringify(idx));return}
+    catch(e){if(idx.length<=1)return;localStorage.removeItem('tlPic:'+idx.pop())}}}
+const picHas=name=>!!localStorage.getItem('tlPic:'+name);
+async function picBack(name){let st;try{st=JSON.parse(localStorage.getItem('tlPic:'+name))}catch(e){}if(!st){toast('The picture of this file is not kept in this browser');return}
+  imSvg=st.svg||null;imTest=null;imSetBase(null);
+  if(st.pic){const im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=st.pic});imSetBase(imCanvas(im,im.naturalWidth,im.naturalHeight))}
+  $('#imMatSel').value=st.f.imMatSel;imRecipes();
+  for(const id of IMIDS){if(id==='imMatSel')continue;const e=$('#'+id);if(e.type==='checkbox')e.checked=st.f[id];else e.value=st.f[id]}
+  $('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imChanged=!!st.changed;imModeVis();imMatNote();showTab('img');imRun()}
+$('#imSave').onclick=async()=>{
+  if(!imOut)return;let n=$('#imName').value.trim().replace(/[^A-Za-z0-9_.-]+/g,'-');if(!/\.(nc|gcode|gc)$/i.test(n))n+='.nc';
+  if(files.some(f=>f.name===n)&&!await ask('Replace '+n+'?','A file with this name is already on the card.','Replace'))return;
+  $('#imSave').disabled=true;
+  try{const r=await fetch('/sd/'+encodeURIComponent(n),{method:'PUT',body:imOut.lines.join('\n')+'\n'});
+    if(!r.ok)throw new Error('HTTP '+r.status);if(!imTest)picKeep(n);toast('Saved '+n);$('#imSave').disabled=false;await loadFiles();const f=files.find(x=>x.name===n);if(f)chooseFile(f)}
+  catch(e){toast('Save failed: '+e.message);$('#imSave').disabled=false}};
+
+/* ---------- backup: config.yaml and the user's materials in one file ---------- */
+const BK_SD='tinylaser-backup.json';
+async function bkMake(){const r=await fetch('/flash/config.yaml',{cache:'no-store'});if(!r.ok)throw new Error('config.yaml HTTP '+r.status);
+  return JSON.stringify({tinylaser:'0.1.4',saved:new Date().toISOString(),config:await r.text(),materials:MATS},null,1)}
+// config.yaml and the user's materials are replaced, then the engraver restarts
+async function bkPut(config,materials,title,text,btn){
+  if(busy()){toast('Not while the engraver works');return}
+  if(!await ask(title,text,btn))return;
+  const r=await fetch('/flash/config.yaml',{method:'PUT',body:config});if(!r.ok)throw new Error('config.yaml HTTP '+r.status);
+  MATS=materials;await saveMats();toast('Done - restarting',5000);raw('$Bye\n')}
+async function bkRestore(txt){const b=JSON.parse(txt);if(typeof b.config!=='string'||!Array.isArray(b.materials))throw new Error('not a TinyLaser backup');
+  await bkPut(b.config,b.materials,'Restore the backup of '+(b.saved||'?').slice(0,10)+'?','config.yaml and your materials are replaced, then the engraver restarts.','Restore')}
+$('#bkSave').onclick=async()=>{try{const t=await bkMake(),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='tinylaser-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
+  catch(e){toast('Backup failed: '+e.message)}};
+$('#bkSd').onclick=async()=>{if(busy()){toast('The TF card is in use while a job runs');return}
+  try{const r=await fetch('/sd/'+BK_SD,{method:'PUT',body:await bkMake()});if(!r.ok)throw new Error('HTTP '+r.status);toast('Saved to the TF card: '+BK_SD)}
+  catch(e){toast('Backup failed: '+e.message)}};
+$('#bkLoad').onclick=()=>$('#bkFile').click();
+$('#bkFile').onchange=async()=>{const f=$('#bkFile').files[0];$('#bkFile').value='';if(!f)return;
+  try{await bkRestore(await f.text())}catch(e){toast('Restore failed: '+e.message)}};
+$('#bkSdLoad').onclick=async()=>{if(busy()){toast('The TF card is in use while a job runs');return}
+  try{const r=await fetch('/sd/'+BK_SD,{cache:'no-store'});if(r.status===404)throw new Error('no '+BK_SD+' on the TF card');if(!r.ok)throw new Error('HTTP '+r.status);
+    await bkRestore(await r.text())}catch(e){toast('Restore failed: '+e.message)}};
+$('#bkReset').onclick=async()=>{try{await bkPut($('#defCfg').textContent,[],'Reset to defaults?','The settings TinyLaser came with are put back and your own materials are removed. Wi-Fi and the statistics stay. Then the engraver restarts.','Reset')}
+  catch(e){toast('Reset failed: '+e.message)}};
+
+/* ---------- statistics ($Stats/Show, counted by the engraver) ---------- */
+function fmtH(s){s=+s||0;const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' h '+String(m).padStart(2,'0')+' m':m+' m'}
+async function loadStats(){
+  try{const o=await send('$ST'),v={};for(const l of o){const m=l.match(/Stats: (\w+)=([^\]]*)/);if(m)v[m[1]]=m[2]}
+    $('#stJobs').textContent=(v.jobs||0)+' · '+fmtH(v.jobs_s);$('#stLaser').textContent=fmtH(v.laser_s);$('#stRun').textContent=fmtH(v.run_s);$('#stBoots').textContent=v.boots||'-';
+    const up=+v.uptime_s||0;$('#stBoot').textContent=(v.reset||'-')+' · '+new Date(Date.now()-up*1000).toLocaleString([], {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+    $('#stFw').textContent='TinyLaser 0.1.4'+(S.fw?' ('+S.fw+')':'');
+    const q=+v.rssi;$('#stRssi').textContent=v.rssi?q+' dBm ('+(q>-55?'excellent':q>-67?'good':q>-75?'fair':'weak')+')':S.mode==='AP'?'own network':'-';
+    $('#stIp').textContent=S.ip||'-';$('#stUp').textContent=fmtH(up);
+    const kb=x=>x?Math.round(x/1024)+' kB':'-';$('#stHeap').textContent=kb(+v.heap);$('#stMin').textContent=kb(+v.heap_min);$('#stBlk').textContent=kb(+v.heap_block);
+    $('#stCard').textContent=S.card||'-'}
+  catch(e){toast('Statistics: '+e.message)}}
+setInterval(()=>{if($('#p-stats').classList.contains('on')&&!document.hidden&&!cur&&!queue.length)loadStats()},10000);
+
+/* ---------- tabs ---------- */
+function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(armed)armFx()}if(p==='files')loadFiles();if(p==='stats')loadStats();if(p==='set'){fwPaint();fwCheck(false)}}
+$$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
+// Computer: Before start and Move head share the space below the job - one open, the other folded, so the column
+// keeps the picture's height. Phone: one long column anyway, so both stay open.
+const wide=matchMedia('(min-width:760px)');
+const accordion=()=>{if(!wide.matches){$('#cPrep').open=true;$('#cMove').open=true}else if($('#cPrep').open&&$('#cMove').open)$('#cMove').open=false};
+$('#cMove').addEventListener('toggle',()=>{if(wide.matches)$('#cPrep').open=!$('#cMove').open});
+$('#cPrep').addEventListener('toggle',()=>{if(!wide.matches)return;if($('#cPrep').open)$('#cMove').open=false;else if(!$('#cMove').open)$('#cMove').open=true});
+wide.addEventListener('change',accordion);accordion();
+measure($('#jCv'));measure($('#imCv'));
+{const fx=document.createElement('canvas');fx.id='jFx';fx.className='mz';fx.width=fx.height=$('#jCv').width;$('#jCv').parentNode.appendChild(fx)}  // hand framing effects
+draw($('#jCv'),null);imCompose();imRun();showHistory();connect();
+</script>
+</body>
+</html>
