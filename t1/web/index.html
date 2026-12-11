@@ -16,7 +16,7 @@ html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-u
 a{color:var(--link)}
 .wrap{max-width:1040px;margin:0 auto;padding:12px 12px 40px}
 .hdr{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:22px;color:var(--accent)}
+.fwBadge{display:inline-block;margin-left:2px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--tile);color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.2px;text-decoration:none;align-self:center}.fwBadge:hover{color:var(--text)}.fwBadge::before{content:'v'}.fwBadge.upd{color:var(--accent);border-color:var(--accent)}.fwBadge.upd::after{content:' ↑'}.wbars{display:inline-flex;gap:2px;align-items:flex-end;margin-left:4px;align-self:center;cursor:help}.wbars i{width:4px;background:var(--line);border-radius:1px}.wbars i:nth-child(1){height:5px}.wbars i:nth-child(2){height:9px}.wbars i:nth-child(3){height:13px}.wbars i.on{background:var(--ok)}.wbars.ap i{background:var(--warn)}.wbars.bad i{background:var(--danger)}.logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:22px;color:var(--accent)}
 .sp{flex:1}
 .chip{font-size:12px;padding:3px 9px;border-radius:10px;background:var(--tile);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .chip.ok{color:var(--ok);border-color:var(--ok)}.chip.al{color:var(--warn);border-color:var(--warn)}.chip.bad{color:#ff6b5f;border-color:#ff6b5f}
@@ -130,8 +130,8 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
 <body>
 <div class="wrap">
 <div class="hdr">
- <div class="logo"><svg width='26' height='26' viewBox='0 0 32 32'><path d='M12.2 7.9a5.6 5.6 0 0 1 7.6 0' fill='none' stroke='#4da3ff' stroke-width='1.8' stroke-linecap='round'/><rect x='10.8' y='10.3' width='10.4' height='4' rx='1' fill='#a3561c'/><rect x='14.9' y='14' width='2.2' height='2' fill='#a3561c'/><path d='M16 16v8' stroke='#3c78ff' stroke-width='2.4' stroke-linecap='round' opacity='.45'/><path d='M16 16v8' stroke='#7db2ff' stroke-width='1.2' stroke-linecap='round'/><path d='M7 24.3h18' stroke='#e8720c' stroke-width='1.9' stroke-linecap='round'/><circle cx='16' cy='24.3' r='1.4' fill='#ffd9b0'/></svg>TinyLaser</div>
- <div class="sp"></div><span class="chip" id="netChip">connecting…</span>
+ <div class="logo"><svg width='26' height='26' viewBox='0 0 32 32'><path d='M12.2 7.9a5.6 5.6 0 0 1 7.6 0' fill='none' stroke='#4da3ff' stroke-width='1.8' stroke-linecap='round'/><rect x='10.8' y='10.3' width='10.4' height='4' rx='1' fill='#a3561c'/><rect x='14.9' y='14' width='2.2' height='2' fill='#a3561c'/><path d='M16 16v8' stroke='#3c78ff' stroke-width='2.4' stroke-linecap='round' opacity='.45'/><path d='M16 16v8' stroke='#7db2ff' stroke-width='1.2' stroke-linecap='round'/><path d='M7 24.3h18' stroke='#e8720c' stroke-width='1.9' stroke-linecap='round'/><circle cx='16' cy='24.3' r='1.4' fill='#ffd9b0'/></svg>TinyLaser</div><a href="#" id="fwBadge" class="fwBadge" title="Firmware version - tap for updates">{{TINYLASER_VERSION}}</a><span id="wifiBars" class="wbars" title="Wi-Fi: connecting…"><i></i><i></i><i></i></span>
+ <div class="sp"></div>
 </div>
 <div class="links"><span><a class="mnLink" href="https://slibbinas.github.io/TinyLaser/manual/" target="_blank" rel="noopener">Manual</a> · <a class="fbLink" href="https://tinymakerwifi.com/feedback/?device=tinylaser&amp;fw={{TINYLASER_VERSION}}" target="_blank" rel="noopener">Feedback</a></span><span class="themeSw" role="group" aria-label="Theme"><button data-m="system" title="System" aria-label="System theme"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button><button data-m="light" title="Light" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></button><button data-m="dark" title="Dark" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg></button></span></div>
 <div class="tabs"><button data-p="ctl" class="on">Control</button><button data-p="img">Image</button><button data-p="files">Files</button><button data-p="set">Settings</button><button data-p="stats">Statistics</button></div>
@@ -426,7 +426,14 @@ function alarmNote(){const n=S.lastAlarm;
   if(n===13)toast('Stopped: the engraver tilted (or the tilt sensor failed). Press Clear alarm, then Home.',8000);
   else if(n&&n!==14)toast('Alarm: '+(NAMES.alarm[n]||n),8000)}
 async function loadNames(){for(const [cmd,k] of [['$A','alarm'],['$E','error']]){try{for(const l of await send(cmd)){const m=l.match(/(\d+): ([^\]]+)/);if(m)NAMES[k][+m[1]]=m[2].trim()}}catch(e){}}}
-function setChip(t,c){const e=$('#netChip');e.textContent=t;e.className='chip '+(c||'')}
+// Wi-Fi bars in the header (as TinyMaker): green bars by signal on the home network, orange on its own network,
+// red offline; the title tells the signal and the address
+function setChip(t,c){const e=$('#wifiBars');if(!e)return;const q=S.rssi,n=c==='ok'&&q<0?(q>-60?3:q>-75?2:1):0;
+  e.className='wbars'+(c==='bad'?' bad':c==='al'?' ap':'');for(let i=0;i<3;i++)e.children[i].classList.toggle('on',i<n);
+  e.title=c==='bad'?'Wi-Fi: offline':c==='al'?'Own network '+S.ssid+' · '+(S.ip||'192.168.0.1'):'Wi-Fi '+S.ssid+(q<0?' · '+q+' dBm ('+(q>-55?'excellent':q>-67?'good':q>-75?'fair':'weak')+')':'')+' · '+S.ip}
+async function rssiPoll(){if(S.mode==='STA'&&!S.sd)try{for(const l of await send('$ST')){const m=l.match(/Stats: rssi=(-?\d+)/);if(m)S.rssi=+m[1]}setChip('','ok')}catch(e){}}
+setInterval(rssiPoll,30000);
+$('#fwBadge').onclick=e=>{e.preventDefault();showTab('set');setTimeout(()=>$('#fwCh').closest('.card').scrollIntoView({behavior:'smooth',block:'start'}),50)};
 
 function render(){
   const st=S.state||'-',alarm=st.startsWith('Alarm');
@@ -469,7 +476,7 @@ function render(){
   if($('#p-ctl').classList.contains('on'))drawHead();
   handPlace();
   if($('#p-set').classList.contains('on'))fwPaint();
-  if(S.mode)setChip(S.mode==='STA'?'Wi-Fi · '+S.ip:'AP · '+S.ssid,S.mode==='STA'?'ok':'al');
+  if(S.mode){setChip('',S.mode==='STA'?'ok':'al');rssiPoll()}
 }
 
 /* ---------- info ---------- */
@@ -775,7 +782,7 @@ function fwNotes(){const N=$('#fwNotes');N.innerHTML='';const inst='{{TINYLASER_
     const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent='📝 '+v+' release notes ↗';N.appendChild(a)}}
 function fwLine(t){
   let m=t.match(/^check installed=(\S+) latest=(\S+) channel=(\S+) state=(\S+)/);
-  if(m){fwState.latest=m[2];fwState.newer=m[4]==='newer';$('#fwLatest').textContent=m[2];$('#fwLatestK').textContent=m[3]==='beta'?'Latest (beta)':'Latest';fwNotes();
+  if(m){fwState.latest=m[2];fwState.newer=m[4]==='newer';$('#fwBadge').classList.toggle('upd',fwState.newer);$('#fwLatest').textContent=m[2];$('#fwLatestK').textContent=m[3]==='beta'?'Latest (beta)':'Latest';fwNotes();
     $('#fwMsg').textContent=fwState.newer?'A newer firmware is available.':cmpV(m[1],m[2])>0?'You run a newer test release than the '+m[3]+' channel.':'Firmware is up to date.';fwPaint();return}
   m=t.match(/^progress=(\d+)/);if(m&&/installed/.test(t))fwRebooting();
   if(m){fwState.working=true;const b=$('#fwBar');b.style.display='block';b.firstElementChild.style.width=m[1]+'%';
