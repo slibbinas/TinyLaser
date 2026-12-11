@@ -470,6 +470,9 @@ function render(){
   const hold=st.startsWith('Hold');
   if(run){btnSet('#bRun',hold?'play':'pause',hold?'Resume':'Pause');$('#bRun').disabled=false}
   else{btnSet('#bRun',needHome()?'home':'play',needHome()?'Home + Start':'Start');$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!!sel.long||!free}
+  // nothing is written to the TF card while a job reads from it: Save in Image, Upload, removing a file (backup has its own check)
+  const sdw=busy();$('#imSave').disabled=sdw||imSaving;$('#bUpload').disabled=sdw;$$('#fList .x').forEach(b=>b.disabled=sdw);
+  $('#imSave').title=$('#bUpload').title=sdw?'The TF card is in use while a job runs - save after it ends':'';
   $('#bStop').disabled=!(busy()||acting());$('#mSel').disabled=run;
   // Not homed: Home is filled orange - the step the engraver waits for (V 2026-12-11), also when Start would home
   // first. Pause is grey so that the red Stop stands out while something runs.
@@ -597,7 +600,7 @@ async function loadFiles(){
 }
 $('#bReload').onclick=loadFiles;
 $('#bUpload').onclick=()=>$('#upFile').click();
-$('#upFile').onchange=()=>{const f=$('#upFile').files[0];if(!f)return;const x=new XMLHttpRequest(),bar=$('#upBar');bar.style.display='block';
+$('#upFile').onchange=()=>{const f=$('#upFile').files[0];if(!f)return;if(busy()){$('#upFile').value='';toast('The TF card is in use while a job runs');return}const x=new XMLHttpRequest(),bar=$('#upBar');bar.style.display='block';
   x.upload.onprogress=e=>bar.firstElementChild.style.width=(e.loaded/e.total*100)+'%';
   x.onload=()=>{bar.style.display='none';toast(x.status<300?'Uploaded '+f.name:'Upload failed ('+x.status+')');loadFiles()};
   x.onerror=()=>{bar.style.display='none';toast('Upload failed')};
@@ -685,7 +688,7 @@ function showPlan(){const o=ovPlan(),I=$('#mInfo');I.className='note';
 function setOv(pct,base){raw(String.fromCharCode(base));let d=pct-100;const up=d>0;d=Math.abs(d);
   for(let i=0;i<Math.floor(d/10);i++)raw(String.fromCharCode(base+(up?1:2)));for(let i=0;i<d%10;i++)raw(String.fromCharCode(base+(up?3:4)))}
 $('#mSel').onchange=()=>{const m=allMats()[+$('#mSel').value];$('#mPass').value=$('#mSel').value!==''&&m?m.passes||1:1;showPlan();render()};
-async function delFile(f){if(!await ask('Delete '+f.name+'?','The file is removed from the TF card.','Delete'))return;
+async function delFile(f){if(busy()){toast('The TF card is in use while a job runs');return}if(!await ask('Delete '+f.name+'?','The file is removed from the TF card.','Delete'))return;
   try{const r=await fetch('/sd/'+encodeURIComponent(f.name),{method:'DELETE'});toast(r.ok?'Deleted':'Delete failed ('+r.status+')');
     if(r.ok&&selPath==='/'+f.name){sel=null;selPath=null;jobPv=null;S.lastJob='';$('#jInfo').textContent='-';$('#jFs').textContent='-';madeShow(null);render()}}
   catch(e){toast('Delete failed')}loadFiles()}
@@ -1097,13 +1100,14 @@ async function picBack(name){let st;try{st=JSON.parse(localStorage.getItem('tlPi
   $('#imMatSel').value=st.f.imMatSel;imRecipes();
   for(const id of IMIDS){if(id==='imMatSel')continue;const e=$('#'+id);if(e.type==='checkbox')e.checked=st.f[id];else e.value=st.f[id]}
   $('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imChanged=!!st.changed;imModeVis();imMatNote();showTab('img');imRun()}
+var imSaving=false;   // var: render() reads it before this line runs
 $('#imSave').onclick=async()=>{
-  if(!imOut)return;let n=$('#imName').value.trim().replace(/[^A-Za-z0-9_.-]+/g,'-');if(!/\.(nc|gcode|gc)$/i.test(n))n+='.nc';
+  if(!imOut)return;if(busy()){toast('The TF card is in use while a job runs');return}let n=$('#imName').value.trim().replace(/[^A-Za-z0-9_.-]+/g,'-');if(!/\.(nc|gcode|gc)$/i.test(n))n+='.nc';
   if(files.some(f=>f.name===n)&&!await ask('Replace '+n+'?','A file with this name is already on the card.','Replace'))return;
-  $('#imSave').disabled=true;
+  imSaving=true;$('#imSave').disabled=true;
   try{const r=await fetch('/sd/'+encodeURIComponent(n),{method:'PUT',body:imOut.lines.join('\n')+'\n'});
-    if(!r.ok)throw new Error('HTTP '+r.status);if(!imTest)picKeep(n);toast('Saved '+n);$('#imSave').disabled=false;await loadFiles();const f=files.find(x=>x.name===n);if(f)chooseFile(f)}
-  catch(e){toast('Save failed: '+e.message);$('#imSave').disabled=false}};
+    if(!r.ok)throw new Error('HTTP '+r.status);if(!imTest)picKeep(n);toast('Saved '+n);imSaving=false;$('#imSave').disabled=false;await loadFiles();const f=files.find(x=>x.name===n);if(f)chooseFile(f)}
+  catch(e){toast('Save failed: '+e.message);imSaving=false;$('#imSave').disabled=false}};
 
 /* ---------- backup: config.yaml and the user's materials in one file ---------- */
 const BK_SD='tinylaser-backup.json';
