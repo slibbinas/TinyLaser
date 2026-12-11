@@ -246,7 +246,16 @@ def doctor(v):
     for n, s in names.items():
         print(f"   {n:<18} {s:>9} B")
     # what the engraver will fetch: the signed manifest and its bin on gh-pages
+    import time
     import urllib.request
+    # right after a release GitHub Pages needs a few minutes to build and its cache up to 10 more
+    for _ in range(30):
+        try:
+            urllib.request.urlopen(f"{PAGES}/firmware-{v}.json", timeout=20).read()
+            break
+        except Exception:
+            print("   waiting for GitHub Pages...")
+            time.sleep(20)
     try:
         m = json.loads(urllib.request.urlopen(f"{PAGES}/firmware-{v}.json", timeout=20).read())
         check_manifest(m)
