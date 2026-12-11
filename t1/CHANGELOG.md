@@ -10,6 +10,10 @@ Thirteenth test build (beta).
 - Image burns object by object: each object (a logo, a line of text, an icon) is filled on its own, top to bottom, so the head no longer runs across the empty space between objects on every row.
 - Image, step 5: "Order" - Row by row, Object by object (default) or Outline + fill (black and white only: each object's outline traced after its fill, like a 3D printer's perimeter - sharp edges, takes longer). Each choice shows its time; the result pulses when it changes, and shows minutes and seconds.
 - A file uploaded in Files opens in Control at once.
+- Accordions (Image steps, Before start / Move head) slide open and shut instead of jumping.
+- Recent jobs look like the TF card list: name above, date, time and result below; ✕ removes one, "Clear the list" all; up to 50 kept.
+- TF card shows a small picture of each file this browser has opened or made.
+- Image: smaller ? and ! marks and more room between the fields; Firmware: A specific version set apart from Install latest; buttons light up under the pointer, Frame and Test fire in violet.
 - Image on a computer: the settings column no longer scrolls inside itself (two scrollbars moved at once); it is as tall as the picture and grows with an opened step, the page scrolls and Save stays at the screen's foot.
 - Time left is counted from the file's own time estimate at the place the engraver reads, scaled by how fast the engraver really goes, and includes the remaining passes. Before, it was counted from the share of the file read, which ran ahead of the time and made "left" grow.
 - Reloading the page (or opening it on another device) during a job shows the burnt part again, and Elapsed goes on from the job's start. Before, a job further than 2000 lines in showed nothing burnt after a reload.

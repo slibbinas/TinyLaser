@@ -30,6 +30,7 @@ a{color:var(--link)}
 .card h3{margin:0 0 8px;font-size:15px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .row:last-child{border-bottom:0}.row .k{color:var(--muted)}
+button.b:not(:disabled):hover{filter:brightness(1.12)}#bFrame:not(:disabled):hover,#bFire:not(:disabled):hover{box-shadow:0 0 0 2px #8b5cf6,0 0 12px #8b5cf680;filter:none}
 button.b{display:block;width:100%;padding:12px 0;border-radius:10px;border:0;background:var(--accent);color:#fff;font:700 15px inherit;margin-top:8px;cursor:pointer}
 button.b.sec{background:var(--btnsec);color:var(--btnsec-t);font-weight:600}
 button.b.red{background:var(--danger)}
@@ -46,10 +47,13 @@ button.b:disabled{background:var(--btnsec);color:var(--btnsec-t);box-shadow:none
 .note{font-size:13px;color:var(--muted)}
 .bnr{background:var(--accent);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;display:none}
 .bnr.show{display:block}.bnr.warn{background:#7b2f2f}
+:root{interpolate-size:allow-keywords}
+details::details-content{height:0;overflow:clip;transition:height .28s ease,content-visibility .28s allow-discrete}
+details[open]::details-content{height:auto}
 .file{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .file:last-child{border-bottom:0}
 .file .n{font-weight:600;word-break:break-all}.file .m{font-size:12px;color:var(--muted)}
-.file .go{margin-left:auto;color:var(--accent);font-weight:700;font-size:20px}
+.file .go{margin-left:auto;color:var(--accent);font-weight:700;font-size:26px;line-height:1;padding:4px 10px}.file .x{font-size:17px;padding:6px 8px}.file .tn{flex:none;width:40px;height:40px;border-radius:6px;background:#f3efe6;object-fit:contain}.file .tn.no{background:var(--tile)}.file:hover .go{transform:translateX(2px)}
 .bar{height:12px;border-radius:6px;background:var(--tile);border:1px solid var(--line);overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s}
 canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
@@ -124,7 +128,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 .imSet .inp{padding:7px 8px;font-size:14px}.q.warn{color:var(--warn);border-color:var(--warn)}
 .imPv .card{position:relative}
 details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-of-type{border-top:0;padding-top:0}details.step>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;min-height:26px}details.step>summary::-webkit-details-marker{display:none}details.step>summary::after{content:"▸";color:var(--muted);margin-left:6px;transition:transform .15s}details.step[open]>summary::after{transform:rotate(90deg);margin-left:auto}.stN{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:grid;place-items:center}.stV{margin-left:auto;color:var(--muted);font-weight:400;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}details.step[open] .stV{display:none}details.step[open]>summary{margin-bottom:6px}.lbl .q{margin-left:auto}
-.imSet label.note{display:block;margin-top:4px}
+.imSet label.note{display:block;margin-top:9px}.imSet .lbl{margin-top:9px}.imSet .q{width:17px;height:17px;font-size:11px;line-height:15px}
 .file .x{margin-left:6px;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
 </style>
 </head>
@@ -261,7 +265,8 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
   <input type="file" id="upFile" accept=".nc,.gcode,.gc,.ngc,.txt" style="display:none">
   <div class="bar" id="upBar" style="display:none"><i></i></div>
  </div>
- <div class="card" id="cRec"><h3>Recent jobs <span class="note">(this browser)</span></h3><div id="jHist" class="note"></div></div>
+ <div class="card" id="cRec"><h3>Recent jobs <span class="note">(this browser)</span></h3><div id="jHist" class="note"></div>
+  <button class="b sec" id="bHistClr">✕ Clear the list</button></div>
 </div></div>
 
 <!-- Settings -->
@@ -291,7 +296,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
   <div class="note" id="fwMsg"></div>
   <div class="note fwNotes" id="fwNotes"></div>
   <button class="b" id="fwInstLatest" disabled>Install latest</button>
-  <div class="two" id="fwPickRow" style="display:none;align-items:end;grid-template-columns:1fr auto"><label class="note">A specific version<select id="fwPick" class="inp"></select></label><button class="b sec" id="fwInstPick" disabled style="padding:11px 14px">Install</button></div>
+  <div class="two" id="fwPickRow" style="display:none;margin-top:12px;align-items:end;grid-template-columns:1fr auto"><label class="note">A specific version<select id="fwPick" class="inp"></select></label><button class="b sec" id="fwInstPick" disabled style="padding:11px 14px">Install</button></div>
   <button class="b sec" id="bFw">Update from file…</button>
   <input type="file" id="fwFile" accept=".bin" style="display:none">
   <div class="bar" id="fwBar" style="display:none"><i></i></div>
@@ -597,7 +602,8 @@ async function loadFiles(){
   try{const r=await fetch('/upload?path=%2F');const j=await r.json();files=(j.files||[]).filter(f=>f.size!=='-1'&&f.name!==BK_SD&&f.name!==PASS_SD);
     $('#fFree').textContent='· '+j.total+', '+j.used+' used';$('#sCard').textContent=files.length+' files · '+j.total;S.card=j.total+' · '+j.used+' used';
     files.reverse();const L=$('#fList');L.innerHTML='';if(!files.length)L.textContent='No files.';
-    else paged(L,'files',files,8,f=>{const d=document.createElement('div');d.className='file';d.innerHTML='<div><div class="n"></div><div class="m"></div></div><span class="go">›</span><button class="x" title="Delete">✕</button>';
+    else paged(L,'files',files,8,f=>{const d=document.createElement('div');d.className='file';d.innerHTML='<img class="tn" alt=""><div><div class="n"></div><div class="m"></div></div><span class="go">›</span><button class="x" title="Delete">✕</button>';
+      {const im=d.querySelector('.tn'),u=thumbGet(f);if(u)im.src=u;else{im.classList.add('no');im.src=TN_NONE;im.title='Open the file once to see its picture here'}}
       d.querySelector('.n').textContent=f.name;d.querySelector('.m').textContent=fmtB(+f.size);d.onclick=()=>chooseFile(f);
       d.querySelector('.x').onclick=e=>{e.stopPropagation();delFile(f)};d.querySelector('.x').disabled=busy();return d})
   }catch(e){$('#sCard').textContent='not readable';$('#fList').textContent='TF card not readable.'}
@@ -662,12 +668,20 @@ function draw(cv,p,done){
   p.seg.forEach((s,i)=>{if(i===lim){if(done.on){c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(done.x*k,(H-done.y)*k)}c.stroke();c.strokeStyle='#c9bfae';c.beginPath()}c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)});c.stroke();
   if(p.seg.length){c.setLineDash([6,4]);c.strokeStyle='#e8720c';c.strokeRect(p.bb.x0*k,(H-p.bb.y1)*k,(p.bb.x1-p.bb.x0)*k,(p.bb.y1-p.bb.y0)*k);c.setLineDash([])}
 }
+const TN_NONE='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="M13 9h10l6 6v16H13z" fill="none" stroke="#8a8a8a" stroke-width="1.6"/><path d="M23 9v6h6" fill="none" stroke="#8a8a8a" stroke-width="1.6"/></svg>');
+// small pictures of files, kept in this browser (opening a file draws it once), by name and size
+function thumbGet(f){try{return(JSON.parse(localStorage.getItem('tlThumbs')||'{}'))[f.name+'|'+f.size]||null}catch(e){return null}}
+function thumbPut(f,p){if(!p||!p.seg.length)return;const c=document.createElement('canvas');c.width=c.height=80;const g=c.getContext('2d'),b=p.bb,
+  s=72/Math.max(b.x1-b.x0,b.y1-b.y0,.1),ox=(80-(b.x1-b.x0)*s)/2,oy=(80-(b.y1-b.y0)*s)/2;g.strokeStyle='#3a2a1a';g.lineWidth=1.2;g.beginPath();
+  for(const q of p.seg){g.moveTo(ox+(q[0]-b.x0)*s,80-oy-(q[1]-b.y0)*s);g.lineTo(ox+(q[2]-b.x0)*s,80-oy-(q[3]-b.y0)*s)}g.stroke();
+  let m={};try{m=JSON.parse(localStorage.getItem('tlThumbs')||'{}')}catch(e){}m[f.name+'|'+f.size]=c.toDataURL('image/png');
+  const k=Object.keys(m);while(k.length>60)delete m[k.shift()];try{localStorage.setItem('tlThumbs',JSON.stringify(m))}catch(e){}}
 // a chosen file opens in Control: its picture, size, time and power; Frame and Start work on it there
 async function chooseFile(f){
   sel=null;selPath='/'+f.name;jobPv=null;trail=[];S.lastJob='';S.jobName='';$('#mSel').value='';$('#mPass').value=1;madeShow(null);
   $('#jInfo').textContent='reading…';for(const id of ['#jPct','#jTime','#jFs'])$(id).textContent='-';$('#jBar').style.width='0';
   showTab('ctl');
-  try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);madeShow(txt,f.name);
+  try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);madeShow(txt,f.name);thumbPut(f,sel);
     sel.out=sel.seg.length&&(sel.bb.x0<0||sel.bb.y0<0||sel.bb.x1>W||sel.bb.y1>H);
     sel.long=txt.split('\n').findIndex(l=>l.replace(/\r$/,'').length>GC_MAXLINE)+1;  // 0: none
     const I=$('#jInfo');I.textContent='';
@@ -725,7 +739,7 @@ function passSeen(){
 
 /* ---------- job ---------- */
 function history(){try{return JSON.parse(localStorage.getItem('tlJobs')||'[]')}catch(e){return[]}}
-function addHistory(j){const h=history();h.unshift(j);try{localStorage.setItem('tlJobs',JSON.stringify(h.slice(0,10)))}catch(e){}showHistory()}
+function addHistory(j){const h=history();h.unshift(j);try{localStorage.setItem('tlJobs',JSON.stringify(h.slice(0,50)))}catch(e){}showHistory()}
 // a list split into pages of n rows: no scrolling inside a card (awkward on a phone), the same on every list
 const PG={};
 function paged(L,key,items,n,row){L.innerHTML='';const pages=Math.max(1,Math.ceil(items.length/n));
@@ -736,9 +750,14 @@ function paged(L,key,items,n,row){L.innerHTML='';const pages=Math.max(1,Math.cei
   f.children[1].textContent=(pg+1)+' / '+pages;f.children[0].disabled=pg===0;f.children[2].disabled=pg===pages-1;
   f.children[0].onclick=()=>{PG[key]=pg-1;paged(L,key,items,n,row)};f.children[2].onclick=()=>{PG[key]=pg+1;paged(L,key,items,n,row)};L.appendChild(f)}
 function showHistory(){const H=$('#jHist'),h=history();H.innerHTML='';if(!h.length){H.textContent='No jobs yet.';return}
-  paged(H,'hist',h,14,j=>{const d=document.createElement('div');d.className='row';d.innerHTML='<span></span><b></b>';
-    d.firstChild.textContent=new Date(j.t).toLocaleString([], {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+j.n;
-    d.lastChild.textContent=fmtT(j.s)+' · '+j.r;if(j.r!=='finished')d.lastChild.style.color='var(--warn)';return d})}
+  $('#bHistClr').style.display=h.length?'':'none';
+  paged(H,'hist',h,8,j=>{const d=document.createElement('div');d.className='file';d.style.cursor='default';
+    d.innerHTML='<div><div class="n"></div><div class="m"><span></span> · <b></b></div></div><button class="x" title="Remove from the list" style="margin-left:auto">✕</button>';
+    d.querySelector('.n').textContent=j.n.replace(/^sd\//,'');
+    d.querySelector('.m span').textContent=new Date(j.t).toLocaleString([], {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+fmtT(j.s);
+    const r=d.querySelector('.m b');r.textContent=j.r;if(j.r!=='finished')r.style.color='var(--warn)';
+    d.querySelector('.x').onclick=()=>{const a=history().filter(x=>!(x.t===j.t&&x.n===j.n));try{localStorage.setItem('tlJobs',JSON.stringify(a))}catch(e){}showHistory()};return d})}
+$('#bHistClr').onclick=async()=>{if(!await ask('Clear the list of recent jobs?','Only this list in this browser - the files stay on the TF card.','Clear'))return;localStorage.removeItem('tlJobs');showHistory()};
 let jobPv=null;
 function segDist(s,x,y){const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((x-s[0])*dx+(y-s[1])*dy)/l)):0;return Math.hypot(s[0]+t*dx-x,s[1]+t*dy-y)}
 // the burnt part ends at the head: the first segment from the last one found on which the head lies
