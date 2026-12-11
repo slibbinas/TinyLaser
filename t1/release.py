@@ -48,7 +48,8 @@ def run(cmd, capture=False, check=True):
     env = dict(os.environ, PATH=str(PENV) + os.pathsep + os.environ.get("PATH", ""))
     if cmd[0] == "pio":  # Windows resolves the program with the caller's PATH, not env's
         cmd = [str(PENV / "pio.exe")] + cmd[1:]
-    r = subprocess.run(cmd, cwd=ROOT, env=env, text=True, capture_output=capture)
+    # gh and git print UTF-8 (release notes with "·"); the Windows default code page would break on it
+    r = subprocess.run(cmd, cwd=ROOT, env=env, text=True, encoding="utf-8", errors="replace", capture_output=capture)
     if check and r.returncode != 0:
         fail(f"{' '.join(map(str, cmd))} failed\n{(r.stdout or '')[-1500:]}{(r.stderr or '')[-1500:]}")
     return (r.stdout or "") if capture else r

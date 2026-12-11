@@ -52,7 +52,7 @@ button.b:disabled{background:var(--btnsec);color:var(--btnsec-t);box-shadow:none
 .file .go{margin-left:auto;color:var(--accent);font-weight:700;font-size:20px}
 .bar{height:12px;border-radius:6px;background:var(--tile);border:1px solid var(--line);overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s}
-canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block;cursor:crosshair}
+canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
 .imAdj{align-items:end;margin-top:4px}.imAdj input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:6px 0 4px}
 .imInv{display:flex;align-items:center;gap:6px;padding-bottom:6px}.imInv input{accent-color:var(--accent);width:18px;height:18px;margin:0}
 .pvw{position:relative}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -440,8 +440,8 @@ function render(){
 
 /* ---------- info ---------- */
 async function refreshAll(){
-  try{const o=await send('$I');for(const l of o){const m=l.match(/Mode=(\w+):SSID=([^:]*):(?:Status=[^:]*:)?IP=([\d.]+)/);if(m){S.mode=m[1];S.ssid=m[2];S.ip=m[3]}const v=l.match(/^\[VER:[^ ]+ (.*?) \(/);if(v)S.fw=v[1]}
-    $('#wMode').textContent=S.mode==='STA'?'Home network':'Own network (AP)';$('#wSsid').textContent=S.ssid;$('#wIp').textContent=S.mode==='STA'?S.ip+' · tinylaser.local':S.ip;$('#fwVer').textContent='TinyLaser {{TINYLASER_VERSION}} · '+S.fw;$('#abVer').textContent='TinyLaser {{TINYLASER_VERSION}}';render();
+  try{const o=await send('$I');for(const l of o){const m=l.match(/Mode=(\w+):SSID=([^:]*):(?:Status=[^:]*:)?IP=([\d.]+)/);if(m){S.mode=m[1];S.ssid=m[2];S.ip=m[3]}const v=l.match(/^\[VER:[^ ]+ .*? \((?:main-)?([^)]+)\)/);if(v)S.fw=v[1]}  // the build (git commit) only, as "TinyLaser 0.1.0 (7ac01719)"
+    $('#wMode').textContent=S.mode==='STA'?'Home network':'Own network (AP)';$('#wSsid').textContent=S.ssid;$('#wIp').textContent=S.mode==='STA'?S.ip+' · tinylaser.local':S.ip;$('#fwVer').textContent='TinyLaser {{TINYLASER_VERSION}}'+(S.fw?' ('+S.fw+')':'');$('#abVer').textContent='TinyLaser {{TINYLASER_VERSION}}';render();
     if(S.mode==='AP'&&!localStorage.getItem('tlSkipWifi'))openWifi();
   }catch(e){log('$I: '+e.message)}
   try{await send('$Tilt/Show')}catch(e){}
@@ -527,7 +527,7 @@ function ruler(c,k){const f=Math.max(11,Math.round(c.canvas.width/46)),T=i=>i%10
   for(let i=1;i<W;i++){c.moveTo(i*k,0);c.lineTo(i*k,T(i))}for(let i=1;i<H;i++){c.moveTo(0,(H-i)*k);c.lineTo(T(i),(H-i)*k)}c.stroke();
   c.textAlign='center';c.textBaseline='top';for(let i=10;i<W;i+=10)c.fillText(i,i*k,17);
   c.textAlign='left';c.textBaseline='middle';for(let i=10;i<H;i+=10)c.fillText(i,18,(H-i)*k);c.fillText('mm',18,17+f/2);c.restore()}
-// Measure: drag across a picture (always with a mouse; on a touch screen after the ruler button, so a finger still scrolls)
+// Measure: after the ruler button, drag across a picture (mouse or finger); off, a finger scrolls and a click does nothing
 function measure(cv){const w=document.createElement('div');w.className='pvw';cv.parentNode.insertBefore(w,cv);w.appendChild(cv);
   const o=document.createElement('canvas');o.className='mz';o.width=cv.width;o.height=cv.height;w.appendChild(o);
   const b=document.createElement('button');b.className='mb';b.title='Measure: drag across the picture';b.setAttribute('aria-label','Measure');
@@ -541,8 +541,8 @@ function measure(cv){const w=document.createElement('div');w.className='pvw';cv.
     oc.font='600 '+Math.max(13,Math.round(o.width/34))+'px system-ui,sans-serif';const tw=oc.measureText(t).width+14,th=Math.max(13,Math.round(o.width/34))+12;
     let lx=Math.min(Math.max((p[0]+q[0])/2-tw/2,4),o.width-tw-4),ly=Math.min(Math.max((p[1]+q[1])/2-th-10,4),o.height-th-4);
     oc.fillStyle='#1f2124e6';oc.beginPath();oc.roundRect(lx,ly,tw,th,6);oc.fill();oc.fillStyle='#fff';oc.textBaseline='middle';oc.fillText(t,lx+7,ly+th/2)};
-  b.onclick=()=>{on=!on;b.classList.toggle('on',on);cv.style.touchAction=on?'none':'';if(!on)paint(null)};
-  cv.addEventListener('pointerdown',e=>{if(!on&&e.pointerType!=='mouse')return;a=pt(e);cv.setPointerCapture(e.pointerId);paint(null)});
+  b.onclick=()=>{on=!on;b.classList.toggle('on',on);cv.style.touchAction=on?'none':'';cv.style.cursor=on?'crosshair':'';if(!on)paint(null)};
+  cv.addEventListener('pointerdown',e=>{if(!on)return;a=pt(e);cv.setPointerCapture(e.pointerId);paint(null)});
   cv.addEventListener('pointermove',e=>{if(a)paint(a,pt(e))});
   const end=e=>{if(!a)return;const q=pt(e);if(Math.hypot(q[0]-a[0],q[1]-a[1])<4)paint(null);a=null};
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{a=null;paint(null)})}
@@ -956,7 +956,7 @@ async function loadStats(){
   try{const o=await send('$ST'),v={};for(const l of o){const m=l.match(/Stats: (\w+)=([^\]]*)/);if(m)v[m[1]]=m[2]}
     $('#stJobs').textContent=(v.jobs||0)+' · '+fmtH(v.jobs_s);$('#stLaser').textContent=fmtH(v.laser_s);$('#stRun').textContent=fmtH(v.run_s);$('#stBoots').textContent=v.boots||'-';
     const up=+v.uptime_s||0;$('#stBoot').textContent=(v.reset||'-')+' · '+new Date(Date.now()-up*1000).toLocaleString([], {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
-    $('#stFw').textContent='TinyLaser {{TINYLASER_VERSION}} · '+S.fw;
+    $('#stFw').textContent='TinyLaser {{TINYLASER_VERSION}}'+(S.fw?' ('+S.fw+')':'');
     const q=+v.rssi;$('#stRssi').textContent=v.rssi?q+' dBm ('+(q>-55?'excellent':q>-67?'good':q>-75?'fair':'weak')+')':S.mode==='AP'?'own network':'-';
     $('#stIp').textContent=S.ip||'-';$('#stUp').textContent=fmtH(up);
     const kb=x=>x?Math.round(x/1024)+' kB':'-';$('#stHeap').textContent=kb(+v.heap);$('#stMin').textContent=kb(+v.heap_min);$('#stBlk').textContent=kb(+v.heap_block);

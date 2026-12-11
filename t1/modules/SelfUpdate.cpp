@@ -86,28 +86,34 @@ namespace {
 
     // A small file from gh-pages. setInsecure on purpose (as in TinyMakerWiFi): the content is authenticated
     // by the signature, so GitHub's certificate authority does not have to be trusted.
-    bool fetch(const String& url, String& out) {
+    // Returns the HTTP status (200 with out filled), or a negative HTTPClient error when GitHub is not reached.
+    int fetch(const String& url, String& out) {
         WiFiClientSecure client;
         client.setInsecure();
         HTTPClient https;
         https.setConnectTimeout(8000);
         https.setTimeout(8000);
         if (!https.begin(client, url)) {
-            return false;
+            return -1;
         }
         int code = https.GET();
         if (code == HTTP_CODE_OK) {
             out = https.getString();
         }
         https.end();
-        return code == HTTP_CODE_OK;
+        return code;
     }
 
     // A signed manifest: update.json / update-beta.json or firmware-X.Y.Z.json. False if missing or forged.
     bool manifest(const String& name, String& ver, String& sha, String& why) {
         String body;
-        if (!fetch(String(BASE) + name, body)) {
-            why = "cannot reach " + name;
+        int    code = fetch(String(BASE) + name, body);
+        if (code == HTTP_CODE_NOT_FOUND) {
+            why = name == "update.json" ? "no stable release yet - try the Beta channel" : "not published: " + name;
+            return false;
+        }
+        if (code != HTTP_CODE_OK) {
+            why = code < 0 ? "cannot reach GitHub" : "GitHub answered " + String(code) + " for " + name;
             return false;
         }
         ver        = field(body, "version");
