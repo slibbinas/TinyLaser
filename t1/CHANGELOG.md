@@ -8,9 +8,9 @@ Eighth test build (beta).
 
 - After a firmware update the page reloads and says "Updated: TinyLaser 0.1.6 → 0.1.7" (or, if the engraver still
   runs the old version, that the update did not take).
-- Hand framing, as meant: with Laser aim on the head can be dragged without the beam (Laser aim stays on for the
-  next move); during Test fire it can be dragged with the beam on, so the beam shows exactly where the job goes.
-  Without either, dragging says how. Test fire lasts up to 60 s.
+- Hand framing, as meant: with Laser aim off the head moves freely without the beam; with Laser aim on it waits for
+  Frame or Test fire, and during Test fire it can be dragged with the beam on, so the beam shows exactly where the
+  job goes. Test fire lasts up to 60 s.
 
 ## 0.1.6
 
