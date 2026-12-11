@@ -122,7 +122,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 .lbl{display:flex;align-items:center;gap:6px;margin-top:4px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .imSet .inp{padding:7px 8px;font-size:14px}.q.warn{color:var(--warn);border-color:var(--warn)}
 .imPv .card{position:relative}
-details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-of-type{border-top:0;padding-top:0}details.step>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;min-height:26px}details.step>summary::-webkit-details-marker{display:none}details.step>summary::after{content:"▸";color:var(--muted);margin-left:6px;transition:transform .15s}details.step[open]>summary::after{transform:rotate(90deg);margin-left:auto}.stN{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:grid;place-items:center}.stV{margin-left:auto;color:var(--muted);font-weight:400;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}details.step[open] .stV{display:none}details.step[open]>summary{margin-bottom:6px}.lbl .q{margin-left:2px}
+details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-of-type{border-top:0;padding-top:0}details.step>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;min-height:26px}details.step>summary::-webkit-details-marker{display:none}details.step>summary::after{content:"▸";color:var(--muted);margin-left:6px;transition:transform .15s}details.step[open]>summary::after{transform:rotate(90deg);margin-left:auto}.stN{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:grid;place-items:center}.stV{margin-left:auto;color:var(--muted);font-weight:400;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}details.step[open] .stV{display:none}details.step[open]>summary{margin-bottom:6px}.lbl .q{margin-left:auto}
 .imSet label.note{display:block;margin-top:4px}
 .file .x{margin-left:6px;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
 </style>
@@ -907,7 +907,7 @@ function imRecipes(){const r=$('#imRecipe'),v=r.value,mat=$('#imMatSel').value;r
   if(v&&[...r.options].some(x=>x.value===v))r.value=v;imMatNote()}
 // where the values come from sits behind the ? next to What, amber when they still need a test or were changed here
 function imMatNote(){const m=allMats()[+$('#imRecipe').value],Q=$('#imMatQ');if(!m){Q.dataset.tip='';return}
-  Q.dataset.tip=SRC[m.src]+'. '+(m.note?m.note+' ':'')+'Mode '+m.mode+', '+m.power+' %, F'+m.feed+(m.passes>1?', '+m.passes+' passes':'')+'.'+(imChanged?' Changed here - Save as a material (under More) to keep it.':'');
+  Q.dataset.tip=SRC[m.src].charAt(0).toUpperCase()+SRC[m.src].slice(1)+'. '+(m.note?m.note+' ':'')+'Mode '+m.mode+', '+m.power+' %, F'+m.feed+(m.passes>1?', '+m.passes+' passes':'')+'.'+(imChanged?' Changed here - Save as a material (under More) to keep it.':'');
   Q.classList.toggle('warn',m.src==='start'||imChanged);Q.textContent=m.src==='start'||imChanged?'!':'?'}
 function imApply(){const m=allMats()[+$('#imRecipe').value];if(!m)return;imChanged=false;imSet(m);imMatNote();imLater()}
 function imPickMat(name){$('#imMatSel').value=name;imRecipes();$('#imRecipe').selectedIndex=0;imApply()}
