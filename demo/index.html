@@ -16,7 +16,7 @@ html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-u
 a{color:var(--link)}
 .wrap{max-width:1040px;margin:0 auto;padding:12px 12px 40px}
 .hdr{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:22px;color:var(--accent)}
+.fwBadge{display:inline-block;margin-left:2px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--tile);color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.2px;text-decoration:none;align-self:center}.fwBadge:hover{color:var(--text)}.fwBadge::before{content:'v'}.fwBadge.upd{color:var(--accent);border-color:var(--accent)}.fwBadge.upd::after{content:' ↑'}.wbars{display:inline-flex;gap:2px;align-items:flex-end;margin-left:4px;align-self:center;cursor:help}.wbars i{width:4px;background:var(--line);border-radius:1px}.wbars i:nth-child(1){height:5px}.wbars i:nth-child(2){height:9px}.wbars i:nth-child(3){height:13px}.wbars i.on{background:var(--ok)}.wbars.ap i{background:var(--warn)}.wbars.bad i{background:var(--danger)}.logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:22px;color:var(--accent)}
 .sp{flex:1}
 .chip{font-size:12px;padding:3px 9px;border-radius:10px;background:var(--tile);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .chip.ok{color:var(--ok);border-color:var(--ok)}.chip.al{color:var(--warn);border-color:var(--warn)}.chip.bad{color:#ff6b5f;border-color:#ff6b5f}
@@ -53,8 +53,8 @@ button.b:disabled{background:var(--btnsec);color:var(--btnsec-t);box-shadow:none
 .bar{height:12px;border-radius:6px;background:var(--tile);border:1px solid var(--line);overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s}
 canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
-.imAdj{align-items:end;margin-top:4px}.imAdj input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:6px 0 4px}
-.imInv{display:flex;align-items:center;gap:6px;padding-bottom:6px}.imInv input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+.imAdj{grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;margin-top:6px}.imAdj input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:6px 0 4px}
+.imInv{display:flex!important;align-items:center;gap:6px;height:28px;margin:0 0 1px!important;white-space:nowrap}.imInv input{accent-color:var(--accent);width:18px;height:18px;margin:0}
 .pvw{position:relative}#jHandle{position:absolute;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:2}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pvw .mb{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;line-height:0}
 .pvw .mb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}.pvw .mb.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -70,6 +70,8 @@ input[type=password],input[type=text]{width:100%;padding:11px;border-radius:10px
 .sw.on{background:var(--accent)}.sw.on::after{left:21px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:none;z-index:40;max-width:90vw}
 .toast.show{display:block}
+button.b svg.ic{width:15px;height:15px;vertical-align:-2px;margin-right:4px;fill:currentColor}button.b:has(svg.ic){padding-left:6px;padding-right:6px;white-space:nowrap}
+#matList{max-height:340px;overflow:auto;padding-right:4px}
 pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;max-height:180px;overflow:auto;white-space:pre-wrap;margin:6px 0 0}
 .links{display:flex;align-items:center}.themeSw{margin-left:auto;display:inline-flex;gap:1px}.themeSw button{background:none;border:0;padding:5px;margin:0;cursor:pointer;color:var(--muted);line-height:0;border-radius:7px}.themeSw svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.themeSw button:hover{color:var(--text)}.themeSw button[aria-pressed=true]{color:var(--accent)}
 .inp{display:block;width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--tile);color:var(--text);font:15px inherit;margin-top:3px}
@@ -82,7 +84,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 .q:hover,.q:focus{color:var(--accent);border-color:var(--accent);outline:none}
 .q:hover::after,.q:focus::after{content:attr(data-tip);position:absolute;right:-4px;top:26px;width:min(300px,80vw);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:400 13px/1.4 system-ui,sans-serif;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:20;white-space:normal}
 /* Settings: Console beside Backup and About, as tall as both */
-@media(min-width:760px){#cCon{grid-row:span 2;display:flex;flex-direction:column;margin-bottom:10px}#cCon pre.log{flex:1;max-height:none;min-height:0;height:0}}
+@media(min-width:760px){#cCon{grid-row:span 2;display:flex;flex-direction:column;margin-bottom:10px;contain:size}#cCon pre.log{flex:1;max-height:none;min-height:0;height:0}}  /* as tall as Backup + About; contain:size - the log never makes it taller, it scrolls inside */
 /* Control: the picture | the job, Before start, Move (folded). Phone: the job first, then the picture. */
 .ctl{display:grid;gap:10px}.ctl .card{margin:0}.side{display:flex;flex-direction:column;gap:10px}
 /* both columns one height: the job card grows and keeps Start / Stop / Home at its bottom */
@@ -106,7 +108,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 @media(min-width:760px){.img{grid-template-columns:360px 1fr;align-items:stretch}.imSet{order:-1;contain:size;overflow:auto;display:flex;flex-direction:column}
  .imSaveBar{margin-top:auto}}
 .imSaveBar{position:sticky;bottom:-12px;background:var(--card);padding:6px 0 4px;border-top:1px solid var(--line);margin-top:10px}
-.imSaveRow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.imSaveRow button.b{width:auto;padding:11px 14px;margin:0}
+.imSaveRow{display:grid;grid-template-columns:1fr;gap:8px}.imSaveRow button.b{margin:0}button.b svg.icR{margin:0 0 0 4px}
 /* drawing tools: a bar over the bottom of the picture, opened with the pen button in its corner */
 .dOpen{position:absolute;left:20px;bottom:20px;width:34px;height:34px;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;font-size:17px;cursor:pointer;z-index:3}
 .dOpen.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -120,7 +122,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 .lbl{display:flex;align-items:center;gap:6px;margin-top:4px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .imSet .inp{padding:7px 8px;font-size:14px}.q.warn{color:var(--warn);border-color:var(--warn)}
 .imPv .card{position:relative}
-.sec1{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 4px}.sec1:first-child{margin-top:0}
+details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-of-type{border-top:0;padding-top:0}details.step>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;min-height:26px}details.step>summary::-webkit-details-marker{display:none}details.step>summary::after{content:"▸";color:var(--muted);margin-left:6px;transition:transform .15s}details.step[open]>summary::after{transform:rotate(90deg);margin-left:auto}.stN{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:grid;place-items:center}.stV{margin-left:auto;color:var(--muted);font-weight:400;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}details.step[open] .stV{display:none}details.step[open]>summary{margin-bottom:6px}.lbl .q{margin-left:auto}
 .imSet label.note{display:block;margin-top:4px}
 .file .x{margin-left:6px;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
 </style>
@@ -131,7 +133,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
    scripts/dev/demo_shim.js). build_demo.py puts this before the page's own scripts. It answers the page's
    fetch() calls (TF card, materials) and its WebSocket commands (status, Home, moves, Frame, Test fire, jobs,
    update check) the way the T1 Pro does, slowed to be watchable. Nothing leaves the browser except the
-   release list read from GitHub. {"square-10mm.nc": "; Demo: a 10 mm square, filled\n; fill 10 x 10 mm at X5 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X5 Y40 F1000\nM3 S0\nG1 X5 Y40.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y50.0 S0 F1000\nG1 X15 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-a.nc": "; Demo: a 5 mm square, filled\n; fill 5 x 5 mm at X22 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X22 Y40 F1000\nM3 S0\nG1 X22 Y40.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y45.0 S0 F1000\nG1 X27 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-b.nc": "; Demo: another 5 mm square\n; fill 5 x 5 mm at X32 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X32 Y40 F1000\nM3 S0\nG1 X32 Y40.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y45.0 S0 F1000\nG1 X37 S800 F500\nM5\nG0 X0 Y0\n"} and 0.1.10 are filled in by build_demo.py. */
+   release list read from GitHub. {"square-10mm.nc": "; Demo: a 10 mm square, filled\n; fill 10 x 10 mm at X5 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X5 Y40 F1000\nM3 S0\nG1 X5 Y40.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y50.0 S0 F1000\nG1 X15 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-a.nc": "; Demo: a 5 mm square, filled\n; fill 5 x 5 mm at X22 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X22 Y40 F1000\nM3 S0\nG1 X22 Y40.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y45.0 S0 F1000\nG1 X27 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-b.nc": "; Demo: another 5 mm square\n; fill 5 x 5 mm at X32 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X32 Y40 F1000\nM3 S0\nG1 X32 Y40.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y45.0 S0 F1000\nG1 X37 S800 F500\nM5\nG0 X0 Y0\n"} and 0.1.11 are filled in by build_demo.py. */
 window.PFILES = {"square-10mm.nc": "; Demo: a 10 mm square, filled\n; fill 10 x 10 mm at X5 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X5 Y40 F1000\nM3 S0\nG1 X5 Y40.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y50.0 S0 F1000\nG1 X15 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-a.nc": "; Demo: a 5 mm square, filled\n; fill 5 x 5 mm at X22 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X22 Y40 F1000\nM3 S0\nG1 X22 Y40.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y45.0 S0 F1000\nG1 X27 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-b.nc": "; Demo: another 5 mm square\n; fill 5 x 5 mm at X32 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X32 Y40 F1000\nM3 S0\nG1 X32 Y40.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y45.0 S0 F1000\nG1 X37 S800 F500\nM5\nG0 X0 Y0\n"};
 window.FW = { state: 'Alarm', x: 0, y: 0, sd: '', s: 0, job: null, jog: null };
 localStorage.setItem('tlSkipWifi', '1');
@@ -179,7 +181,7 @@ class FakeWS {
     if (c.startsWith('$I')) { setTimeout(() => { this.emit('[VER:4.1 FluidNC v4.1.1 (demo) (esp32-wifi) :]'); this.emit('[MSG:Mode=STA:SSID=Home:Status=Connected:IP=192.168.1.146:MAC=x]'); this.emit('ok'); }, 5); return; }
     if (c.startsWith('$ST')) { setTimeout(() => { for (const l of ['run_s=7380', 'laser_s=3120', 'jobs=12', 'jobs_s=6900', 'boots=41', 'uptime_s=3725', 'reset=power-on', 'rssi=-58', 'heap=82000', 'heap_min=46000', 'heap_block=73000']) this.emit('[MSG:Stats: ' + l + ']'); this.emit('ok'); }, 5); return; }
     if (c.startsWith('$TE')) { if (c[3] === '=') FW.tele = c[4] !== '0'; setTimeout(() => { this.emit('[MSG:Telemetry: ' + (FW.tele === false ? 'off' : 'on') + ']'); this.emit('ok'); }, 5); return; }
-    if (c.startsWith('$FW/Check=')) { const ch = c.slice(10); setTimeout(() => { this.emit('ok'); this.emit('[MSG:INFO: FW: check installed=0.1.10 latest=0.1.10 channel=' + ch + ' state=current]'); }, 900); return; }
+    if (c.startsWith('$FW/Check=')) { const ch = c.slice(10); setTimeout(() => { this.emit('ok'); this.emit('[MSG:INFO: FW: check installed=0.1.11 latest=0.1.11 channel=' + ch + ' state=current]'); }, 900); return; }
     if (c.startsWith('$FW/Install=')) { ok(); let p = 0; const t = setInterval(() => { this.emit('[MSG:INFO: FW: progress=' + p + (p === 100 ? ' installed - restarting' : '') + ']'); if (p === 100) { clearInterval(t); setTimeout(() => this.onopen && this.onopen(), 2500); } p += 10; }, 400); return; }
     if (c.startsWith('$SD/Run=')) { const n = c.slice(9), runs = (PFILES[n] || '').split('\n').map(l => l.trim()).filter(l => l.startsWith('$SD/Run=')).map(l => l.slice(9));
       if (runs.length) { FW.outer = n; FW.runs = runs; this.start(FW.runs.shift()); } else { FW.runs = null; this.start(n); } ok(); return; }
@@ -202,10 +204,10 @@ window.WebSocket = FakeWS;
 <div style="position:sticky;top:0;z-index:50;background:#7a3d00;color:#fff;font:600 13px system-ui,sans-serif;padding:7px 10px;text-align:center">LIVE DEMO - the real TinyLaser web page with a pretend engraver in your browser. Start with &#8962; Home. <a href="https://github.com/slibbinas/TinyLaser" target="_blank" rel="noopener" style="color:#ffd9b0">GitHub</a></div>
 <div class="wrap">
 <div class="hdr">
- <div class="logo"><svg width='26' height='26' viewBox='0 0 32 32'><path d='M12.2 7.9a5.6 5.6 0 0 1 7.6 0' fill='none' stroke='#4da3ff' stroke-width='1.8' stroke-linecap='round'/><rect x='10.8' y='10.3' width='10.4' height='4' rx='1' fill='#a3561c'/><rect x='14.9' y='14' width='2.2' height='2' fill='#a3561c'/><path d='M16 16v8' stroke='#3c78ff' stroke-width='2.4' stroke-linecap='round' opacity='.45'/><path d='M16 16v8' stroke='#7db2ff' stroke-width='1.2' stroke-linecap='round'/><path d='M7 24.3h18' stroke='#e8720c' stroke-width='1.9' stroke-linecap='round'/><circle cx='16' cy='24.3' r='1.4' fill='#ffd9b0'/></svg>TinyLaser</div>
- <div class="sp"></div><span class="chip" id="netChip">connecting…</span>
+ <div class="logo"><svg width='26' height='26' viewBox='0 0 32 32'><path d='M12.2 7.9a5.6 5.6 0 0 1 7.6 0' fill='none' stroke='#4da3ff' stroke-width='1.8' stroke-linecap='round'/><rect x='10.8' y='10.3' width='10.4' height='4' rx='1' fill='#a3561c'/><rect x='14.9' y='14' width='2.2' height='2' fill='#a3561c'/><path d='M16 16v8' stroke='#3c78ff' stroke-width='2.4' stroke-linecap='round' opacity='.45'/><path d='M16 16v8' stroke='#7db2ff' stroke-width='1.2' stroke-linecap='round'/><path d='M7 24.3h18' stroke='#e8720c' stroke-width='1.9' stroke-linecap='round'/><circle cx='16' cy='24.3' r='1.4' fill='#ffd9b0'/></svg>TinyLaser</div><a href="#" id="fwBadge" class="fwBadge" title="Firmware version - tap for updates">0.1.11</a><span id="wifiBars" class="wbars" title="Wi-Fi: connecting…"><i></i><i></i><i></i></span>
+ <div class="sp"></div>
 </div>
-<div class="links"><span><a href="https://tinyowllabs.com/tinylaser/" target="_blank" rel="noopener">Manual</a> · <a href="https://github.com/slibbinas/TinyLaser/issues" target="_blank" rel="noopener">Feedback</a></span><span class="themeSw" role="group" aria-label="Theme"><button data-m="system" title="System" aria-label="System theme"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button><button data-m="light" title="Light" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></button><button data-m="dark" title="Dark" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg></button></span></div>
+<div class="links"><span><a class="mnLink" href="https://slibbinas.github.io/TinyLaser/manual/" target="_blank" rel="noopener" title="User manual - opens in a new tab">Manual</a> · <a class="fbLink" href="https://tinymakerwifi.com/feedback/?device=tinylaser&amp;fw=0.1.11" target="_blank" rel="noopener" title="Send feedback - the firmware version is attached">Feedback</a></span><span class="themeSw" role="group" aria-label="Theme"><button data-m="system" title="System" aria-label="System theme"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button><button data-m="light" title="Light" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></button><button data-m="dark" title="Dark" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg></button></span></div>
 <div class="tabs"><button data-p="ctl" class="on">Control</button><button data-p="img">Image</button><button data-p="files">Files</button><button data-p="set">Settings</button><button data-p="stats">Statistics</button></div>
 <div class="bnr" id="bnr"></div>
 
@@ -229,12 +231,12 @@ window.WebSocket = FakeWS;
    <div class="made" id="jMade" style="display:none"><span id="jMadeT"></span><button class="b ring" id="bEdit">✎ Edit picture</button></div>
    <div id="mWrap"><div style="display:flex;gap:8px"><label class="note" style="flex:1;min-width:0">Material<select id="mSel" class="inp"></select></label><label class="note" style="width:72px">Passes<input id="mPass" class="inp" type="number" min="1" max="50" value="1"></label></div>
    <div class="note" id="mInfo" style="margin-top:4px"></div></div>
-   <div class="grid3"><button class="b" id="bRun" disabled>▶ Start</button><button class="b red" id="bStop" disabled>■ Stop</button><button class="b" id="bHome">⌂ Home</button></div>
+   <div class="grid3" style="grid-template-columns:1.4fr 1fr 1fr"><button class="b" id="bRun" disabled></button><button class="b red" id="bStop" disabled></button><button class="b" id="bHome"></button></div>
    <button class="b amber" id="bUnlock" style="display:none">⚠ Clear alarm</button>
   </div>
   <details class="card" id="cPrep" open><summary><b>Before start</b><span class="note"> - Laser aim, Frame, Test fire</span><span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 60 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser aim switch arms one of them and turns itself off after it. Hand move (homed): with Laser aim off, drag the head on the picture - a pulsing target shows the place, let go and the head goes there, without the beam. With Laser aim on it waits for Frame or Test fire; during Test fire drag it the same way and the beam stays on while it moves - hand framing.">?</span></summary>
    <div class="row" style="margin-top:8px"><span><b>Laser aim</b> <span class="note">- for one Frame, Test fire or hand move</span></span><button class="sw" id="swLaser" aria-label="Laser aim"></button></div>
-   <div class="two"><button class="b sec" id="bFrame" disabled>▭ Frame</button><button class="b sec" id="bFire" disabled>✶ Test fire · 4 s</button></div>
+   <div class="two"><button class="b sec" id="bFrame" disabled></button><button class="b sec" id="bFire" disabled></button></div>
   </details>
   <details class="card" id="cMove"><summary><b>Move head</b><span class="note"> - arrows, centre, edge</span></summary>
    <div class="mvGrid">
@@ -266,18 +268,18 @@ window.WebSocket = FakeWS;
   </div>
  </div></div>
  <div class="card imSet">
-  <div class="sec1">1 · Picture</div>
+  <details class="step" id="st1" open><summary><span class="stN">1</span>Picture<span class="stV" id="sv1"></span></summary>
   <div class="two"><button class="b sec" id="imPick">Choose image</button><button class="b sec" id="imShot">Take photo</button></div>
   <input type="file" id="imFile" accept="image/*,.svg" style="display:none"><input type="file" id="imCam" accept="image/*" capture="environment" style="display:none">
   <details class="sub"><summary>Test patterns<span class="q" tabindex="0" data-tip="Burn these on a scrap of a new material before a real job. Power x speed: 25 squares, power down the rows, speed across - pick the square you like. Line spacing: the same power at 5 dot sizes - pick where lines just touch. Grey ramp: 10 grey patches put through the mode below - shows which greys of a picture come out different on this material. They use the material's power and feed.">?</span></summary>
    <div class="grid3"><button class="b sec" id="tGrid">Power x speed</button><button class="b sec" id="tLine">Line spacing</button><button class="b sec" id="tRamp">Grey ramp</button></div>
   </details>
-  <div class="sec1">2 · Material and what to make</div>
-  <div class="two">
-   <label class="note">Material<select id="imMatSel" class="inp"></select></label>
-   <div><div class="lbl note">What<span class="q" id="imMatQ" tabindex="0" data-tip="">?</span></div><select id="imRecipe" class="inp"></select></div>
-  </div>
-  <div class="sec1">3 · Look</div>
+  </details>
+  <details class="step" id="st2"><summary><span class="stN">2</span>Material<span class="stV" id="sv2"></span></summary>
+  <label class="note">Material<select id="imMatSel" class="inp"></select></label>
+  <div class="lbl note">What to make<span class="q" id="imMatQ" tabindex="0" data-tip="">?</span></div><select id="imRecipe" class="inp"></select>
+  </details>
+  <details class="step" id="st3"><summary><span class="stN">3</span>Look<span class="stV" id="sv3"></span></summary>
   <label class="note">Mode<select id="imMode" class="inp">
    <option value="threshold">Black and white (threshold)</option><option value="jarvis">Dots, smooth (Jarvis)</option><option value="stucki">Dots, sharp (Stucki)</option><option value="dither">Dots, fine (Floyd-Steinberg)</option>
    <option value="halftone">Halftone</option><option value="lines">Lines (tones)</option><option value="gray">Grey (power)</option><option value="sketch">Sketch (outlines)</option><option value="cut">Cut (lines of an SVG)</option></select></label>
@@ -295,14 +297,16 @@ window.WebSocket = FakeWS;
    <label class="note" data-m="threshold lines">Blur, px<input type="number" id="imBlur" class="inp" step="0.1"></label>
   </div>
   <div class="note" data-m="cut">Cut follows the lines of an SVG drawing, pass after pass. Choose an .svg file in 1.</div>
-  <div class="sec1">4 · Size and place</div>
+  </details>
+  <details class="step" id="st4"><summary><span class="stN">4</span>Size and place<span class="stV" id="sv4"></span></summary>
   <div class="grid4">
    <label class="note">Width<input type="number" id="imW" class="inp" step="0.5"></label>
    <label class="note">Height<input type="number" id="imH" class="inp" disabled></label>
    <label class="note">Centre X<input type="number" id="imCx" class="inp" step="0.5"></label>
    <label class="note">Centre Y<input type="number" id="imCy" class="inp" step="0.5"></label>
   </div>
-  <details class="sub"><summary>More: power, feed, dot, passes</summary>
+  </details>
+  <details class="step" id="st5"><summary><span class="stN">5</span>Power, feed, dot, passes<span class="stV" id="sv5"></span></summary>
    <div class="grid3">
     <label class="note">Power, %<input type="number" id="imPow" class="inp" step="5" min="1" max="100"></label>
     <label class="note">Feed, mm/min<input type="number" id="imFeed" class="inp" step="10"></label>
@@ -313,9 +317,9 @@ window.WebSocket = FakeWS;
    <button class="b sec" id="imMat">Save as a material…</button>
   </details>
   <div class="imSaveBar">
-   <div class="row"><span class="k">Result</span><b id="imInfo">choose an image</b></div>
+   <div class="row"><span class="k">Result</span><b id="imInfo">Choose an image</b></div>
    <div class="imSaveRow"><label class="note">File name<input type="text" id="imName" class="inp"></label>
-   <button class="b" id="imSave" disabled>Save and choose →</button></div>
+   <button class="b" id="imSave" disabled>Save and choose<svg class="ic icR" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h9.2L7.6 3.4 9 2l6 6-6 6-1.4-1.4L11.2 9H2z"/></svg></button></div>
   </div>
  </div>
 </div></div>
@@ -339,9 +343,11 @@ window.WebSocket = FakeWS;
   <div class="row"><span class="k">Address</span><b id="wIp">-</b></div>
   <button class="b sec" id="bWifi">Change network</button>
  </div>
- <div class="card"><h3>At power-on<span class="q" tabindex="0" data-tip="Tilt towards the AP side: own network, one long beep, and one more when it is up. The other side: home network, two beeps, and two more when connected. Standing level: one long - own network, two - home network. Lying on the front: 10 beeps, then all settings are erased; stand it up to cancel.">?</span></h3>
+ <div class="card"><h3>Settings<span class="q" tabindex="0" data-tip="Pick Wi-Fi by tilting, at power-on: tilt towards the AP side - own network, one long beep, and one more when it is up; the other side - home network, two beeps, and two more when connected; standing level - one long for its own network, two for home. Reset when lying on the front: powered on lying on its front it beeps 10 times, then erases all settings; stand it up to cancel. Auto home: Frame and the head moves home first when the engraver is not homed; Start asks first. Off: they wait for Home. Frame laps: how many times Frame traces the outline.">?</span></h3>
   <div class="row"><span>Pick Wi-Fi by tilting (10°)</span><button class="sw" id="swPose" data-k="wifi_by_pose"></button></div>
   <div class="row"><span>Reset when lying on the front</span><button class="sw" id="swReset" data-k="reset_by_pose"></button></div>
+  <div class="row"><span>Auto home before Frame and moves</span><button class="sw" id="swAuto" aria-label="Auto home"></button></div>
+  <div class="row"><span>Frame laps</span><select id="uiLaps" class="inp" style="width:auto;padding:5px 8px"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select></div>
  </div>
  <div class="card"><h3>Materials<span class="q" tabindex="0" data-tip="Each entry is a material and what to make on it (photo with tones, black and white, fill, outline, cut). Tested - burnt and checked on a T1 Pro. Start values - from other small diode lasers, burn the test patterns in Image first. Hanboost table - from the Hanboost app, not checked. Your own: tune a job in Image and save it under More → Save as a material.">?</span></h3>
   <div id="matList" class="note"></div>
@@ -480,19 +486,18 @@ start:
  <div class="card"><h3>About</h3>
   <div class="kv"><div><span class="k">Firmware</span><b id="abVer">-</b></div><div><span class="k">Based on</span><b>FluidNC 4.1.1</b></div></div>
   <div class="note" style="margin-top:8px">Open-source firmware for the Hanboost T1 / T1 Pro laser engraver by Viktoras Sidlauskas, built on FluidNC.</div>
-  <div class="note" style="margin-top:6px"><a href="https://github.com/slibbinas/TinyLaser" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/slibbinas/TinyLaser/blob/main/t1/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> · <a href="https://tinyowllabs.com/tinylaser/" target="_blank" rel="noopener">Manual</a> · <a href="https://github.com/slibbinas/TinyLaser/issues" target="_blank" rel="noopener">Feedback</a></div>
+  <div class="note" style="margin-top:6px"><a href="https://github.com/slibbinas/TinyLaser" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/slibbinas/TinyLaser/blob/main/t1/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> · <a href="https://slibbinas.github.io/TinyLaser/demo/" target="_blank" rel="noopener" title="The web page with a pretend engraver - opens in a new tab">Live demo</a> · <a class="mnLink" href="https://slibbinas.github.io/TinyLaser/manual/" target="_blank" rel="noopener" title="User manual - opens in a new tab">Manual</a> · <a class="fbLink" href="https://tinymakerwifi.com/feedback/?device=tinylaser&amp;fw=0.1.11" target="_blank" rel="noopener" title="Send feedback - the firmware version is attached">Feedback</a></div>
  </div>
 </div></div>
 
 <!-- Statistics -->
-<div class="page" id="p-stats"><div class="card"><h3>Statistics<span class="q" tabindex="0" data-tip="Counted by the engraver since TinyLaser 0.1.0: moving time while it runs a job, frames or moves; laser on-time while it moves with the laser on. Community: how many engravers run TinyLaser and the version most of them are on, from the anonymous install reports (needs the internet in this browser).">?</span></h3>
+<div class="page" id="p-stats"><div class="card"><h3>Statistics<span class="q" tabindex="0" data-tip="Counted by the engraver since TinyLaser 0.1.0: moving time while it runs a job, frames or moves; laser on-time while it moves with the laser on. TinyLaser engravers: how many engravers run TinyLaser and the version most of them are on, from the anonymous install reports (needs the internet in this browser).">?</span></h3>
  <div class="kv">
   <div><span class="k">Jobs</span><b id="stJobs">-</b></div><div><span class="k">Laser on-time</span><b id="stLaser">-</b></div>
   <div><span class="k">Moving time</span><b id="stRun">-</b></div><div><span class="k">Power-ons</span><b id="stBoots">-</b></div>
   <div><span class="k">Last start</span><b id="stBoot">-</b></div><div><span class="k">Firmware</span><b id="stFw">-</b></div>
+  <div id="stComBox" style="display:none"><span class="k">TinyLaser engravers</span><b id="stCom">-</b></div>
  </div>
- <div id="stComBox" style="display:none"><div class="sep"></div><div class="note">COMMUNITY</div>
- <div class="kv" style="margin-top:6px"><div><span class="k">TinyLaser engravers</span><b id="stCom">-</b></div><div><span class="k">Most on</span><b id="stComTop">-</b></div></div></div>
  <div class="sep"></div><div class="note">NETWORK</div>
  <div class="kv" style="margin-top:6px"><div><span class="k">Wi-Fi</span><b id="stRssi">-</b></div><div><span class="k">IP</span><b id="stIp">-</b></div></div>
  <div class="sep"></div><div class="note">SYSTEM</div>
@@ -892,7 +897,14 @@ function alarmNote(){const n=S.lastAlarm;
   if(n===13)toast('Stopped: the engraver tilted (or the tilt sensor failed). Press Clear alarm, then Home.',8000);
   else if(n&&n!==14)toast('Alarm: '+(NAMES.alarm[n]||n),8000)}
 async function loadNames(){for(const [cmd,k] of [['$A','alarm'],['$E','error']]){try{for(const l of await send(cmd)){const m=l.match(/(\d+): ([^\]]+)/);if(m)NAMES[k][+m[1]]=m[2].trim()}}catch(e){}}}
-function setChip(t,c){const e=$('#netChip');e.textContent=t;e.className='chip '+(c||'')}
+// Wi-Fi bars in the header (as TinyMaker): green bars by signal on the home network, orange on its own network,
+// red offline; the title tells the signal and the address
+function setChip(t,c){const e=$('#wifiBars');if(!e)return;const q=S.rssi,n=c==='ok'&&q<0?(q>-60?3:q>-75?2:1):0;
+  e.className='wbars'+(c==='bad'?' bad':c==='al'?' ap':'');for(let i=0;i<3;i++)e.children[i].classList.toggle('on',i<n);
+  e.title=c==='bad'?'Wi-Fi: offline':c==='al'?'Own network '+S.ssid+' · '+(S.ip||'192.168.0.1'):'Wi-Fi '+S.ssid+(q<0?' · '+q+' dBm ('+(q>-55?'excellent':q>-67?'good':q>-75?'fair':'weak')+')':'')+' · '+S.ip}
+async function rssiPoll(){if(S.mode==='STA'&&!S.sd)try{for(const l of await send('$ST')){const m=l.match(/Stats: rssi=(-?\d+)/);if(m)S.rssi=+m[1]}setChip('','ok')}catch(e){}}
+setInterval(rssiPoll,30000);
+$('#fwBadge').onclick=e=>{e.preventDefault();showTab('set');setTimeout(()=>$('#fwCh').closest('.card').scrollIntoView({behavior:'smooth',block:'start'}),50)};
 
 function render(){
   const st=S.state||'-',alarm=st.startsWith('Alarm');
@@ -912,7 +924,7 @@ function render(){
   $$('.jog button[data-j]').forEach(e=>e.disabled=!(free||(S.state==='Jog'&&!acting())));
   $('#bFrame').disabled=!armed||!free;
   $('#bFire').disabled=firing?false:!armed||!free;
-  $('#bFire').textContent=firing?'■ Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'✶ Test fire · up to '+FIRE_S+' s';
+  btnSet('#bFire',firing?'stop':'fire',firing?'Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'Test fire · up to '+FIRE_S+' s');
   // the chosen file, or the running job
   const run=!!S.sd;
   if(run){if(!S.jobStart){S.jobStart=Date.now();trail=[];S.jobName=S.sd.file;S.lastJob='';showTab('ctl')}
@@ -924,28 +936,32 @@ function render(){
     const nm=selPath?selPath.slice(1):S.jobName?S.jobName.replace(/^\//,''):'';
     $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file - choose one in Files or make one in Image'}
   const hold=st.startsWith('Hold');
-  if(run){$('#bRun').textContent=hold?'▶ Resume':'❚❚ Pause';$('#bRun').disabled=false}
-  else{$('#bRun').textContent=needHome()?'⌂ Home + Start':'▶ Start';$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!free}
+  if(run){btnSet('#bRun',hold?'play':'pause',hold?'Resume':'Pause');$('#bRun').disabled=false}
+  else{btnSet('#bRun',needHome()?'home':'play',needHome()?'Home + Start':'Start');$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!!sel.long||!free}
+  // nothing is written to the TF card while a job reads from it: Save in Image, Upload, removing a file (backup has its own check)
+  const sdw=busy();$('#imSave').disabled=sdw||imSaving;$('#bUpload').disabled=sdw;$$('#fList .x').forEach(b=>b.disabled=sdw);
+  $('#imSave').title=$('#bUpload').title=sdw?'The TF card is in use while a job runs - save after it ends':'';
   $('#bStop').disabled=!(busy()||acting());$('#mSel').disabled=run;
-  // one filled orange button = the next step: Home when it is all there is to do, ringed when Start already homes;
-  // Pause is grey so that the red Stop stands out while something runs
-  const homeNext=needHome()&&!$('#bHome').disabled,startOn=!$('#bRun').disabled&&!(run&&!hold);
+  // Not homed: Home is filled orange - the step the engraver waits for (V 2026-12-11), also when Start would home
+  // first. Pause is grey so that the red Stop stands out while something runs.
+  const homeNext=!$('#bHome').disabled&&(needHome()||(idle()&&!S.sd&&Math.hypot(S.x,S.y)>0.5));
   $('#bRun').classList.toggle('sec',run&&!hold);
-  $('#bHome').classList.toggle('sec',!homeNext);$('#bHome').classList.toggle('ring',homeNext&&startOn);
+  $('#bHome').classList.toggle('sec',!homeNext);
   if($('#p-ctl').classList.contains('on'))drawHead();
   handPlace();
   if($('#p-set').classList.contains('on'))fwPaint();
-  if(S.mode)setChip(S.mode==='STA'?'Wi-Fi · '+S.ip:'AP · '+S.ssid,S.mode==='STA'?'ok':'al');
+  if(S.mode){setChip('',S.mode==='STA'?'ok':'al');rssiPoll()}
 }
 
 /* ---------- info ---------- */
 async function refreshAll(){
   try{const o=await send('$I');for(const l of o){const m=l.match(/Mode=(\w+):SSID=([^:]*):(?:Status=[^:]*:)?IP=([\d.]+)/);if(m){S.mode=m[1];S.ssid=m[2];S.ip=m[3]}const v=l.match(/^\[VER:[^ ]+ .*? \((?:main-)?([^)]+)\)/);if(v)S.fw=v[1]}  // the build (git commit) only, as "TinyLaser 0.1.0 (7ac01719)"
-    $('#wMode').textContent=S.mode==='STA'?'Home network':'Own network (AP)';$('#wSsid').textContent=S.ssid;$('#wIp').textContent=S.mode==='STA'?S.ip+' · tinylaser.local':S.ip;$('#fwVer').textContent='TinyLaser 0.1.10'+(S.fw?' ('+S.fw+')':'');$('#abVer').textContent='TinyLaser 0.1.10';render();
+    fbLinks();
+    $('#wMode').textContent=S.mode==='STA'?'Home network':'Own network (AP)';$('#wSsid').textContent=S.ssid;$('#wIp').textContent=S.mode==='STA'?S.ip+' · tinylaser.local':S.ip;$('#fwVer').textContent='TinyLaser 0.1.11'+(S.fw?' ('+S.fw+')':'');$('#abVer').textContent='TinyLaser 0.1.11';render();
     if(S.mode==='AP'&&!localStorage.getItem('tlSkipWifi'))openWifi();
   }catch(e){log('$I: '+e.message)}
   try{await send('$Tilt/Show')}catch(e){}
-  await loadNames();loadCfg();loadFiles();loadMats();
+  await loadNames();loadCfg();loadFiles();loadMats();loadUi();
 }
 async function loadCfg(){try{const o=await send('$/tilt');for(const l of o){const m=l.match(/^\s*(\w+):\s*(.*)$/);if(m)S.cfg[m[1]]=m[2]}
   $$('.sw[data-k]').forEach(e=>e.classList.toggle('on',S.cfg[e.dataset.k]==='true'))}catch(e){}}
@@ -959,8 +975,11 @@ $('#bHome').onclick=homeNow;
 // after a hard limit, soft limit or tilt FluidNC takes no commands until a reset; other alarms clear with $X
 $('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm])resetNow();else send('$X').then(()=>{localStorage.setItem('tlNoHome','1');}).then(()=>setTimeout(()=>{if(S.state.startsWith('Alarm')&&!CRIT[S.lastAlarm]&&S.lastAlarm!==14){setAlarm(99);render()}},1000)).catch(e=>toast(e.message))};
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
-$$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];if(needHome()&&!await homeNow())return;send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
-$('#bCenter').onclick=async()=>{if(needHome()&&!await homeNow())return;send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message))};
+$$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];
+  if(S.step==='edge'){if(!await ensureHome())return}
+  else if(needHome()&&(S.state||'').startsWith('Alarm')){try{if(CRIT[S.lastAlarm])await resetNow();await send('$X');localStorage.setItem('tlNoHome','1')}catch(e){toast(e.message);return}}
+  send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
+$('#bCenter').onclick=async()=>{if(!await ensureHome())return;send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message))};
 // Frame and Test fire start without a question: the Laser aim switch above them is the one-shot safety catch
 function setArm(v){armed=v;$('#swLaser').classList.toggle('on',v);if(v)armFx();render()}
 /* Hand move (homed): drag the head marker - a pulsing target follows the pointer while the head stays; let go and the head
@@ -1011,8 +1030,9 @@ $('#swLaser').onclick=()=>{if(!firing)setArm(!armed)};
 async function frame(){
   const b=sel&&sel.seg.length&&!sel.out?sel.bb:{x0:0,y0:0,x1:W,y1:H};
   framing=true;render();
-  try{if(needHome()&&!await homeNow())return;
-    for(const l of ['G90 G21','G0 X'+b.x0+' Y'+b.y0+' F3000','M3 S10','G1 X'+b.x1+' Y'+b.y0+' F1500','G1 Y'+b.y1,'G1 X'+b.x0,'G1 Y'+b.y0,'M5'])await send(l)}
+  try{if(!await ensureHome())return;
+    const lap=['G1 X'+b.x1+' Y'+b.y0+' F1500','G1 Y'+b.y1,'G1 X'+b.x0,'G1 Y'+b.y0];
+    for(const l of ['G90 G21','G0 X'+b.x0+' Y'+b.y0+' F3000','M3 S10'].concat(...Array(UI.laps).fill(lap),['M5']))await send(l)}
   catch(e){raw('M5\n');toast(e.message)}
   finally{framing=false;setArm(false)}
 }
@@ -1048,7 +1068,7 @@ async function loadFiles(){
 }
 $('#bReload').onclick=loadFiles;
 $('#bUpload').onclick=()=>$('#upFile').click();
-$('#upFile').onchange=()=>{const f=$('#upFile').files[0];if(!f)return;const x=new XMLHttpRequest(),bar=$('#upBar');bar.style.display='block';
+$('#upFile').onchange=()=>{const f=$('#upFile').files[0];if(!f)return;if(busy()){$('#upFile').value='';toast('The TF card is in use while a job runs');return}const x=new XMLHttpRequest(),bar=$('#upBar');bar.style.display='block';
   x.upload.onprogress=e=>bar.firstElementChild.style.width=(e.loaded/e.total*100)+'%';
   x.onload=()=>{bar.style.display='none';toast(x.status<300?'Uploaded '+f.name:'Upload failed ('+x.status+')');loadFiles()};
   x.onerror=()=>{bar.style.display='none';toast('Upload failed')};
@@ -1107,7 +1127,9 @@ async function chooseFile(f){
   showTab('ctl');
   try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);madeShow(txt,f.name);
     sel.out=sel.seg.length&&(sel.bb.x0<0||sel.bb.y0<0||sel.bb.x1>W||sel.bb.y1>H);
+    sel.long=txt.split('\n').findIndex(l=>l.replace(/\r$/,'').length>GC_MAXLINE)+1;  // 0: none
     const I=$('#jInfo');I.textContent='';
+    if(sel.long){const w=document.createElement('span');w.className='warnt';w.textContent='Line '+sel.long+' is longer than '+GC_MAXLINE+' characters - the engraver would stop there';I.appendChild(w)}else
     if(sel.out){const w=document.createElement('span');w.className='warnt';w.textContent='Outside the 55 x 55 mm field: X'+sel.bb.x0.toFixed(1)+'..'+sel.bb.x1.toFixed(1)+', Y'+sel.bb.y0.toFixed(1)+'..'+sel.bb.y1.toFixed(1);I.appendChild(w)}
     else I.textContent=(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm · ~'+fmtT(sel.t);
     $('#jFs').textContent=sel.maxS?Math.round(sel.maxS/10)+' % · '+sel.maxF+' mm/min':'no laser moves'}
@@ -1118,7 +1140,7 @@ async function chooseFile(f){
 // offers Edit picture when this browser kept the picture, and hides the material override (it would undo the recipe)
 function madeShow(txt,name){const m=txt&&txt.match(/^; TinyLaser (image|test) ?(.*)/);
   $('#jMade').style.display=m?'':'none';$('#mWrap').style.display=m?'none':'';if(!m)return;$('#mSel').value='';
-  let t='Test pattern';if(m[1]==='image'){try{const d=JSON.parse(m[2]);t='Made with: '+[d.mat,d.what].filter(Boolean).join(' · ')+(d.changed?' (changed)':'')+' · '+d.mode+(d.passes>1?' · '+d.passes+' passes':'')}catch(e){t='Made in Image'}}
+  let t='Test pattern';if(m[1]==='image'){try{const d=JSON.parse(m[2]),pa=d.passes||d.n;t='Made with: '+[d.mat||d.m,d.what||d.w].filter(Boolean).join(' · ')+(d.changed||d.c?' (changed)':'')+' · '+(d.mode||d.o)+(pa>1?' · '+pa+' passes':'')}catch(e){t='Made in Image'}}
   $('#jMadeT').textContent=t;$('#bEdit').style.display=m[1]==='image'&&picHas(name)?'':'none'}
 $('#bEdit').onclick=()=>{if(selPath)picBack(selPath.slice(1))};
 /* Material in Control: the job runs with FluidNC feed and laser overrides (10-200 %), so that its fastest
@@ -1134,13 +1156,14 @@ function showPlan(){const o=ovPlan(),I=$('#mInfo');I.className='note';
 function setOv(pct,base){raw(String.fromCharCode(base));let d=pct-100;const up=d>0;d=Math.abs(d);
   for(let i=0;i<Math.floor(d/10);i++)raw(String.fromCharCode(base+(up?1:2)));for(let i=0;i<d%10;i++)raw(String.fromCharCode(base+(up?3:4)))}
 $('#mSel').onchange=()=>{const m=allMats()[+$('#mSel').value];$('#mPass').value=$('#mSel').value!==''&&m?m.passes||1:1;showPlan();render()};
-async function delFile(f){if(!await ask('Delete '+f.name+'?','The file is removed from the TF card.','Delete'))return;
+async function delFile(f){if(busy()){toast('The TF card is in use while a job runs');return}if(!await ask('Delete '+f.name+'?','The file is removed from the TF card.','Delete'))return;
   try{const r=await fetch('/sd/'+encodeURIComponent(f.name),{method:'DELETE'});toast(r.ok?'Deleted':'Delete failed ('+r.status+')');
     if(r.ok&&selPath==='/'+f.name){sel=null;selPath=null;jobPv=null;S.lastJob='';$('#jInfo').textContent='-';$('#jFs').textContent='-';madeShow(null);render()}}
   catch(e){toast('Delete failed')}loadFiles()}
 $('#bRun').onclick=async()=>{
   if(S.sd){raw(S.state.startsWith('Hold')?'~':'!');return}
-  if(!sel)return;const o=ovPlan(),np=passes();if(!await ask('Start '+selPath.slice(1)+(np>1?' · '+np+' passes':'')+'?','About '+fmtT((o?sel.t*100/o.f:sel.t)*np)+(np>1?' for '+np+' passes - the engraver runs them all itself, also with this page closed':'')+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, '+(o?matLabel(o.m)+': F'+Math.round(sel.maxF*o.f/100)+', '+Math.round(sel.maxS*o.p/1000)+' % power':'up to '+Math.round(sel.maxS/10)+' % power')+'.'+(needHome()?' It homes first.':'')+' Never leave the engraver running alone.','Start'))return;
+  if(!sel)return;if(needHome()&&!UI.autoHome){toast('Not homed - press Home first',5000);return}
+  const o=ovPlan(),np=passes();if(!await ask((needHome()?'Not homed - home and start ':'Start ')+selPath.slice(1)+(np>1?' · '+np+' passes':'')+'?','About '+fmtT((o?sel.t*100/o.f:sel.t)*np)+(np>1?' for '+np+' passes - the engraver runs them all itself, also with this page closed':'')+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, '+(o?matLabel(o.m)+': F'+Math.round(sel.maxF*o.f/100)+', '+Math.round(sel.maxS*o.p/1000)+' % power':'up to '+Math.round(sel.maxS/10)+' % power')+'.'+(needHome()?' It homes first.':'')+' Never leave the engraver running alone.','Start'))return;
   if(needHome()&&!await homeNow())return;
   setOv(o?o.f:100,0x90);setOv(o?o.p:100,0x99);
   let run=selPath;
@@ -1216,17 +1239,17 @@ $$('.sw[data-k]').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('
 const FW_PAGES='https://slibbinas.github.io/TinyLaser/';
 let fwState={latest:'',newer:false,checkedAt:0,working:false},fwReboot=false;
 // a new firmware is going in: the page says so and reloads as soon as the engraver answers again (ws.onopen)
-function fwRebooting(){fwReboot=true;try{sessionStorage.setItem('tlUpdFrom','0.1.10')}catch(e){}$('#fwMsg').textContent='Installed - the engraver restarts, this page reloads when it is back…';toast('Installed - the page reloads when the engraver is back',8000)}
+function fwRebooting(){fwReboot=true;try{sessionStorage.setItem('tlUpdFrom','0.1.11')}catch(e){}$('#fwMsg').textContent='Installed - the engraver restarts, this page reloads when it is back…';toast('Installed - the page reloads when the engraver is back',8000)}
 const fwCh=()=>localStorage.getItem('tlFwCh')==='beta'?'beta':'stable';
 function fwPaint(){$$('#fwCh button').forEach(b=>b.classList.toggle('on',b.dataset.c===fwCh()));
   const can=!busy()&&!acting()&&!fwState.working;
   $('#fwInstLatest').disabled=!can||!fwState.newer;$('#fwInstLatest').classList.toggle('sec',!fwState.newer);
-  $('#fwInstPick').disabled=!can||!$('#fwPick').value||$('#fwPick').value==='0.1.10';$('#bFw').disabled=!can}
+  $('#fwInstPick').disabled=!can||!$('#fwPick').value||$('#fwPick').value==='0.1.11';$('#bFw').disabled=!can}
 function fwCheck(force){if(!force&&Date.now()-fwState.checkedAt<300000)return;fwState.checkedAt=Date.now();
   $('#fwMsg').textContent='Checking GitHub for '+fwCh()+' releases…';send('$FW/Check='+fwCh()).catch(e=>{$('#fwMsg').textContent=e.message});fwVersions()}
 async function fwVersions(){await fwReleases();try{const r=await fetch(FW_PAGES+'versions.txt',{cache:'no-store'});if(!r.ok)throw 0;
     const list=(await r.text()).split('\n').map(s=>s.trim()).filter(s=>/^\d+\.\d+\.\d+$/.test(s)),S2=$('#fwPick');S2.innerHTML='';
-    for(const v of list){const o=document.createElement('option'),d=fwRel[v];o.value=v;o.textContent=v+(d?' · '+d.date+(d.pre?' beta':''):'')+(v==='0.1.10'?' (installed)':'');S2.appendChild(o)}
+    for(const v of list){const o=document.createElement('option'),d=fwRel[v];o.value=v;o.textContent=v+(d?' · '+d.date+(d.pre?' beta':''):'')+(v==='0.1.11'?' (installed)':'');S2.appendChild(o)}
     $('#fwPickRow').style.display=list.length?'':'none';fwPaint()}
   catch(e){$('#fwPickRow').style.display='none'}}
 // Dates and release notes straight from GitHub (as TinyMakerWiFi): version -> {date, url, pre}
@@ -1234,13 +1257,13 @@ let fwRel={};
 async function fwReleases(){try{const r=await fetch('https://api.github.com/repos/slibbinas/TinyLaser/releases?per_page=30',{cache:'no-store'});if(!r.ok)throw 0;
     fwRel={};for(const x of await r.json()){const v=String(x.tag_name||'').replace(/^v/,'');if(v)fwRel[v]={date:String(x.published_at||'').slice(0,10),url:x.html_url,pre:!!x.prerelease}}}
   catch(e){}fwNotes()}
-function fwNotes(){const N=$('#fwNotes');N.innerHTML='';const inst='0.1.10',d=fwRel[inst],l=fwRel[fwState.latest];
+function fwNotes(){const N=$('#fwNotes');N.innerHTML='';const inst='0.1.11',d=fwRel[inst],l=fwRel[fwState.latest];
   $('#fwVerD').textContent=d?' · '+d.date:'';$('#fwLatestD').textContent=l&&fwState.latest?' · '+l.date:'';
   for(const [v,x] of [[inst,d],[fwState.latest,fwState.latest!==inst?l:null]]){if(!x)continue;
     const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent='📝 '+v+' release notes ↗';N.appendChild(a)}}
 function fwLine(t){
   let m=t.match(/^check installed=(\S+) latest=(\S+) channel=(\S+) state=(\S+)/);
-  if(m){fwState.latest=m[2];fwState.newer=m[4]==='newer';$('#fwLatest').textContent=m[2];$('#fwLatestK').textContent=m[3]==='beta'?'Latest (beta)':'Latest';fwNotes();
+  if(m){fwState.latest=m[2];fwState.newer=m[4]==='newer';$('#fwBadge').classList.toggle('upd',fwState.newer);$('#fwLatest').textContent=m[2];$('#fwLatestK').textContent=m[3]==='beta'?'Latest (beta)':'Latest';fwNotes();
     $('#fwMsg').textContent=fwState.newer?'A newer firmware is available.':cmpV(m[1],m[2])>0?'You run a newer test release than the '+m[3]+' channel.':'Firmware is up to date.';fwPaint();return}
   m=t.match(/^progress=(\d+)/);if(m&&/installed/.test(t))fwRebooting();
   if(m){fwState.working=true;const b=$('#fwBar');b.style.display='block';b.firstElementChild.style.width=m[1]+'%';
@@ -1318,6 +1341,15 @@ const purposeOf=m=>m.purpose||(m.mode==='cut'?'cut':m.mode==='sketch'?'outline':
 const allMats=()=>FIXED.map(m=>Object.assign({passes:1},m)).concat(MATS.map(m=>Object.assign({passes:1},m,{src:'user',mat:m.mat||m.name,purpose:purposeOf(m)})));
 const whatLabel=m=>PURP[m.purpose]+(m.variant?' - '+m.variant:'');
 const matLabel=m=>m.mat+' · '+whatLabel(m);
+// Engraver-wide page settings (Settings card): Auto home and Frame laps, in /flash/tinylaser-ui.json
+let UI={autoHome:true,laps:1};
+function uiPaint(){$('#swAuto').classList.toggle('on',UI.autoHome);$('#uiLaps').value=String(UI.laps)}
+async function loadUi(){try{const r=await fetch('/flash/tinylaser-ui.json',{cache:'no-store'});if(r.ok)UI=Object.assign(UI,await r.json())}catch(e){}uiPaint()}
+async function saveUi(){uiPaint();try{const r=await fetch('/flash/tinylaser-ui.json',{method:'PUT',body:JSON.stringify(UI)});if(!r.ok)throw new Error('HTTP '+r.status)}catch(e){toast('Save failed: '+e.message)}}
+$('#swAuto').onclick=()=>{UI.autoHome=!UI.autoHome;saveUi()};
+$('#uiLaps').onchange=()=>{UI.laps=Math.max(1,Math.min(10,+$('#uiLaps').value||1));saveUi()};
+// A step that needs the position: home first with Auto home on, else say so and wait
+async function ensureHome(){if(!needHome())return true;if(!UI.autoHome){toast('Not homed - press Home first',5000);return false}return await homeNow()}
 async function loadMats(){try{const r=await fetch('/flash/materials.json',{cache:'no-store'});MATS=r.ok?await r.json():[]}catch(e){MATS=[]}if(!Array.isArray(MATS))MATS=[];showMats();if(!imPic&&!imSvg){imSet(IMDEF);imPickMat(allMats()[0].mat)}}
 async function saveMats(){const r=await fetch('/flash/materials.json',{method:'PUT',body:JSON.stringify(MATS,null,1)});if(!r.ok)throw new Error('HTTP '+r.status)}
 function showMats(){
@@ -1347,7 +1379,7 @@ function imRecipes(){const r=$('#imRecipe'),v=r.value,mat=$('#imMatSel').value;r
   if(v&&[...r.options].some(x=>x.value===v))r.value=v;imMatNote()}
 // where the values come from sits behind the ? next to What, amber when they still need a test or were changed here
 function imMatNote(){const m=allMats()[+$('#imRecipe').value],Q=$('#imMatQ');if(!m){Q.dataset.tip='';return}
-  Q.dataset.tip=SRC[m.src]+'. '+(m.note?m.note+' ':'')+'Mode '+m.mode+', '+m.power+' %, F'+m.feed+(m.passes>1?', '+m.passes+' passes':'')+'.'+(imChanged?' Changed here - Save as a material (under More) to keep it.':'');
+  Q.dataset.tip=SRC[m.src].charAt(0).toUpperCase()+SRC[m.src].slice(1)+'. '+(m.note?m.note+' ':'')+'Mode '+m.mode+', '+m.power+' %, F'+m.feed+(m.passes>1?', '+m.passes+' passes':'')+'.'+(imChanged?' Changed here - Save as a material (under More) to keep it.':'');
   Q.classList.toggle('warn',m.src==='start'||imChanged);Q.textContent=m.src==='start'||imChanged?'!':'?'}
 function imApply(){const m=allMats()[+$('#imRecipe').value];if(!m)return;imChanged=false;imSet(m);imMatNote();imLater()}
 function imPickMat(name){$('#imMatSel').value=name;imRecipes();$('#imRecipe').selectedIndex=0;imApply()}
@@ -1363,12 +1395,19 @@ function imParams(){
 function imGrid(c,k){const cv=c.canvas;c.fillStyle='#f3efe6';c.fillRect(0,0,cv.width,cv.height);
   c.strokeStyle='#c9bfae';c.globalAlpha=.25;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,cv.height);c.moveTo(0,i*k);c.lineTo(cv.width,i*k);c.stroke()}c.globalAlpha=1;ruler(c,k)}
 // what the file was made with: the first line of the G-code, read back in Control
-function imMeta(p){const m=allMats()[+$('#imRecipe').value]||{};return'; TinyLaser image '+JSON.stringify({mat:m.mat||'',what:m.purpose?whatLabel(m):'',mode:p.mode,power:p.power/10,feed:p.feed,passes:p.passes,changed:imChanged})}
+// The first line of a file made here says what it was made with. FluidNC takes G-code lines (comments included)
+// of at most 127 characters - a longer one stops the job at line 1 ("Line too long"), so the keys are short and the
+// material and "what" names are cut until it fits.
+const GC_MAXLINE=127;
+function imMeta(p){const m=allMats()[+$('#imRecipe').value]||{};
+  const d={m:m.mat||'',w:m.purpose?whatLabel(m):'',o:p.mode,p:p.power/10,f:p.feed,n:p.passes,c:imChanged?1:0};
+  let s;while((s='; TinyLaser image '+JSON.stringify(d)).length>GC_MAXLINE&&(d.m||d.w)){if(d.w.length>=d.m.length)d.w=d.w.slice(0,-1);else d.m=d.m.slice(0,-1)}
+  return s}
 function imResult(lines,min,w,h,out,extra){
   imOut={lines};const s=document.createElement('span');$('#imInfo').innerHTML='';
   s.textContent=w.toFixed(1)+' x '+h.toFixed(1)+' mm · ~'+Math.ceil(min)+' min · '+lines.length+' lines'+(extra||'')+(out?' · OUTSIDE the 55 mm field':'');if(out)s.className='warnt';$('#imInfo').appendChild(s);
   $('#imSave').disabled=out||lines.length<5}
-function imRun(){
+function imRun(){stepSums();
   const cv=$('#imCv'),c=cv.getContext('2d'),k=cv.width/W;imGrid(c,k);
   if(imTest){const t=parse(imTest.lines.join('\n'));c.strokeStyle='rgba(58,42,26,.9)';c.lineWidth=Math.max(1,.1*k);c.beginPath();
     for(const s of t.seg){c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)}c.stroke();
@@ -1381,7 +1420,7 @@ function imRun(){
     c.strokeStyle='#3a2a1a';c.lineWidth=1.6;c.beginPath();for(const pl of polys){c.moveTo(pl[0][0]*k,(H-pl[0][1])*k);for(const q of pl)c.lineTo(q[0]*k,(H-q[1])*k)}c.stroke();
     const out=x0<0||yT-p.h<0||x0+p.w>W||yT>H;c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-yT)*k,p.w*k,p.h*k);c.setLineDash([]);
     imResult(lines,TLImg.minutes(lines,p.feed),p.w,p.h,out,' · '+p.passes+(p.passes>1?' passes':' pass'));return}
-  if(!imPic){$('#imInfo').textContent='choose an image';imOut=null;$('#imSave').disabled=true;return}
+  if(!imPic){$('#imInfo').textContent='Choose an image';imOut=null;$('#imSave').disabled=true;return}
   const g=TLImg.prepare(imPic,p),nx=g.w;let L=TLImg.levels(g,p);
   const txt=$('#imText').value.trim();
   if(txt){const th=Math.round(5.5/p.step),gap=Math.round(0.8/p.step);for(let i=0;i<gap;i++)L.push(new Array(nx).fill(0));L=L.concat(TLImg.textRows(txt,'sans-serif',nx,th,p.power))}
@@ -1434,10 +1473,10 @@ async function imLoad(f){
   imTest=null;$('#imName').value=(f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,24)||'image')+'.nc';
   try{if(/\.svg$/i.test(f.name)||f.type==='image/svg+xml'){const s=svgLines(await f.text());imSvg={polys:s.polys,w:s.w,h:s.h};
       const u=URL.createObjectURL(new Blob([s.img],{type:'image/svg+xml'})),im=new Image();
-      await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});URL.revokeObjectURL(u);imSetBase(imCanvas(im,im.naturalWidth||1600,im.naturalHeight||1600));
+      await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});URL.revokeObjectURL(u);imSetBase(imCanvas(im,im.naturalWidth||1600,im.naturalHeight||1600));imFit(imBase);
       toast('SVG: '+s.polys.length+' lines - Cut follows them, the other modes engrave the drawing')}
     else{const u=URL.createObjectURL(f),im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});URL.revokeObjectURL(u);
-      imSetBase(imCanvas(im,im.naturalWidth,im.naturalHeight));imSvg=null;if($('#imMode').value==='cut')toast('Cut needs an SVG drawing; pick another mode for a photo',5000)}}
+      imSetBase(imCanvas(im,im.naturalWidth,im.naturalHeight));imFit(imBase);imSvg=null;if($('#imMode').value==='cut')toast('Cut needs an SVG drawing; pick another mode for a photo',5000)}}
   catch(e){toast('This file cannot be opened'+(e&&e.message?': '+e.message:''));return}
   imRun()}
 $('#imPick').onclick=()=>$('#imFile').click();$('#imShot').onclick=()=>$('#imCam').click();
@@ -1447,7 +1486,9 @@ $('#imFile').onchange=$('#imCam').onchange=e=>{const f=e.target.files[0];e.targe
    The objects are kept in the picture's own pixels on top of the loaded picture (imBase) and drawn into it in black
    (the eraser in white), so they go through the same mode, sliders and material as the picture. Blank = a white field. */
 let imBase=null,dObjs=[],dRedo=[],dTool='',dDrag=null;
-function imSetBase(c){imBase=c;dObjs=[];dRedo=[];imCompose()}
+function imSetBase(c){if($('#st1').open)$('#st2').open=true;imBase=c;dObjs=[];dRedo=[];imCompose()}
+// A picture just chosen: as large as fits the work area (a 42.5 x 55 mm half card comes out 42.5 x 55), centred
+function imFit(c){if(!c)return;const a=c.width/c.height;$('#imW').value=(Math.min(W,H*a)).toFixed(1);$('#imCx').value=W/2;$('#imCy').value=H/2}
 function dPaint(x,o){x.save();x.lineCap=x.lineJoin='round';x.lineWidth=o.lw;x.strokeStyle=x.fillStyle=o.t==='erase'?'#fff':'#000';x.beginPath();
   if(o.t==='pen'||o.t==='erase'){o.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(o.pts.length===1)x.lineTo(o.pts[0][0]+.1,o.pts[0][1]);x.stroke()}
   else if(o.t==='line'){x.moveTo(o.a[0],o.a[1]);x.lineTo(o.b[0],o.b[1]);x.stroke()}
@@ -1526,18 +1567,19 @@ async function picBack(name){let st;try{st=JSON.parse(localStorage.getItem('tlPi
   $('#imMatSel').value=st.f.imMatSel;imRecipes();
   for(const id of IMIDS){if(id==='imMatSel')continue;const e=$('#'+id);if(e.type==='checkbox')e.checked=st.f[id];else e.value=st.f[id]}
   $('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imChanged=!!st.changed;imModeVis();imMatNote();showTab('img');imRun()}
+var imSaving=false;   // var: render() reads it before this line runs
 $('#imSave').onclick=async()=>{
-  if(!imOut)return;let n=$('#imName').value.trim().replace(/[^A-Za-z0-9_.-]+/g,'-');if(!/\.(nc|gcode|gc)$/i.test(n))n+='.nc';
+  if(!imOut)return;if(busy()){toast('The TF card is in use while a job runs');return}let n=$('#imName').value.trim().replace(/[^A-Za-z0-9_.-]+/g,'-');if(!/\.(nc|gcode|gc)$/i.test(n))n+='.nc';
   if(files.some(f=>f.name===n)&&!await ask('Replace '+n+'?','A file with this name is already on the card.','Replace'))return;
-  $('#imSave').disabled=true;
+  imSaving=true;$('#imSave').disabled=true;
   try{const r=await fetch('/sd/'+encodeURIComponent(n),{method:'PUT',body:imOut.lines.join('\n')+'\n'});
-    if(!r.ok)throw new Error('HTTP '+r.status);if(!imTest)picKeep(n);toast('Saved '+n);$('#imSave').disabled=false;await loadFiles();const f=files.find(x=>x.name===n);if(f)chooseFile(f)}
-  catch(e){toast('Save failed: '+e.message);$('#imSave').disabled=false}};
+    if(!r.ok)throw new Error('HTTP '+r.status);if(!imTest)picKeep(n);toast('Saved '+n);imSaving=false;$('#imSave').disabled=false;await loadFiles();const f=files.find(x=>x.name===n);if(f)chooseFile(f)}
+  catch(e){toast('Save failed: '+e.message);imSaving=false;$('#imSave').disabled=false}};
 
 /* ---------- backup: config.yaml and the user's materials in one file ---------- */
 const BK_SD='tinylaser-backup.json';
 async function bkMake(){const r=await fetch('/flash/config.yaml',{cache:'no-store'});if(!r.ok)throw new Error('config.yaml HTTP '+r.status);
-  return JSON.stringify({tinylaser:'0.1.10',saved:new Date().toISOString(),config:await r.text(),materials:MATS},null,1)}
+  return JSON.stringify({tinylaser:'0.1.11',saved:new Date().toISOString(),config:await r.text(),materials:MATS},null,1)}
 // config.yaml and the user's materials are replaced, then the engraver restarts
 async function bkPut(config,materials,title,text,btn){
   if(busy()){toast('Not while the engraver works');return}
@@ -1567,7 +1609,7 @@ async function loadStats(){
   try{const o=await send('$ST'),v={};for(const l of o){const m=l.match(/Stats: (\w+)=([^\]]*)/);if(m)v[m[1]]=m[2]}
     $('#stJobs').textContent=(v.jobs||0)+' · '+fmtH(v.jobs_s);$('#stLaser').textContent=fmtH(v.laser_s);$('#stRun').textContent=fmtH(v.run_s);$('#stBoots').textContent=v.boots||'-';
     const up=+v.uptime_s||0;$('#stBoot').textContent=(v.reset||'-')+' · '+new Date(Date.now()-up*1000).toLocaleString([], {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
-    $('#stFw').textContent='TinyLaser 0.1.10'+(S.fw?' ('+S.fw+')':'');
+    $('#stFw').textContent='TinyLaser 0.1.11'+(S.fw?' ('+S.fw+')':'');
     const q=+v.rssi;$('#stRssi').textContent=v.rssi?q+' dBm ('+(q>-55?'excellent':q>-67?'good':q>-75?'fair':'weak')+')':S.mode==='AP'?'own network':'-';
     $('#stIp').textContent=S.ip||'-';$('#stUp').textContent=fmtH(up);
     const kb=x=>x?Math.round(x/1024)+' kB':'-';$('#stHeap').textContent=kb(+v.heap);$('#stMin').textContent=kb(+v.heap_min);$('#stBlk').textContent=kb(+v.heap_block);
@@ -1576,6 +1618,24 @@ async function loadStats(){
 setInterval(()=>{if($('#p-stats').classList.contains('on')&&!document.hidden&&!cur&&!queue.length)loadStats()},10000);
 
 /* ---------- tabs ---------- */
+// Feedback: the TinyMakerWiFi form in its TinyLaser mode, with the version, build and theme attached (as TinyMaker does)
+function fbLinks(){const th=document.documentElement.getAttribute('data-theme')||'';
+  $$('a.mnLink').forEach(a=>a.href='https://slibbinas.github.io/TinyLaser/manual/'+(th?'?theme='+th:''));
+  $$('a.fbLink').forEach(a=>a.href='https://tinymakerwifi.com/feedback/?device=tinylaser&fw='+encodeURIComponent('0.1.11')+(S.fw?'&build='+encodeURIComponent(S.fw):'')+(th?'&theme='+th:''))}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a.fbLink,a.mnLink'))fbLinks()},true);  // the theme may have changed since
+// Start / Pause / Stop / Home icons: one size (font glyphs ▶ ■ ⌂ each drew at their own size)
+const IC={play:'<path d="M4 2.5v11l9.5-5.5z"/>',pause:'<path d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"/>',stop:'<path d="M3 3h10v10H3z"/>',frame:'<path d="M1.5 3.5h13v9h-13zM3 5v6h10V5z" fill-rule="evenodd"/>',fire:'<path d="M8 .8l1.5 4.6 4.7-1.4-2.9 3.9 2.9 3.9-4.7-1.4L8 15.2l-1.5-4.8-4.7 1.4 2.9-3.9-2.9-3.9 4.7 1.4z"/>',home:'<path d="M8 1.8 1.5 7.6h2v6.6h3.8v-4.3h1.4v4.3h3.8V7.6h2z"/>'};
+function btnSet(sel,ic,label){const b=$(sel),h='<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">'+IC[ic]+'</svg>'+label;if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
+btnSet('#bStop','stop','Stop');btnSet('#bHome','home','Home');btnSet('#bFrame','frame','Frame');
+// Image steps: an accordion - opening one closes the others, so the settings fit without scrolling;
+// each closed step shows what is set in it
+$$('details.step').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)$$('details.step').forEach(o=>{if(o!==d)o.open=false});stepSums()}));
+function stepSums(){const s=(id,v)=>{const e=$(id);if(e)e.textContent=v||''};
+  s('#sv1',(imSvg||imPic)?($('#imName').value||'').replace(/\.nc$/,'')||'chosen':'');
+  const m=$('#imMatSel').value,w=$('#imRecipe').selectedOptions[0];s('#sv2',m?m+(w?' · '+w.textContent:''):'');
+  const md=$('#imMode').selectedOptions[0];s('#sv3',md?md.textContent:'');
+  s('#sv4',$('#imW').value?(+$('#imW').value).toFixed(1)+' x '+(+$('#imH').value||0).toFixed(1)+' mm':'');
+  s('#sv5',$('#imPow').value?$('#imPow').value+' % · F'+$('#imFeed').value+($('#imPass').value>1?' · '+$('#imPass').value+' passes':''):'')}
 function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(armed)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
 // Anonymous install count and crash reports (firmware Telemetry module, $TE), and the count of engravers on TinyLaser
 async function teleShow(){try{for(const l of await send('$TE')){const m=l.match(/Telemetry: (on|off)/);if(m)$('#swTele').classList.toggle('on',m[1]==='on')}}catch(e){}}
@@ -1584,7 +1644,7 @@ let comDone=false;
 function comShow(){if(comDone)return;comDone=true;
   fetch('https://tinymaker-stats.slibbinas.workers.dev/stats').then(r=>r.json()).then(s=>{if(!s.lasers)return;let top='',n=0;const bv=s.lasers_by_version||{};
     for(const v in bv)if(bv[v]>n){n=bv[v];top=v}$('#fwCom').textContent=String(s.lasers);$('#fwComTop').textContent=top?' · most on '+top:'';$('#fwComRow').style.display='';
-    $('#stCom').textContent=String(s.lasers);$('#stComTop').textContent=top||'-';$('#stComBox').style.display=''})
+    $('#stCom').textContent=s.lasers+(top?' · most on '+top:'');$('#stComBox').style.display=''})
   .catch(()=>{comDone=false})}  // offline (its own network): try again next time
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
 // Computer: Before start and Move head share the space below the job - one open, the other folded, so the column
@@ -1600,7 +1660,7 @@ measure($('#jCv'));measure($('#imCv'));
 draw($('#jCv'),null);imCompose();imRun();showHistory();connect();
 // back after a firmware update (fwRebooting kept the old version): say what is running now
 {let from=null;try{from=sessionStorage.getItem('tlUpdFrom');sessionStorage.removeItem('tlUpdFrom')}catch(e){}
- if(from)setTimeout(()=>toast(from!=='0.1.10'?'✓ Updated: TinyLaser '+from+' → 0.1.10':'The engraver restarted, but it still runs TinyLaser '+from+' - the update did not take',9000),600)}
+ if(from)setTimeout(()=>toast(from!=='0.1.11'?'✓ Updated: TinyLaser '+from+' → 0.1.11':'The engraver restarted, but it still runs TinyLaser '+from+' - the update did not take',9000),600)}
 </script>
 </body>
 </html>
