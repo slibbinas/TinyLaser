@@ -11,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-IMAGES = ["control.png", "image.png", "files.png", "settings.png", "statistics.png", "flasher.png", "calibration-grid.jpg"]
+IMAGES = ["t1-pro.webp", "control.png", "image.png", "files.png", "settings.png", "statistics.png", "flasher.png", "calibration-grid.jpg"]
 
 HEAD = """<!doctype html>
 <html lang="en">

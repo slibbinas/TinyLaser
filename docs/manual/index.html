@@ -150,6 +150,7 @@
     a{color:#000; text-decoration:none}
   }
 .tmcrumb{margin:0 0 10px;font-size:12px;opacity:.8;text-align:left}.tmclose{margin:18px 0 0;text-align:center;font-size:.9rem}
+  header.hero img.cut{max-width:300px;border-radius:0;box-shadow:none;margin-top:6px}
 </style>
 </head>
 <body>
@@ -169,7 +170,7 @@ window.addEventListener('DOMContentLoaded',tlWireSw);
   <h1>TinyLaser</h1>
   <p class="tag">Open firmware for the Hanboost T1 / T1 Pro laser engraver - a web page in the engraver itself, no app to install</p>
   <p class="author">by <b>Viktoras Šidlauskas</b> · <a href="https://github.com/slibbinas">@slibbinas</a> · <a href="https://github.com/slibbinas/TinyLaser">github.com/slibbinas/TinyLaser</a></p>
-  <img src="images/control.png" alt="The TinyLaser web page: Control with a job on the 55 x 55 mm area">
+  <img class="cut" src="images/t1-pro.webp" alt="The Hanboost T1 Pro laser engraver">
 </header>
 
 <div class="wrap">
@@ -203,6 +204,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
 
 <section>
   <h2 class="sec" id="intro"><span class="num">1</span>What TinyLaser adds</h2>
+  <img class="shot" src="images/control.png" alt="The TinyLaser web page: Control with a job on the 55 x 55 mm area">
   <p>TinyLaser replaces the engraver's original firmware. The engraver then serves its own web page: you open it in any browser - on a phone, a tablet or a computer - and work from there. <b>There is no app to install</b> and no account.</p>
   <ul>
     <li><b>Material + "what to make"</b>: pick the material and whether you want a photo with tones, black and white, fill and text, an outline or a cut - power, speed, dot size and passes follow.</li>

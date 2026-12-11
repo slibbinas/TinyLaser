@@ -137,4 +137,5 @@
     a{color:#000; text-decoration:none}
   }
 .tmcrumb{margin:0 0 10px;font-size:12px;opacity:.8;text-align:left}.tmclose{margin:18px 0 0;text-align:center;font-size:.9rem}
+  header.hero img.cut{max-width:300px;border-radius:0;box-shadow:none;margin-top:6px}
 </style>
