@@ -136,7 +136,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 <div class="bnr" id="bnr"></div>
 
 <!-- Control: the picture on the left; on the right the job (state, file, Start / Stop / Home), the steps before
-     a start (Laser switch, Frame, Test fire) and Move, folded, as it is needed only to place the head -->
+     a start (Laser aim, Frame, Test fire) and Move, folded, as it is needed only to place the head -->
 <div class="page on" id="p-ctl"><div class="ctl">
   <div class="card" id="cPic"><canvas class="pv" id="jCv" width="560" height="560"></canvas></div>
   <div class="side">
@@ -158,8 +158,8 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
    <div class="grid3"><button class="b" id="bRun" disabled>▶ Start</button><button class="b red" id="bStop" disabled>■ Stop</button><button class="b" id="bHome">⌂ Home</button></div>
    <button class="b amber" id="bUnlock" style="display:none">⚠ Clear alarm</button>
   </div>
-  <details class="card" id="cPrep" open><summary><b>Before start</b><span class="note"> - Laser, Frame, Test fire</span><span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 30 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser switch arms one of them and turns itself off after it. Hand framing: with the Laser switch on, drag the head on the picture to a place - a pulsing target shows it; let go and the head goes there with the beam at 1 %, then the laser goes off.">?</span></summary>
-   <div class="row" style="margin-top:8px"><span><b>Laser</b> <span class="note">- arm it for one Frame or Test fire</span></span><button class="sw" id="swLaser" aria-label="Arm the laser"></button></div>
+  <details class="card" id="cPrep" open><summary><b>Before start</b><span class="note"> - Laser aim, Frame, Test fire</span><span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 30 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser aim switch arms one of them and turns itself off after it. Hand move: with Laser aim on, drag the head on the picture to a place - a pulsing target shows it; let go and the head goes there with the beam at 1 %, then the laser goes off.">?</span></summary>
+   <div class="row" style="margin-top:8px"><span><b>Laser aim</b> <span class="note">- for one Frame, Test fire or hand move</span></span><button class="sw" id="swLaser" aria-label="Laser aim"></button></div>
    <div class="two"><button class="b sec" id="bFrame" disabled>▭ Frame</button><button class="b sec" id="bFire" disabled>✶ Test fire · 4 s</button></div>
   </details>
   <details class="card" id="cMove"><summary><b>Move head</b><span class="note"> - arrows, centre, edge</span></summary>
@@ -350,7 +350,7 @@ const NAMES={alarm:{},error:{}};
 const CRIT={1:1,2:1,13:1,99:1};
 const S={lastAlarm:+(localStorage.getItem('tlAlarm')||0),state:'',x:0,y:0,sd:null,fs:[0,0],tilt:null,mode:'',ssid:'',ip:'',fw:'',jobStart:0,jobName:'',cfg:{},step:1};
 let ws=null,rx='',queue=[],cur=null,files=[],sel=null,selPath=null;
-let armed=false,firing=0,framing=false;  // Laser switch: one Frame or Test fire; firing = Test fire start time
+let armed=false,firing=0,framing=false;  // Laser aim: one Frame, Test fire or hand move; firing = Test fire start time
 // Frame, Test fire and homing send several commands; the state flips Run / Idle between them, so the buttons
 // follow these flags, not the state, until the action ends
 const acting=()=>homing||framing||!!firing;
@@ -486,7 +486,7 @@ $('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm])resetNow();else send('$X').then(
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
 $$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];if(needHome()&&!await homeNow())return;send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
 $('#bCenter').onclick=async()=>{if(needHome()&&!await homeNow())return;send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message))};
-// Frame and Test fire start without a question: the Laser switch above them is the one-shot safety catch
+// Frame and Test fire start without a question: the Laser aim switch above them is the one-shot safety catch
 function setArm(v){armed=v;$('#swLaser').classList.toggle('on',v);if(v)armFx();render()}
 /* Hand framing: with the Laser armed, the head marker fills, a light wave pulses around it and four arrows show for
    a moment. Drag it: a pulsing target follows the pointer while the head stays. Let go: the head goes there with the
@@ -512,7 +512,10 @@ function fxDraw(t){const o=$('#jFx');if(!o){fxRaf=0;return}const c=o.getContext(
   const near=p=>{const k=cv.width/W;return Math.hypot(p[2]-Math.min(Math.max(S.x*k,9),cv.width-9),p[3]-Math.min(Math.max((H-S.y)*k,9),cv.height-9))<26};
   const can=()=>armed&&!handGoing&&!needHome()&&idle()&&!acting()&&!S.sd;
   cv.addEventListener('pointermove',e=>{const p=pt(e);if(drag){handTgt=p;return}cv.style.cursor=handGoing?'wait':can()&&near(p)?'grab':''});
-  cv.addEventListener('pointerdown',e=>{const p=pt(e);if(handGoing){e.stopImmediatePropagation();return}if(!can()||!near(p))return;e.preventDefault();e.stopImmediatePropagation();
+  cv.addEventListener('pointerdown',e=>{const p=pt(e);if(handGoing){e.stopImmediatePropagation();return}
+    // a try to drag the head without Laser aim: say how, and open Before start where the switch is
+    if(!armed&&near(p)&&!$('#jCv').style.touchAction){e.stopImmediatePropagation();$('#cPrep').open=true;toast(needHome()?'Home first, then switch on Laser aim (Before start) to move the head by hand':'Switch on Laser aim (Before start) to move the head by hand',5000);return}
+    if(!can()||!near(p))return;e.preventDefault();e.stopImmediatePropagation();
     cv.setPointerCapture(e.pointerId);drag=true;handTgt=p;cv.style.cursor='grabbing';cv.style.touchAction='none';armFx()});
   const end=async()=>{if(!drag)return;drag=false;cv.style.touchAction='';const t=handTgt;
     if(!t||Math.hypot(t[0]-S.x,t[1]-S.y)<.2){handTgt=null;cv.style.cursor='';return}
