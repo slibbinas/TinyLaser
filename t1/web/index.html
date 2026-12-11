@@ -239,6 +239,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
     <label class="note">Passes<input type="number" id="imPass" class="inp" min="1" max="50" step="1"></label>
     <label class="note" data-m="threshold jarvis stucki dither halftone lines gray sketch">Dot, mm<input type="number" id="imStep" class="inp" step="0.005"></label>
    </div>
+   <label class="note imInv" data-m="threshold" style="margin-top:8px" title="After an object is filled, its edges are traced once more along the outline: sharp edges instead of the steps of the rows. Takes longer."><input type="checkbox" id="imOutl" checked> Outline the edges</label>
    <label class="note" style="margin-top:6px">Text under the picture (optional)<input type="text" id="imText" class="inp" maxlength="40"></label>
    <button class="b sec" id="imMat">Save as a material…</button>
   </details>
@@ -915,7 +916,7 @@ function imParams(){
   const v=k=>parseFloat($(imF[k]).value),mode=$('#imMode').value,w=v('w'),step=v('step')||0.1;
   const ratio=mode==='cut'&&imSvg?imSvg.h/imSvg.w:imPic?imPic.height/imPic.width:1,h=mode==='cut'?w*ratio:Math.round(w*ratio/step)*step;
   $('#imH').value=h.toFixed(1);
-  return{mode,w,h,step,cx:v('cx'),cy:v('cy'),feed:Math.round(v('feed')),power:Math.round(v('power')*10),passes:Math.max(1,Math.min(50,Math.round(v('passes'))||1)),
+  return{mode,w,h,step,outline:mode==='threshold'&&$('#imOutl').checked,cx:v('cx'),cy:v('cy'),feed:Math.round(v('feed')),power:Math.round(v('power')*10),passes:Math.max(1,Math.min(50,Math.round(v('passes'))||1)),
     thresh:v('thresh'),blur:v('blur')||0,pmin:Math.round(v('pmin')*10),cell:v('cell'),sparsePower:Math.round(v('sparse')*10),
     sketch:isNaN(v('sketch'))?IMDEF.sketch:v('sketch'),bright:+$('#imBr').value,contrast:+$('#imCo').value,invert:$('#imInv').checked,
     white:IMDEF.white,cmin:IMDEF.cmin,tones:IMDEF.tones,overscan:IMDEF.overscan,grayLevels:0};
@@ -965,6 +966,7 @@ $('#imMatSel').onchange=()=>imPickMat($('#imMatSel').value);
 $('#imRecipe').onchange=imApply;
 $('#imMode').onchange=()=>{imChanged=true;imMatNote();imModeVis();imLater()};
 // Brightness, Contrast and Invert belong to the picture, not to the material
+$('#imOutl').addEventListener('change',()=>imLater());
 $$('#imBr, #imCo, #imInv').forEach(e=>e.addEventListener('input',()=>{$('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imLater()}));
 $$('#p-img input.inp, #imText').forEach(e=>e.addEventListener('input',()=>{if(Object.entries(imF).some(([k,s])=>MATF.includes(k)&&s==='#'+e.id)){imChanged=true;imMatNote()}if(e.id!=='imName'){imTest=null;imLater()}}));
 $('#imMat').onclick=async()=>{const cur=allMats()[+$('#imRecipe').value]||{},n=prompt('Material name, e.g. "Oak 4 mm":',cur.mat||'');if(!n||!n.trim())return;

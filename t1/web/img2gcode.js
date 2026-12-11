@@ -215,6 +215,64 @@
     return lines;
   };
 
+  // ---- outlines of the burnt areas, as polylines in mm: marching squares over the pixel centres (so a slanted edge is
+  // a slanted line, not a staircase), the pieces joined into loops, then thinned (Ramer-Douglas-Peucker, tol mm).
+  T.contours = function (levels, nx, p, tol) {
+    const ny = levels.length, x0 = p.cx - p.w / 2, yTop = p.cy + ny * p.step / 2;
+    const on = (r, c) => r >= 0 && r < ny && c >= 0 && c < nx && levels[r][c] > 0 ? 1 : 0;
+    // a point on the grid of pixel centres and edge midpoints, as an integer key: (2*row+1, 2*col+1) are centres
+    const key = (R, C) => R * 4 * (nx + 2) + C;
+    const segs = new Map();                      // endpoint key -> list of [other end key]
+    const add = (a, b) => { (segs.get(a) || segs.set(a, []).get(a)).push(b); (segs.get(b) || segs.set(b, []).get(b)).push(a); };
+    for (let r = -1; r < ny; r++) for (let c = -1; c < nx; c++) {
+      const tl = on(r, c), tr = on(r, c + 1), br = on(r + 1, c + 1), bl = on(r + 1, c);
+      const idx = tl * 8 + tr * 4 + br * 2 + bl;
+      if (idx === 0 || idx === 15) continue;
+      // edge midpoints of the cell between the four centres, in half-pixel units (+2 so -1 rows stay positive)
+      const R = 2 * r + 2, C = 2 * c + 2;
+      const T_ = key(R, C + 1), Rt = key(R + 1, C + 2), B = key(R + 2, C + 1), L_ = key(R + 1, C);
+      const cases = { 1: [[L_, B]], 2: [[B, Rt]], 3: [[L_, Rt]], 4: [[T_, Rt]], 5: [[L_, T_], [B, Rt]], 6: [[T_, B]], 7: [[L_, T_]],
+                      8: [[L_, T_]], 9: [[T_, B]], 10: [[T_, Rt], [L_, B]], 11: [[T_, Rt]], 12: [[L_, Rt]], 13: [[B, Rt]], 14: [[L_, B]] };
+      for (const [a, b] of cases[idx]) add(a, b);
+    }
+    const toMm = (k) => { const W = 4 * (nx + 2), R = Math.floor(k / W), C = k % W;
+      return [x0 + ((C - 2) / 2 + 0.5) * p.step, yTop - ((R - 2) / 2 + 0.5) * p.step]; };
+    const polys = [];
+    for (const start of segs.keys()) {
+      if (!segs.get(start).length) continue;
+      const pts = [start];
+      let cur = start;
+      for (;;) {
+        const nb = segs.get(cur);
+        if (!nb.length) break;
+        const nxt = nb.pop();
+        const back = segs.get(nxt); back.splice(back.indexOf(cur), 1);
+        pts.push(nxt); cur = nxt;
+        if (nxt === start) break;
+      }
+      if (pts.length < 3) continue;
+      const mm = pts.map(toMm), e = tol || 0.04;
+      if (pts[pts.length - 1] === start) {        // a closed loop: thin its two halves, split at the farthest point
+        let far = 1, fd = -1;
+        for (let i = 1; i < mm.length - 1; i++) { const d = Math.hypot(mm[i][0] - mm[0][0], mm[i][1] - mm[0][1]); if (d > fd) { fd = d; far = i; } }
+        polys.push(rdp(mm.slice(0, far + 1), e).concat(rdp(mm.slice(far), e).slice(1)));
+      } else polys.push(rdp(mm, e));
+    }
+    return polys;
+  };
+  function rdp(pts, tol) {
+    if (pts.length < 3) return pts;
+    const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+    const st = [[0, pts.length - 1]];
+    while (st.length) {
+      const [a, b] = st.pop(); let m = -1, md = tol;
+      const [ax, ay] = pts[a], [bx, by] = pts[b], dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1e-9;
+      for (let i = a + 1; i < b; i++) { const d = Math.abs(dy * (pts[i][0] - ax) - dx * (pts[i][1] - ay)) / l; if (d > md) { md = d; m = i; } }
+      if (m > 0) { keep[m] = 1; st.push([a, m], [m, b]); }
+    }
+    return pts.filter((_, i) => keep[i]);
+  }
+
   // ---- G-code object by object: the picture is split into separate objects (a logo, a line of text, an icon) and
   // each is filled on its own, row by row back and forth, before the head goes to the nearest next one - instead of
   // every row running across the whole picture and jumping over the empty space between objects.
@@ -256,6 +314,7 @@
     });
     const left = [...objs.values()].map((m) => [...m.keys()].sort((a, b) => a - b).map((r) => [r, m.get(r)]));
     let hx = p.cx;                                // start from the middle
+    const outl = p.outline ? T.contours(levels, nx, p) : null;   // outline + fill, as a 3D printer's perimeter
     const X = (px) => x0 + px * p.step, Yr = (r) => yTop - (r + 0.5) * p.step;
     // top to bottom, and left to right among the objects that start on the same rows (within 1 mm), like reading
     const band = Math.max(1, Math.round(1 / p.step)), lx = (rows) => runs[rows[0][1][0]][1];
@@ -263,6 +322,10 @@
     for (const rows of left) {
       const [r0, i0] = rows[0], a = X(runs[i0[0]][1]), b = X(runs[i0[i0.length - 1]][2]);
       let fwd = Math.abs(a - hx) <= Math.abs(b - hx);   // start from the end nearer to the head
+      const rTop = rows[0][0], rBot = rows[rows.length - 1][0];
+      let cMin = Infinity, cMax = -1, sMax = 0;
+      for (const [r, idx] of rows) for (const i of idx) { cMin = Math.min(cMin, runs[i][1]); cMax = Math.max(cMax, runs[i][2]);
+        for (let c = runs[i][1]; c < runs[i][2]; c++) sMax = Math.max(sMax, levels[r][c]); }
       for (const [r, idx] of rows) {
         const row = levels[r], y = Yr(r), first = runs[idx[0]][1], last = runs[idx[idx.length - 1]][2];
         let segs = [];
@@ -279,6 +342,18 @@
         hx = X(segs[segs.length - 1][1]) + dd * p.overscan;
         lines.push('G0 X' + f2(hx));
         fwd = !fwd;
+      }
+      if (outl) {                                 // then its outlines, at the object's power: sharp edges
+        const bx0 = X(cMin) - p.step, bx1 = X(cMax) + p.step, by1 = Yr(rTop) + p.step, by0 = Yr(rBot) - p.step;
+        for (let k = outl.length - 1; k >= 0; k--) {
+          const pl = outl[k], [px, py] = pl[0];
+          if (px < bx0 || px > bx1 || py < by0 || py > by1) continue;
+          outl.splice(k, 1);
+          lines.push('G0 X' + f2(px) + ' Y' + f2(py), 'G1 X' + f2(pl[1][0]) + ' Y' + f2(pl[1][1]) + ' F' + p.feed + ' S' + sMax);
+          for (let i = 2; i < pl.length; i++) lines.push('G1 X' + f2(pl[i][0]) + ' Y' + f2(pl[i][1]));
+          lines.push('G1 S0');
+          hx = pl[pl.length - 1][0];
+        }
       }
     }
     lines.push('M5 S0', 'G0 X' + f2(p.cx) + ' Y' + f2(p.cy));

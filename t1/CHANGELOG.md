@@ -16,6 +16,8 @@ Twelfth test build (beta).
 - Settings card (was At power-on): Auto home - Frame and head moves home first when needed, Start asks "Not homed - home and start?" (off: they wait for Home); Frame laps - how many times Frame traces the outline. Kept on the engraver for every browser.
 - A picture chosen in Image takes the largest size that fits the 55 x 55 area (a 42.5 x 55 mm half card comes out 42.5 x 55), centred.
 - About: Live demo link.
+- Image burns object by object: each object (a logo, a line of text, an icon) is filled on its own, top to bottom, so the head no longer runs across the empty space between objects on every row.
+- Image, Black and white: "Outline the edges" (on by default) traces each object's outline after its fill, like a 3D printer's perimeter - sharp edges instead of the steps of the rows. It takes longer (a business card half: about 7 -> 9 min).
 - $Log/Show ($LG): the engraver keeps its recent messages from every channel (about 4 KB), so an error reported only to the page that started a job can be read over telnet or HTTP too.
 - Fixed: a file made in Image could stop at line 1 with "Line too long" (ALARM 17) - its first comment line was longer than the 127 characters FluidNC takes. It is kept short now, and Control refuses to start any file with a longer line and says which one.
 - Frame, Test fire and Save and choose icons as the other buttons; File name and Save and choose each on their own line.
