@@ -200,14 +200,18 @@ def write_demo():
     sys.path.insert(0, str(ROOT / "t1" / "demo"))
     from build_demo import build
     build(GHP / "demo" / "index.html")
+    # the user manual (docs/manual) next to it: https://slibbinas.github.io/TinyLaser/manual/
+    sys.path.insert(0, str(ROOT / "docs" / "manual"))
+    import build_manual
+    build_manual.build(GHP / "manual")
 
 
 def publish_demo():
-    print("-- gh-pages: live demo")
+    print("-- gh-pages: live demo and manual")
     ghp_open()
     write_demo()
     run(["git", "-C", str(GHP), "add", "-A"])
-    run(["git", "-C", str(GHP), "commit", "-q", "-m", "gh-pages: live demo"])
+    run(["git", "-C", str(GHP), "commit", "-q", "-m", "gh-pages: live demo and manual"])
     run(["git", "-C", str(GHP), "push", "origin", "gh-pages"])
     run(["git", "worktree", "remove", "--force", str(GHP)])
     print(f"   {PAGES}/demo/")
@@ -297,7 +301,7 @@ def main():
     ap.add_argument("--promote", metavar="X.Y.Z", help="turn a published beta into the stable release")
     ap.add_argument("--doctor", metavar="X.Y.Z", help="check a published release")
     ap.add_argument("--yes", action="store_true", help="no confirmation prompt")
-    ap.add_argument("--demo", action="store_true", help="publish only the live demo (gh-pages demo/) from main")
+    ap.add_argument("--demo", action="store_true", help="publish only the live demo and the manual (gh-pages demo/, manual/) from main")
     a = ap.parse_args()
 
     if a.demo:
