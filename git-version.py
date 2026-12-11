@@ -14,9 +14,11 @@ if gitFail:
     rev = " (noGit)"
     url = " (noGit)"
 else:
+    # FluidNC's own tags only (v1.x and later): TinyLaser's release tags (v0.x) would otherwise become the
+    # FluidNC/Grbl version in [VER:...] and the welcome line (seen 2026-12-11: "[VER:0.1 FluidNC v0.1.0")
     try:
         tag = (
-            subprocess.check_output(["git", "describe", "--tags", "--abbrev=0"], stderr=subprocess.DEVNULL)
+            subprocess.check_output(["git", "describe", "--tags", "--abbrev=0", "--match", "v[1-9]*"], stderr=subprocess.DEVNULL)
             .strip()
             .decode("utf-8")
         )
@@ -33,7 +35,7 @@ else:
     # Check to see if the head commit exactly matches a tag.
     # If so, the revision is "release", otherwise it is BRANCH-COMMIT
     try:
-        subprocess.check_call(["git", "describe", "--tags", "--exact"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.check_call(["git", "describe", "--tags", "--exact", "--match", "v[1-9]*"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         rev = dirty
     except:
         branchname = (
