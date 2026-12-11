@@ -2,6 +2,13 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.6
+
+Seventh test build (beta).
+
+- Moving the head by hand works with a finger on a phone: the drag no longer scrolls the page and is no longer cut
+  short after a few millimetres. A finger elsewhere on the picture still scrolls the page.
+
 ## 0.1.5
 
 Sixth test build (beta).
