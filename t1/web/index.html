@@ -468,7 +468,7 @@ function render(){
     $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file - choose one in Files or make one in Image'}
   const hold=st.startsWith('Hold');
   if(run){btnSet('#bRun',hold?'play':'pause',hold?'Resume':'Pause');$('#bRun').disabled=false}
-  else{btnSet('#bRun',needHome()?'home':'play',needHome()?'Home + Start':'Start');$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!free}
+  else{btnSet('#bRun',needHome()?'home':'play',needHome()?'Home + Start':'Start');$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!!sel.long||!free}
   $('#bStop').disabled=!(busy()||acting());$('#mSel').disabled=run;
   // Not homed: Home is filled orange - the step the engraver waits for (V 2026-12-11), also when Start would home
   // first. Pause is grey so that the red Stop stands out while something runs.
@@ -655,7 +655,9 @@ async function chooseFile(f){
   showTab('ctl');
   try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);madeShow(txt,f.name);
     sel.out=sel.seg.length&&(sel.bb.x0<0||sel.bb.y0<0||sel.bb.x1>W||sel.bb.y1>H);
+    sel.long=txt.split('\n').findIndex(l=>l.replace(/\r$/,'').length>GC_MAXLINE)+1;  // 0: none
     const I=$('#jInfo');I.textContent='';
+    if(sel.long){const w=document.createElement('span');w.className='warnt';w.textContent='Line '+sel.long+' is longer than '+GC_MAXLINE+' characters - the engraver would stop there';I.appendChild(w)}else
     if(sel.out){const w=document.createElement('span');w.className='warnt';w.textContent='Outside the 55 x 55 mm field: X'+sel.bb.x0.toFixed(1)+'..'+sel.bb.x1.toFixed(1)+', Y'+sel.bb.y0.toFixed(1)+'..'+sel.bb.y1.toFixed(1);I.appendChild(w)}
     else I.textContent=(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm · ~'+fmtT(sel.t);
     $('#jFs').textContent=sel.maxS?Math.round(sel.maxS/10)+' % · '+sel.maxF+' mm/min':'no laser moves'}
@@ -666,7 +668,7 @@ async function chooseFile(f){
 // offers Edit picture when this browser kept the picture, and hides the material override (it would undo the recipe)
 function madeShow(txt,name){const m=txt&&txt.match(/^; TinyLaser (image|test) ?(.*)/);
   $('#jMade').style.display=m?'':'none';$('#mWrap').style.display=m?'none':'';if(!m)return;$('#mSel').value='';
-  let t='Test pattern';if(m[1]==='image'){try{const d=JSON.parse(m[2]);t='Made with: '+[d.mat,d.what].filter(Boolean).join(' · ')+(d.changed?' (changed)':'')+' · '+d.mode+(d.passes>1?' · '+d.passes+' passes':'')}catch(e){t='Made in Image'}}
+  let t='Test pattern';if(m[1]==='image'){try{const d=JSON.parse(m[2]),pa=d.passes||d.n;t='Made with: '+[d.mat||d.m,d.what||d.w].filter(Boolean).join(' · ')+(d.changed||d.c?' (changed)':'')+' · '+(d.mode||d.o)+(pa>1?' · '+pa+' passes':'')}catch(e){t='Made in Image'}}
   $('#jMadeT').textContent=t;$('#bEdit').style.display=m[1]==='image'&&picHas(name)?'':'none'}
 $('#bEdit').onclick=()=>{if(selPath)picBack(selPath.slice(1))};
 /* Material in Control: the job runs with FluidNC feed and laser overrides (10-200 %), so that its fastest
@@ -921,7 +923,14 @@ function imParams(){
 function imGrid(c,k){const cv=c.canvas;c.fillStyle='#f3efe6';c.fillRect(0,0,cv.width,cv.height);
   c.strokeStyle='#c9bfae';c.globalAlpha=.25;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,cv.height);c.moveTo(0,i*k);c.lineTo(cv.width,i*k);c.stroke()}c.globalAlpha=1;ruler(c,k)}
 // what the file was made with: the first line of the G-code, read back in Control
-function imMeta(p){const m=allMats()[+$('#imRecipe').value]||{};return'; TinyLaser image '+JSON.stringify({mat:m.mat||'',what:m.purpose?whatLabel(m):'',mode:p.mode,power:p.power/10,feed:p.feed,passes:p.passes,changed:imChanged})}
+// The first line of a file made here says what it was made with. FluidNC takes G-code lines (comments included)
+// of at most 127 characters - a longer one stops the job at line 1 ("Line too long"), so the keys are short and the
+// material and "what" names are cut until it fits.
+const GC_MAXLINE=127;
+function imMeta(p){const m=allMats()[+$('#imRecipe').value]||{};
+  const d={m:m.mat||'',w:m.purpose?whatLabel(m):'',o:p.mode,p:p.power/10,f:p.feed,n:p.passes,c:imChanged?1:0};
+  let s;while((s='; TinyLaser image '+JSON.stringify(d)).length>GC_MAXLINE&&(d.m||d.w)){if(d.w.length>=d.m.length)d.w=d.w.slice(0,-1);else d.m=d.m.slice(0,-1)}
+  return s}
 function imResult(lines,min,w,h,out,extra){
   imOut={lines};const s=document.createElement('span');$('#imInfo').innerHTML='';
   s.textContent=w.toFixed(1)+' x '+h.toFixed(1)+' mm · ~'+Math.ceil(min)+' min · '+lines.length+' lines'+(extra||'')+(out?' · OUTSIDE the 55 mm field':'');if(out)s.className='warnt';$('#imInfo').appendChild(s);

@@ -16,6 +16,7 @@ Twelfth test build (beta).
 - Settings card (was At power-on): Auto home - Frame and head moves home first when needed, Start asks "Not homed - home and start?" (off: they wait for Home); Frame laps - how many times Frame traces the outline. Kept on the engraver for every browser.
 - A picture chosen in Image takes the largest size that fits the 55 x 55 area (a 42.5 x 55 mm half card comes out 42.5 x 55), centred.
 - About: Live demo link.
+- Fixed: a file made in Image could stop at line 1 with "Line too long" (ALARM 17) - its first comment line was longer than the 127 characters FluidNC takes. It is kept short now, and Control refuses to start any file with a longer line and says which one.
 - Frame, Test fire and Save and choose icons as the other buttons; File name and Save and choose each on their own line.
 - A step move of the head does not home: it moves from where the head stands, also before Home.
 - No "Error writing to I2C device" warning at each start (the tilt sensor search probes quietly).
