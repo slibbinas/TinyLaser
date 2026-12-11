@@ -53,8 +53,8 @@ button.b:disabled{background:var(--btnsec);color:var(--btnsec-t);box-shadow:none
 .bar{height:12px;border-radius:6px;background:var(--tile);border:1px solid var(--line);overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s}
 canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
-.imAdj{align-items:end;margin-top:4px}.imAdj input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:6px 0 4px}
-.imInv{display:flex;align-items:center;gap:6px;padding-bottom:6px}.imInv input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+.imAdj{grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;margin-top:6px}.imAdj input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:6px 0 4px}
+.imInv{display:flex!important;align-items:center;gap:6px;height:28px;margin:0 0 1px!important;white-space:nowrap}.imInv input{accent-color:var(--accent);width:18px;height:18px;margin:0}
 .pvw{position:relative}#jHandle{position:absolute;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:2}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pvw .mb{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;line-height:0}
 .pvw .mb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}.pvw .mb.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -122,7 +122,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 .lbl{display:flex;align-items:center;gap:6px;margin-top:4px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .imSet .inp{padding:7px 8px;font-size:14px}.q.warn{color:var(--warn);border-color:var(--warn)}
 .imPv .card{position:relative}
-.sec1{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 4px}.sec1:first-child{margin-top:0}
+details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-of-type{border-top:0;padding-top:0}details.step>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;min-height:26px}details.step>summary::-webkit-details-marker{display:none}details.step>summary::after{content:"▸";color:var(--muted);margin-left:6px;transition:transform .15s}details.step[open]>summary::after{transform:rotate(90deg);margin-left:auto}.stN{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:grid;place-items:center}.stV{margin-left:auto;color:var(--muted);font-weight:400;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}details.step[open] .stV{display:none}details.step[open]>summary{margin-bottom:6px}.lbl .q{margin-left:2px}
 .imSet label.note{display:block;margin-top:4px}
 .file .x{margin-left:6px;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
 </style>
@@ -194,18 +194,18 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
   </div>
  </div></div>
  <div class="card imSet">
-  <div class="sec1">1 · Picture</div>
+  <details class="step" id="st1" open><summary><span class="stN">1</span>Picture<span class="stV" id="sv1"></span></summary>
   <div class="two"><button class="b sec" id="imPick">Choose image</button><button class="b sec" id="imShot">Take photo</button></div>
   <input type="file" id="imFile" accept="image/*,.svg" style="display:none"><input type="file" id="imCam" accept="image/*" capture="environment" style="display:none">
   <details class="sub"><summary>Test patterns<span class="q" tabindex="0" data-tip="Burn these on a scrap of a new material before a real job. Power x speed: 25 squares, power down the rows, speed across - pick the square you like. Line spacing: the same power at 5 dot sizes - pick where lines just touch. Grey ramp: 10 grey patches put through the mode below - shows which greys of a picture come out different on this material. They use the material's power and feed.">?</span></summary>
    <div class="grid3"><button class="b sec" id="tGrid">Power x speed</button><button class="b sec" id="tLine">Line spacing</button><button class="b sec" id="tRamp">Grey ramp</button></div>
   </details>
-  <div class="sec1">2 · Material and what to make</div>
-  <div class="two">
-   <label class="note">Material<select id="imMatSel" class="inp"></select></label>
-   <div><div class="lbl note">What<span class="q" id="imMatQ" tabindex="0" data-tip="">?</span></div><select id="imRecipe" class="inp"></select></div>
-  </div>
-  <div class="sec1">3 · Look</div>
+  </details>
+  <details class="step" id="st2"><summary><span class="stN">2</span>Material<span class="stV" id="sv2"></span></summary>
+  <label class="note">Material<select id="imMatSel" class="inp"></select></label>
+  <div class="lbl note">What to make<span class="q" id="imMatQ" tabindex="0" data-tip="">?</span></div><select id="imRecipe" class="inp"></select>
+  </details>
+  <details class="step" id="st3"><summary><span class="stN">3</span>Look<span class="stV" id="sv3"></span></summary>
   <label class="note">Mode<select id="imMode" class="inp">
    <option value="threshold">Black and white (threshold)</option><option value="jarvis">Dots, smooth (Jarvis)</option><option value="stucki">Dots, sharp (Stucki)</option><option value="dither">Dots, fine (Floyd-Steinberg)</option>
    <option value="halftone">Halftone</option><option value="lines">Lines (tones)</option><option value="gray">Grey (power)</option><option value="sketch">Sketch (outlines)</option><option value="cut">Cut (lines of an SVG)</option></select></label>
@@ -223,14 +223,16 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
    <label class="note" data-m="threshold lines">Blur, px<input type="number" id="imBlur" class="inp" step="0.1"></label>
   </div>
   <div class="note" data-m="cut">Cut follows the lines of an SVG drawing, pass after pass. Choose an .svg file in 1.</div>
-  <div class="sec1">4 · Size and place</div>
+  </details>
+  <details class="step" id="st4"><summary><span class="stN">4</span>Size and place<span class="stV" id="sv4"></span></summary>
   <div class="grid4">
    <label class="note">Width<input type="number" id="imW" class="inp" step="0.5"></label>
    <label class="note">Height<input type="number" id="imH" class="inp" disabled></label>
    <label class="note">Centre X<input type="number" id="imCx" class="inp" step="0.5"></label>
    <label class="note">Centre Y<input type="number" id="imCy" class="inp" step="0.5"></label>
   </div>
-  <details class="sub"><summary>More: power, feed, dot, passes</summary>
+  </details>
+  <details class="step" id="st5"><summary><span class="stN">5</span>Power, feed, dot, passes<span class="stV" id="sv5"></span></summary>
    <div class="grid3">
     <label class="note">Power, %<input type="number" id="imPow" class="inp" step="5" min="1" max="100"></label>
     <label class="note">Feed, mm/min<input type="number" id="imFeed" class="inp" step="10"></label>
@@ -241,7 +243,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
    <button class="b sec" id="imMat">Save as a material…</button>
   </details>
   <div class="imSaveBar">
-   <div class="row"><span class="k">Result</span><b id="imInfo">choose an image</b></div>
+   <div class="row"><span class="k">Result</span><b id="imInfo">Choose an image</b></div>
    <div class="imSaveRow"><label class="note">File name<input type="text" id="imName" class="inp"></label>
    <button class="b" id="imSave" disabled>Save and choose →</button></div>
   </div>
@@ -901,7 +903,7 @@ function imResult(lines,min,w,h,out,extra){
   imOut={lines};const s=document.createElement('span');$('#imInfo').innerHTML='';
   s.textContent=w.toFixed(1)+' x '+h.toFixed(1)+' mm · ~'+Math.ceil(min)+' min · '+lines.length+' lines'+(extra||'')+(out?' · OUTSIDE the 55 mm field':'');if(out)s.className='warnt';$('#imInfo').appendChild(s);
   $('#imSave').disabled=out||lines.length<5}
-function imRun(){
+function imRun(){stepSums();
   const cv=$('#imCv'),c=cv.getContext('2d'),k=cv.width/W;imGrid(c,k);
   if(imTest){const t=parse(imTest.lines.join('\n'));c.strokeStyle='rgba(58,42,26,.9)';c.lineWidth=Math.max(1,.1*k);c.beginPath();
     for(const s of t.seg){c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)}c.stroke();
@@ -914,7 +916,7 @@ function imRun(){
     c.strokeStyle='#3a2a1a';c.lineWidth=1.6;c.beginPath();for(const pl of polys){c.moveTo(pl[0][0]*k,(H-pl[0][1])*k);for(const q of pl)c.lineTo(q[0]*k,(H-q[1])*k)}c.stroke();
     const out=x0<0||yT-p.h<0||x0+p.w>W||yT>H;c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-yT)*k,p.w*k,p.h*k);c.setLineDash([]);
     imResult(lines,TLImg.minutes(lines,p.feed),p.w,p.h,out,' · '+p.passes+(p.passes>1?' passes':' pass'));return}
-  if(!imPic){$('#imInfo').textContent='choose an image';imOut=null;$('#imSave').disabled=true;return}
+  if(!imPic){$('#imInfo').textContent='Choose an image';imOut=null;$('#imSave').disabled=true;return}
   const g=TLImg.prepare(imPic,p),nx=g.w;let L=TLImg.levels(g,p);
   const txt=$('#imText').value.trim();
   if(txt){const th=Math.round(5.5/p.step),gap=Math.round(0.8/p.step);for(let i=0;i<gap;i++)L.push(new Array(nx).fill(0));L=L.concat(TLImg.textRows(txt,'sans-serif',nx,th,p.power))}
@@ -980,7 +982,7 @@ $('#imFile').onchange=$('#imCam').onchange=e=>{const f=e.target.files[0];e.targe
    The objects are kept in the picture's own pixels on top of the loaded picture (imBase) and drawn into it in black
    (the eraser in white), so they go through the same mode, sliders and material as the picture. Blank = a white field. */
 let imBase=null,dObjs=[],dRedo=[],dTool='',dDrag=null;
-function imSetBase(c){imBase=c;dObjs=[];dRedo=[];imCompose()}
+function imSetBase(c){if($('#st1').open)$('#st2').open=true;imBase=c;dObjs=[];dRedo=[];imCompose()}
 function dPaint(x,o){x.save();x.lineCap=x.lineJoin='round';x.lineWidth=o.lw;x.strokeStyle=x.fillStyle=o.t==='erase'?'#fff':'#000';x.beginPath();
   if(o.t==='pen'||o.t==='erase'){o.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(o.pts.length===1)x.lineTo(o.pts[0][0]+.1,o.pts[0][1]);x.stroke()}
   else if(o.t==='line'){x.moveTo(o.a[0],o.a[1]);x.lineTo(o.b[0],o.b[1]);x.stroke()}
@@ -1117,6 +1119,15 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a.f
 const IC={play:'<path d="M4 2.5v11l9.5-5.5z"/>',pause:'<path d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"/>',stop:'<path d="M3 3h10v10H3z"/>',home:'<path d="M8 1.8 1.5 7.6h2v6.6h3.8v-4.3h1.4v4.3h3.8V7.6h2z"/>'};
 function btnSet(sel,ic,label){const b=$(sel),h='<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">'+IC[ic]+'</svg>'+label;if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
 btnSet('#bStop','stop','Stop');btnSet('#bHome','home','Home');
+// Image steps: an accordion - opening one closes the others, so the settings fit without scrolling;
+// each closed step shows what is set in it
+$$('details.step').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)$$('details.step').forEach(o=>{if(o!==d)o.open=false});stepSums()}));
+function stepSums(){const s=(id,v)=>{const e=$(id);if(e)e.textContent=v||''};
+  s('#sv1',(imSvg||imPic)?($('#imName').value||'').replace(/\.nc$/,'')||'chosen':'');
+  const m=$('#imMatSel').value,w=$('#imRecipe').selectedOptions[0];s('#sv2',m?m+(w?' · '+w.textContent:''):'');
+  const md=$('#imMode').selectedOptions[0];s('#sv3',md?md.textContent:'');
+  s('#sv4',$('#imW').value?(+$('#imW').value).toFixed(1)+' x '+(+$('#imH').value||0).toFixed(1)+' mm':'');
+  s('#sv5',$('#imPow').value?$('#imPow').value+' % · F'+$('#imFeed').value+($('#imPass').value>1?' · '+$('#imPass').value+' passes':''):'')}
 function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(armed)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
 // Anonymous install count and crash reports (firmware Telemetry module, $TE), and the count of engravers on TinyLaser
 async function teleShow(){try{for(const l of await send('$TE')){const m=l.match(/Telemetry: (on|off)/);if(m)$('#swTele').classList.toggle('on',m[1]==='on')}}catch(e){}}

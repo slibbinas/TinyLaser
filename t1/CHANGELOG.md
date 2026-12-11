@@ -11,6 +11,7 @@ Twelfth test build (beta).
 - Home is orange while the engraver is not homed, or the head stands away from home (moved by hand).
 - Start, Pause, Stop and Home icons are one size.
 - Materials and Console keep their height; a long list or log scrolls inside.
+- Image: the five steps fold like an accordion - one open at a time, each closed one shows its value - so the settings fit without scrolling; Brightness, Contrast and Invert evenly spaced; Material and What to make full width.
 - Statistics: the engraver count is one line, not its own block.
 
 ## 0.1.10
