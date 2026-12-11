@@ -2,6 +2,12 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.14
+
+Fifteenth test build (beta).
+
+- Control with no file chosen: a quiet one-line hint instead of a bold title over two lines.
+
 ## 0.1.13
 
 Fourteenth test build (beta).
