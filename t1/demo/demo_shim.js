@@ -1,0 +1,64 @@
+/* TinyLaser live demo: a pretend engraver in the browser behind the real web page (after TinyMakerWiFi's
+   scripts/dev/demo_shim.js). build_demo.py puts this before the page's own scripts. It answers the page's
+   fetch() calls (TF card, materials) and its WebSocket commands (status, Home, moves, Frame, Test fire, jobs,
+   update check) the way the T1 Pro does, slowed to be watchable. Nothing leaves the browser except the
+   release list read from GitHub. __FILES__ and __VERSION__ are filled in by build_demo.py. */
+window.PFILES = __FILES__;
+window.FW = { state: 'Alarm', x: 0, y: 0, sd: '', s: 0, job: null, jog: null };
+localStorage.setItem('tlSkipWifi', '1');
+if (!localStorage.getItem('tlJobs')) localStorage.setItem('tlJobs', JSON.stringify([{ n: 'square-10mm.nc', t: Date.now() - 3600e3, s: 151, r: 'finished' }]));
+const _f = window.fetch;
+window.fetch = async (u, o) => {
+  u = String(u);
+  if (/^https:/.test(u)) return _f(u, o);  // GitHub: release list, dates and notes
+  const m = (o && o.method) || 'GET';
+  if (u.startsWith('/upload')) return new Response(JSON.stringify({ files: Object.keys(PFILES).map(n => ({ name: n, size: String(PFILES[n].length) })), total: '3.69 GB', used: '608 KB' }));
+  if (u.startsWith('/sd/')) {
+    const n = decodeURIComponent(u.slice(4));
+    if (m === 'DELETE') { delete PFILES[n]; return new Response(''); }
+    if (m === 'PUT') { PFILES[n] = o.body; return new Response('', { status: 201 }); }
+    return PFILES[n] != null ? new Response(PFILES[n]) : new Response('', { status: 404 });
+  }
+  if (u.startsWith('/flash/')) return m === 'GET' ? new Response(u.includes('config') ? 'name: Hanboost T1 (TinyLaser)\n' : '[]') : new Response('', { status: 201 });
+  if (u.startsWith('/updatefw')) return new Response('{"status":"3"}');
+  return new Response('', { status: 404 });
+};
+class FakeWS {
+  constructor() { this.readyState = 1; window.WSI = this; setTimeout(() => this.onopen && this.onopen(), 10); this.iv = setInterval(() => this.tick(), 250); }
+  emit(l) { this.onmessage && this.onmessage({ data: l + '\n' }); }
+  tick() {
+    const j = FW.job;
+    if (FW.jog) { const g = FW.jog, dx = g.x - FW.x, dy = g.y - FW.y, d = Math.hypot(dx, dy), st = g.f / 60 * .25; if (d <= st) { FW.x = g.x; FW.y = g.y; FW.jog = null; FW.state = 'Idle'; } else { FW.x += dx / d * st; FW.y += dy / d * st; } }
+    if (j && FW.state === 'Run') {
+      j.i = Math.min(j.seg.length - 1, j.i + Math.max(1, Math.round(j.seg.length / 80))); const s = j.seg[j.i]; FW.x = (s[0] + s[2]) / 2; FW.y = (s[1] + s[3]) / 2; FW.s = 800;
+      FW.sd = (100 * j.i / (j.seg.length - 1)).toFixed(1) + ',/' + j.name;
+      if (j.i >= j.seg.length - 1) { FW.job = null; FW.sd = ''; FW.state = 'Idle'; FW.s = 0; FW.x = 0; FW.y = 0; }
+    }
+    this.emit('<' + FW.state + '|MPos:' + FW.x.toFixed(3) + ',' + FW.y.toFixed(3) + ',0.000|FS:' + (FW.job ? 500 : 0) + ',' + FW.s + (FW.sd ? '|SD:' + FW.sd : '') + '>');
+  }
+  send(c) {
+    if (c === '\x18') { FW.job = null; FW.jog = null; FW.sd = ''; FW.s = 0; FW.state = 'Alarm'; setTimeout(() => { this.emit('ALARM:3'); this.emit('Grbl 4.1 [FluidNC]'); }, 100); return; }
+    if (c === '!') { if (FW.job) FW.state = 'Hold:0'; FW.s = 0; return; }
+    if (c === '~') { if (FW.job) FW.state = 'Run'; return; }
+    if (c === '?' || c.charCodeAt(0) >= 0x80) return;
+    c = c.trim();
+    const ok = (ms) => setTimeout(() => this.emit('ok'), ms || 5);
+    if (c.startsWith('$H')) { FW.state = 'Home'; setTimeout(() => { FW.state = 'Idle'; FW.x = 0; FW.y = 0; this.emit('[MSG:Homed:XY]'); this.emit('ok'); }, 1200); return; }
+    if (c.startsWith('$I')) { setTimeout(() => { this.emit('[VER:4.1 FluidNC v4.1.1 (demo) (esp32-wifi) :]'); this.emit('[MSG:Mode=STA:SSID=Home:Status=Connected:IP=192.168.1.146:MAC=x]'); this.emit('ok'); }, 5); return; }
+    if (c.startsWith('$ST')) { setTimeout(() => { for (const l of ['run_s=7380', 'laser_s=3120', 'jobs=12', 'jobs_s=6900', 'boots=41', 'uptime_s=3725', 'reset=power-on', 'rssi=-58', 'heap=82000', 'heap_min=46000', 'heap_block=73000']) this.emit('[MSG:Stats: ' + l + ']'); this.emit('ok'); }, 5); return; }
+    if (c.startsWith('$FW/Check=')) { const ch = c.slice(10); setTimeout(() => { this.emit('ok'); this.emit('[MSG:INFO: FW: check installed=__VERSION__ latest=__VERSION__ channel=' + ch + ' state=current]'); }, 900); return; }
+    if (c.startsWith('$FW/Install=')) { ok(); let p = 0; const t = setInterval(() => { this.emit('[MSG:INFO: FW: progress=' + p + (p === 100 ? ' installed - restarting' : '') + ']'); if (p === 100) { clearInterval(t); setTimeout(() => this.onopen && this.onopen(), 2500); } p += 10; }, 400); return; }
+    if (c.startsWith('$SD/Run=')) { const n = c.slice(9); const p = parse(PFILES[n] || ''); FW.job = { name: n, seg: p.seg, i: 0 }; FW.state = 'Run'; ok(); return; }
+    let m = c.match(/^\$J=G9([01]) G21 (.*)/);
+    if (m) { const g = { x: FW.x, y: FW.y, f: +((m[2].match(/F([\d.]+)/) || [0, 1000])[1]) }; for (const w of m[2].matchAll(/([XY])(-?[\d.]+)/g)) { const v = +w[2], k = w[1].toLowerCase(); g[k] = Math.max(0, Math.min(55, m[1] === '0' ? v : FW[k] + v)); } FW.jog = g; FW.state = 'Jog'; ok(); return; }
+    if (c.startsWith('M3')) FW.s = 10;
+    if (c.startsWith('M5')) FW.s = 0;
+    m = c.match(/^G0 X([\d.]+) Y([\d.]+)/); if (m) { FW.x = +m[1]; FW.y = +m[2]; }
+    if (c.includes('G91')) FW.rel = 1;
+    if (c.includes('G90')) FW.rel = 0;
+    m = c.match(/^G1 (?:X(-?[\d.]+))? ?(?:Y(-?[\d.]+))?/); if (m && !FW.rel) { if (m[1]) FW.x = +m[1]; if (m[2]) FW.y = +m[2]; }  // Frame traces the box
+    ok(c.startsWith('G4') ? 500 : c.startsWith('G1') ? 300 : 5);
+  }
+  close() {}
+}
+window.WebSocket = FakeWS;

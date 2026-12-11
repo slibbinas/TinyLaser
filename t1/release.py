@@ -6,6 +6,7 @@
     python t1/release.py                      # tag vX.Y.Z, GitHub Release as the latest stable
     python t1/release.py --promote 0.1.0      # a published beta becomes the stable one (no build)
     python t1/release.py --doctor 0.1.0       # checks a published release
+    python t1/release.py --demo               # publishes only the live demo (gh-pages demo/), see t1/demo
 
 Version: TINYLASER_VERSION in t1/t1.ini. Notes: the "## X.Y.Z" section of t1/CHANGELOG.md.
 Assets (TinyFlash profile site/profiles/tinylaser.json expects these names):
@@ -194,6 +195,24 @@ def ghp_finish(v, msg):
     run(["gh", "api", "-X", "POST", f"repos/{REPO}/pages", "-f", "source[branch]=gh-pages", "-f", "source[path]=/"], check=False)
 
 
+def write_demo():
+    # the live demo (t1/demo): the real web page with a pretend engraver, as on tinymakerwifi.com/demo
+    sys.path.insert(0, str(ROOT / "t1" / "demo"))
+    from build_demo import build
+    build(GHP / "demo" / "index.html")
+
+
+def publish_demo():
+    print("-- gh-pages: live demo")
+    ghp_open()
+    write_demo()
+    run(["git", "-C", str(GHP), "add", "-A"])
+    run(["git", "-C", str(GHP), "commit", "-q", "-m", "gh-pages: live demo"])
+    run(["git", "-C", str(GHP), "push", "origin", "gh-pages"])
+    run(["git", "worktree", "remove", "--force", str(GHP)])
+    print(f"   {PAGES}/demo/")
+
+
 def publish_pages(v, beta, key):
     print("-- gh-pages: signed update files")
     data = (OUT / "firmware.bin").read_bytes()
@@ -205,6 +224,7 @@ def publish_pages(v, beta, key):
     write_json(GHP / "update-beta.json", m)  # the beta channel offers the newest release of any kind
     if not beta:
         write_json(GHP / "update.json", m)
+    write_demo()
     ghp_finish(v, f"gh-pages: {'beta ' if beta else ''}{v}")
     print(f"   {PAGES}/update{'-beta' if beta else ''}.json -> {v}")
 
@@ -277,7 +297,12 @@ def main():
     ap.add_argument("--promote", metavar="X.Y.Z", help="turn a published beta into the stable release")
     ap.add_argument("--doctor", metavar="X.Y.Z", help="check a published release")
     ap.add_argument("--yes", action="store_true", help="no confirmation prompt")
+    ap.add_argument("--demo", action="store_true", help="publish only the live demo (gh-pages demo/) from main")
     a = ap.parse_args()
+
+    if a.demo:
+        publish_demo()
+        return
 
     if a.doctor:
         doctor(a.doctor)

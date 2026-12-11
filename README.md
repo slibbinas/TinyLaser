@@ -5,10 +5,14 @@ Open-source firmware for the Hanboost T1 and T1 Pro laser engraver, built on [Fl
 TinyLaser is an independent project by TinyOwl and is not affiliated with or endorsed by Hanboost.
 Hanboost and T1 are trademarks of their respective owners.
 
+🧪 **[Live demo](https://slibbinas.github.io/TinyLaser/demo/)** - the real TinyLaser web page driving a pretend engraver:
+home it, frame and run a job, turn a photo into a job, draw, move the head by hand. Nothing to install, no engraver needed.
+
 ## Status
 
-In development. There is no release yet: the firmware builds, and the first tests on the engraver are under way.
-Do not flash it unless you have a full backup of your engraver and know how to write it back.
+Beta. Test releases are on the [Releases page](https://github.com/slibbinas/TinyLaser/releases); an engraver on
+TinyLaser updates itself from there (Settings -> Firmware, Beta channel). Do not flash it unless you have a full backup
+of your engraver and know how to write it back.
 
 ## What it is meant to do
 
@@ -21,6 +25,7 @@ Do not flash it unless you have a full backup of your engraver and know how to w
 
 ## Links
 
+- Live demo: https://slibbinas.github.io/TinyLaser/demo/
 - Product page: https://tinyowllabs.com/tinylaser/
 - Firmware flasher (backup, install, restore the original): https://flash.tinyowllabs.com/tinylaser
 - Problems and ideas: [Issues](https://github.com/slibbinas/TinyLaser/issues)
