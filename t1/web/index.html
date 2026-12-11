@@ -106,7 +106,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
    Phone: the same picture (full width, pen and ruler buttons on its corners), the settings below it. */
 .img{display:grid;gap:10px}.img .card{margin:0}
 /* the result, file name and Save and choose sit at the bottom of the settings card (always in view) */
-@media(min-width:760px){.img{grid-template-columns:360px 1fr;align-items:stretch}.imSet{order:-1;contain:size;overflow:auto;display:flex;flex-direction:column}
+@media(min-width:760px){.img{grid-template-columns:360px 1fr;align-items:stretch}.imSet{order:-1;display:flex;flex-direction:column}
  .imSaveBar{margin-top:auto}}
 .imSaveBar{position:sticky;bottom:-12px;background:var(--card);padding:6px 0 4px;border-top:1px solid var(--line);margin-top:10px}
 .imSaveRow{display:grid;grid-template-columns:1fr;gap:8px}.imSaveRow button.b{margin:0}button.b svg.icR{margin:0 0 0 4px}
@@ -736,7 +736,7 @@ function paged(L,key,items,n,row){L.innerHTML='';const pages=Math.max(1,Math.cei
   f.children[1].textContent=(pg+1)+' / '+pages;f.children[0].disabled=pg===0;f.children[2].disabled=pg===pages-1;
   f.children[0].onclick=()=>{PG[key]=pg-1;paged(L,key,items,n,row)};f.children[2].onclick=()=>{PG[key]=pg+1;paged(L,key,items,n,row)};L.appendChild(f)}
 function showHistory(){const H=$('#jHist'),h=history();H.innerHTML='';if(!h.length){H.textContent='No jobs yet.';return}
-  paged(H,'hist',h,8,j=>{const d=document.createElement('div');d.className='row';d.innerHTML='<span></span><b></b>';
+  paged(H,'hist',h,14,j=>{const d=document.createElement('div');d.className='row';d.innerHTML='<span></span><b></b>';
     d.firstChild.textContent=new Date(j.t).toLocaleString([], {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+j.n;
     d.lastChild.textContent=fmtT(j.s)+' · '+j.r;if(j.r!=='finished')d.lastChild.style.color='var(--warn)';return d})}
 let jobPv=null;
