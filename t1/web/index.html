@@ -286,7 +286,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
   <div class="note" id="fwMsg"></div>
   <div class="note fwNotes" id="fwNotes"></div>
   <button class="b" id="fwInstLatest" disabled>Install latest</button>
-  <div class="two" id="fwPickRow" style="display:none;align-items:end"><label class="note">A specific version<select id="fwPick" class="inp"></select></label><button class="b sec" id="fwInstPick" disabled>Install</button></div>
+  <div class="two" id="fwPickRow" style="display:none;align-items:end;grid-template-columns:1fr auto"><label class="note">A specific version<select id="fwPick" class="inp"></select></label><button class="b sec" id="fwInstPick" disabled style="padding:11px 14px">Install</button></div>
   <button class="b sec" id="bFw">Update from file…</button>
   <input type="file" id="fwFile" accept=".bin" style="display:none">
   <div class="bar" id="fwBar" style="display:none"><i></i></div>
@@ -376,7 +376,8 @@ const needHome=()=>(S.state||'').startsWith('Alarm')||localStorage.getItem('tlNo
 /* ---------- WebSocket: commands go in, every engraver line comes out ---------- */
 function connect(){
   ws=new WebSocket('ws://'+location.host+'/',['arduino']);ws.binaryType='arraybuffer';
-  ws.onopen=()=>{queue=[];cur=null;send('$Report/Interval=300').catch(()=>{});refreshAll()};
+  // back after a firmware update: reload, so the page is the one the new firmware carries
+  ws.onopen=()=>{if(fwReboot){location.reload();return}queue=[];cur=null;send('$Report/Interval=300').catch(()=>{});refreshAll()};
   ws.onmessage=e=>{
     if(typeof e.data==='string'){if(e.data.startsWith('PING:'))return;rx+=e.data}else rx+=new TextDecoder().decode(e.data);
     let i;while((i=rx.indexOf('\n'))>=0){const l=rx.slice(0,i).replace(/\r$/,'');rx=rx.slice(i+1);if(l)line(l)}
@@ -713,7 +714,9 @@ $$('.sw[data-k]').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('
 /* Update from GitHub (t1/modules/SelfUpdate.h): the engraver fetches and checks the signed release itself;
    it answers with [MSG:INFO: FW: ...] lines, read in fwLine(). The version list comes straight from gh-pages. */
 const FW_PAGES='https://slibbinas.github.io/TinyLaser/';
-let fwState={latest:'',newer:false,checkedAt:0,working:false};
+let fwState={latest:'',newer:false,checkedAt:0,working:false},fwReboot=false;
+// a new firmware is going in: the page says so and reloads as soon as the engraver answers again (ws.onopen)
+function fwRebooting(){fwReboot=true;$('#fwMsg').textContent='Installed - the engraver restarts, this page reloads when it is back…';toast('Installed - the page reloads when the engraver is back',8000)}
 const fwCh=()=>localStorage.getItem('tlFwCh')==='beta'?'beta':'stable';
 function fwPaint(){$$('#fwCh button').forEach(b=>b.classList.toggle('on',b.dataset.c===fwCh()));
   const can=!busy()&&!acting()&&!fwState.working;
@@ -723,7 +726,7 @@ function fwCheck(force){if(!force&&Date.now()-fwState.checkedAt<300000)return;fw
   $('#fwMsg').textContent='Checking GitHub for '+fwCh()+' releases…';send('$FW/Check='+fwCh()).catch(e=>{$('#fwMsg').textContent=e.message});fwVersions()}
 async function fwVersions(){await fwReleases();try{const r=await fetch(FW_PAGES+'versions.txt',{cache:'no-store'});if(!r.ok)throw 0;
     const list=(await r.text()).split('\n').map(s=>s.trim()).filter(s=>/^\d+\.\d+\.\d+$/.test(s)),S2=$('#fwPick');S2.innerHTML='';
-    for(const v of list){const o=document.createElement('option'),d=fwRel[v];o.value=v;o.textContent=v+(d?' · '+d.date+(d.pre?' · beta':''):'')+(v==='{{TINYLASER_VERSION}}'?' (installed)':'');S2.appendChild(o)}
+    for(const v of list){const o=document.createElement('option'),d=fwRel[v];o.value=v;o.textContent=v+(d?' · '+d.date+(d.pre?' beta':''):'')+(v==='{{TINYLASER_VERSION}}'?' (installed)':'');S2.appendChild(o)}
     $('#fwPickRow').style.display=list.length?'':'none';fwPaint()}
   catch(e){$('#fwPickRow').style.display='none'}}
 // Dates and release notes straight from GitHub (as TinyMakerWiFi): version -> {date, url, pre}
@@ -739,7 +742,7 @@ function fwLine(t){
   let m=t.match(/^check installed=(\S+) latest=(\S+) channel=(\S+) state=(\S+)/);
   if(m){fwState.latest=m[2];fwState.newer=m[4]==='newer';$('#fwLatest').textContent=m[2];$('#fwLatestK').textContent=m[3]==='beta'?'Latest (beta)':'Latest';fwNotes();
     $('#fwMsg').textContent=fwState.newer?'A newer firmware is available.':cmpV(m[1],m[2])>0?'You run a newer test release than the '+m[3]+' channel.':'Firmware is up to date.';fwPaint();return}
-  m=t.match(/^progress=(\d+)/);
+  m=t.match(/^progress=(\d+)/);if(m&&/installed/.test(t))fwRebooting();
   if(m){fwState.working=true;const b=$('#fwBar');b.style.display='block';b.firstElementChild.style.width=m[1]+'%';
     $('#fwMsg').textContent=+m[1]>=100?'Installed - the engraver restarts…':'Downloading and checking: '+m[1]+' %';fwPaint();return}
   m=t.match(/^error=(.*)/);
@@ -758,7 +761,7 @@ $('#fwFile').onchange=async()=>{const f=$('#fwFile').files[0];$('#fwFile').value
   if(!await ask('Install '+f.name+'?','The engraver writes the new firmware and restarts. Keep it powered.','Install'))return;
   const fd=new FormData();fd.append('firmware',f,f.name);const x=new XMLHttpRequest(),bar=$('#fwBar');bar.style.display='block';
   x.upload.onprogress=e=>bar.firstElementChild.style.width=(e.loaded/e.total*100)+'%';
-  x.onload=()=>{bar.style.display='none';toast(x.status<300&&/"3"/.test(x.responseText)?'Installed - restarting':'Update failed: '+x.responseText,6000)};
+  x.onload=()=>{bar.style.display='none';const ok=x.status<300&&/"3"/.test(x.responseText);toast(ok?'Installed - restarting':'Update failed: '+x.responseText,6000);if(ok)fwRebooting()};
   x.onerror=()=>{bar.style.display='none';toast('Update failed')};x.open('POST','/updatefw');x.send(fd)};
 
 $('#matExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(MATS,null,1)],{type:'application/json'}));a.download='tinylaser-materials.json';a.click()};

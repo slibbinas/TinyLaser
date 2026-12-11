@@ -66,7 +66,13 @@ esp_err_t __wrap_sdmmc_card_init(const sdmmc_host_t* host, sdmmc_card_t* card) {
 esp_err_t __wrap_sdmmc_init_spi_crc(sdmmc_card_t* card) {
     esp_err_t err = __real_sdmmc_init_spi_crc(card);
     if (err == ESP_ERR_NOT_SUPPORTED) {
-        log_warn("SD: card refuses CRC (CMD59), using it without CRC");
+        // the card works without CRC: said once per power-on as information, not as a warning on every mount
+        // (the card is mounted for each file list, so the web page's console filled up with it)
+        static bool told = false;
+        if (!told) {
+            told = true;
+            log_info("SD: card refuses CRC (CMD59), using it without CRC");
+        }
         return ESP_OK;
     }
     return err;
