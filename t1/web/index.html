@@ -102,16 +102,23 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 /* Image: settings | picture with the result, file name and Save and choose under it; the settings card is as
    tall as the picture card and scrolls inside when it has more. Phone: the picture block stays on top. */
 .img{display:grid;gap:10px}.img .card{margin:0}
-@media(min-width:760px){.img{grid-template-columns:360px 1fr;align-items:stretch}.imSet{order:-1;contain:size;overflow:auto}}
+/* the result, file name and Save and choose sit at the bottom of the settings card (always in view) */
+@media(min-width:760px){.img{grid-template-columns:360px 1fr;align-items:stretch}.imSet{order:-1;contain:size;overflow:auto;display:flex;flex-direction:column}
+ .imSaveBar{margin-top:auto}}
 @media(max-width:759px){.imPv{position:sticky;top:0;z-index:6;background:var(--bg);padding-bottom:6px}
  .imPv:not(.big) canvas.pv{max-height:30vh;width:auto;margin:0 auto}.imPv:not(.big) .pvw{width:fit-content;margin:0 auto}}
-/* drawing tools under the Image picture */
-.dBar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:8px}
-.dBar button{min-width:34px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--tile);color:var(--text);font:600 15px inherit;cursor:pointer}
+.imSaveBar{position:sticky;bottom:-12px;background:var(--card);padding:6px 0 4px;border-top:1px solid var(--line);margin-top:10px}
+.imSaveRow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.imSaveRow button.b{width:auto;padding:11px 14px;margin:0}
+/* drawing tools: a bar over the bottom of the picture, opened with the pen button in its corner */
+.dOpen{position:absolute;left:20px;bottom:20px;width:34px;height:34px;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;font-size:17px;cursor:pointer;z-index:3}
+.dOpen.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.dBar{position:absolute;left:60px;right:62px;bottom:20px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px;border-radius:10px;background:#f3efe6e6;border:1px solid #c9bfae}
+.dBar[hidden]{display:none}.dBar .dFill{color:#6f6453}
+@media(max-width:759px){.dBar{position:static;margin:6px 0 0 44px}}  /* phone: the picture is small, the bar goes under it */
+.dBar button{min-width:32px;height:30px;padding:0 7px;border-radius:7px;border:1px solid #c9bfae;background:#fffaf0;color:#3a2a1a;font:600 15px inherit;cursor:pointer}
 .dBar button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.dBar button:disabled{opacity:.35;cursor:default}
-.dBar select.inp{width:auto;padding:5px 6px;margin:0;font-size:13px}.dSep{width:1px;height:24px;background:var(--line);margin:0 2px}
+.dBar select.inp{width:auto;padding:4px 5px;margin:0;font-size:13px;background:#fffaf0;color:#3a2a1a;border-color:#c9bfae}.dSep{width:1px;height:22px;background:#c9bfae;margin:0 2px}
 .dFill{display:flex;align-items:center;gap:4px}.dFill input{accent-color:var(--accent);margin:0}#dBlank{margin-left:auto;font-size:13px}
-.imSaveBar{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.imSaveBar button.b{width:auto;padding:11px 16px;margin:0}
 .lbl{display:flex;align-items:center;gap:6px;margin-top:4px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .imSet .inp{padding:7px 8px;font-size:14px}.q.warn{color:var(--warn);border-color:var(--warn)}
 @media(min-width:760px){.imBig{display:none}}
@@ -179,17 +186,13 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
  <div class="imPv"><div class="card">
   <canvas class="pv" id="imCv" width="560" height="560"></canvas>
   <button class="imBig" id="imBig" title="Larger picture" aria-label="Larger picture">⤡</button>
-  <div class="dBar" id="dBar">
+  <button class="dOpen" id="dOpen" title="Drawing tools" aria-label="Drawing tools">✎</button>
+  <div class="dBar" id="dBar" hidden>
    <button data-t="pen" title="Pen: draw by hand">✎</button><button data-t="line" title="Line">╱</button><button data-t="rect" title="Rectangle">▭</button><button data-t="circle" title="Circle or ellipse">◯</button><button data-t="text" title="Text: click, or drag for its height">T</button><button data-t="erase" title="Eraser: paints white">⌫</button>
    <span class="dSep"></span><button id="dUndo" title="Undo">↶</button><button id="dRedo" title="Redo">↷</button>
    <select id="dW" class="inp" title="Line width"><option value="0.3">0.3 mm</option><option value="0.6" selected>0.6 mm</option><option value="1.2">1.2 mm</option><option value="2.5">2.5 mm</option></select>
    <label class="note dFill"><input type="checkbox" id="dFill"> Fill</label>
    <button id="dBlank" title="An empty white field to draw on">Blank</button>
-  </div>
-  <div class="row"><span class="k">Result</span><b id="imInfo">choose an image</b></div>
-  <div class="imSaveBar">
-   <label class="note">File name<input type="text" id="imName" class="inp"></label>
-   <button class="b" id="imSave" disabled>Save and choose →</button>
   </div>
  </div></div>
  <div class="card imSet">
@@ -239,6 +242,11 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
    <label class="note" style="margin-top:6px">Text under the picture (optional)<input type="text" id="imText" class="inp" maxlength="40"></label>
    <button class="b sec" id="imMat">Save as a material…</button>
   </details>
+  <div class="imSaveBar">
+   <div class="row"><span class="k">Result</span><b id="imInfo">choose an image</b></div>
+   <div class="imSaveRow"><label class="note">File name<input type="text" id="imName" class="inp"></label>
+   <button class="b" id="imSave" disabled>Save and choose →</button></div>
+  </div>
  </div>
 </div></div>
 
@@ -916,6 +924,8 @@ $$('#dBar button[data-t]').forEach(b=>b.onclick=()=>{if($('#imMode').value==='cu
 const dBlankCanvas=()=>{const c=document.createElement('canvas');c.width=c.height=1200;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,1200);return c};
 $('#dBlank').onclick=async()=>{if((imBase||dObjs.length)&&!await ask('Start on an empty field?','The picture and the drawing go away.','Empty field'))return;
   imTest=null;imSvg=null;imSetBase(dBlankCanvas());if($('#imMode').value==='cut')$('#imMode').value='threshold';imModeVis();$('#imName').value='drawing.nc';imRun();if(!dTool)dTools('pen')};
+// the pen button in the picture's corner shows the tools over the picture; closing them ends drawing
+$('#dOpen').onclick=()=>{const b=$('#dBar');b.hidden=!b.hidden;$('#dOpen').classList.toggle('on',!b.hidden);if(b.hidden&&dTool)dTools(dTool)};
 $('#dUndo').onclick=()=>{if(dObjs.length){dRedo.push(dObjs.pop());imCompose();imRun()}};
 $('#dRedo').onclick=()=>{if(dRedo.length){dObjs.push(dRedo.pop());imCompose();imRun()}};
 (function(){const cv=$('#imCv');let snap=null;
