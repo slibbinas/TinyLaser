@@ -391,7 +391,7 @@ const needHome=()=>(S.state||'').startsWith('Alarm')||localStorage.getItem('tlNo
 function connect(){
   ws=new WebSocket('ws://'+location.host+'/',['arduino']);ws.binaryType='arraybuffer';
   // back after a firmware update: reload, so the page is the one the new firmware carries
-  ws.onopen=()=>{if(fwReboot){location.reload();return}send('$Report/Interval=300').catch(()=>{});refreshAll();
+  ws.onopen=()=>{if(fwReboot){location.reload();return}taken=false;tabs.postMessage('mine');send('$Report/Interval=300').catch(()=>{});refreshAll();
     if(beamLeft)setTimeout(()=>{if(!beamLeft||!idle())return;beamLeft=false;send('M5').then(()=>send('G90')).catch(()=>{})},1500)};
   ws.onmessage=e=>{
     if(typeof e.data==='string'){if(e.data.startsWith('PING:'))return;rx+=e.data}else rx+=new TextDecoder().decode(e.data);
@@ -401,9 +401,14 @@ function connect(){
   ws.onerror=()=>ws&&ws.close();
 }
 // The engraver keeps one connection per browser, the newest: two tabs that both reconnected pushed each other out
-// for ever. Only the tab on screen reconnects; a hidden one does when it is shown again.
-function reconnect(){if(!ws&&!document.hidden)connect()}
-document.addEventListener('visibilitychange',reconnect);
+// for ever. So the one that connects tells the others, and they wait: the connection goes to the tab or window used
+// last (shown, clicked). A hidden one does not reconnect either.
+const tabs=new BroadcastChannel('tinylaser');let taken=false;
+tabs.onmessage=()=>{taken=true};
+function reconnect(){if(!ws&&!document.hidden&&!taken)connect();else if(!ws&&taken)toast('TinyLaser is open in another tab or window - click here to use this one',8000)}
+const takeBack=()=>{if(document.hidden)return;taken=false;reconnect()};
+document.addEventListener('visibilitychange',takeBack);window.addEventListener('focus',takeBack);
+document.addEventListener('pointerdown',()=>{if(taken)takeBack()},true);
 // no answer will come to what was sent or waits: those commands fail now, so Home, Frame and the others are free again
 let beamLeft=false;  // Frame or Test fire was cut off: the beam is switched off and G90 set when the connection is back
 function linkLost(){if(framing||firing)beamLeft=true;if(cur){const c=cur;cur=null;clearTimeout(c.t);c.rej(new Error('connection lost'))}dropQueue('connection lost')}
