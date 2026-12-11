@@ -2,6 +2,15 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.5
+
+Sixth test build (beta).
+
+- Move the head by hand without the beam: drag it on the picture whenever the engraver is homed and free. The Laser
+  switch is now called Laser aim: with it on the beam shows at 1 % while the head moves, and it stays on for the next
+  move (Frame and Test fire still turn it off). The first move without it says how to see the beam.
+- Live demo on GitHub Pages (slibbinas.github.io/TinyLaser/demo), rebuilt with every release.
+
 ## 0.1.4
 
 Fifth test build (beta).
