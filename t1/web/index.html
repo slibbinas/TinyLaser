@@ -71,7 +71,7 @@ input[type=password],input[type=text]{width:100%;padding:11px;border-radius:10px
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:none;z-index:40;max-width:90vw}
 .toast.show{display:block}
 button.b svg.ic{width:15px;height:15px;vertical-align:-2px;margin-right:4px;fill:currentColor}button.b:has(svg.ic){padding-left:6px;padding-right:6px;white-space:nowrap}
-#matList{max-height:340px;overflow:auto;padding-right:4px}
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 2px}.pager button{width:34px;height:30px;padding:0;margin:0}.pager span{min-width:56px;text-align:center}
 pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;max-height:180px;overflow:auto;white-space:pre-wrap;margin:6px 0 0}
 .links{display:flex;align-items:center}.themeSw{margin-left:auto;display:inline-flex;gap:1px}.themeSw button{background:none;border:0;padding:5px;margin:0;cursor:pointer;color:var(--muted);line-height:0;border-radius:7px}.themeSw svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.themeSw button:hover{color:var(--text)}.themeSw button[aria-pressed=true]{color:var(--accent)}
 .inp{display:block;width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--tile);color:var(--text);font:15px inherit;margin-top:3px}
@@ -100,7 +100,7 @@ details.card summary::before,details.sub summary::before{content:"▸";color:var
 details[open]>summary::before{transform:rotate(90deg)}
 details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}details.sub summary{font-size:13px;color:var(--muted);font-weight:600}
 .made{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:var(--muted)}.made button.b{width:auto;padding:7px 12px;margin:0 0 0 auto;font-size:13px;flex:none}
-#jHist{max-height:420px;overflow:auto}
+
 /* Image: settings | picture; the settings card is as tall as the picture card and scrolls inside when it has more.
    Phone: the same picture (full width, pen and ruler buttons on its corners), the settings below it. */
 .img{display:grid;gap:10px}.img .card{margin:0}
@@ -592,10 +592,10 @@ async function loadFiles(){
   if(busy())return;
   try{const r=await fetch('/upload?path=%2F');const j=await r.json();files=(j.files||[]).filter(f=>f.size!=='-1'&&f.name!==BK_SD&&f.name!==PASS_SD);
     $('#fFree').textContent='· '+j.total+', '+j.used+' used';$('#sCard').textContent=files.length+' files · '+j.total;S.card=j.total+' · '+j.used+' used';
-    const L=$('#fList');L.innerHTML='';if(!files.length)L.textContent='No files.';
-    for(const f of files){const d=document.createElement('div');d.className='file';d.innerHTML='<div><div class="n"></div><div class="m"></div></div><span class="go">›</span><button class="x" title="Delete">✕</button>';
+    files.reverse();const L=$('#fList');L.innerHTML='';if(!files.length)L.textContent='No files.';
+    else paged(L,'files',files,8,f=>{const d=document.createElement('div');d.className='file';d.innerHTML='<div><div class="n"></div><div class="m"></div></div><span class="go">›</span><button class="x" title="Delete">✕</button>';
       d.querySelector('.n').textContent=f.name;d.querySelector('.m').textContent=fmtB(+f.size);d.onclick=()=>chooseFile(f);
-      d.querySelector('.x').onclick=e=>{e.stopPropagation();delFile(f)};L.appendChild(d)}
+      d.querySelector('.x').onclick=e=>{e.stopPropagation();delFile(f)};d.querySelector('.x').disabled=busy();return d})
   }catch(e){$('#sCard').textContent='not readable';$('#fList').textContent='TF card not readable.'}
 }
 $('#bReload').onclick=loadFiles;
@@ -716,10 +716,19 @@ function passSeen(){
 /* ---------- job ---------- */
 function history(){try{return JSON.parse(localStorage.getItem('tlJobs')||'[]')}catch(e){return[]}}
 function addHistory(j){const h=history();h.unshift(j);try{localStorage.setItem('tlJobs',JSON.stringify(h.slice(0,10)))}catch(e){}showHistory()}
+// a list split into pages of n rows: no scrolling inside a card (awkward on a phone), the same on every list
+const PG={};
+function paged(L,key,items,n,row){L.innerHTML='';const pages=Math.max(1,Math.ceil(items.length/n));
+  PG[key]=Math.min(PG[key]||0,pages-1);const pg=PG[key],box=document.createElement('div');
+  for(const it of items.slice(pg*n,pg*n+n))box.appendChild(row(it));L.appendChild(box);
+  if(pages<2)return;for(let k=box.children.length;k<n;k++){const c=box.firstChild.cloneNode(true);c.style.visibility='hidden';c.setAttribute('aria-hidden','true');box.appendChild(c)}
+  const f=document.createElement('div');f.className='pager note';f.innerHTML='<button class="b sec" aria-label="Previous page">‹</button><span></span><button class="b sec" aria-label="Next page">›</button>';
+  f.children[1].textContent=(pg+1)+' / '+pages;f.children[0].disabled=pg===0;f.children[2].disabled=pg===pages-1;
+  f.children[0].onclick=()=>{PG[key]=pg-1;paged(L,key,items,n,row)};f.children[2].onclick=()=>{PG[key]=pg+1;paged(L,key,items,n,row)};L.appendChild(f)}
 function showHistory(){const H=$('#jHist'),h=history();H.innerHTML='';if(!h.length){H.textContent='No jobs yet.';return}
-  for(const j of h){const d=document.createElement('div');d.className='row';d.innerHTML='<span></span><b></b>';
+  paged(H,'hist',h,8,j=>{const d=document.createElement('div');d.className='row';d.innerHTML='<span></span><b></b>';
     d.firstChild.textContent=new Date(j.t).toLocaleString([], {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+j.n;
-    d.lastChild.textContent=fmtT(j.s)+' · '+j.r;if(j.r!=='finished')d.lastChild.style.color='var(--warn)';H.appendChild(d)}}
+    d.lastChild.textContent=fmtT(j.s)+' · '+j.r;if(j.r!=='finished')d.lastChild.style.color='var(--warn)';return d})}
 let jobPv=null;
 function segDist(s,x,y){const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((x-s[0])*dx+(y-s[1])*dy)/l)):0;return Math.hypot(s[0]+t*dx-x,s[1]+t*dy-y)}
 // the burnt part ends at the head: the first segment from the last one found on which the head lies
@@ -886,14 +895,14 @@ async function loadMats(){try{const r=await fetch('/flash/materials.json',{cache
 async function saveMats(){const r=await fetch('/flash/materials.json',{method:'PUT',body:JSON.stringify(MATS,null,1)});if(!r.ok)throw new Error('HTTP '+r.status)}
 function showMats(){
   const L=$('#matList');if(!L)return;L.innerHTML='';
-  allMats().forEach((m,i)=>{const d=document.createElement('div');d.className='row';d.innerHTML='<span><span></span><br><span class="note"></span></span><span class="note"></span>';
+  paged(L,'mats',allMats().map((m,i)=>[m,i]),6,([m,i])=>{const d=document.createElement('div');d.className='row';d.innerHTML='<span><span></span><br><span class="note"></span></span><span class="note"></span>';
     d.firstChild.firstChild.textContent=matLabel(m);d.firstChild.lastChild.textContent=SRC[m.src];
     d.lastChild.textContent=m.mode+' · F'+m.feed+' · '+m.power+' %'+(m.passes>1?' · '+m.passes+' passes':'');
     if(m.src==='user'){const k=i-FIXED.length,b=document.createElement('button');b.className='b sec';b.style.cssText='width:auto;padding:6px 10px;margin:0';b.textContent='…';
       b.onclick=async()=>{const n=prompt('Rename, or leave empty to delete:',m.mat);if(n===null)return;
         if(n.trim()){MATS[k].mat=n.trim();MATS[k].name=n.trim()}else if(await ask('Delete '+matLabel(m)+'?','The material is removed from the engraver.','Delete'))MATS.splice(k,1);else return;
         try{await saveMats();showMats();toast('Saved')}catch(e){toast('Save failed: '+e.message)}};d.appendChild(b)}
-    L.appendChild(d)});
+    return d});
   const ms=$('#mSel');if(ms){const v=ms.value;ms.innerHTML='';const o0=document.createElement('option');o0.value='';o0.textContent='As in the file';ms.appendChild(o0);
     allMats().forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=matLabel(m)+' · F'+m.feed+' · '+m.power+' %'+(m.passes>1?' · '+m.passes+' passes':'');ms.appendChild(o)});ms.value=[...ms.options].some(x=>x.value===v)?v:'';showPlan()}
   const r=$('#imMatSel');if(r){const v=r.value;r.innerHTML='';for(const n of [...new Set(allMats().map(m=>m.mat))]){const o=document.createElement('option');o.value=o.textContent=n;r.appendChild(o)}
