@@ -223,6 +223,7 @@
     // a point on the grid of pixel centres and edge midpoints, as an integer key: (2*row+1, 2*col+1) are centres
     const key = (R, C) => R * 4 * (nx + 2) + C;
     const segs = new Map();                      // endpoint key -> list of [other end key]
+    const seen = new Set();
     const add = (a, b) => { (segs.get(a) || segs.set(a, []).get(a)).push(b); (segs.get(b) || segs.set(b, []).get(b)).push(a); };
     for (let r = -1; r < ny; r++) for (let c = -1; c < nx; c++) {
       const tl = on(r, c), tr = on(r, c + 1), br = on(r + 1, c + 1), bl = on(r + 1, c);
@@ -233,7 +234,14 @@
       const T_ = key(R, C + 1), Rt = key(R + 1, C + 2), B = key(R + 2, C + 1), L_ = key(R + 1, C);
       const cases = { 1: [[L_, B]], 2: [[B, Rt]], 3: [[L_, Rt]], 4: [[T_, Rt]], 5: [[L_, T_], [B, Rt]], 6: [[T_, B]], 7: [[L_, T_]],
                       8: [[L_, T_]], 9: [[T_, B]], 10: [[T_, Rt], [L_, B]], 11: [[T_, Rt]], 12: [[L_, Rt]], 13: [[B, Rt]], 14: [[L_, B]] };
-      for (const [a, b] of cases[idx]) add(a, b);
+      // the outline runs through the centres of the burnt pixels next to the edge, not on the edge itself: the
+      // dot is as wide as a row, so traced on the edge it burnt half a dot outside and thickened small letters
+      const ctr = { [T_]: tl ? key(R, C) : key(R, C + 2), [Rt]: tr ? key(R, C + 2) : key(R + 2, C + 2),
+                    [B]: bl ? key(R + 2, C) : key(R + 2, C + 2), [L_]: tl ? key(R, C) : key(R + 2, C) };
+      for (const [a, b] of cases[idx]) {         // the cells on both sides of a pixel row give the same piece: once
+        const u = ctr[a], v = ctr[b], k2 = u < v ? u + ':' + v : v + ':' + u;
+        if (u !== v && !seen.has(k2)) { seen.add(k2); add(u, v); }
+      }
     }
     const toMm = (k) => { const W = 4 * (nx + 2), R = Math.floor(k / W), C = k % W;
       return [x0 + ((C - 2) / 2 + 0.5) * p.step, yTop - ((R - 2) / 2 + 0.5) * p.step]; };
