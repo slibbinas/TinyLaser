@@ -28,6 +28,8 @@ First test build. Not published yet.
   values (from other small diode lasers, to be checked) or Hanboost table.
 - Image modes: black and white, dots (Jarvis, Stucki, Floyd-Steinberg), halftone, lines, grey by power, sketch,
   and Cut, which follows the lines of an SVG drawing pass after pass. Passes for every mode.
+- Drawing in Image, as in the THXYLaser app: pen, line, rectangle, circle (outline or filled), text, eraser, undo /
+  redo, on the picture or on a blank field; the drawing goes through the same mode and material.
 - Test patterns in Image: power x speed (25 squares with labels), line spacing (5 dot sizes) and a grey ramp.
 - A file made in Image keeps what it was made with in its first line. Control shows it and, when this browser
   kept the picture, Edit picture takes you back to Image with the picture and all settings; the material

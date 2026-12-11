@@ -105,6 +105,12 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 @media(min-width:760px){.img{grid-template-columns:360px 1fr;align-items:stretch}.imSet{order:-1;contain:size;overflow:auto}}
 @media(max-width:759px){.imPv{position:sticky;top:0;z-index:6;background:var(--bg);padding-bottom:6px}
  .imPv:not(.big) canvas.pv{max-height:30vh;width:auto;margin:0 auto}.imPv:not(.big) .pvw{width:fit-content;margin:0 auto}}
+/* drawing tools under the Image picture */
+.dBar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:8px}
+.dBar button{min-width:34px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--tile);color:var(--text);font:600 15px inherit;cursor:pointer}
+.dBar button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.dBar button:disabled{opacity:.35;cursor:default}
+.dBar select.inp{width:auto;padding:5px 6px;margin:0;font-size:13px}.dSep{width:1px;height:24px;background:var(--line);margin:0 2px}
+.dFill{display:flex;align-items:center;gap:4px}.dFill input{accent-color:var(--accent);margin:0}#dBlank{margin-left:auto;font-size:13px}
 .imSaveBar{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.imSaveBar button.b{width:auto;padding:11px 16px;margin:0}
 .lbl{display:flex;align-items:center;gap:6px;margin-top:4px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .imSet .inp{padding:7px 8px;font-size:14px}.q.warn{color:var(--warn);border-color:var(--warn)}
@@ -173,6 +179,13 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
  <div class="imPv"><div class="card">
   <canvas class="pv" id="imCv" width="560" height="560"></canvas>
   <button class="imBig" id="imBig" title="Larger picture" aria-label="Larger picture">⤡</button>
+  <div class="dBar" id="dBar">
+   <button data-t="pen" title="Pen: draw by hand">✎</button><button data-t="line" title="Line">╱</button><button data-t="rect" title="Rectangle">▭</button><button data-t="circle" title="Circle or ellipse">◯</button><button data-t="text" title="Text: click, or drag for its height">T</button><button data-t="erase" title="Eraser: paints white">⌫</button>
+   <span class="dSep"></span><button id="dUndo" title="Undo">↶</button><button id="dRedo" title="Redo">↷</button>
+   <select id="dW" class="inp" title="Line width"><option value="0.3">0.3 mm</option><option value="0.6" selected>0.6 mm</option><option value="1.2">1.2 mm</option><option value="2.5">2.5 mm</option></select>
+   <label class="note dFill"><input type="checkbox" id="dFill"> Fill</label>
+   <button id="dBlank" title="An empty white field to draw on">Blank</button>
+  </div>
   <div class="row"><span class="k">Result</span><b id="imInfo">choose an image</b></div>
   <div class="imSaveBar">
    <label class="note">File name<input type="text" id="imName" class="inp"></label>
@@ -870,14 +883,53 @@ async function imLoad(f){
   imTest=null;$('#imName').value=(f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,24)||'image')+'.nc';
   try{if(/\.svg$/i.test(f.name)||f.type==='image/svg+xml'){const s=svgLines(await f.text());imSvg={polys:s.polys,w:s.w,h:s.h};
       const u=URL.createObjectURL(new Blob([s.img],{type:'image/svg+xml'})),im=new Image();
-      await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});URL.revokeObjectURL(u);imPic=imCanvas(im,im.naturalWidth||1600,im.naturalHeight||1600);
+      await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});URL.revokeObjectURL(u);imSetBase(imCanvas(im,im.naturalWidth||1600,im.naturalHeight||1600));
       toast('SVG: '+s.polys.length+' lines - Cut follows them, the other modes engrave the drawing')}
     else{const u=URL.createObjectURL(f),im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});URL.revokeObjectURL(u);
-      imPic=imCanvas(im,im.naturalWidth,im.naturalHeight);imSvg=null;if($('#imMode').value==='cut')toast('Cut needs an SVG drawing; pick another mode for a photo',5000)}}
+      imSetBase(imCanvas(im,im.naturalWidth,im.naturalHeight));imSvg=null;if($('#imMode').value==='cut')toast('Cut needs an SVG drawing; pick another mode for a photo',5000)}}
   catch(e){toast('This file cannot be opened'+(e&&e.message?': '+e.message:''));return}
   imRun()}
 $('#imPick').onclick=()=>$('#imFile').click();$('#imShot').onclick=()=>$('#imCam').click();
 $('#imFile').onchange=$('#imCam').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)imLoad(f)};
+
+/* ---------- drawing on the picture (Pen, Line, Rectangle, Circle, Text, Eraser, Undo / Redo), as in THXYLaser ----------
+   The objects are kept in the picture's own pixels on top of the loaded picture (imBase) and drawn into it in black
+   (the eraser in white), so they go through the same mode, sliders and material as the picture. Blank = a white field. */
+let imBase=null,dObjs=[],dRedo=[],dTool='',dDrag=null;
+function imSetBase(c){imBase=c;dObjs=[];dRedo=[];imCompose()}
+function dPaint(x,o){x.save();x.lineCap=x.lineJoin='round';x.lineWidth=o.lw;x.strokeStyle=x.fillStyle=o.t==='erase'?'#fff':'#000';x.beginPath();
+  if(o.t==='pen'||o.t==='erase'){o.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(o.pts.length===1)x.lineTo(o.pts[0][0]+.1,o.pts[0][1]);x.stroke()}
+  else if(o.t==='line'){x.moveTo(o.a[0],o.a[1]);x.lineTo(o.b[0],o.b[1]);x.stroke()}
+  else if(o.t==='rect'){x.rect(Math.min(o.a[0],o.b[0]),Math.min(o.a[1],o.b[1]),Math.abs(o.b[0]-o.a[0]),Math.abs(o.b[1]-o.a[1]));o.fill?x.fill():x.stroke()}
+  else if(o.t==='circle'){x.ellipse((o.a[0]+o.b[0])/2,(o.a[1]+o.b[1])/2,Math.abs(o.b[0]-o.a[0])/2,Math.abs(o.b[1]-o.a[1])/2,0,0,7);o.fill?x.fill():x.stroke()}
+  else if(o.t==='text'){x.font='bold '+o.size+'px sans-serif';x.textBaseline='middle';x.fillText(o.str,o.a[0],o.a[1])}
+  x.restore()}
+function imCompose(){if(!imBase){imPic=null}else{const c=document.createElement('canvas');c.width=imBase.width;c.height=imBase.height;const x=c.getContext('2d');x.drawImage(imBase,0,0);dObjs.forEach(o=>dPaint(x,o));imPic=c}
+  $('#dUndo').disabled=!dObjs.length;$('#dRedo').disabled=!dRedo.length}
+// field mm <-> the picture's pixels, by where the picture stands now (width, centre)
+function dMap(){const p=imParams(),k=$('#imCv').width/W;return{p,k,s:imBase.width/p.w,x0:p.cx-p.w/2,yT:p.cy+p.h/2}}
+function dPt(e){const cv=$('#imCv'),r=cv.getBoundingClientRect(),m=dMap(),px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
+  return[(px/m.k-m.x0)*m.s,(m.yT-(H-py/m.k))*m.s]}
+function dTools(t){dTool=dTool===t?'':t;$$('#dBar button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===dTool));$('#imCv').style.cursor=dTool?'crosshair':'';$('#imCv').style.touchAction=dTool?'none':''}
+$$('#dBar button[data-t]').forEach(b=>b.onclick=()=>{if($('#imMode').value==='cut'){toast('Drawing is for engraving; Cut follows an SVG');return}
+  if(!imBase){imSetBase(dBlankCanvas());imRun()}dTools(b.dataset.t)});
+const dBlankCanvas=()=>{const c=document.createElement('canvas');c.width=c.height=1200;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,1200);return c};
+$('#dBlank').onclick=async()=>{if((imBase||dObjs.length)&&!await ask('Start on an empty field?','The picture and the drawing go away.','Empty field'))return;
+  imTest=null;imSvg=null;imSetBase(dBlankCanvas());if($('#imMode').value==='cut')$('#imMode').value='threshold';imModeVis();$('#imName').value='drawing.nc';imRun();if(!dTool)dTools('pen')};
+$('#dUndo').onclick=()=>{if(dObjs.length){dRedo.push(dObjs.pop());imCompose();imRun()}};
+$('#dRedo').onclick=()=>{if(dRedo.length){dObjs.push(dRedo.pop());imCompose();imRun()}};
+(function(){const cv=$('#imCv');let snap=null;
+  cv.addEventListener('pointerdown',e=>{if(!dTool||!imBase)return;e.preventDefault();cv.setPointerCapture(e.pointerId);imTest=null;
+    const m=dMap(),a=dPt(e),lw=+$('#dW').value*m.s;snap=cv.getContext('2d').getImageData(0,0,cv.width,cv.height);
+    dDrag={t:dTool,a,b:a,pts:[a],lw,fill:$('#dFill').checked}});
+  cv.addEventListener('pointermove',e=>{if(!dDrag)return;const q=dPt(e);if(dDrag.t==='pen'||dDrag.t==='erase')dDrag.pts.push(q);else dDrag.b=q;
+    // live: the object over the last preview, scaled from the picture's pixels to the field
+    const c=cv.getContext('2d'),m=dMap();c.putImageData(snap,0,0);c.save();c.translate(m.x0*m.k,(H-m.yT)*m.k);c.scale(m.k/m.s,m.k/m.s);
+    const o=Object.assign({},dDrag);if(o.t==='text')o.size=Math.max(Math.abs(o.b[1]-o.a[1]),5*m.s),o.str='Text';dPaint(c,o);c.restore()});
+  const end=async()=>{if(!dDrag)return;const o=dDrag,m=dMap();dDrag=null;
+    if(o.t==='text'){const s=prompt('Text:');if(!s||!s.trim()){imRun();return}o.str=s.trim();const h=Math.abs(o.b[1]-o.a[1]);o.size=h>1*m.s?h:5*m.s;o.a=[Math.min(o.a[0],o.b[0]),(o.a[1]+o.b[1])/2]}
+    dObjs.push(o);dRedo=[];imCompose();imRun()};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{dDrag=null;imRun()})})();
 
 /* ---------- test patterns: burnt on a scrap of a new material before a real job ---------- */
 // one raster block (all rows burnt at p.power) as G-code without its own start and end lines
@@ -901,7 +953,7 @@ $('#tLine').onclick=()=>{const b=imParams(),st=[0.06,0.08,0.1,0.15,0.2],cell=6,g
 // Grey ramp: a picture of 10 grey patches, put through the mode, picture settings, power and feed chosen above
 $('#tRamp').onclick=()=>{const c=document.createElement('canvas');c.width=1000;c.height=260;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1000,260);
   for(let i=0;i<10;i++){x.fillStyle='rgb('+i*25+','+i*25+','+i*25+')';x.fillRect(i*100+6,0,88,180);x.fillStyle='#000';x.font='bold 54px sans-serif';x.textAlign='center';x.fillText(String(i*25),i*100+50,245)}
-  imPic=c;imSvg=null;imTest=null;$('#imW').value=50;$('#imName').value='test-grey-ramp.nc';if($('#imMode').value==='cut')$('#imMode').value='jarvis';imModeVis();imRun();
+  imSetBase(c);imSvg=null;imTest=null;$('#imW').value=50;$('#imName').value='test-grey-ramp.nc';if($('#imMode').value==='cut')$('#imMode').value='jarvis';imModeVis();imRun();
   toast('Grey ramp: 0 (black) to 225 - see which patches come out different')};
 
 /* ---------- Save and choose, and back from Control with Edit picture ---------- */
@@ -916,8 +968,8 @@ function picKeep(name){
     catch(e){if(idx.length<=1)return;localStorage.removeItem('tlPic:'+idx.pop())}}}
 const picHas=name=>!!localStorage.getItem('tlPic:'+name);
 async function picBack(name){let st;try{st=JSON.parse(localStorage.getItem('tlPic:'+name))}catch(e){}if(!st){toast('The picture of this file is not kept in this browser');return}
-  imSvg=st.svg||null;imTest=null;imPic=null;
-  if(st.pic){const im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=st.pic});imPic=imCanvas(im,im.naturalWidth,im.naturalHeight)}
+  imSvg=st.svg||null;imTest=null;imSetBase(null);
+  if(st.pic){const im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=st.pic});imSetBase(imCanvas(im,im.naturalWidth,im.naturalHeight))}
   $('#imMatSel').value=st.f.imMatSel;imRecipes();
   for(const id of IMIDS){if(id==='imMatSel')continue;const e=$('#'+id);if(e.type==='checkbox')e.checked=st.f[id];else e.value=st.f[id]}
   $('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imChanged=!!st.changed;imModeVis();imMatNote();showTab('img');imRun()}
@@ -980,7 +1032,7 @@ const accordion=()=>{if(!wide.matches){$('#cPrep').open=true;$('#cMove').open=tr
 $('#cMove').addEventListener('toggle',()=>{if(wide.matches)$('#cPrep').open=!$('#cMove').open});
 $('#cPrep').addEventListener('toggle',()=>{if(!wide.matches)return;if($('#cPrep').open)$('#cMove').open=false;else if(!$('#cMove').open)$('#cMove').open=true});
 wide.addEventListener('change',accordion);accordion();
-measure($('#jCv'));measure($('#imCv'));draw($('#jCv'),null);imRun();showHistory();connect();
+measure($('#jCv'));measure($('#imCv'));draw($('#jCv'),null);imCompose();imRun();showHistory();connect();
 </script>
 </body>
 </html>
