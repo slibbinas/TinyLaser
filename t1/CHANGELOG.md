@@ -2,9 +2,22 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.1
+
+Second test build (beta), the first one installed over the update from GitHub.
+
+- Drawing in Image, as in the THXYLaser app: pen, line, rectangle, circle (outline or filled), text, eraser, undo /
+  redo, on the picture or on a blank field; the drawing goes through the same mode and material.
+- Control on a computer: Before start and Move head share the space under the job (one open, the other folded), so
+  the column keeps the picture's height; Move head is compact. On a phone both stay open.
+- The picture field is centred and the same size in Control and Image.
+- The firmware is named "TinyLaser 0.1.1 (build)", without FluidNC.
+- Measure works only after the ruler button.
+- Update messages say plainly when there is no stable release yet or GitHub cannot be reached.
+
 ## 0.1.0
 
-First test build. Not published yet.
+First test build (beta, 2026-12-11).
 
 - Runs on the T1 Pro: laser on gpio.22 (M5 switches it off), homing, limits, tilt stop at 15°, TF card.
 - Own Wi-Fi network `TinyLaser-XXXX` or your home network, reachable at `tinylaser.local`.
@@ -28,8 +41,6 @@ First test build. Not published yet.
   values (from other small diode lasers, to be checked) or Hanboost table.
 - Image modes: black and white, dots (Jarvis, Stucki, Floyd-Steinberg), halftone, lines, grey by power, sketch,
   and Cut, which follows the lines of an SVG drawing pass after pass. Passes for every mode.
-- Drawing in Image, as in the THXYLaser app: pen, line, rectangle, circle (outline or filled), text, eraser, undo /
-  redo, on the picture or on a blank field; the drawing goes through the same mode and material.
 - Test patterns in Image: power x speed (25 squares with labels), line spacing (5 dot sizes) and a grey ramp.
 - A file made in Image keeps what it was made with in its first line. Control shows it and, when this browser
   kept the picture, Edit picture takes you back to Image with the picture and all settings; the material
