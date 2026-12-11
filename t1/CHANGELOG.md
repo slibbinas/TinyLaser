@@ -13,6 +13,7 @@ Twelfth test build (beta).
 - Materials and Console keep their height; a long list or log scrolls inside.
 - Image: the five steps fold like an accordion - one open at a time, each closed one shows its value - so the settings fit without scrolling; Brightness, Contrast and Invert evenly spaced; Material and What to make full width.
 - Statistics: the engraver count is one line, not its own block.
+- No "Error writing to I2C device" warning at each start (the tilt sensor search probes quietly).
 - Header as in TinyMakerWiFi: a version badge that opens Settings -> Firmware (marked when an update is waiting) and Wi-Fi bars that show the signal and the address.
 
 ## 0.1.10
