@@ -725,7 +725,7 @@ $$('.sw[data-k]').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('
 const FW_PAGES='https://slibbinas.github.io/TinyLaser/';
 let fwState={latest:'',newer:false,checkedAt:0,working:false},fwReboot=false;
 // a new firmware is going in: the page says so and reloads as soon as the engraver answers again (ws.onopen)
-function fwRebooting(){fwReboot=true;$('#fwMsg').textContent='Installed - the engraver restarts, this page reloads when it is back…';toast('Installed - the page reloads when the engraver is back',8000)}
+function fwRebooting(){fwReboot=true;try{sessionStorage.setItem('tlUpdFrom','{{TINYLASER_VERSION}}')}catch(e){}$('#fwMsg').textContent='Installed - the engraver restarts, this page reloads when it is back…';toast('Installed - the page reloads when the engraver is back',8000)}
 const fwCh=()=>localStorage.getItem('tlFwCh')==='beta'?'beta':'stable';
 function fwPaint(){$$('#fwCh button').forEach(b=>b.classList.toggle('on',b.dataset.c===fwCh()));
   const can=!busy()&&!acting()&&!fwState.working;
@@ -1098,6 +1098,9 @@ measure($('#jCv'));measure($('#imCv'));
 {const fx=document.createElement('canvas');fx.id='jFx';fx.className='mz';fx.width=fx.height=$('#jCv').width;$('#jCv').parentNode.appendChild(fx);
  const h=document.createElement('div');h.id='jHandle';h.title='Drag to move the head';$('#jCv').parentNode.appendChild(h);handInit(h)}  // hand move: effects and the handle
 draw($('#jCv'),null);imCompose();imRun();showHistory();connect();
+// back after a firmware update (fwRebooting kept the old version): say what is running now
+{let from=null;try{from=sessionStorage.getItem('tlUpdFrom');sessionStorage.removeItem('tlUpdFrom')}catch(e){}
+ if(from)setTimeout(()=>toast(from!=='{{TINYLASER_VERSION}}'?'✓ Updated: TinyLaser '+from+' → {{TINYLASER_VERSION}}':'The engraver restarted, but it still runs TinyLaser '+from+' - the update did not take',9000),600)}
 </script>
 </body>
 </html>
