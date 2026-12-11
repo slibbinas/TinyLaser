@@ -70,6 +70,8 @@ input[type=password],input[type=text]{width:100%;padding:11px;border-radius:10px
 .sw.on{background:var(--accent)}.sw.on::after{left:21px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:none;z-index:40;max-width:90vw}
 .toast.show{display:block}
+button.b svg.ic{width:15px;height:15px;vertical-align:-2px;margin-right:7px;fill:currentColor}
+#matList{max-height:340px;overflow:auto;padding-right:4px}
 pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;max-height:180px;overflow:auto;white-space:pre-wrap;margin:6px 0 0}
 .links{display:flex;align-items:center}.themeSw{margin-left:auto;display:inline-flex;gap:1px}.themeSw button{background:none;border:0;padding:5px;margin:0;cursor:pointer;color:var(--muted);line-height:0;border-radius:7px}.themeSw svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.themeSw button:hover{color:var(--text)}.themeSw button[aria-pressed=true]{color:var(--accent)}
 .inp{display:block;width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--tile);color:var(--text);font:15px inherit;margin-top:3px}
@@ -82,7 +84,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 .q:hover,.q:focus{color:var(--accent);border-color:var(--accent);outline:none}
 .q:hover::after,.q:focus::after{content:attr(data-tip);position:absolute;right:-4px;top:26px;width:min(300px,80vw);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:400 13px/1.4 system-ui,sans-serif;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:20;white-space:normal}
 /* Settings: Console beside Backup and About, as tall as both */
-@media(min-width:760px){#cCon{grid-row:span 2;display:flex;flex-direction:column;margin-bottom:10px}#cCon pre.log{flex:1;max-height:none;min-height:0;height:0}}
+@media(min-width:760px){#cCon pre.log{height:360px;max-height:none}}  /* a fixed box: the text scrolls inside, the card never grows */
 /* Control: the picture | the job, Before start, Move (folded). Phone: the job first, then the picture. */
 .ctl{display:grid;gap:10px}.ctl .card{margin:0}.side{display:flex;flex-direction:column;gap:10px}
 /* both columns one height: the job card grows and keeps Start / Stop / Home at its bottom */
@@ -155,7 +157,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
    <div class="made" id="jMade" style="display:none"><span id="jMadeT"></span><button class="b ring" id="bEdit">✎ Edit picture</button></div>
    <div id="mWrap"><div style="display:flex;gap:8px"><label class="note" style="flex:1;min-width:0">Material<select id="mSel" class="inp"></select></label><label class="note" style="width:72px">Passes<input id="mPass" class="inp" type="number" min="1" max="50" value="1"></label></div>
    <div class="note" id="mInfo" style="margin-top:4px"></div></div>
-   <div class="grid3"><button class="b" id="bRun" disabled>▶ Start</button><button class="b red" id="bStop" disabled>■ Stop</button><button class="b" id="bHome">⌂ Home</button></div>
+   <div class="grid3"><button class="b" id="bRun" disabled></button><button class="b red" id="bStop" disabled></button><button class="b" id="bHome"></button></div>
    <button class="b amber" id="bUnlock" style="display:none">⚠ Clear alarm</button>
   </div>
   <details class="card" id="cPrep" open><summary><b>Before start</b><span class="note"> - Laser aim, Frame, Test fire</span><span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 60 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser aim switch arms one of them and turns itself off after it. Hand move (homed): with Laser aim off, drag the head on the picture - a pulsing target shows the place, let go and the head goes there, without the beam. With Laser aim on it waits for Frame or Test fire; during Test fire drag it the same way and the beam stays on while it moves - hand framing.">?</span></summary>
@@ -454,12 +456,12 @@ function render(){
     const nm=selPath?selPath.slice(1):S.jobName?S.jobName.replace(/^\//,''):'';
     $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file - choose one in Files or make one in Image'}
   const hold=st.startsWith('Hold');
-  if(run){$('#bRun').textContent=hold?'▶ Resume':'❚❚ Pause';$('#bRun').disabled=false}
-  else{$('#bRun').textContent=needHome()?'⌂ Home + Start':'▶ Start';$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!free}
+  if(run){btnSet('#bRun',hold?'play':'pause',hold?'Resume':'Pause');$('#bRun').disabled=false}
+  else{btnSet('#bRun',needHome()?'home':'play',needHome()?'Home + Start':'Start');$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!free}
   $('#bStop').disabled=!(busy()||acting());$('#mSel').disabled=run;
   // Not homed: Home is filled orange - the step the engraver waits for (V 2026-12-11), also when Start would home
   // first. Pause is grey so that the red Stop stands out while something runs.
-  const homeNext=needHome()&&!$('#bHome').disabled;
+  const homeNext=!$('#bHome').disabled&&(needHome()||(idle()&&!S.sd&&Math.hypot(S.x,S.y)>0.5));
   $('#bRun').classList.toggle('sec',run&&!hold);
   $('#bHome').classList.toggle('sec',!homeNext);
   if($('#p-ctl').classList.contains('on'))drawHead();
@@ -1111,6 +1113,10 @@ setInterval(()=>{if($('#p-stats').classList.contains('on')&&!document.hidden&&!c
 function fbLinks(){const th=document.documentElement.getAttribute('data-theme')||'';
   $$('a.fbLink').forEach(a=>a.href='https://tinymakerwifi.com/feedback/?device=tinylaser&fw='+encodeURIComponent('{{TINYLASER_VERSION}}')+(S.fw?'&build='+encodeURIComponent(S.fw):'')+(th?'&theme='+th:''))}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a.fbLink'))fbLinks()},true);  // the theme may have changed since
+// Start / Pause / Stop / Home icons: one size (font glyphs ▶ ■ ⌂ each drew at their own size)
+const IC={play:'<path d="M4 2.5v11l9.5-5.5z"/>',pause:'<path d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"/>',stop:'<path d="M3 3h10v10H3z"/>',home:'<path d="M8 1.8 1.5 7.6h2v6.6h3.8v-4.3h1.4v4.3h3.8V7.6h2z"/>'};
+function btnSet(sel,ic,label){const b=$(sel),h='<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">'+IC[ic]+'</svg>'+label;if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
+btnSet('#bStop','stop','Stop');btnSet('#bHome','home','Home');
 function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(armed)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
 // Anonymous install count and crash reports (firmware Telemetry module, $TE), and the count of engravers on TinyLaser
 async function teleShow(){try{for(const l of await send('$TE')){const m=l.match(/Telemetry: (on|off)/);if(m)$('#swTele').classList.toggle('on',m[1]==='on')}}catch(e){}}

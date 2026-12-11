@@ -8,7 +8,9 @@ Twelfth test build (beta).
 
 - Feedback opens the feedback form with the firmware version and build attached; notes are marked as from a
   TinyLaser engraver.
-- Home is orange while the engraver is not homed - it is the step it waits for.
+- Home is orange while the engraver is not homed, or the head stands away from home (moved by hand).
+- Start, Pause, Stop and Home icons are one size.
+- Materials and Console keep their height; a long list or log scrolls inside.
 - Statistics: the engraver count is one line, not its own block.
 
 ## 0.1.10
