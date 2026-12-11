@@ -4,6 +4,7 @@
 // Firmware update from GitHub, signed by us - see SelfUpdate.h. Ported from TinyMakerWiFi src/Network.ino
 // (otaSigOk, otaFetchManifest, otaVerifiedFlash).
 
+#include <esp_heap_caps.h>
 #include "SelfUpdate.h"
 #include "update_pubkey.h"
 
@@ -113,7 +114,9 @@ namespace {
             return false;
         }
         if (code != HTTP_CODE_OK) {
-            why = code < 0 ? "cannot reach GitHub" : "GitHub answered " + String(code) + " for " + name;
+            why = code < 0 ? "cannot reach GitHub (" + HTTPClient::errorToString(code) + ", largest free block " +
+                                     String(heap_caps_get_largest_free_block(MALLOC_CAP_8BIT)) + " B)"
+                           : "GitHub answered " + String(code) + " for " + name;
             return false;
         }
         ver        = field(body, "version");
