@@ -2,6 +2,14 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.8
+
+Ninth test build (beta).
+
+- Passes in Control: run any file from the TF card several times in a row, also one made elsewhere (LightBurn,
+  LaserGRBL). The engraver runs all the passes itself, so they go on with the page closed; Stop ends them all.
+  Cut materials are back in Control's list and fill in their passes; the job shows "pass 3 / 20".
+
 ## 0.1.7
 
 Eighth test build (beta).

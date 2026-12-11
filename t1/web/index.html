@@ -146,14 +146,14 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
     <div><span class="k">Position X / Y</span><b id="sPos">-</b></div><div><span class="k">Tilt</span><b id="sTilt">-</b></div>
    </div>
    <div class="sep"></div>
-   <div class="jrow"><b id="jName" class="jn">No file - choose one in Files or make one in Image</b><span class="q" tabindex="0" data-tip="Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops. A file made in Image shows what it was made with; Edit picture takes you back to change it. For other files a material other than &quot;As in the file&quot; runs the job with feed and laser overrides.">?</span></div>
+   <div class="jrow"><b id="jName" class="jn">No file - choose one in Files or make one in Image</b><span class="q" tabindex="0" data-tip="Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops. A file made in Image shows what it was made with; Edit picture takes you back to change it. For other files a material other than &quot;As in the file&quot; runs the job with feed and laser overrides. Passes runs the file that many times one after another - the engraver does it itself, so it goes on with this page closed; Stop ends all passes. A Cut material fills it in.">?</span></div>
    <div class="kv" style="margin-top:8px">
     <div><span class="k">Done</span><b id="jPct">-</b></div><div><span class="k">Elapsed / left</span><b id="jTime">-</b></div>
     <div><span class="k">Size · time</span><b id="jInfo">-</b></div><div><span class="k">Laser / feed</span><b id="jFs">-</b></div>
    </div>
    <div class="bar"><i id="jBar"></i></div>
    <div class="made" id="jMade" style="display:none"><span id="jMadeT"></span><button class="b ring" id="bEdit">✎ Edit picture</button></div>
-   <div id="mWrap"><label class="note">Material<select id="mSel" class="inp"></select></label>
+   <div id="mWrap"><div style="display:flex;gap:8px"><label class="note" style="flex:1;min-width:0">Material<select id="mSel" class="inp"></select></label><label class="note" style="width:72px">Passes<input id="mPass" class="inp" type="number" min="1" max="50" value="1"></label></div>
    <div class="note" id="mInfo" style="margin-top:4px"></div></div>
    <div class="grid3"><button class="b" id="bRun" disabled>▶ Start</button><button class="b red" id="bStop" disabled>■ Stop</button><button class="b" id="bHome">⌂ Home</button></div>
    <button class="b amber" id="bUnlock" style="display:none">⚠ Clear alarm</button>
@@ -348,7 +348,7 @@ const NAMES={alarm:{},error:{}};
 // alarms after which FluidNC takes no commands until a reset: 1 hard limit, 2 soft limit, 13 tilt;
 // 99 = such an alarm whose number this page did not see ($X answered ok, but the engraver stayed in Alarm)
 const CRIT={1:1,2:1,13:1,99:1};
-const S={lastAlarm:+(localStorage.getItem('tlAlarm')||0),state:'',x:0,y:0,sd:null,fs:[0,0],tilt:null,mode:'',ssid:'',ip:'',fw:'',jobStart:0,jobName:'',cfg:{},step:1};
+const S={pass:(()=>{try{return JSON.parse(localStorage.getItem('tlPass'))}catch(e){return null}})(),passGap:false,lastAlarm:+(localStorage.getItem('tlAlarm')||0),state:'',x:0,y:0,sd:null,fs:[0,0],tilt:null,mode:'',ssid:'',ip:'',fw:'',jobStart:0,jobName:'',cfg:{},step:1};
 let ws=null,rx='',queue=[],cur=null,files=[],sel=null,selPath=null;
 let armed=false,firing=0,framing=false;  // Laser aim: one Frame, Test fire or hand move; firing = Test fire start time
 // Frame, Test fire and homing send several commands; the state flips Run / Idle between them, so the buttons
@@ -409,6 +409,7 @@ function status(l){
   const p=l.slice(1,-1).split('|');if(S.state.startsWith('Home')&&p[0]==='Idle')localStorage.removeItem('tlNoHome');S.state=p[0];S.sd=null;
   for(const f of p.slice(1)){const [k,v]=f.split(':');if(!v)continue;const n=v.split(',');
     if(k==='MPos'){S.x=+n[0];S.y=+n[1]}if(k==='FS'){S.fs=[+n[0],+n[1]]}if(k==='SD'){S.sd={pct:+n[0],file:n.slice(1).join(',')}}if(k==='Ov'){S.ov=[+n[0],+n[1],+n[2]]}}
+  passSeen();
   render();
 }
 function tilt(l){const m=l.match(/angle=([\d.]+)\s+threshold=([\d.]+)/);if(m)S.tilt=[+m[1],+m[2]];else S.tilt=null;render()}
@@ -442,10 +443,10 @@ function render(){
   // the chosen file, or the running job
   const run=!!S.sd;
   if(run){if(!S.jobStart){S.jobStart=Date.now();trail=[];S.jobName=S.sd.file;S.lastJob='';showTab('ctl')}
-    const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').textContent=S.sd.file.replace(/^\//,'');$('#jBar').style.width=pc+'%';fx('#jPct',[[pc.toFixed(1),5],' %']);
+    const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').textContent=S.sd.file.replace(/^\//,'')+(S.pass&&S.pass.f===S.sd.file?' · pass '+S.pass.k+' / '+S.pass.n:'');$('#jBar').style.width=pc+'%';fx('#jPct',[[pc.toFixed(1),5],' %']);
     fx('#jTime',[[fmtT(el),5],' / ',pc>1?'~'+fmtT(el*(100-pc)/pc):'-']);fx('#jFs',[[Math.round(S.fs[1]/10),3],' % · ',[Math.round(S.fs[0]),4],' mm/min'+(S.ov&&(S.ov[0]!==100||S.ov[2]!==100)?' · material: F '+S.ov[0]+' %, laser '+S.ov[2]+' %':'')])}
   else{if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm');
-      addHistory({n:S.jobName.replace(/^\//,''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;S.lastJob=ok?'finished':'stopped';raw('');raw('');if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
+      addHistory({n:S.jobName.replace(/^\//,'')+(S.pass&&S.pass.n>1?' · '+S.pass.n+' passes':''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;S.lastJob=ok?'finished':'stopped';passSet(null);raw('');raw('');if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
       if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
     const nm=selPath?selPath.slice(1):S.jobName?S.jobName.replace(/^\//,''):'';
     $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file - choose one in Files or make one in Image'}
@@ -564,7 +565,7 @@ $('#bFire').onclick=testFire;
 /* ---------- files ---------- */
 async function loadFiles(){
   if(busy())return;
-  try{const r=await fetch('/upload?path=%2F');const j=await r.json();files=(j.files||[]).filter(f=>f.size!=='-1'&&f.name!==BK_SD);
+  try{const r=await fetch('/upload?path=%2F');const j=await r.json();files=(j.files||[]).filter(f=>f.size!=='-1'&&f.name!==BK_SD&&f.name!==PASS_SD);
     $('#fFree').textContent='· '+j.total+', '+j.used+' used';$('#sCard').textContent=files.length+' files · '+j.total;S.card=j.total+' · '+j.used+' used';
     const L=$('#fList');L.innerHTML='';if(!files.length)L.textContent='No files.';
     for(const f of files){const d=document.createElement('div');d.className='file';d.innerHTML='<div><div class="n"></div><div class="m"></div></div><span class="go">›</span><button class="x" title="Delete">✕</button>';
@@ -628,7 +629,7 @@ function draw(cv,p,done){
 }
 // a chosen file opens in Control: its picture, size, time and power; Frame and Start work on it there
 async function chooseFile(f){
-  sel=null;selPath='/'+f.name;jobPv=null;trail=[];S.lastJob='';S.jobName='';$('#mSel').value='';madeShow(null);
+  sel=null;selPath='/'+f.name;jobPv=null;trail=[];S.lastJob='';S.jobName='';$('#mSel').value='';$('#mPass').value=1;madeShow(null);
   $('#jInfo').textContent='reading…';for(const id of ['#jPct','#jTime','#jFs'])$(id).textContent='-';$('#jBar').style.width='0';
   showTab('ctl');
   try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);madeShow(txt,f.name);
@@ -659,17 +660,30 @@ function showPlan(){const o=ovPlan(),I=$('#mInfo');I.className='note';
 // realtime override bytes: 0x90 / 0x99 reset to 100 %, then steps of 10 and 1 up or down
 function setOv(pct,base){raw(String.fromCharCode(base));let d=pct-100;const up=d>0;d=Math.abs(d);
   for(let i=0;i<Math.floor(d/10);i++)raw(String.fromCharCode(base+(up?1:2)));for(let i=0;i<d%10;i++)raw(String.fromCharCode(base+(up?3:4)))}
-$('#mSel').onchange=()=>{showPlan();render()};
+$('#mSel').onchange=()=>{const m=allMats()[+$('#mSel').value];$('#mPass').value=$('#mSel').value!==''&&m?m.passes||1:1;showPlan();render()};
 async function delFile(f){if(!await ask('Delete '+f.name+'?','The file is removed from the TF card.','Delete'))return;
   try{const r=await fetch('/sd/'+encodeURIComponent(f.name),{method:'DELETE'});toast(r.ok?'Deleted':'Delete failed ('+r.status+')');
     if(r.ok&&selPath==='/'+f.name){sel=null;selPath=null;jobPv=null;S.lastJob='';$('#jInfo').textContent='-';$('#jFs').textContent='-';madeShow(null);render()}}
   catch(e){toast('Delete failed')}loadFiles()}
 $('#bRun').onclick=async()=>{
   if(S.sd){raw(S.state.startsWith('Hold')?'~':'!');return}
-  if(!sel)return;const o=ovPlan();if(!await ask('Start '+selPath.slice(1)+'?','About '+fmtT(o?sel.t*100/o.f:sel.t)+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, '+(o?o.m.name+': F'+Math.round(sel.maxF*o.f/100)+', '+Math.round(sel.maxS*o.p/1000)+' % power':'up to '+Math.round(sel.maxS/10)+' % power')+'.'+(needHome()?' It homes first.':'')+' Never leave the engraver running alone.','Start'))return;
+  if(!sel)return;const o=ovPlan(),np=passes();if(!await ask('Start '+selPath.slice(1)+(np>1?' · '+np+' passes':'')+'?','About '+fmtT((o?sel.t*100/o.f:sel.t)*np)+(np>1?' for '+np+' passes - the engraver runs them all itself, also with this page closed':'')+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, '+(o?matLabel(o.m)+': F'+Math.round(sel.maxF*o.f/100)+', '+Math.round(sel.maxS*o.p/1000)+' % power':'up to '+Math.round(sel.maxS/10)+' % power')+'.'+(needHome()?' It homes first.':'')+' Never leave the engraver running alone.','Start'))return;
   if(needHome()&&!await homeNow())return;
   setOv(o?o.f:100,0x90);setOv(o?o.p:100,0x99);
-  S.jobStart=0;S.lastJob='';sel.hi=0;sel.hit=0;sel.end=null;sel.file=selPath;jobPv=sel;send('$SD/Run='+selPath).catch(e=>toast(e.message))};
+  let run=selPath;
+  if(np>1){try{const r=await fetch('/sd/'+PASS_SD,{method:'PUT',body:('$SD/Run='+selPath+'\n').repeat(np)});if(!r.ok)throw new Error('HTTP '+r.status)}
+    catch(e){toast('Could not write the passes file: '+e.message);return}run='/'+PASS_SD}
+  passSet(np>1?{f:selPath,n:np,k:1}:null);
+  S.jobStart=0;S.lastJob='';sel.hi=0;sel.hit=0;sel.end=null;sel.file=selPath;jobPv=sel;send('$SD/Run='+run).catch(e=>toast(e.message))};
+// Passes: the engraver runs PASS_SD, a file of N "$SD/Run=<file>" lines (FluidNC runs a file from a file), so all the
+// passes go on with this page closed; Stop ends them all. Between passes the status names PASS_SD: it is shown as the
+// file itself, and the next pass starting counts it. The pass count is known only to the page that started it.
+const PASS_SD='tinylaser-passes.nc';
+const passes=()=>Math.max(1,Math.min(50,Math.round(+$('#mPass').value)||1));
+function passSet(p){S.pass=p;try{p?localStorage.setItem('tlPass',JSON.stringify(p)):localStorage.removeItem('tlPass')}catch(e){}}
+function passSeen(){
+  if(S.sd&&S.sd.file.endsWith('/'+PASS_SD)){S.passGap=true;S.sd={pct:100,file:S.pass?S.pass.f:S.sd.file};return}
+  if(S.sd&&S.passGap){S.passGap=false;if(S.pass&&S.pass.k<S.pass.n){S.pass.k++;passSet(S.pass)}}}
 
 /* ---------- job ---------- */
 function history(){try{return JSON.parse(localStorage.getItem('tlJobs')||'[]')}catch(e){return[]}}
@@ -844,7 +858,7 @@ function showMats(){
         try{await saveMats();showMats();toast('Saved')}catch(e){toast('Save failed: '+e.message)}};d.appendChild(b)}
     L.appendChild(d)});
   const ms=$('#mSel');if(ms){const v=ms.value;ms.innerHTML='';const o0=document.createElement('option');o0.value='';o0.textContent='As in the file';ms.appendChild(o0);
-    allMats().forEach((m,i)=>{if(m.mode==='cut')return;const o=document.createElement('option');o.value=i;o.textContent=matLabel(m)+' · F'+m.feed+' · '+m.power+' %';ms.appendChild(o)});ms.value=[...ms.options].some(x=>x.value===v)?v:'';showPlan()}
+    allMats().forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=matLabel(m)+' · F'+m.feed+' · '+m.power+' %'+(m.passes>1?' · '+m.passes+' passes':'');ms.appendChild(o)});ms.value=[...ms.options].some(x=>x.value===v)?v:'';showPlan()}
   const r=$('#imMatSel');if(r){const v=r.value;r.innerHTML='';for(const n of [...new Set(allMats().map(m=>m.mat))]){const o=document.createElement('option');o.value=o.textContent=n;r.appendChild(o)}
     if(v&&[...r.options].some(x=>x.value===v))r.value=v;imRecipes()}
 }

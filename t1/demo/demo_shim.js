@@ -32,12 +32,15 @@ class FakeWS {
     if (j && FW.state === 'Run') {
       j.i = Math.min(j.seg.length - 1, j.i + Math.max(1, Math.round(j.seg.length / 80))); const s = j.seg[j.i]; FW.x = (s[0] + s[2]) / 2; FW.y = (s[1] + s[3]) / 2; FW.s = 800;
       FW.sd = (100 * j.i / (j.seg.length - 1)).toFixed(1) + ',/' + j.name;
-      if (j.i >= j.seg.length - 1) { FW.job = null; FW.sd = ''; FW.state = 'Idle'; FW.s = 0; FW.x = 0; FW.y = 0; }
+      if (j.i >= j.seg.length - 1) {
+        if (FW.runs && FW.runs.length) { FW.sd = '100.0,/' + FW.outer; this.start(FW.runs.shift()); }  // a file of $SD/Run lines: the next one
+        else { FW.job = null; FW.runs = null; FW.sd = ''; FW.state = 'Idle'; FW.s = 0; FW.x = 0; FW.y = 0; }
+      }
     }
     this.emit('<' + FW.state + '|MPos:' + FW.x.toFixed(3) + ',' + FW.y.toFixed(3) + ',0.000|FS:' + (FW.job ? 500 : 0) + ',' + FW.s + (FW.sd ? '|SD:' + FW.sd : '') + '>');
   }
   send(c) {
-    if (c === '\x18') { FW.job = null; FW.jog = null; FW.sd = ''; FW.s = 0; FW.state = 'Alarm'; setTimeout(() => { this.emit('ALARM:3'); this.emit('Grbl 4.1 [FluidNC]'); }, 100); return; }
+    if (c === '\x18') { FW.runs = null; FW.job = null; FW.jog = null; FW.sd = ''; FW.s = 0; FW.state = 'Alarm'; setTimeout(() => { this.emit('ALARM:3'); this.emit('Grbl 4.1 [FluidNC]'); }, 100); return; }
     if (c === '!') { if (FW.job) FW.state = 'Hold:0'; FW.s = 0; return; }
     if (c === '~') { if (FW.job) FW.state = 'Run'; return; }
     if (c === '?' || c.charCodeAt(0) >= 0x80) return;
@@ -48,7 +51,8 @@ class FakeWS {
     if (c.startsWith('$ST')) { setTimeout(() => { for (const l of ['run_s=7380', 'laser_s=3120', 'jobs=12', 'jobs_s=6900', 'boots=41', 'uptime_s=3725', 'reset=power-on', 'rssi=-58', 'heap=82000', 'heap_min=46000', 'heap_block=73000']) this.emit('[MSG:Stats: ' + l + ']'); this.emit('ok'); }, 5); return; }
     if (c.startsWith('$FW/Check=')) { const ch = c.slice(10); setTimeout(() => { this.emit('ok'); this.emit('[MSG:INFO: FW: check installed=__VERSION__ latest=__VERSION__ channel=' + ch + ' state=current]'); }, 900); return; }
     if (c.startsWith('$FW/Install=')) { ok(); let p = 0; const t = setInterval(() => { this.emit('[MSG:INFO: FW: progress=' + p + (p === 100 ? ' installed - restarting' : '') + ']'); if (p === 100) { clearInterval(t); setTimeout(() => this.onopen && this.onopen(), 2500); } p += 10; }, 400); return; }
-    if (c.startsWith('$SD/Run=')) { const n = c.slice(9); const p = parse(PFILES[n] || ''); FW.job = { name: n, seg: p.seg, i: 0 }; FW.state = 'Run'; ok(); return; }
+    if (c.startsWith('$SD/Run=')) { const n = c.slice(9), runs = (PFILES[n] || '').split('\n').map(l => l.trim()).filter(l => l.startsWith('$SD/Run=')).map(l => l.slice(9));
+      if (runs.length) { FW.outer = n; FW.runs = runs; this.start(FW.runs.shift()); } else { FW.runs = null; this.start(n); } ok(); return; }
     let m = c.match(/^\$J=G9([01]) G21 (.*)/);
     if (m) { const g = { x: FW.x, y: FW.y, f: +((m[2].match(/F([\d.]+)/) || [0, 1000])[1]) }; for (const w of m[2].matchAll(/([XY])(-?[\d.]+)/g)) { const v = +w[2], k = w[1].toLowerCase(); g[k] = Math.max(0, Math.min(55, m[1] === '0' ? v : FW[k] + v)); } FW.jog = g; FW.state = 'Jog'; ok(); return; }
     if (c.startsWith('M3')) FW.s = 10;
@@ -59,6 +63,7 @@ class FakeWS {
     m = c.match(/^G1 (?:X(-?[\d.]+))? ?(?:Y(-?[\d.]+))?/); if (m && !FW.rel) { if (m[1]) FW.x = +m[1]; if (m[2]) FW.y = +m[2]; }  // Frame traces the box
     ok(c.startsWith('G4') ? 500 : c.startsWith('G1') ? 300 : 5);
   }
+  start(n) { FW.job = { name: n, seg: parse(PFILES[n] || '').seg, i: 0 }; FW.state = 'Run'; }
   close() {}
 }
 window.WebSocket = FakeWS;
