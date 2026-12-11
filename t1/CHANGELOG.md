@@ -2,6 +2,17 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.9
+
+Tenth test build (beta).
+
+- Anonymous install count and crash reports, as in TinyMakerWiFi and to the same collectors, marked as a
+  TinyLaser engraver: once per version the engraver sends a hash of its chip id, the version and its laser
+  hours; after a crash, a watchdog or a power dip it sends the reason and where in the firmware it happened
+  (kept until it is online). No name, network, IP or job data. Switch: Settings -> Firmware -> "Anonymous
+  install count and crash reports" (on by default).
+- Settings -> Firmware shows how many engravers run TinyLaser and the version most of them are on.
+
 ## 0.1.8
 
 Ninth test build (beta).

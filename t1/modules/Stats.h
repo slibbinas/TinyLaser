@@ -11,7 +11,10 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Stats {
     void init();  // at start: loads the counters, counts the power-on, registers $Stats/Show
     void poll();  // main loop
+    uint32_t laserSeconds();  // lifetime laser-on time, for the anonymous install ping (Telemetry)
 }

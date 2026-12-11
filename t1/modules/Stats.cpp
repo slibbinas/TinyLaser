@@ -91,6 +91,10 @@ void Stats::init() {
     new ReportCommand("ST", "Stats/Show", showStats, anyState);
 }
 
+uint32_t Stats::laserSeconds() {
+    return laserS;
+}
+
 void Stats::poll() {
     uint32_t now = millis();
     if (now - lastTickMs < 1000) {
