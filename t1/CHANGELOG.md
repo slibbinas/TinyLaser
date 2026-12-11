@@ -2,6 +2,17 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.3
+
+Fourth test build (beta).
+
+- Hand framing in Control: with the Laser switch on, the head marker fills, a light wave pulses around it and arrows
+  show for a moment; drag it with the mouse or a finger and the head follows with the beam at 1 %. Letting go
+  switches the laser off and the switch turns itself off.
+- After a firmware update (from GitHub or a file) the page reloads by itself when the engraver is back.
+- The version list in Settings -> Firmware is wider, so the date and "(installed)" fit.
+- "SD: card refuses CRC" is said once per power-on as information, not as a warning on every file list.
+
 ## 0.1.2
 
 Third test build (beta).
