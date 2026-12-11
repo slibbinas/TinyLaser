@@ -391,16 +391,25 @@ const needHome=()=>(S.state||'').startsWith('Alarm')||localStorage.getItem('tlNo
 function connect(){
   ws=new WebSocket('ws://'+location.host+'/',['arduino']);ws.binaryType='arraybuffer';
   // back after a firmware update: reload, so the page is the one the new firmware carries
-  ws.onopen=()=>{if(fwReboot){location.reload();return}queue=[];cur=null;send('$Report/Interval=300').catch(()=>{});refreshAll()};
+  ws.onopen=()=>{if(fwReboot){location.reload();return}send('$Report/Interval=300').catch(()=>{});refreshAll();
+    if(beamLeft)setTimeout(()=>{if(!beamLeft||!idle())return;beamLeft=false;send('M5').then(()=>send('G90')).catch(()=>{})},1500)};
   ws.onmessage=e=>{
     if(typeof e.data==='string'){if(e.data.startsWith('PING:'))return;rx+=e.data}else rx+=new TextDecoder().decode(e.data);
     let i;while((i=rx.indexOf('\n'))>=0){const l=rx.slice(0,i).replace(/\r$/,'');rx=rx.slice(i+1);if(l)line(l)}
   };
-  ws.onclose=()=>{setChip('offline','bad');setTimeout(connect,2000)};
-  ws.onerror=()=>ws.close();
+  ws.onclose=()=>{ws=null;rx='';setChip('offline','bad');linkLost();if(!document.hidden)setTimeout(reconnect,2000)};
+  ws.onerror=()=>ws&&ws.close();
 }
+// The engraver keeps one connection per browser, the newest: two tabs that both reconnected pushed each other out
+// for ever. Only the tab on screen reconnects; a hidden one does when it is shown again.
+function reconnect(){if(!ws&&!document.hidden)connect()}
+document.addEventListener('visibilitychange',reconnect);
+// no answer will come to what was sent or waits: those commands fail now, so Home, Frame and the others are free again
+let beamLeft=false;  // Frame or Test fire was cut off: the beam is switched off and G90 set when the connection is back
+function linkLost(){if(framing||firing)beamLeft=true;if(cur){const c=cur;cur=null;clearTimeout(c.t);c.rej(new Error('connection lost'))}dropQueue('connection lost')}
 function raw(c){if(ws&&ws.readyState===1)ws.send(c)}
-function send(cmd){return new Promise((res,rej)=>{queue.push({cmd,res,rej,out:[]});pump()})}
+// nothing is kept for later while there is no connection: a Start pressed then must not run by itself minutes after
+function send(cmd){return new Promise((res,rej)=>{if(!ws||ws.readyState!==1){rej(new Error('not connected'));return}queue.push({cmd,res,rej,out:[]});pump()})}
 function pump(){if(cur||!queue.length||!ws||ws.readyState!==1)return;cur=queue.shift();cur.t=setTimeout(()=>{const c=cur;cur=null;c.rej(new Error('timeout'));dropQueue('engraver did not answer')},30000);raw(cur.cmd+'\n')}
 // a command that got no answer leaves the engraver busy: the queued ones are dropped, not sent one by one later
 function dropQueue(why){const q=queue;queue=[];for(const c of q)c.rej(new Error(why))}

@@ -2,6 +2,17 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.15
+
+Sixteenth test build (beta).
+
+- The page open in two tabs of one browser: only the tab on screen keeps the connection. Before, both reconnected every
+  two seconds and pushed each other out.
+- A connection lost while homing (or during Frame and other commands) no longer leaves Home and the other buttons
+  disabled until a reload.
+- A command given while there is no connection is refused ("not connected") instead of waiting. After Frame or Test
+  fire was cut off by a lost connection, the beam is switched off as soon as the connection is back.
+
 ## 0.1.14
 
 Fifteenth test build (beta).
