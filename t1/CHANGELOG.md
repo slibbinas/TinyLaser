@@ -10,6 +10,7 @@ Thirteenth test build (beta).
 - Image burns object by object: each object (a logo, a line of text, an icon) is filled on its own, top to bottom, so the head no longer runs across the empty space between objects on every row.
 - Image, step 5: "Order" - Row by row, Object by object (default) or Outline + fill (black and white only: each object's outline traced after its fill, like a 3D printer's perimeter - sharp edges, takes longer). Each choice shows its time; the result pulses when it changes, and shows minutes and seconds.
 - A file uploaded in Files opens in Control at once.
+- Time left is counted from the file's own time estimate at the place the engraver reads, scaled by how fast the engraver really goes, and includes the remaining passes. Before, it was counted from the share of the file read, which ran ahead of the time and made "left" grow.
 
 ## 0.1.11
 

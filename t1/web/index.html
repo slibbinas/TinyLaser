@@ -463,7 +463,7 @@ function render(){
   const run=!!S.sd;
   if(run){if(!S.jobStart){S.jobStart=Date.now();trail=[];S.jobName=S.sd.file;S.lastJob='';showTab('ctl')}
     const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').textContent=S.sd.file.replace(/^\//,'')+(S.pass&&S.pass.f===S.sd.file?' · pass '+S.pass.k+' / '+S.pass.n:'');$('#jBar').style.width=pc+'%';fx('#jPct',[[pc.toFixed(1),5],' %']);
-    fx('#jTime',[[fmtT(el),5],' / ',pc>1?'~'+fmtT(el*(100-pc)/pc):'-']);fx('#jFs',[[Math.round(S.fs[1]/10),3],' % · ',[Math.round(S.fs[0]),4],' mm/min'+(S.ov&&(S.ov[0]!==100||S.ov[2]!==100)?' · material: F '+S.ov[0]+' %, laser '+S.ov[2]+' %':'')])}
+    const lf=timeLeft(el,pc);fx('#jTime',[[fmtT(el),5],' / ',lf!=null?'~'+fmtT(lf):'-']);fx('#jFs',[[Math.round(S.fs[1]/10),3],' % · ',[Math.round(S.fs[0]),4],' mm/min'+(S.ov&&(S.ov[0]!==100||S.ov[2]!==100)?' · material: F '+S.ov[0]+' %, laser '+S.ov[2]+' %':'')])}
   else{if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm');
       addHistory({n:S.jobName.replace(/^\//,'')+(S.pass&&S.pass.n>1?' · '+S.pass.n+' passes':''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;S.lastJob=ok?'finished':'stopped';passSet(null);raw('');raw('');if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
       if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
@@ -610,17 +610,22 @@ $('#upFile').onchange=()=>{const f=$('#upFile').files[0];if(!f)return;if(busy())
   x.open('PUT','/sd/'+encodeURIComponent(f.name));x.send(f);$('#upFile').value=''};
 
 /* G-code preview: G0/G1/G2/G3 as lines, burn = moves with laser on (M3/M4 and S>0) */
+function estAt(p,pc){const b=pc/100*p.bytes,a=p.cb;let lo=0,hi=a.length-1;if(hi<0)return 0;
+  while(lo<hi){const m=(lo+hi)>>1;if(a[m]<b)lo=m+1;else hi=m}return p.ct[lo]}
+function timeLeft(el,pc){const p=sel&&sel.file===S.sd.file&&sel.cb?sel:null;if(!p||!p.t)return pc>1?el*(100-pc)/pc:null;
+  const ps=S.pass&&S.pass.f===S.sd.file?S.pass:{k:1,n:1},done=(ps.k-1)*p.t+estAt(p,pc),k=done>15?Math.min(4,Math.max(.5,el/done)):1;
+  return(ps.n*p.t-done)*k}
 function parse(txt){
-  let x=0,y=0,rel=false,on=false,s=0,f=1000,t=0,maxS=0,maxF=0;const seg=[];const bb={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
-  for(let l of txt.split('\n')){l=l.replace(/;.*|\(.*?\)/g,'').toUpperCase().trim();if(!l)continue;
+  let x=0,y=0,rel=false,on=false,s=0,f=1000,t=0,maxS=0,maxF=0,pos=0;const seg=[],cb=[],ct=[];const bb={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
+  for(let l of txt.split('\n')){pos+=l.length+1;l=l.replace(/;.*|\(.*?\)/g,'').toUpperCase().trim();if(!l)continue;
     const w={};for(const m of l.matchAll(/([A-Z])\s*(-?[\d.]+)/g))(w[m[1]]=w[m[1]]||[]).push(+m[2]);
     const G=w.G||[],M=w.M||[];if(G.includes(90))rel=false;if(G.includes(91))rel=true;
     if(M.includes(3)||M.includes(4))on=true;if(M.includes(5))on=false;if(w.S)s=w.S[0];if(w.F)f=w.F[0];
     const mv=G.find(g=>g<=3);if(mv===undefined&&!w.X&&!w.Y)continue;
     const nx=w.X?(rel?x+w.X[0]:w.X[0]):x,ny=w.Y?(rel?y+w.Y[0]:w.Y[0]):y,cut=(mv!==0)&&on&&s>0,d=Math.hypot(nx-x,ny-y);
     t+=d/((mv===0?3000:f)/60);if(cut){seg.push([x,y,nx,ny]);maxS=Math.max(maxS,s);maxF=Math.max(maxF,f);for(const [a,b] of [[x,y],[nx,ny]]){bb.x0=Math.min(bb.x0,a);bb.y0=Math.min(bb.y0,b);bb.x1=Math.max(bb.x1,a);bb.y1=Math.max(bb.y1,b)}}
-    x=nx;y=ny}
-  if(!seg.length)bb.x0=bb.y0=bb.x1=bb.y1=0;return{seg,bb,t,maxS,maxF}
+    x=nx;y=ny;cb.push(pos);ct.push(t)}
+  if(!seg.length)bb.x0=bb.y0=bb.x1=bb.y1=0;return{seg,bb,t,maxS,maxF,cb,ct,bytes:pos}
 }
 // mm ruler inside the top and left edges, counted from the home corner (bottom left): 1 / 5 / 10 mm ticks
 function ruler(c,k){const f=Math.max(11,Math.round(c.canvas.width/46)),T=i=>i%10?(i%5?5:9):15;
