@@ -8,6 +8,31 @@ Hanboost and T1 are trademarks of their respective owners.
 🧪 **[Live demo](https://slibbinas.github.io/TinyLaser/demo/)** - the real TinyLaser web page driving a pretend engraver:
 home it, frame and run a job, turn a photo into a job, draw, move the head by hand. Nothing to install, no engraver needed.
 
+## What it looks like
+
+The engraver serves this page itself: open it in any browser on a phone, a tablet or a computer.
+
+| Control | Image |
+|---|---|
+| ![Control: the job on the 55 x 55 mm area, pass 1 of 3, material and passes](docs/img/control.png) | ![Image: a photo turned into a job, with the drawing tools](docs/img/image.png) |
+| **Files** | **Statistics** |
+| ![Files on the TF card](docs/img/files.png) | ![Statistics: jobs, laser time, Wi-Fi](docs/img/statistics.png) |
+
+<details><summary>Settings: Wi-Fi, materials, firmware updates, backup</summary>
+
+![Settings](docs/img/settings.png)
+
+</details>
+
+**The web flasher** backs up the original firmware first, then installs TinyLaser over USB from Chrome or Edge -
+[flash.tinyowllabs.com/tinylaser](https://flash.tinyowllabs.com/tinylaser). Later updates come over Wi-Fi.
+
+![The TinyLaser web flasher](docs/img/flasher.png)
+
+A power x speed test grid burnt on 3 mm birch plywood with a T1 Pro:
+
+<img src="docs/img/calibration-grid.jpg" alt="Power x speed test grid on 3 mm birch plywood" width="360">
+
 ## Status
 
 Beta. Test releases are on the [Releases page](https://github.com/slibbinas/TinyLaser/releases); an engraver on
@@ -21,6 +46,9 @@ of your engraver and know how to write it back.
 - Stop and turn the laser off if the engraver tilts more than 15° while moving or with the laser on.
   If the motion sensor does not answer, it will not move or fire the laser.
 - Material profiles with a guided calibration test.
+- Frame the job at 1 %, or move the head by hand on the picture - with Test fire the beam shows where the job goes.
+- Run a file several times in a row (passes) for cutting; the engraver runs them by itself.
+- Turn a photo or an SVG into a job right in the browser.
 - Updates over Wi-Fi, with a stable and a beta channel.
 
 ## Links
