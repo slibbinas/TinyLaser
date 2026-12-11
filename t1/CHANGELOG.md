@@ -11,6 +11,9 @@ First test build. Not published yet.
   Pick it by tilting the engraver at power-on; lying on the front at power-on erases all settings.
   Beeps by the X motor, the same when the network is picked by tilting and when it is up: one long -
   own access point, two - home network.
+- Update from GitHub in Settings -> Firmware: Stable or Beta channel, Install latest or a specific version. The
+  engraver downloads the release itself and installs it only if it carries the TinyLaser signature (ECDSA-P256
+  over the version and the SHA-256 of firmware.bin, after TinyMakerWiFi); needs the home network.
 - Updates over Wi-Fi (`/updatefw`), refused while a job runs. One short beep when the upload starts, three short
   beeps at the first start of a new firmware. An upload that broke off no longer blocks the next one.
 - Web page built into the firmware, five tabs. Control: the picture with the head on the left; on the right the

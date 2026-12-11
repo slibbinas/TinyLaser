@@ -251,8 +251,13 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
   <div class="two"><button class="b sec" id="matExp">Export</button><button class="b sec" id="matImp">Import</button></div>
   <input type="file" id="matFile" accept=".json" style="display:none">
  </div>
- <div class="card"><h3>Firmware<span class="q" tabindex="0" data-tip="One short beep when the engraver takes the file, three short beeps when the new firmware starts for the first time.">?</span></h3>
-  <div class="row"><span class="k">Version</span><b id="fwVer">-</b></div>
+ <div class="card"><h3>Firmware<span class="q" tabindex="0" data-tip="The engraver downloads new firmware from GitHub itself and installs it only if it carries the TinyLaser signature. Stable gets tested releases; Beta also the newest test releases. Needs the home network (not the engraver's own one) and an idle engraver. One short beep when the update starts, three short beeps when the new firmware starts for the first time. A firmware.bin from a GitHub Release page can also be installed from a file.">?</span></h3>
+  <div class="row"><span class="k">Installed</span><b id="fwVer">-</b></div>
+  <div class="row"><span class="k">Channel</span><span class="seg" id="fwCh" style="margin:0;width:150px;grid-template-columns:1fr 1fr"><button data-c="stable">Stable</button><button data-c="beta">Beta</button></span></div>
+  <div class="row"><span class="k" id="fwLatestK">Latest</span><b id="fwLatest">-</b></div>
+  <div class="note" id="fwMsg"></div>
+  <button class="b" id="fwInstLatest" disabled>Install latest</button>
+  <div class="two" id="fwPickRow" style="display:none;align-items:end"><label class="note">A specific version<select id="fwPick" class="inp"></select></label><button class="b sec" id="fwInstPick" disabled>Install</button></div>
   <button class="b sec" id="bFw">Update from file…</button>
   <input type="file" id="fwFile" accept=".bin" style="display:none">
   <div class="bar" id="fwBar" style="display:none"><i></i></div>
@@ -365,6 +370,7 @@ function line(l){
   const al=l.match(/^ALARM:(\d+)/);if(al){setAlarm(+al[1]);alarmNote()}
   if(l.includes('Reset to continue')&&!CRIT[S.lastAlarm]){setAlarm(1);render()}
   if(l.startsWith('[MSG:Tilt:')){tilt(l)}
+  const fwm=l.match(/^\[MSG:(?:INFO: )?FW: (.*)\]$/);if(fwm)fwLine(fwm[1]);
   if(/^\[MSG:(ERR|WARN)/.test(l)||l.startsWith('ALARM'))log(l);
   if(cur){
     if(l==='ok'||l.startsWith('error')){const c=cur;cur=null;clearTimeout(c.t);(l==='ok'?c.res(c.out):c.rej(new Error(errText(l,c))));pump()}
@@ -428,6 +434,7 @@ function render(){
   $('#bRun').classList.toggle('sec',run&&!hold);
   $('#bHome').classList.toggle('sec',!homeNext);$('#bHome').classList.toggle('ring',homeNext&&startOn);
   if($('#p-ctl').classList.contains('on'))drawHead();
+  if($('#p-set').classList.contains('on'))fwPaint();
   if(S.mode)setChip(S.mode==='STA'?'Wi-Fi · '+S.ip:'AP · '+S.ssid,S.mode==='STA'?'ok':'al');
 }
 
@@ -644,6 +651,39 @@ $$('.sw[data-k]').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('
   const mark=()=>$$('.themeSw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===mode())));
   $$('.themeSw button').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='system'){de.removeAttribute('data-theme');try{localStorage.removeItem('tlTheme')}catch(e){}}else{de.setAttribute('data-theme',m);try{localStorage.setItem('tlTheme',m)}catch(e){}}mark()});
   mark()})();
+/* Update from GitHub (t1/modules/SelfUpdate.h): the engraver fetches and checks the signed release itself;
+   it answers with [MSG:INFO: FW: ...] lines, read in fwLine(). The version list comes straight from gh-pages. */
+const FW_PAGES='https://slibbinas.github.io/TinyLaser/';
+let fwState={latest:'',newer:false,checkedAt:0,working:false};
+const fwCh=()=>localStorage.getItem('tlFwCh')==='beta'?'beta':'stable';
+function fwPaint(){$$('#fwCh button').forEach(b=>b.classList.toggle('on',b.dataset.c===fwCh()));
+  const can=!busy()&&!acting()&&!fwState.working;
+  $('#fwInstLatest').disabled=!can||!fwState.newer;$('#fwInstLatest').classList.toggle('sec',!fwState.newer);
+  $('#fwInstPick').disabled=!can||!$('#fwPick').value||$('#fwPick').value==='{{TINYLASER_VERSION}}';$('#bFw').disabled=!can}
+function fwCheck(force){if(!force&&Date.now()-fwState.checkedAt<300000)return;fwState.checkedAt=Date.now();
+  $('#fwMsg').textContent='Checking GitHub for '+fwCh()+' releases…';send('$FW/Check='+fwCh()).catch(e=>{$('#fwMsg').textContent=e.message});fwVersions()}
+async function fwVersions(){try{const r=await fetch(FW_PAGES+'versions.txt',{cache:'no-store'});if(!r.ok)throw 0;
+    const list=(await r.text()).split('\n').map(s=>s.trim()).filter(s=>/^\d+\.\d+\.\d+$/.test(s)),S2=$('#fwPick');S2.innerHTML='';
+    for(const v of list){const o=document.createElement('option');o.value=v;o.textContent=v+(v==='{{TINYLASER_VERSION}}'?' (installed)':'');S2.appendChild(o)}
+    $('#fwPickRow').style.display=list.length?'':'none';fwPaint()}
+  catch(e){$('#fwPickRow').style.display='none'}}
+function fwLine(t){
+  let m=t.match(/^check installed=(\S+) latest=(\S+) channel=(\S+) state=(\S+)/);
+  if(m){fwState.latest=m[2];fwState.newer=m[4]==='newer';$('#fwLatest').textContent=m[2];$('#fwLatestK').textContent=m[3]==='beta'?'Latest (beta)':'Latest';
+    $('#fwMsg').textContent=fwState.newer?'A newer firmware is available.':cmpV(m[1],m[2])>0?'You run a newer test release than the '+m[3]+' channel.':'Firmware is up to date.';fwPaint();return}
+  m=t.match(/^progress=(\d+)/);
+  if(m){fwState.working=true;const b=$('#fwBar');b.style.display='block';b.firstElementChild.style.width=m[1]+'%';
+    $('#fwMsg').textContent=+m[1]>=100?'Installed - the engraver restarts…':'Downloading and checking: '+m[1]+' %';fwPaint();return}
+  m=t.match(/^error=(.*)/);
+  if(m){fwState.working=false;$('#fwBar').style.display='none';$('#fwMsg').textContent='Update: '+m[1];fwPaint()}}
+const cmpV=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]<y[i]?-1:1;return 0};
+async function fwInstall(what,label){if(busy()){toast('Not while a job runs');return}
+  if(!await ask('Install '+label+'?','The engraver downloads it from GitHub, checks the TinyLaser signature and restarts. Keep it powered; it takes about a minute.','Install'))return;
+  fwState.working=true;fwPaint();$('#fwMsg').textContent='Starting the update…';send('$FW/Install='+what).catch(e=>{fwState.working=false;$('#fwMsg').textContent=e.message;fwPaint()})}
+$$('#fwCh button').forEach(b=>b.onclick=()=>{localStorage.setItem('tlFwCh',b.dataset.c);fwState.newer=false;$('#fwLatest').textContent='-';fwPaint();fwCheck(true)});
+$('#fwInstLatest').onclick=()=>fwInstall(fwCh(),fwState.latest+' ('+fwCh()+')');
+$('#fwPick').onchange=fwPaint;
+$('#fwInstPick').onclick=()=>fwInstall($('#fwPick').value,$('#fwPick').value);
 $('#bFw').onclick=()=>$('#fwFile').click();
 $('#fwFile').onchange=async()=>{const f=$('#fwFile').files[0];$('#fwFile').value='';if(!f)return;
   if(busy()){toast('Not while a job runs');return}
@@ -925,7 +965,7 @@ async function loadStats(){
 setInterval(()=>{if($('#p-stats').classList.contains('on')&&!document.hidden&&!cur&&!queue.length)loadStats()},10000);
 
 /* ---------- tabs ---------- */
-function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl')drawHead();if(p==='files')loadFiles();if(p==='stats')loadStats()}
+function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl')drawHead();if(p==='files')loadFiles();if(p==='stats')loadStats();if(p==='set'){fwPaint();fwCheck(false)}}
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
 measure($('#jCv'));measure($('#imCv'));draw($('#jCv'),null);imRun();showHistory();connect();
 </script>

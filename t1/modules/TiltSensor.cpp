@@ -3,6 +3,7 @@
 
 #include "TiltSensor.h"
 #include "Beeper.h"
+#include "SelfUpdate.h"
 #include "Stats.h"
 
 #include "Machine/MachineConfig.h"
@@ -268,6 +269,7 @@ void TiltSensor::init() {
     }
     Beeper::bootCheck();  // queued first: "new firmware" comes before the network beeps
     Stats::init();
+    SelfUpdate::init();
     if (_ok && (_wifi_by_pose || _reset_by_pose)) {
         powerOnPose();
     }

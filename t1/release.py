@@ -12,9 +12,16 @@ Assets (TinyFlash profile site/profiles/tinylaser.json expects these names):
   firmware.bin       - the app, for OTA (http://tinylaser.local/updatefw)
   firmware-full.bin  - merged 8 MB image for the first USB flash at 0x0 (with LittleFS: config.yaml)
   builds.json        - {"<ELF SHA-256>": "X.Y.Z"} so the flasher can name the version it reads back
+Update from GitHub (t1/modules/SelfUpdate.h), after TinyMakerWiFi scripts/release.py: gh-pages of this repo
+(https://slibbinas.github.io/TinyLaser/) gets firmware-X.Y.Z.bin and its SIGNED manifest firmware-X.Y.Z.json,
+update-beta.json (the newest release of any kind), update.json (the newest stable; a beta leaves it alone) and
+versions.txt (newest first: newer betas, the stable and two stable releases before it). The manifests are signed
+with the private key "tinylaser-fw-signing" from the Claude KeePassXC (ClaudeRaktai/raktas.py,
+t1/tools/gen_fw_signing_key.py made it); --dry-run signs too and checks the signature against update_pubkey.h.
 Run from PowerShell (PlatformIO does not build under Git Bash); GitHub through the `gh` CLI.
 """
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -28,8 +35,13 @@ BUILD = ROOT / ".pio" / "build" / "t1"
 OUT = ROOT / ".pio" / "release"
 PENV = ROOT / ".pio" / "core" / "penv" / "Scripts"
 REPO = "slibbinas/TinyLaser"
+PAGES = "https://slibbinas.github.io/TinyLaser"  # SelfUpdate.cpp BASE
 FULL_SIZE = 8 * 1024 * 1024
 APP_MAX = 0x2F0000  # app0/app1 in FluidNC/ld/esp32/app3M_spiffs1M_8MB.csv
+GHP = ROOT / ".pio" / "gh-pages"  # git worktree of the gh-pages branch
+RAKTAI = Path(r"C:\Users\SViktoras\Documents\TinyOwl\Kompiuteris\ClaudeRaktai")
+KEY_NAME = "tinylaser-fw-signing"
+KEEP_OLDER_STABLE = 2  # versions.txt keeps the stable release, everything newer and this many stable ones before it
 
 
 def run(cmd, capture=False, check=True):
@@ -96,6 +108,120 @@ def build_assets(v):
     return [out_fw, out_full, out_builds]
 
 
+# ---------- signed manifests (the engraver checks them in SelfUpdate.cpp sigOk) ----------
+def signing_key():
+    from cryptography.hazmat.primitives.serialization import load_pem_private_key
+    sys.path.insert(0, str(RAKTAI))
+    from raktas import raktas
+    return load_pem_private_key(raktas(KEY_NAME, atsarga=False), password=None)
+
+
+def sign_manifest(v, data, key):
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import ec
+    sha = hashlib.sha256(data).hexdigest()
+    sig = key.sign(f"tinylaser-fw-sig-v1\n{v}\n{sha}".encode(), ec.ECDSA(hashes.SHA256()))  # DER
+    return {"version": v, "sha256": sha, "sig": base64.b64encode(sig).decode()}
+
+
+def check_manifest(m):
+    # the same check the engraver does, with the public key that is built into it
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives.serialization import load_pem_public_key
+    hdr = (ROOT / "t1" / "modules" / "update_pubkey.h").read_text(encoding="utf-8")
+    pub = load_pem_public_key(re.search(r'R"PEM\((.*?)\)PEM"', hdr, re.S).group(1).encode())
+    pub.verify(base64.b64decode(m["sig"]), f"tinylaser-fw-sig-v1\n{m['version']}\n{m['sha256']}".encode(),
+               ec.ECDSA(hashes.SHA256()))  # raises if it does not verify
+
+
+def write_json(path, m):
+    path.write_text(json.dumps(m, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+
+
+def vkey(v):
+    return tuple(int(n) for n in v.split("."))
+
+
+# ---------- gh-pages ----------
+def ghp_open():
+    if GHP.exists():
+        run(["git", "worktree", "remove", "--force", str(GHP)], check=False)
+    has = run(["git", "ls-remote", "--heads", "origin", "gh-pages"], capture=True).strip()
+    if has:
+        run(["git", "fetch", "origin", "gh-pages"])
+        run(["git", "worktree", "add", "--force", str(GHP), "origin/gh-pages"])
+        run(["git", "-C", str(GHP), "checkout", "-B", "gh-pages", "origin/gh-pages"])
+    else:  # first release: an empty branch of its own
+        run(["git", "worktree", "add", "--detach", str(GHP)])
+        run(["git", "-C", str(GHP), "checkout", "--orphan", "gh-pages"])
+        run(["git", "-C", str(GHP), "rm", "-rf", "--quiet", "."])
+        (GHP / ".nojekyll").write_text("", encoding="utf-8")
+
+
+def ghp_versions():
+    p = GHP / "versions.txt"
+    return [s.strip() for s in p.read_text(encoding="utf-8").splitlines() if re.fullmatch(r"\d+\.\d+\.\d+", s.strip())] if p.exists() else []
+
+
+def ghp_stable():
+    p = GHP / "update.json"
+    return json.loads(p.read_text(encoding="utf-8"))["version"] if p.exists() else None
+
+
+def ghp_finish(v, msg):
+    # versions.txt: newest first, with a window around the stable one; older bins leave gh-pages
+    # (they stay on their GitHub Release pages and can still be installed from a file)
+    vs = sorted(set(ghp_versions() + [v]), key=vkey, reverse=True)
+    stable = ghp_stable()
+    if stable:
+        older = [x for x in vs if vkey(x) < vkey(stable)][:KEEP_OLDER_STABLE]
+        keep = [x for x in vs if vkey(x) >= vkey(stable) or x in older]
+        for x in vs:
+            if x not in keep:
+                for suf in (".bin", ".json"):
+                    (GHP / f"firmware-{x}{suf}").unlink(missing_ok=True)
+        vs = keep
+    (GHP / "versions.txt").write_text("\n".join(vs) + "\n", encoding="utf-8", newline="\n")
+    run(["git", "-C", str(GHP), "add", "-A"])
+    run(["git", "-C", str(GHP), "commit", "-q", "-m", msg])
+    run(["git", "-C", str(GHP), "push", "origin", "gh-pages"])
+    run(["git", "worktree", "remove", "--force", str(GHP)])
+    # GitHub Pages from the gh-pages branch (once)
+    if run(["gh", "api", f"repos/{REPO}/pages"], capture=True, check=False).strip().startswith("{\"url\""):
+        return
+    run(["gh", "api", "-X", "POST", f"repos/{REPO}/pages", "-f", "source[branch]=gh-pages", "-f", "source[path]=/"], check=False)
+
+
+def publish_pages(v, beta, key):
+    print("-- gh-pages: signed update files")
+    data = (OUT / "firmware.bin").read_bytes()
+    m = sign_manifest(v, data, key)
+    check_manifest(m)
+    ghp_open()
+    (GHP / f"firmware-{v}.bin").write_bytes(data)
+    write_json(GHP / f"firmware-{v}.json", m)
+    write_json(GHP / "update-beta.json", m)  # the beta channel offers the newest release of any kind
+    if not beta:
+        write_json(GHP / "update.json", m)
+    ghp_finish(v, f"gh-pages: {'beta ' if beta else ''}{v}")
+    print(f"   {PAGES}/update{'-beta' if beta else ''}.json -> {v}")
+
+
+def promote_pages(v):
+    print("-- gh-pages: stable channel")
+    ghp_open()
+    man = GHP / f"firmware-{v}.json"
+    if not man.exists():
+        fail(f"{man.name} is not on gh-pages - publish the beta with this release.py first")
+    m = json.loads(man.read_text(encoding="utf-8"))
+    check_manifest(m)
+    write_json(GHP / "update.json", m)  # the same signed manifest: the bytes that were tested are the ones that ship
+    if not any(vkey(x) > vkey(v) for x in ghp_versions()):
+        write_json(GHP / "update-beta.json", m)
+    ghp_finish(v, f"gh-pages: promote {v} to stable")
+
+
 def doctor(v):
     tag = f"v{v}"
     info = json.loads(run(["gh", "release", "view", tag, "-R", REPO, "--json", "tagName,isPrerelease,isDraft,assets,body"],
@@ -118,6 +244,17 @@ def doctor(v):
     print(f"{tag}: {kind}; latest stable on GitHub: {json.loads(latest)['tagName'] if latest.strip() else 'none'}")
     for n, s in names.items():
         print(f"   {n:<18} {s:>9} B")
+    # what the engraver will fetch: the signed manifest and its bin on gh-pages
+    import urllib.request
+    try:
+        m = json.loads(urllib.request.urlopen(f"{PAGES}/firmware-{v}.json", timeout=20).read())
+        check_manifest(m)
+        b = urllib.request.urlopen(f"{PAGES}/firmware-{v}.bin", timeout=60).read()
+        if hashlib.sha256(b).hexdigest() != m["sha256"]:
+            problems.append(f"gh-pages firmware-{v}.bin is not the signed one")
+        print(f"   gh-pages firmware-{v}.json signed, .bin matches")
+    except Exception as e:  # Pages can take a minute after the first push
+        problems.append(f"gh-pages update files: {e}")
     if problems:
         fail("; ".join(problems))
     print("doctor: OK")
@@ -137,6 +274,7 @@ def main():
         return
     if a.promote:
         tag = f"v{a.promote}"
+        promote_pages(a.promote)
         run(["gh", "release", "edit", tag, "-R", REPO, "--prerelease=false", "--latest"])
         print(f"== {tag} is now the stable release ==")
         doctor(a.promote)
@@ -154,6 +292,11 @@ def main():
     if run(["git", "tag", "-l", tag], capture=True).strip():
         fail(f"tag {tag} already exists - raise TINYLASER_VERSION in t1/t1.ini first")
     assets = build_assets(v)
+    key = signing_key()  # before anything is pushed: no key, no release
+    m = sign_manifest(v, (OUT / "firmware.bin").read_bytes(), key)
+    check_manifest(m)
+    write_json(OUT / f"firmware-{v}.json", m)
+    print(f"   firmware-{v}.json signed, signature checked against update_pubkey.h")
     if a.dry_run:
         print(f"== dry run done: {OUT} ==")
         return
@@ -164,6 +307,7 @@ def main():
     cmd = ["gh", "release", "create", tag, "-R", REPO, "--title", tag, "--notes", body] + [str(p) for p in assets]
     cmd += ["--prerelease", "--latest=false"] if a.beta else ["--latest"]
     run(cmd)
+    publish_pages(v, a.beta, key)
     print(f"== released {tag} ==")
     doctor(v)
 
