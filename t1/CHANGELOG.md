@@ -2,6 +2,16 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.2
+
+Third test build (beta).
+
+- Image: the result, file name and Save and choose sit at the bottom of the settings card; the drawing tools are a
+  bar over the picture, opened with the pen button in its corner (under the picture on a phone).
+- Settings -> Firmware shows the release date of the installed and the latest version, links to their release
+  notes on GitHub, and dates in the version list.
+- The FluidNC version in [VER:...] and the welcome line is FluidNC's own again (4.1), not the TinyLaser release.
+
 ## 0.1.1
 
 Second test build (beta), the first one installed over the update from GitHub.

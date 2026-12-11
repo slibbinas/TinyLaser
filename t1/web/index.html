@@ -119,6 +119,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 .dBar button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.dBar button:disabled{opacity:.35;cursor:default}
 .dBar select.inp{width:auto;padding:4px 5px;margin:0;font-size:13px;background:#fffaf0;color:#3a2a1a;border-color:#c9bfae}.dSep{width:1px;height:22px;background:#c9bfae;margin:0 2px}
 .dFill{display:flex;align-items:center;gap:4px}.dFill input{accent-color:var(--accent);margin:0}#dBlank{margin-left:auto;font-size:13px}
+.fwNotes{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}.fwNotes a{text-decoration:none}
 .lbl{display:flex;align-items:center;gap:6px;margin-top:4px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .imSet .inp{padding:7px 8px;font-size:14px}.q.warn{color:var(--warn);border-color:var(--warn)}
 @media(min-width:760px){.imBig{display:none}}
@@ -279,10 +280,11 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
   <input type="file" id="matFile" accept=".json" style="display:none">
  </div>
  <div class="card"><h3>Firmware<span class="q" tabindex="0" data-tip="The engraver downloads new firmware from GitHub itself and installs it only if it carries the TinyLaser signature. Stable gets tested releases; Beta also the newest test releases. Needs the home network (not the engraver's own one) and an idle engraver. One short beep when the update starts, three short beeps when the new firmware starts for the first time. A firmware.bin from a GitHub Release page can also be installed from a file.">?</span></h3>
-  <div class="row"><span class="k">Installed</span><b id="fwVer">-</b></div>
+  <div class="row"><span class="k">Installed</span><b><span id="fwVer">-</span><span id="fwVerD" class="note"></span></b></div>
   <div class="row"><span class="k">Channel</span><span class="seg" id="fwCh" style="margin:0;width:150px;grid-template-columns:1fr 1fr"><button data-c="stable">Stable</button><button data-c="beta">Beta</button></span></div>
-  <div class="row"><span class="k" id="fwLatestK">Latest</span><b id="fwLatest">-</b></div>
+  <div class="row"><span class="k" id="fwLatestK">Latest</span><b><span id="fwLatest">-</span><span id="fwLatestD" class="note"></span></b></div>
   <div class="note" id="fwMsg"></div>
+  <div class="note fwNotes" id="fwNotes"></div>
   <button class="b" id="fwInstLatest" disabled>Install latest</button>
   <div class="two" id="fwPickRow" style="display:none;align-items:end"><label class="note">A specific version<select id="fwPick" class="inp"></select></label><button class="b sec" id="fwInstPick" disabled>Install</button></div>
   <button class="b sec" id="bFw">Update from file…</button>
@@ -689,14 +691,23 @@ function fwPaint(){$$('#fwCh button').forEach(b=>b.classList.toggle('on',b.datas
   $('#fwInstPick').disabled=!can||!$('#fwPick').value||$('#fwPick').value==='{{TINYLASER_VERSION}}';$('#bFw').disabled=!can}
 function fwCheck(force){if(!force&&Date.now()-fwState.checkedAt<300000)return;fwState.checkedAt=Date.now();
   $('#fwMsg').textContent='Checking GitHub for '+fwCh()+' releases…';send('$FW/Check='+fwCh()).catch(e=>{$('#fwMsg').textContent=e.message});fwVersions()}
-async function fwVersions(){try{const r=await fetch(FW_PAGES+'versions.txt',{cache:'no-store'});if(!r.ok)throw 0;
+async function fwVersions(){await fwReleases();try{const r=await fetch(FW_PAGES+'versions.txt',{cache:'no-store'});if(!r.ok)throw 0;
     const list=(await r.text()).split('\n').map(s=>s.trim()).filter(s=>/^\d+\.\d+\.\d+$/.test(s)),S2=$('#fwPick');S2.innerHTML='';
-    for(const v of list){const o=document.createElement('option');o.value=v;o.textContent=v+(v==='{{TINYLASER_VERSION}}'?' (installed)':'');S2.appendChild(o)}
+    for(const v of list){const o=document.createElement('option'),d=fwRel[v];o.value=v;o.textContent=v+(d?' · '+d.date+(d.pre?' · beta':''):'')+(v==='{{TINYLASER_VERSION}}'?' (installed)':'');S2.appendChild(o)}
     $('#fwPickRow').style.display=list.length?'':'none';fwPaint()}
   catch(e){$('#fwPickRow').style.display='none'}}
+// Dates and release notes straight from GitHub (as TinyMakerWiFi): version -> {date, url, pre}
+let fwRel={};
+async function fwReleases(){try{const r=await fetch('https://api.github.com/repos/slibbinas/TinyLaser/releases?per_page=30',{cache:'no-store'});if(!r.ok)throw 0;
+    fwRel={};for(const x of await r.json()){const v=String(x.tag_name||'').replace(/^v/,'');if(v)fwRel[v]={date:String(x.published_at||'').slice(0,10),url:x.html_url,pre:!!x.prerelease}}}
+  catch(e){}fwNotes()}
+function fwNotes(){const N=$('#fwNotes');N.innerHTML='';const inst='{{TINYLASER_VERSION}}',d=fwRel[inst],l=fwRel[fwState.latest];
+  $('#fwVerD').textContent=d?' · '+d.date:'';$('#fwLatestD').textContent=l&&fwState.latest?' · '+l.date:'';
+  for(const [v,x] of [[inst,d],[fwState.latest,fwState.latest!==inst?l:null]]){if(!x)continue;
+    const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent='📝 '+v+' release notes ↗';N.appendChild(a)}}
 function fwLine(t){
   let m=t.match(/^check installed=(\S+) latest=(\S+) channel=(\S+) state=(\S+)/);
-  if(m){fwState.latest=m[2];fwState.newer=m[4]==='newer';$('#fwLatest').textContent=m[2];$('#fwLatestK').textContent=m[3]==='beta'?'Latest (beta)':'Latest';
+  if(m){fwState.latest=m[2];fwState.newer=m[4]==='newer';$('#fwLatest').textContent=m[2];$('#fwLatestK').textContent=m[3]==='beta'?'Latest (beta)':'Latest';fwNotes();
     $('#fwMsg').textContent=fwState.newer?'A newer firmware is available.':cmpV(m[1],m[2])>0?'You run a newer test release than the '+m[3]+' channel.':'Firmware is up to date.';fwPaint();return}
   m=t.match(/^progress=(\d+)/);
   if(m){fwState.working=true;const b=$('#fwBar');b.style.display='block';b.firstElementChild.style.width=m[1]+'%';
