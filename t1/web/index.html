@@ -158,7 +158,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
    <div class="grid3"><button class="b" id="bRun" disabled>▶ Start</button><button class="b red" id="bStop" disabled>■ Stop</button><button class="b" id="bHome">⌂ Home</button></div>
    <button class="b amber" id="bUnlock" style="display:none">⚠ Clear alarm</button>
   </div>
-  <details class="card" id="cPrep" open><summary><b>Before start</b><span class="note"> - Laser aim, Frame, Test fire</span><span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 30 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser aim switch arms one of them and turns itself off after it. Hand move: drag the head on the picture to a place - a pulsing target shows it; let go and the head goes there. With Laser aim on, the beam shows at 1 % while it moves, and Laser aim stays on for the next move.">?</span></summary>
+  <details class="card" id="cPrep" open><summary><b>Before start</b><span class="note"> - Laser aim, Frame, Test fire</span><span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 60 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser aim switch arms one of them and turns itself off after it. Hand move (homed): with Laser aim on, drag the head on the picture - a pulsing target shows the place, let go and the head goes there, without the beam; Laser aim stays on for the next move. During Test fire drag it the same way and the beam stays on while it moves - hand framing.">?</span></summary>
    <div class="row" style="margin-top:8px"><span><b>Laser aim</b> <span class="note">- for one Frame, Test fire or hand move</span></span><button class="sw" id="swLaser" aria-label="Laser aim"></button></div>
    <div class="two"><button class="b sec" id="bFrame" disabled>▭ Frame</button><button class="b sec" id="bFire" disabled>✶ Test fire · 4 s</button></div>
   </details>
@@ -489,15 +489,15 @@ $$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.datase
 $('#bCenter').onclick=async()=>{if(needHome()&&!await homeNow())return;send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message))};
 // Frame and Test fire start without a question: the Laser aim switch above them is the one-shot safety catch
 function setArm(v){armed=v;$('#swLaser').classList.toggle('on',v);if(v)armFx();render()}
-/* Hand move: drag the head marker (homed, free): a pulsing target follows the pointer while the head stays. Let go:
-   the head goes there (the real marker shows where it is on the way) and the pointer is not taken until it has arrived.
-   With Laser aim on, the marker fills, a light wave and arrows show, and the beam is on at 1 % while it moves;
-   Laser aim stays on, so it can be moved again and again (Frame and Test fire still turn it off). */
+/* Hand move (homed): with Laser aim on or during Test fire the marker fills, a light wave and arrows show, and the head
+   can be dragged: a pulsing target follows the pointer while the head stays; let go and the head goes there (the real
+   marker shows where it is on the way), the pointer is not taken until it has arrived. Laser aim: no beam, and it
+   stays on for the next move. Test fire: the beam stays on while the head moves - hand framing. */
 let handTgt=null,handGoing=false,fxT0=0,fxRaf=0;
 function armFx(){fxT0=performance.now();if(!fxRaf)fxRaf=requestAnimationFrame(fxDraw)}
 function fxWave(c,x,y,t,r0,col){for(const d of [0,.5]){const q=((t%1300)/1300+d)%1;c.beginPath();c.arc(x,y,r0+q*24,0,7);c.strokeStyle='rgba('+col+','+(.55*(1-q)).toFixed(2)+')';c.lineWidth=3;c.stroke()}}
 function fxDraw(t){const o=$('#jFx');if(!o){fxRaf=0;return}const c=o.getContext('2d'),k=o.width/W;c.clearRect(0,0,o.width,o.height);
-  if((!armed&&!handTgt)||needHome()||!$('#p-ctl').classList.contains('on')){fxRaf=0;return}
+  if((!armed&&!firing&&!handTgt)||needHome()||!$('#p-ctl').classList.contains('on')){fxRaf=0;return}
   const cl=(v,m)=>Math.min(Math.max(v,9),m-9),hx=cl(S.x*k,o.width),hy=cl((H-S.y)*k,o.height);
   if(handTgt){const tx=cl(handTgt[0]*k,o.width),ty=cl((H-handTgt[1])*k,o.height);
     c.save();c.setLineDash([5,5]);c.strokeStyle='rgba(124,58,237,.6)';c.lineWidth=1.5;c.beginPath();c.moveTo(hx,hy);c.lineTo(tx,ty);c.stroke();c.restore();
@@ -513,21 +513,23 @@ function fxDraw(t){const o=$('#jFx');if(!o){fxRaf=0;return}const c=o.getContext(
 function handInit(h){const cv=$('#jCv');let drag=false,hinted=false;
   const pt=e=>{const r=cv.getBoundingClientRect(),k=cv.width/W,px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
     return[Math.min(W,Math.max(0,px/k)),Math.min(H,Math.max(0,H-py/k))]};
-  h.addEventListener('pointerdown',e=>{if(handGoing||!handCan())return;e.preventDefault();h.setPointerCapture(e.pointerId);drag=true;handTgt=pt(e);h.style.cursor='grabbing';
-    if(!armed&&!hinted){hinted=true;toast('Moving without the beam - switch on Laser aim (Before start) to see where it goes',5000)}armFx()});
+  h.addEventListener('pointerdown',e=>{if(handGoing||!handCan())return;e.preventDefault();
+    // without Laser aim or Test fire the head does not move: say how, and open Before start where both are
+    if(!armed&&!firing){$('#cPrep').open=true;toast('Switch on Laser aim to move the head by hand, or Test fire to move it with the beam on',5000);return}
+    h.setPointerCapture(e.pointerId);drag=true;handTgt=pt(e);h.style.cursor='grabbing';armFx()});
   h.addEventListener('pointermove',e=>{if(drag)handTgt=pt(e)});
   const end=async()=>{if(!drag)return;drag=false;h.style.cursor='';const t=handTgt;
     if(!t||Math.hypot(t[0]-S.x,t[1]-S.y)<.2){handTgt=null;return}
-    handGoing=true;framing=true;render();let beam=false;
-    try{if(armed){await send('M3 S10');beam=true}await send('$J=G90 G21 X'+t[0].toFixed(2)+' Y'+t[1].toFixed(2)+' F1500');
+    handGoing=true;render();  // during Test fire its strokes wait (handGoing) and the beam stays on while the head travels
+    try{await send('$J=G90 G21 X'+t[0].toFixed(2)+' Y'+t[1].toFixed(2)+' F1500');
       await new Promise(r=>setTimeout(r,400));  // the jog starts; then wait until the head is there and stands
-      for(let i=0;i<300&&!(S.state==='Idle'&&Math.hypot(t[0]-S.x,t[1]-S.y)<.1);i++){if(!framing)break;await new Promise(r=>setTimeout(r,100))}}
+      for(let i=0;i<300&&!(S.state==='Idle'&&Math.hypot(t[0]-S.x,t[1]-S.y)<.1);i++)await new Promise(r=>setTimeout(r,100))}
     catch(e){toast(e.message)}
-    try{if(beam)await send('M5')}catch(e){raw('M5\n')}
-    handTgt=null;handGoing=false;framing=false;render()};  // Laser aim stays on: move again and again
+    handTgt=null;handGoing=false;render()};  // Laser aim stays on: move again and again
   h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
-// the head can be dragged whenever it is homed and free (not while Measure is on); Laser aim adds the beam
-const handCan=()=>!handGoing&&!needHome()&&idle()&&!acting()&&!S.sd&&!$('#cPic .mb.on');
+// The head moves by hand when it is homed and free (not while Measure is on): with Laser aim on it moves without the
+// beam, during Test fire with the beam on - hand framing. Without either the handle only says how (pointerdown).
+const handCan=()=>!handGoing&&!needHome()&&!homing&&!framing&&!S.sd&&(idle()||!!firing)&&!$('#cPic .mb.on');
 function handPlace(){const h=$('#jHandle'),cv=$('#jCv');if(!h)return;const k=cv.width/W;
   h.style.display=handGoing||handTgt||handCan()?'':'none';
   h.style.left=Math.min(Math.max(S.x*k,9),cv.width-9)/cv.width*100+'%';h.style.top=Math.min(Math.max((H-S.y)*k,9),cv.height-9)/cv.height*100+'%'}
@@ -544,13 +546,15 @@ $('#bFrame').onclick=frame;
 // Test fire: 0.25 mm strokes at F30, 0.5 s each. FluidNC cannot step slower than about F18 on this
 // machine (one slow 0.1 mm stroke at F2.4 took 0.4 s, measured 2026-12-10). After each stroke G4 P0
 // waits until it is done, so a second press stops the laser within half a second.
-const FIRE_S=30;
+const FIRE_S=60;
 async function testFire(){
   if(firing){firing=0;render();return}
-  firing=Date.now();render();
+  firing=Date.now();armFx();render();
   try{if((S.state||'').startsWith('Alarm')){if(CRIT[S.lastAlarm])await resetNow();await send('$X');localStorage.setItem('tlNoHome','1')}
     await send('G91 G21');await send('M3 S10');
-    for(let i=0;i<2*FIRE_S&&firing;i++){await send('G1 X'+(i%2?'-0.25':'0.25')+' F30');await send('G4 P0')}
+    // strokes in pairs (back where they started); while the head is dragged (handGoing) they wait and the beam stays on
+    while(firing&&Date.now()-firing<FIRE_S*1000){if(handGoing){await new Promise(r=>setTimeout(r,100));continue}
+      for(const d of ['0.25','-0.25']){await send('G1 X'+d+' F30');await send('G4 P0')}}
     await send('M5');await send('G90')}
   catch(e){raw('M5\n');toast(e.message)}
   finally{firing=0;setArm(false)}
