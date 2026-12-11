@@ -69,9 +69,12 @@ bool TiltSensor::writeReg(uint8_t reg, uint8_t value) {
     return config->_i2c[_i2c_num]->write(_address, buf, 2) == 2;
 }
 
+// The register address is sent without I2CBus::write(), which logs a warning on every miss: the first TF card
+// identification after power-on makes the sensor miss about two reads (40 ms, seen 2026-12-11; later mounts do
+// not). Single misses are expected and counted in pollLine(); five in a row still stop the machine with an error.
 bool TiltSensor::readRegs(uint8_t reg, uint8_t* data, size_t count) {
     auto bus = config->_i2c[_i2c_num];
-    if (bus->write(_address, &reg, 1) != 1) {
+    if (i2c_write(bus->_busNumber, _address, &reg, 1) != 1) {
         return false;
     }
     return bus->read(_address, data, count) == int(count);
@@ -321,6 +324,9 @@ Error TiltSensor::pollLine(char* line) {
         _last_sample_ms = now;
         if (_ok) {
             if (sample()) {
+                if (_failures) {  // a short miss is information, not a warning
+                    log_info("Tilt: sensor missed " << _failures << " read(s), answering again");
+                }
                 _failures = 0;
             } else if (++_failures >= MAX_FAILURES) {
                 _ok = false;
