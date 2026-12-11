@@ -2,6 +2,7 @@
 // Use of this source code is governed by a GPLv3 license that can be found in the LICENSE file.
 
 #include "TiltSensor.h"
+#include "Driver/fluidnc_i2c.h"
 #include "Beeper.h"
 #include "SelfUpdate.h"
 #include "Telemetry.h"
@@ -79,6 +80,12 @@ bool TiltSensor::detect() {
     for (uint8_t addr : { uint8_t(0x18), uint8_t(0x19) }) {
         _address   = addr;
         uint8_t id = 0;
+        // A quiet probe first: the bus's own write logs "Error writing to I2C device" for every address that does
+        // not answer, and the T1's chip sits at 0x19, so each start printed that warning once for 0x18.
+        uint8_t reg = WHO_AM_I;
+        if (i2c_write(config->_i2c[_i2c_num]->_busNumber, addr, &reg, 1) != 1) {
+            continue;
+        }
         if (!readRegs(WHO_AM_I, &id, 1)) {
             continue;
         }
