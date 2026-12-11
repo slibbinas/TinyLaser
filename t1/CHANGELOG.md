@@ -16,6 +16,8 @@ Twelfth test build (beta).
 - Settings card (was At power-on): Auto home - Frame and head moves home first when needed, Start asks "Not homed - home and start?" (off: they wait for Home); Frame laps - how many times Frame traces the outline. Kept on the engraver for every browser.
 - A picture chosen in Image takes the largest size that fits the 55 x 55 area (a 42.5 x 55 mm half card comes out 42.5 x 55), centred.
 - About: Live demo link.
+- Frame, Test fire and Save and choose icons as the other buttons; File name and Save and choose each on their own line.
+- A step move of the head does not home: it moves from where the head stands, also before Home.
 - No "Error writing to I2C device" warning at each start (the tilt sensor search probes quietly).
 - Header as in TinyMakerWiFi: a version badge that opens Settings -> Firmware (marked when an update is waiting) and Wi-Fi bars that show the signal and the address.
 

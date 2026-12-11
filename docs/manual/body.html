@@ -112,7 +112,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
   <img class="shot" src="images/control.png" alt="Control: the job on the work area, material, passes and Start, Stop, Home">
   <p>The picture shows the 55 x 55 mm work area with the chosen file, the head (a violet marker) and, during a job, what has been burnt so far.</p>
   <ul>
-    <li><b>Home</b> drives the head to its corner. It is orange while the engraver is not homed - no job, Frame or move starts before it. <b>Home + Start</b> homes first by itself.</li>
+    <li><b>Home</b> drives the head to its corner. It is orange while the engraver is not homed or the head stands away from home. With <b>Auto home</b> on (Settings), Frame homes by itself and Start asks before it homes and starts.</li>
     <li><b>Material</b>: for a file made in Image it shows what it was made with. For any other file, a material other than <i>As in the file</i> runs the job with feed and laser overrides; the line under it shows the speed and power it will use.</li>
     <li><b>Passes</b>: runs the file that many times in a row - see <a href="#cut">Cutting with passes</a>.</li>
     <li><b>Start / Pause / Stop</b>: Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops.</li>
@@ -207,7 +207,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
   <div class="table-scroll"><table>
     <tr><th>Card</th><th>What it does</th></tr>
     <tr><td><b>Wi-Fi</b></td><td>The mode, network and address; <b>Change network</b>.</td></tr>
-    <tr><td><b>At power-on</b></td><td><b>Pick Wi-Fi by tilting</b> (see <a href="#wifi">Wi-Fi</a>). <b>Reset when lying on the front</b>: powered on lying on its front it beeps 10 times, then erases all settings - stand it up to cancel.</td></tr>
+    <tr><td><b>Settings</b></td><td><b>Pick Wi-Fi by tilting</b> (see <a href="#wifi">Wi-Fi</a>). <b>Reset when lying on the front</b>: powered on lying on its front it beeps 10 times, then erases all settings - stand it up to cancel. <b>Auto home</b>: Frame, Centre and Edge home first when the engraver is not homed, and Start asks "Not homed - home and start?"; a step move never homes, it moves from where the head stands. <b>Frame laps</b>: how many times Frame traces the outline.</td></tr>
     <tr><td><b>Materials</b></td><td>All materials with their source; rename or delete your own; Export and Import.</td></tr>
     <tr><td><b>Firmware</b></td><td>Installed and latest version, Stable or Beta channel, <b>Install latest</b>, a specific version, <b>Update from file</b>, how many engravers run TinyLaser, and the switch for the anonymous reports.</td></tr>
     <tr><td><b>Backup</b></td><td>One file with the machine settings and your own materials (not the Wi-Fi or the statistics): <b>Download backup</b>, <b>Backup to SD</b>, <b>Restore from file</b> or <b>from SD</b>, <b>Reset to defaults</b> (Wi-Fi stays).</td></tr>

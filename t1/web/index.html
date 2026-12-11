@@ -108,7 +108,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 @media(min-width:760px){.img{grid-template-columns:360px 1fr;align-items:stretch}.imSet{order:-1;contain:size;overflow:auto;display:flex;flex-direction:column}
  .imSaveBar{margin-top:auto}}
 .imSaveBar{position:sticky;bottom:-12px;background:var(--card);padding:6px 0 4px;border-top:1px solid var(--line);margin-top:10px}
-.imSaveRow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.imSaveRow button.b{width:auto;padding:11px 14px;margin:0}
+.imSaveRow{display:grid;grid-template-columns:1fr;gap:8px}.imSaveRow button.b{margin:0}button.b svg.icR{margin:0 0 0 8px}
 /* drawing tools: a bar over the bottom of the picture, opened with the pen button in its corner */
 .dOpen{position:absolute;left:20px;bottom:20px;width:34px;height:34px;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;font-size:17px;cursor:pointer;z-index:3}
 .dOpen.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -162,7 +162,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
   </div>
   <details class="card" id="cPrep" open><summary><b>Before start</b><span class="note"> - Laser aim, Frame, Test fire</span><span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 60 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser aim switch arms one of them and turns itself off after it. Hand move (homed): with Laser aim off, drag the head on the picture - a pulsing target shows the place, let go and the head goes there, without the beam. With Laser aim on it waits for Frame or Test fire; during Test fire drag it the same way and the beam stays on while it moves - hand framing.">?</span></summary>
    <div class="row" style="margin-top:8px"><span><b>Laser aim</b> <span class="note">- for one Frame, Test fire or hand move</span></span><button class="sw" id="swLaser" aria-label="Laser aim"></button></div>
-   <div class="two"><button class="b sec" id="bFrame" disabled>▭ Frame</button><button class="b sec" id="bFire" disabled>✶ Test fire · 4 s</button></div>
+   <div class="two"><button class="b sec" id="bFrame" disabled></button><button class="b sec" id="bFire" disabled></button></div>
   </details>
   <details class="card" id="cMove"><summary><b>Move head</b><span class="note"> - arrows, centre, edge</span></summary>
    <div class="mvGrid">
@@ -245,7 +245,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
   <div class="imSaveBar">
    <div class="row"><span class="k">Result</span><b id="imInfo">Choose an image</b></div>
    <div class="imSaveRow"><label class="note">File name<input type="text" id="imName" class="inp"></label>
-   <button class="b" id="imSave" disabled>Save and choose →</button></div>
+   <button class="b" id="imSave" disabled>Save and choose<svg class="ic icR" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h9.2L7.6 3.4 9 2l6 6-6 6-1.4-1.4L11.2 9H2z"/></svg></button></div>
   </div>
  </div>
 </div></div>
@@ -455,7 +455,7 @@ function render(){
   $$('.jog button[data-j]').forEach(e=>e.disabled=!(free||(S.state==='Jog'&&!acting())));
   $('#bFrame').disabled=!armed||!free;
   $('#bFire').disabled=firing?false:!armed||!free;
-  $('#bFire').textContent=firing?'■ Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'✶ Test fire · up to '+FIRE_S+' s';
+  btnSet('#bFire',firing?'stop':'fire',firing?'Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'Test fire · up to '+FIRE_S+' s');
   // the chosen file, or the running job
   const run=!!S.sd;
   if(run){if(!S.jobStart){S.jobStart=Date.now();trail=[];S.jobName=S.sd.file;S.lastJob='';showTab('ctl')}
@@ -503,7 +503,10 @@ $('#bHome').onclick=homeNow;
 // after a hard limit, soft limit or tilt FluidNC takes no commands until a reset; other alarms clear with $X
 $('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm])resetNow();else send('$X').then(()=>{localStorage.setItem('tlNoHome','1');}).then(()=>setTimeout(()=>{if(S.state.startsWith('Alarm')&&!CRIT[S.lastAlarm]&&S.lastAlarm!==14){setAlarm(99);render()}},1000)).catch(e=>toast(e.message))};
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
-$$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];if(!await ensureHome())return;send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
+$$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];
+  if(S.step==='edge'){if(!await ensureHome())return}
+  else if(needHome()&&(S.state||'').startsWith('Alarm')){try{if(CRIT[S.lastAlarm])await resetNow();await send('$X');localStorage.setItem('tlNoHome','1')}catch(e){toast(e.message);return}}
+  send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
 $('#bCenter').onclick=async()=>{if(!await ensureHome())return;send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message))};
 // Frame and Test fire start without a question: the Laser aim switch above them is the one-shot safety catch
 function setArm(v){armed=v;$('#swLaser').classList.toggle('on',v);if(v)armFx();render()}
@@ -1139,9 +1142,9 @@ function fbLinks(){const th=document.documentElement.getAttribute('data-theme')|
   $$('a.fbLink').forEach(a=>a.href='https://tinymakerwifi.com/feedback/?device=tinylaser&fw='+encodeURIComponent('{{TINYLASER_VERSION}}')+(S.fw?'&build='+encodeURIComponent(S.fw):'')+(th?'&theme='+th:''))}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a.fbLink,a.mnLink'))fbLinks()},true);  // the theme may have changed since
 // Start / Pause / Stop / Home icons: one size (font glyphs ▶ ■ ⌂ each drew at their own size)
-const IC={play:'<path d="M4 2.5v11l9.5-5.5z"/>',pause:'<path d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"/>',stop:'<path d="M3 3h10v10H3z"/>',home:'<path d="M8 1.8 1.5 7.6h2v6.6h3.8v-4.3h1.4v4.3h3.8V7.6h2z"/>'};
+const IC={play:'<path d="M4 2.5v11l9.5-5.5z"/>',pause:'<path d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"/>',stop:'<path d="M3 3h10v10H3z"/>',frame:'<path d="M1.5 3.5h13v9h-13zM3 5v6h10V5z" fill-rule="evenodd"/>',fire:'<path d="M8 .8l1.5 4.6 4.7-1.4-2.9 3.9 2.9 3.9-4.7-1.4L8 15.2l-1.5-4.8-4.7 1.4 2.9-3.9-2.9-3.9 4.7 1.4z"/>',home:'<path d="M8 1.8 1.5 7.6h2v6.6h3.8v-4.3h1.4v4.3h3.8V7.6h2z"/>'};
 function btnSet(sel,ic,label){const b=$(sel),h='<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">'+IC[ic]+'</svg>'+label;if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
-btnSet('#bStop','stop','Stop');btnSet('#bHome','home','Home');
+btnSet('#bStop','stop','Stop');btnSet('#bHome','home','Home');btnSet('#bFrame','frame','Frame');
 // Image steps: an accordion - opening one closes the others, so the settings fit without scrolling;
 // each closed step shows what is set in it
 $$('details.step').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)$$('details.step').forEach(o=>{if(o!==d)o.open=false});stepSums()}));
