@@ -2,6 +2,16 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.4
+
+Fifth test build (beta).
+
+- Hand framing as on a map: drag the head marker and a pulsing target shows where it is going while the head
+  stays; let go and the head goes there with the beam at 1 % (the real marker shows it on the way). The pointer is
+  not taken until the head has arrived; then the laser goes off and the Laser switch turns itself off.
+- Image on a phone works as on a computer: the picture at full width with the pen and ruler buttons on its corners
+  and the drawing bar over it; the picture no longer shrinks to a third of the screen, the enlarge button is gone.
+
 ## 0.1.3
 
 Fourth test build (beta).

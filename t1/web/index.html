@@ -99,14 +99,12 @@ details[open]>summary::before{transform:rotate(90deg)}
 details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}details.sub summary{font-size:13px;color:var(--muted);font-weight:600}
 .made{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:var(--muted)}.made button.b{width:auto;padding:7px 12px;margin:0 0 0 auto;font-size:13px;flex:none}
 #jHist{max-height:420px;overflow:auto}
-/* Image: settings | picture with the result, file name and Save and choose under it; the settings card is as
-   tall as the picture card and scrolls inside when it has more. Phone: the picture block stays on top. */
+/* Image: settings | picture; the settings card is as tall as the picture card and scrolls inside when it has more.
+   Phone: the same picture (full width, pen and ruler buttons on its corners), the settings below it. */
 .img{display:grid;gap:10px}.img .card{margin:0}
 /* the result, file name and Save and choose sit at the bottom of the settings card (always in view) */
 @media(min-width:760px){.img{grid-template-columns:360px 1fr;align-items:stretch}.imSet{order:-1;contain:size;overflow:auto;display:flex;flex-direction:column}
  .imSaveBar{margin-top:auto}}
-@media(max-width:759px){.imPv{position:sticky;top:0;z-index:6;background:var(--bg);padding-bottom:6px}
- .imPv:not(.big) canvas.pv{max-height:30vh;width:auto;margin:0 auto}.imPv:not(.big) .pvw{width:fit-content;margin:0 auto}}
 .imSaveBar{position:sticky;bottom:-12px;background:var(--card);padding:6px 0 4px;border-top:1px solid var(--line);margin-top:10px}
 .imSaveRow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.imSaveRow button.b{width:auto;padding:11px 14px;margin:0}
 /* drawing tools: a bar over the bottom of the picture, opened with the pen button in its corner */
@@ -114,7 +112,6 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 .dOpen.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .dBar{position:absolute;left:60px;right:62px;bottom:20px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px;border-radius:10px;background:#f3efe6e6;border:1px solid #c9bfae}
 .dBar[hidden]{display:none}.dBar .dFill{color:#6f6453}
-@media(max-width:759px){.dBar{position:static;margin:6px 0 0 44px}}  /* phone: the picture is small, the bar goes under it */
 .dBar button{min-width:32px;height:30px;padding:0 7px;border-radius:7px;border:1px solid #c9bfae;background:#fffaf0;color:#3a2a1a;font:600 15px inherit;cursor:pointer}
 .dBar button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.dBar button:disabled{opacity:.35;cursor:default}
 .dBar select.inp{width:auto;padding:4px 5px;margin:0;font-size:13px;background:#fffaf0;color:#3a2a1a;border-color:#c9bfae}.dSep{width:1px;height:22px;background:#c9bfae;margin:0 2px}
@@ -122,8 +119,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 .fwNotes{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}.fwNotes a{text-decoration:none}
 .lbl{display:flex;align-items:center;gap:6px;margin-top:4px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .imSet .inp{padding:7px 8px;font-size:14px}.q.warn{color:var(--warn);border-color:var(--warn)}
-@media(min-width:760px){.imBig{display:none}}
-.imPv .card{position:relative}.imBig{position:absolute;left:20px;top:20px;width:34px;height:34px;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;font-size:18px;cursor:pointer;z-index:2}
+.imPv .card{position:relative}
 .sec1{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 4px}.sec1:first-child{margin-top:0}
 .imSet label.note{display:block;margin-top:4px}
 .file .x{margin-left:6px;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
@@ -182,11 +178,10 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 </div></div>
 
 <!-- Image: settings on the left in the order of the work, the picture on the right (on a phone: the picture on
-     top, staying in view while the settings scroll, Save and choose always at the bottom) -->
+     top, the settings below it, Save and choose at the bottom of the screen) -->
 <div class="page" id="p-img"><div class="img">
  <div class="imPv"><div class="card">
   <canvas class="pv" id="imCv" width="560" height="560"></canvas>
-  <button class="imBig" id="imBig" title="Larger picture" aria-label="Larger picture">⤡</button>
   <button class="dOpen" id="dOpen" title="Drawing tools" aria-label="Drawing tools">✎</button>
   <div class="dBar" id="dBar" hidden>
    <button data-t="pen" title="Pen: draw by hand">✎</button><button data-t="line" title="Line">╱</button><button data-t="rect" title="Rectangle">▭</button><button data-t="circle" title="Circle or ellipse">◯</button><button data-t="text" title="Text: click, or drag for its height">T</button><button data-t="erase" title="Eraser: paints white">⌫</button>
@@ -904,7 +899,6 @@ function imLater(){clearTimeout(imTimer);imTimer=setTimeout(imRun,250)}
 $('#imMatSel').onchange=()=>imPickMat($('#imMatSel').value);
 $('#imRecipe').onchange=imApply;
 $('#imMode').onchange=()=>{imChanged=true;imMatNote();imModeVis();imLater()};
-$('#imBig').onclick=()=>{$('.imPv').classList.toggle('big')};
 // Brightness, Contrast and Invert belong to the picture, not to the material
 $$('#imBr, #imCo, #imInv').forEach(e=>e.addEventListener('input',()=>{$('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imLater()}));
 $$('#p-img input.inp, #imText').forEach(e=>e.addEventListener('input',()=>{if(Object.entries(imF).some(([k,s])=>MATF.includes(k)&&s==='#'+e.id)){imChanged=true;imMatNote()}if(e.id!=='imName'){imTest=null;imLater()}}));
