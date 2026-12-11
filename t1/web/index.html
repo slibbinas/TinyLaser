@@ -55,7 +55,7 @@ button.b:disabled{background:var(--btnsec);color:var(--btnsec-t);box-shadow:none
 canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
 .imAdj{align-items:end;margin-top:4px}.imAdj input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:6px 0 4px}
 .imInv{display:flex;align-items:center;gap:6px;padding-bottom:6px}.imInv input{accent-color:var(--accent);width:18px;height:18px;margin:0}
-.pvw{position:relative}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pvw{position:relative}#jHandle{position:absolute;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:2}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pvw .mb{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;line-height:0}
 .pvw .mb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}.pvw .mb.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:30}
@@ -459,6 +459,7 @@ function render(){
   $('#bRun').classList.toggle('sec',run&&!hold);
   $('#bHome').classList.toggle('sec',!homeNext);$('#bHome').classList.toggle('ring',homeNext&&startOn);
   if($('#p-ctl').classList.contains('on'))drawHead();
+  handPlace();
   if($('#p-set').classList.contains('on'))fwPaint();
   if(S.mode)setChip(S.mode==='STA'?'Wi-Fi · '+S.ip:'AP · '+S.ssid,S.mode==='STA'?'ok':'al');
 }
@@ -506,28 +507,30 @@ function fxDraw(t){const o=$('#jFx');if(!o){fxRaf=0;return}const c=o.getContext(
     const a=1-Math.max(0,(t-fxT0-1800)/700);  // arrows: 1.8 s, then they fade
     if(a>0){c.save();c.globalAlpha=a;c.fillStyle='#7c3aed';c.translate(hx,hy);for(let i=0;i<4;i++){c.beginPath();c.moveTo(0,-34);c.lineTo(-7,-24);c.lineTo(7,-24);c.closePath();c.fill();c.rotate(Math.PI/2)}c.restore()}}
   fxRaf=requestAnimationFrame(fxDraw)}
-(function(){const cv=$('#jCv');let drag=false;
+// The head is dragged by an invisible handle over its marker (#jHandle, touch-action:none): a finger there drags,
+// a finger anywhere else on the picture still scrolls the page (on the canvas itself the browser took the touch
+// for a scroll and cut the drag short).
+function handInit(h){const cv=$('#jCv');let drag=false,hinted=false;
   const pt=e=>{const r=cv.getBoundingClientRect(),k=cv.width/W,px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
-    return[Math.min(W,Math.max(0,px/k)),Math.min(H,Math.max(0,H-py/k)),px,py]};
-  const near=p=>{const k=cv.width/W;return Math.hypot(p[2]-Math.min(Math.max(S.x*k,9),cv.width-9),p[3]-Math.min(Math.max((H-S.y)*k,9),cv.height-9))<26};
-  // the head can be dragged whenever it is homed and free (not while Measure is on); Laser aim adds the beam
-  const can=()=>!handGoing&&!needHome()&&idle()&&!acting()&&!S.sd&&!cv.parentNode.querySelector('.mb.on');
-  let hinted=false;
-  cv.addEventListener('pointermove',e=>{const p=pt(e);if(drag){handTgt=p;return}cv.style.cursor=handGoing?'wait':can()&&near(p)?'grab':''});
-  cv.addEventListener('pointerdown',e=>{const p=pt(e);if(handGoing){e.stopImmediatePropagation();return}
-    if(!can()||!near(p))return;e.preventDefault();e.stopImmediatePropagation();
-    if(!armed&&!hinted){hinted=true;toast('Moving without the beam - switch on Laser aim (Before start) to see where it goes',5000)}
-    cv.setPointerCapture(e.pointerId);drag=true;handTgt=p;cv.style.cursor='grabbing';cv.style.touchAction='none';armFx()});
-  const end=async()=>{if(!drag)return;drag=false;cv.style.touchAction='';const t=handTgt;
-    if(!t||Math.hypot(t[0]-S.x,t[1]-S.y)<.2){handTgt=null;cv.style.cursor='';return}
-    handGoing=true;framing=true;cv.style.cursor='wait';render();let beam=false;
+    return[Math.min(W,Math.max(0,px/k)),Math.min(H,Math.max(0,H-py/k))]};
+  h.addEventListener('pointerdown',e=>{if(handGoing||!handCan())return;e.preventDefault();h.setPointerCapture(e.pointerId);drag=true;handTgt=pt(e);h.style.cursor='grabbing';
+    if(!armed&&!hinted){hinted=true;toast('Moving without the beam - switch on Laser aim (Before start) to see where it goes',5000)}armFx()});
+  h.addEventListener('pointermove',e=>{if(drag)handTgt=pt(e)});
+  const end=async()=>{if(!drag)return;drag=false;h.style.cursor='';const t=handTgt;
+    if(!t||Math.hypot(t[0]-S.x,t[1]-S.y)<.2){handTgt=null;return}
+    handGoing=true;framing=true;render();let beam=false;
     try{if(armed){await send('M3 S10');beam=true}await send('$J=G90 G21 X'+t[0].toFixed(2)+' Y'+t[1].toFixed(2)+' F1500');
       await new Promise(r=>setTimeout(r,400));  // the jog starts; then wait until the head is there and stands
       for(let i=0;i<300&&!(S.state==='Idle'&&Math.hypot(t[0]-S.x,t[1]-S.y)<.1);i++){if(!framing)break;await new Promise(r=>setTimeout(r,100))}}
     catch(e){toast(e.message)}
     try{if(beam)await send('M5')}catch(e){raw('M5\n')}
-    handTgt=null;handGoing=false;framing=false;cv.style.cursor='';render()};  // Laser aim stays on: move again and again
-  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)})();
+    handTgt=null;handGoing=false;framing=false;render()};  // Laser aim stays on: move again and again
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
+// the head can be dragged whenever it is homed and free (not while Measure is on); Laser aim adds the beam
+const handCan=()=>!handGoing&&!needHome()&&idle()&&!acting()&&!S.sd&&!$('#cPic .mb.on');
+function handPlace(){const h=$('#jHandle'),cv=$('#jCv');if(!h)return;const k=cv.width/W;
+  h.style.display=handGoing||handTgt||handCan()?'':'none';
+  h.style.left=Math.min(Math.max(S.x*k,9),cv.width-9)/cv.width*100+'%';h.style.top=Math.min(Math.max((H-S.y)*k,9),cv.height-9)/cv.height*100+'%'}
 $('#swLaser').onclick=()=>{if(!firing)setArm(!armed)};
 async function frame(){
   const b=sel&&sel.seg.length&&!sel.out?sel.bb:{x0:0,y0:0,x1:W,y1:H};
@@ -1092,7 +1095,8 @@ $('#cMove').addEventListener('toggle',()=>{if(wide.matches)$('#cPrep').open=!$('
 $('#cPrep').addEventListener('toggle',()=>{if(!wide.matches)return;if($('#cPrep').open)$('#cMove').open=false;else if(!$('#cMove').open)$('#cMove').open=true});
 wide.addEventListener('change',accordion);accordion();
 measure($('#jCv'));measure($('#imCv'));
-{const fx=document.createElement('canvas');fx.id='jFx';fx.className='mz';fx.width=fx.height=$('#jCv').width;$('#jCv').parentNode.appendChild(fx)}  // hand framing effects
+{const fx=document.createElement('canvas');fx.id='jFx';fx.className='mz';fx.width=fx.height=$('#jCv').width;$('#jCv').parentNode.appendChild(fx);
+ const h=document.createElement('div');h.id='jHandle';h.title='Drag to move the head';$('#jCv').parentNode.appendChild(h);handInit(h)}  // hand move: effects and the handle
 draw($('#jCv'),null);imCompose();imRun();showHistory();connect();
 </script>
 </body>
