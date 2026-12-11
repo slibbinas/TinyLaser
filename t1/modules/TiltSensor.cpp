@@ -6,6 +6,7 @@
 #include "Beeper.h"
 #include "SelfUpdate.h"
 #include "Telemetry.h"
+#include "LogRing.h"
 #include "Stats.h"
 
 #include "Machine/MachineConfig.h"
@@ -279,6 +280,7 @@ void TiltSensor::init() {
     Stats::init();
     SelfUpdate::init();
     Telemetry::init();
+    LogRing::init();
     if (_ok && (_wifi_by_pose || _reset_by_pose)) {
         powerOnPose();
     }

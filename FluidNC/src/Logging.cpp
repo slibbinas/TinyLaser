@@ -31,9 +31,13 @@ size_t LogStream::write(uint8_t c) {
     return 1;
 }
 
+// TinyLaser keeps the recent messages of every channel for $Log/Show (t1/modules/LogRing.cpp); a no-op otherwise.
+__attribute__((weak)) void t1_log_line(MsgLevel level, const std::string& line) {}
+
 LogStream::~LogStream() {
     if ((*_line).length() && (*_line)[0] == '[') {
         *_line += ']';
     }
+    t1_log_line(_level, *_line);
     _channel.sendLine(_level, _line);
 }
