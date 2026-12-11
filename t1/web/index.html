@@ -461,11 +461,13 @@ function render(){
   btnSet('#bFire',firing?'stop':'fire',firing?'Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'Test fire · up to '+FIRE_S+' s');
   // the chosen file, or the running job
   const run=!!S.sd;
-  if(run){if(!S.jobStart){S.jobStart=Date.now();trail=[];S.jobName=S.sd.file;S.lastJob='';showTab('ctl')}
+  if(run){if(!S.jobStart){let js=null;try{js=JSON.parse(localStorage.getItem('tlJob'))}catch(e){}
+      S.jobStart=js&&js.f===S.sd.file&&Date.now()-js.t<864e5&&js.p<=S.sd.pct+1?js.t:Date.now();trail=[];S.jobName=S.sd.file;S.lastJob='';showTab('ctl')}
+    localStorage.setItem('tlJob',JSON.stringify({f:S.sd.file,t:S.jobStart,p:S.sd.pct}));  // a reload goes on from here
     const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').textContent=S.sd.file.replace(/^\//,'')+(S.pass&&S.pass.f===S.sd.file?' · pass '+S.pass.k+' / '+S.pass.n:'');$('#jBar').style.width=pc+'%';fx('#jPct',[[pc.toFixed(1),5],' %']);
     const lf=timeLeft(el,pc);fx('#jTime',[[fmtT(el),5],' / ',lf!=null?'~'+fmtT(lf):'-']);fx('#jFs',[[Math.round(S.fs[1]/10),3],' % · ',[Math.round(S.fs[0]),4],' mm/min'+(S.ov&&(S.ov[0]!==100||S.ov[2]!==100)?' · material: F '+S.ov[0]+' %, laser '+S.ov[2]+' %':'')])}
   else{if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm');
-      addHistory({n:S.jobName.replace(/^\//,'')+(S.pass&&S.pass.n>1?' · '+S.pass.n+' passes':''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;S.lastJob=ok?'finished':'stopped';passSet(null);raw('');raw('');if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
+      addHistory({n:S.jobName.replace(/^\//,'')+(S.pass&&S.pass.n>1?' · '+S.pass.n+' passes':''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;localStorage.removeItem('tlJob');S.lastJob=ok?'finished':'stopped';passSet(null);raw('');raw('');if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
       if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
     const nm=selPath?selPath.slice(1):S.jobName?S.jobName.replace(/^\//,''):'';
     $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file - choose one in Files or make one in Image'}
@@ -616,16 +618,16 @@ function timeLeft(el,pc){const p=sel&&sel.file===S.sd.file&&sel.cb?sel:null;if(!
   const ps=S.pass&&S.pass.f===S.sd.file?S.pass:{k:1,n:1},done=(ps.k-1)*p.t+estAt(p,pc),k=done>15?Math.min(4,Math.max(.5,el/done)):1;
   return(ps.n*p.t-done)*k}
 function parse(txt){
-  let x=0,y=0,rel=false,on=false,s=0,f=1000,t=0,maxS=0,maxF=0,pos=0;const seg=[],cb=[],ct=[];const bb={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
+  let x=0,y=0,rel=false,on=false,s=0,f=1000,t=0,maxS=0,maxF=0,pos=0;const seg=[],sb=[],cb=[],ct=[];const bb={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
   for(let l of txt.split('\n')){pos+=l.length+1;l=l.replace(/;.*|\(.*?\)/g,'').toUpperCase().trim();if(!l)continue;
     const w={};for(const m of l.matchAll(/([A-Z])\s*(-?[\d.]+)/g))(w[m[1]]=w[m[1]]||[]).push(+m[2]);
     const G=w.G||[],M=w.M||[];if(G.includes(90))rel=false;if(G.includes(91))rel=true;
     if(M.includes(3)||M.includes(4))on=true;if(M.includes(5))on=false;if(w.S)s=w.S[0];if(w.F)f=w.F[0];
     const mv=G.find(g=>g<=3);if(mv===undefined&&!w.X&&!w.Y)continue;
     const nx=w.X?(rel?x+w.X[0]:w.X[0]):x,ny=w.Y?(rel?y+w.Y[0]:w.Y[0]):y,cut=(mv!==0)&&on&&s>0,d=Math.hypot(nx-x,ny-y);
-    t+=d/((mv===0?3000:f)/60);if(cut){seg.push([x,y,nx,ny]);maxS=Math.max(maxS,s);maxF=Math.max(maxF,f);for(const [a,b] of [[x,y],[nx,ny]]){bb.x0=Math.min(bb.x0,a);bb.y0=Math.min(bb.y0,b);bb.x1=Math.max(bb.x1,a);bb.y1=Math.max(bb.y1,b)}}
+    t+=d/((mv===0?3000:f)/60);if(cut){seg.push([x,y,nx,ny]);sb.push(pos);maxS=Math.max(maxS,s);maxF=Math.max(maxF,f);for(const [a,b] of [[x,y],[nx,ny]]){bb.x0=Math.min(bb.x0,a);bb.y0=Math.min(bb.y0,b);bb.x1=Math.max(bb.x1,a);bb.y1=Math.max(bb.y1,b)}}
     x=nx;y=ny;cb.push(pos);ct.push(t)}
-  if(!seg.length)bb.x0=bb.y0=bb.x1=bb.y1=0;return{seg,bb,t,maxS,maxF,cb,ct,bytes:pos}
+  if(!seg.length)bb.x0=bb.y0=bb.x1=bb.y1=0;return{seg,sb,bb,t,maxS,maxF,cb,ct,bytes:pos}
 }
 // mm ruler inside the top and left edges, counted from the home corner (bottom left): 1 / 5 / 10 mm ticks
 function ruler(c,k){const f=Math.max(11,Math.round(c.canvas.width/46)),T=i=>i%10?(i%5?5:9):15;
@@ -710,7 +712,7 @@ $('#bRun').onclick=async()=>{
   if(np>1){try{const r=await fetch('/sd/'+PASS_SD,{method:'PUT',body:('$SD/Run='+selPath+'\n').repeat(np)});if(!r.ok)throw new Error('HTTP '+r.status)}
     catch(e){toast('Could not write the passes file: '+e.message);return}run='/'+PASS_SD}
   passSet(np>1?{f:selPath,n:np,k:1}:null);
-  S.jobStart=0;S.lastJob='';sel.hi=0;sel.hit=0;sel.end=null;sel.file=selPath;jobPv=sel;send('$SD/Run='+run).catch(e=>toast(e.message))};
+  S.jobStart=0;localStorage.removeItem('tlJob');S.lastJob='';sel.hi=0;sel.hit=0;sel.seeded=0;sel.end=null;sel.file=selPath;jobPv=sel;send('$SD/Run='+run).catch(e=>toast(e.message))};
 // Passes: the engraver runs PASS_SD, a file of N "$SD/Run=<file>" lines (FluidNC runs a file from a file), so all the
 // passes go on with this page closed; Stop ends them all. Between passes the status names PASS_SD: it is shown as the
 // file itself, and the next pass starting counts it. The pass count is known only to the page that started it.
@@ -741,7 +743,9 @@ let jobPv=null;
 function segDist(s,x,y){const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((x-s[0])*dx+(y-s[1])*dy)/l)):0;return Math.hypot(s[0]+t*dx-x,s[1]+t*dy-y)}
 // the burnt part ends at the head: the first segment from the last one found on which the head lies
 // off every segment (on the way to the start, or between burnt lines) the last segment found counts as burnt
-function headAt(p,x,y){const n=p.seg.length,i=p.hi||0;for(let j=i;j<n&&j<i+2000;j++)if(segDist(p.seg[j],x,y)<.05){p.hi=j;p.hit=1;return{i:j,x,y,on:1}}return{i:p.hit?i+1:0}}
+function headAt(p,x,y){if(!p.seeded&&p.sb&&S.sd&&S.sd.pct>0){p.seeded=1;const b=S.sd.pct/100*p.bytes-4096;let j=0;
+    while(j<p.sb.length&&p.sb[j]<b)j++;if(j>(p.hi||0)){p.hi=j;p.hit=1}}  // the head runs a little behind the reading
+  const n=p.seg.length,i=p.hi||0;for(let j=i;j<n&&j<i+2000;j++)if(segDist(p.seg[j],x,y)<.05){p.hi=j;p.hit=1;return{i:j,x,y,on:1}}return{i:p.hit?i+1:0}}
 // the head is drawn always (travel, homing too): filled while the laser is on, a ring while it is off;
 // the last job stays drawn until the next one starts
 // A job started elsewhere (telnet, another browser) has to be read from the card while it runs; when the card

@@ -11,6 +11,7 @@ Thirteenth test build (beta).
 - Image, step 5: "Order" - Row by row, Object by object (default) or Outline + fill (black and white only: each object's outline traced after its fill, like a 3D printer's perimeter - sharp edges, takes longer). Each choice shows its time; the result pulses when it changes, and shows minutes and seconds.
 - A file uploaded in Files opens in Control at once.
 - Time left is counted from the file's own time estimate at the place the engraver reads, scaled by how fast the engraver really goes, and includes the remaining passes. Before, it was counted from the share of the file read, which ran ahead of the time and made "left" grow.
+- Reloading the page (or opening it on another device) during a job shows the burnt part again, and Elapsed goes on from the job's start. Before, a job further than 2000 lines in showed nothing burnt after a reload.
 
 ## 0.1.11
 
