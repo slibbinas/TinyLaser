@@ -57,6 +57,12 @@ __attribute__((weak)) bool t1_send_ui(AsyncWebServerRequest* request) {
 // Weak default: nothing.  t1/modules/Beeper.cpp beeps when a firmware upload is accepted, before the first
 // flash write (writing the flash stalls the CPU, and a beep played meanwhile comes out as a rasp).
 __attribute__((weak)) void t1_update_started() {}
+// TinyLaser (t1/modules/SelfUpdate): a signed release expected by $FW/Expect is hashed while it is written
+__attribute__((weak)) void t1_ota_begin() {}
+__attribute__((weak)) void t1_ota_data(const uint8_t*, size_t) {}
+__attribute__((weak)) bool t1_ota_ok() {
+    return true;
+}
 
 // Upper bound on concurrent WebSocket clients. Each client carries a WSChannel
 // (line-assembly std::string) plus an AsyncWebSocket send queue of up to
@@ -1307,6 +1313,7 @@ namespace WebUI {
                         log_info("Update cancelled");
                         pushError(request, ESP_ERROR_NOT_ENOUGH_SPACE, "Upload rejected, not enough space");
                     } else {
+                        t1_ota_begin();
                         log_info("Update 0%");
                     }
                 }
@@ -1324,6 +1331,7 @@ namespace WebUI {
 
                     log_info("Update " << last_upload_update << "%");
                 }
+                t1_ota_data(data, len);
                 if (Update.write(data, len) != len) {
                     _upload_status = UploadStatus::FAILED;
                     log_info("Update write failed");
@@ -1333,7 +1341,7 @@ namespace WebUI {
             //Upload end
             //**************
             if (final) {
-                if (_upload_status == UploadStatus::ONGOING && Update.end(true)) {  //true to set the size to the current progress
+                if (_upload_status == UploadStatus::ONGOING && t1_ota_ok() && Update.end(true)) {  //true to set the size to the current progress
                     //Now Reboot
                     log_info("Update 100%");
                     _upload_status = UploadStatus::SUCCESSFUL;

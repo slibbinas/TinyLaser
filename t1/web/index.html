@@ -806,8 +806,9 @@ $$('.sw[data-k]').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('
   const mark=()=>$$('.themeSw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===mode())));
   $$('.themeSw button').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='system'){de.removeAttribute('data-theme');try{localStorage.removeItem('tlTheme')}catch(e){}}else{de.setAttribute('data-theme',m);try{localStorage.setItem('tlTheme',m)}catch(e){}}mark()});
   mark()})();
-/* Update from GitHub (t1/modules/SelfUpdate.h): the engraver fetches and checks the signed release itself;
-   it answers with [MSG:INFO: FW: ...] lines, read in fwLine(). The version list comes straight from gh-pages. */
+/* Update from GitHub (t1/modules/SelfUpdate.h): this browser reads the signed manifest and the firmware from
+   gh-pages; the engraver checks the TinyLaser signature ($FW/Expect) and, while writing, the firmware's hash.
+   Its answers are [MSG:INFO: FW: ...] lines, read in fwLine(). */
 const FW_PAGES='https://slibbinas.github.io/TinyLaser/';
 let fwState={latest:'',newer:false,checkedAt:0,working:false},fwReboot=false;
 // a new firmware is going in: the page says so and reloads as soon as the engraver answers again (ws.onopen)
@@ -817,8 +818,17 @@ function fwPaint(){$$('#fwCh button').forEach(b=>b.classList.toggle('on',b.datas
   const can=!busy()&&!acting()&&!fwState.working;
   $('#fwInstLatest').disabled=!can||!fwState.newer;$('#fwInstLatest').classList.toggle('sec',!fwState.newer);
   $('#fwInstPick').disabled=!can||!$('#fwPick').value||$('#fwPick').value==='{{TINYLASER_VERSION}}';$('#bFw').disabled=!can}
-function fwCheck(force){if(!force&&Date.now()-fwState.checkedAt<300000)return;fwState.checkedAt=Date.now();
-  $('#fwMsg').textContent='Checking GitHub for '+fwCh()+' releases…';send('$FW/Check='+fwCh()).catch(e=>{$('#fwMsg').textContent=e.message});fwVersions()}
+// a signed manifest from gh-pages: {version, sha256, sig}; null when it is not there
+async function fwManifest(name){const r=await fetch(FW_PAGES+name,{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('GitHub answered '+r.status);
+  const m=await r.json();if(!/^\d+\.\d+\.\d+$/.test(m.version||'')||!/^[0-9a-f]{64}$/i.test(m.sha256||'')||!m.sig)throw new Error(name+' is not a TinyLaser release');return m}
+async function fwCheck(force){if(!force&&Date.now()-fwState.checkedAt<300000)return;fwState.checkedAt=Date.now();const ch=fwCh();
+  $('#fwMsg').textContent='Checking GitHub for '+ch+' releases…';fwVersions();
+  try{const m=await fwManifest(ch==='beta'?'update-beta.json':'update.json');
+    if(!m){fwState.latest='';fwState.newer=false;$('#fwLatest').textContent='-';$('#fwMsg').textContent='No stable release yet - try the Beta channel.';fwPaint();return}
+    const inst='{{TINYLASER_VERSION}}',c=cmpV(m.version,inst);fwState.latest=m.version;fwState.newer=c>0;
+    $('#fwBadge').classList.toggle('upd',fwState.newer);$('#fwLatest').textContent=m.version;$('#fwLatestK').textContent=ch==='beta'?'Latest (beta)':'Latest';fwNotes();
+    $('#fwMsg').textContent=fwState.newer?'A newer firmware is available.':c<0?'You run a newer test release than the '+ch+' channel.':'Firmware is up to date.';fwPaint()}
+  catch(e){$('#fwMsg').textContent='Update: cannot reach GitHub from this browser ('+e.message+')';fwPaint()}}
 async function fwVersions(){await fwReleases();try{const r=await fetch(FW_PAGES+'versions.txt',{cache:'no-store'});if(!r.ok)throw 0;
     const list=(await r.text()).split('\n').map(s=>s.trim()).filter(s=>/^\d+\.\d+\.\d+$/.test(s)),S2=$('#fwPick');S2.innerHTML='';
     for(const v of list){const o=document.createElement('option'),d=fwRel[v];o.value=v;o.textContent=v+(d?' · '+d.date+(d.pre?' beta':''):'')+(v==='{{TINYLASER_VERSION}}'?' (installed)':'');S2.appendChild(o)}
@@ -833,19 +843,33 @@ function fwNotes(){const N=$('#fwNotes');N.innerHTML='';const inst='{{TINYLASER_
   $('#fwVerD').textContent=d?' · '+d.date:'';$('#fwLatestD').textContent=l&&fwState.latest?' · '+l.date:'';
   for(const [v,x] of [[inst,d],[fwState.latest,fwState.latest!==inst?l:null]]){if(!x)continue;
     const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent='📝 '+v+' release notes ↗';N.appendChild(a)}}
+let fwWait=null;  // the answer to $FW/Expect
 function fwLine(t){
-  let m=t.match(/^check installed=(\S+) latest=(\S+) channel=(\S+) state=(\S+)/);
-  if(m){fwState.latest=m[2];fwState.newer=m[4]==='newer';$('#fwBadge').classList.toggle('upd',fwState.newer);$('#fwLatest').textContent=m[2];$('#fwLatestK').textContent=m[3]==='beta'?'Latest (beta)':'Latest';fwNotes();
-    $('#fwMsg').textContent=fwState.newer?'A newer firmware is available.':cmpV(m[1],m[2])>0?'You run a newer test release than the '+m[3]+' channel.':'Firmware is up to date.';fwPaint();return}
-  m=t.match(/^progress=(\d+)/);if(m&&/installed/.test(t))fwRebooting();
-  if(m){fwState.working=true;const b=$('#fwBar');b.style.display='block';b.firstElementChild.style.width=m[1]+'%';
-    $('#fwMsg').textContent=+m[1]>=100?'Installed - the engraver restarts…':'Downloading and checking: '+m[1]+' %';fwPaint();return}
+  let m=t.match(/^expect ok version=(\S+)/);if(m){if(fwWait)fwWait.ok(m[1]);return}
   m=t.match(/^error=(.*)/);
-  if(m){fwState.working=false;$('#fwBar').style.display='none';$('#fwMsg').textContent='Update: '+m[1];fwPaint()}}
+  if(m){if(fwWait){fwWait.no(new Error(m[1]));return}fwState.working=false;$('#fwBar').style.display='none';$('#fwMsg').textContent='Update: '+m[1];fwPaint()}}
 const cmpV=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]<y[i]?-1:1;return 0};
+// what: stable | beta | X.Y.Z. This browser downloads, the engraver checks the signature and the hash.
 async function fwInstall(what,label){if(busy()){toast('Not while a job runs');return}
-  if(!await ask('Install '+label+'?','The engraver downloads it from GitHub, checks the TinyLaser signature and restarts. Keep it powered; it takes about a minute.','Install'))return;
-  fwState.working=true;fwPaint();$('#fwMsg').textContent='Starting the update…';send('$FW/Install='+what).catch(e=>{fwState.working=false;$('#fwMsg').textContent=e.message;fwPaint()})}
+  if(!await ask('Install '+label+'?','This page downloads it from GitHub and sends it to the engraver, which checks the TinyLaser signature and restarts. Keep the page open and the engraver powered; it takes about a minute.','Install'))return;
+  const msg=s=>$('#fwMsg').textContent=s,bar=$('#fwBar'),pc=v=>{bar.style.display='block';bar.firstElementChild.style.width=v+'%'};
+  fwState.working=true;fwPaint();
+  try{msg('Reading the release from GitHub…');
+    const m=await fwManifest(/^\d/.test(what)?'firmware-'+what+'.json':what==='beta'?'update-beta.json':'update.json');
+    if(!m||(/^\d/.test(what)&&m.version!==what))throw new Error('this version is not published');
+    msg('The engraver checks the signature…');
+    await new Promise((ok,no)=>{fwWait={ok,no};send('$FW/Expect='+m.version+','+m.sha256+','+m.sig).catch(no);setTimeout(()=>no(new Error('the engraver did not answer')),15000)}).finally(()=>fwWait=null);
+    msg('Downloading '+m.version+' from GitHub…');pc(0);
+    const r=await fetch(FW_PAGES+'firmware-'+m.version+'.bin',{cache:'no-store'});if(!r.ok)throw new Error('GitHub answered '+r.status);
+    const total=+r.headers.get('Content-Length')||0,rd=r.body.getReader(),parts=[];let got=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(total)pc(got/total*50)}
+    const bin=new Blob(parts);msg('Installing '+m.version+' - the engraver checks it while writing…');
+    const res=await new Promise((ok,no)=>{const fd=new FormData();fd.append('firmware',bin,'firmware-'+m.version+'.bin');const x=new XMLHttpRequest();
+      x.upload.onprogress=e=>pc(50+e.loaded/e.total*50);x.onload=()=>ok(x);x.onerror=()=>no(new Error('the connection to the engraver broke'));x.open('POST','/updatefw');x.send(fd)});
+    bar.style.display='none';
+    if(res.status<300&&/"3"/.test(res.responseText)){fwRebooting();return}
+    throw new Error('the engraver refused it - see Console')}
+  catch(e){bar.style.display='none';msg('Update: '+e.message);fwState.working=false;fwPaint()}}
 $$('#fwCh button').forEach(b=>b.onclick=()=>{localStorage.setItem('tlFwCh',b.dataset.c);fwState.newer=false;$('#fwLatest').textContent='-';fwPaint();fwCheck(true)});
 $('#fwInstLatest').onclick=()=>fwInstall(fwCh(),fwState.latest+' ('+fwCh()+')');
 $('#fwPick').onchange=fwPaint;

@@ -28,8 +28,11 @@ const _X = window.XMLHttpRequest;
 window.XMLHttpRequest = function () {
   const x = new _X(), o = x.open.bind(x), s = x.send.bind(x);
   let put = null;
-  x.open = (m, u, ...r) => { put = m === 'PUT' && String(u).startsWith('/sd/') ? decodeURIComponent(String(u).slice(4)) : null; if (!put) o(m, u, ...r); };
+  let fw = false;
+  x.open = (m, u, ...r) => { fw = m === 'POST' && String(u).startsWith('/updatefw'); put = m === 'PUT' && String(u).startsWith('/sd/') ? decodeURIComponent(String(u).slice(4)) : null; if (!put && !fw) o(m, u, ...r); };
   x.send = (b) => {
+    if (fw) { Object.defineProperty(x, 'status', { value: 200 }); Object.defineProperty(x, 'responseText', { value: '{"status":"3"}' });
+      let p = 0; const iv = setInterval(() => { p += .2; x.upload.onprogress && x.upload.onprogress({ loaded: p, total: 1 }); if (p >= 1) { clearInterval(iv); x.onload && x.onload(); setTimeout(() => WSI.onopen && WSI.onopen(), 2500); } }, 300); return; }
     if (put == null) return s(b);
     Object.defineProperty(x, 'status', { value: 201 }); Object.defineProperty(x, 'responseText', { value: '' });
     (b && b.text ? b.text() : Promise.resolve(String(b))).then((t) => { PFILES[put] = t; x.onload && x.onload(); });
@@ -63,8 +66,7 @@ class FakeWS {
     if (c.startsWith('$I')) { setTimeout(() => { this.emit('[VER:4.1 FluidNC v4.1.1 (demo) (esp32-wifi) :]'); this.emit('[MSG:Mode=STA:SSID=Home:Status=Connected:IP=192.168.1.146:MAC=x]'); this.emit('ok'); }, 5); return; }
     if (c.startsWith('$ST')) { setTimeout(() => { for (const l of ['run_s=7380', 'laser_s=3120', 'jobs=12', 'jobs_s=6900', 'boots=41', 'uptime_s=3725', 'reset=power-on', 'rssi=-58', 'heap=82000', 'heap_min=46000', 'heap_block=73000']) this.emit('[MSG:Stats: ' + l + ']'); this.emit('ok'); }, 5); return; }
     if (c.startsWith('$TE')) { if (c[3] === '=') FW.tele = c[4] !== '0'; setTimeout(() => { this.emit('[MSG:Telemetry: ' + (FW.tele === false ? 'off' : 'on') + ']'); this.emit('ok'); }, 5); return; }
-    if (c.startsWith('$FW/Check=')) { const ch = c.slice(10); setTimeout(() => { this.emit('ok'); this.emit('[MSG:INFO: FW: check installed=__VERSION__ latest=__VERSION__ channel=' + ch + ' state=current]'); }, 900); return; }
-    if (c.startsWith('$FW/Install=')) { ok(); let p = 0; const t = setInterval(() => { this.emit('[MSG:INFO: FW: progress=' + p + (p === 100 ? ' installed - restarting' : '') + ']'); if (p === 100) { clearInterval(t); setTimeout(() => this.onopen && this.onopen(), 2500); } p += 10; }, 400); return; }
+    if (c.startsWith('$FW/Expect=')) { ok(); setTimeout(() => this.emit('[MSG:INFO: FW: expect ok version=' + c.slice(11).split(',')[0] + ']'), 300); return; }
     if (c.startsWith('$SD/Run=')) { const n = c.slice(9), runs = (PFILES[n] || '').split('\n').map(l => l.trim()).filter(l => l.startsWith('$SD/Run=')).map(l => l.slice(9));
       if (runs.length) { FW.outer = n; FW.runs = runs; this.start(FW.runs.shift()); } else { FW.runs = null; this.start(n); } ok(); return; }
     let m = c.match(/^\$J=G9([01]) G21 (.*)/);

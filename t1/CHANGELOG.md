@@ -10,6 +10,7 @@ Thirteenth test build (beta).
 - Image burns object by object: each object (a logo, a line of text, an icon) is filled on its own, top to bottom, so the head no longer runs across the empty space between objects on every row.
 - Image, step 5: "Order" - Row by row, Object by object (default) or Outline + fill (black and white only: each object's outline traced after its fill, like a 3D printer's perimeter - sharp edges, takes longer). Each choice shows its time; the result pulses when it changes, and shows minutes and seconds.
 - A file uploaded in Files opens in Control at once.
+- Update from GitHub: this page downloads the release and sends it to the engraver; the engraver still checks the TinyLaser signature ($FW/Expect) and the firmware's SHA-256 while writing it. Before, the engraver downloaded it itself and after a while ran out of memory for the TLS connection ("cannot reach GitHub"). $FW/Check and $FW/Install are gone.
 - Accordions (Image steps, Before start / Move head) slide open and shut instead of jumping.
 - Recent jobs look like the TF card list: name above, date, time and result below; ✕ removes one, "Clear the list" all; up to 50 kept.
 - TF card shows a small picture of each file this browser has opened or made.
