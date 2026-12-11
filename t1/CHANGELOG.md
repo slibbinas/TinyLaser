@@ -2,6 +2,15 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.11
+
+Twelfth test build (beta).
+
+- Feedback opens the feedback form with the firmware version and build attached; notes are marked as from a
+  TinyLaser engraver.
+- Home is orange while the engraver is not homed - it is the step it waits for.
+- Statistics: the engraver count is one line, not its own block.
+
 ## 0.1.10
 
 Eleventh test build (beta).

@@ -131,7 +131,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
  <div class="logo"><svg width='26' height='26' viewBox='0 0 32 32'><path d='M12.2 7.9a5.6 5.6 0 0 1 7.6 0' fill='none' stroke='#4da3ff' stroke-width='1.8' stroke-linecap='round'/><rect x='10.8' y='10.3' width='10.4' height='4' rx='1' fill='#a3561c'/><rect x='14.9' y='14' width='2.2' height='2' fill='#a3561c'/><path d='M16 16v8' stroke='#3c78ff' stroke-width='2.4' stroke-linecap='round' opacity='.45'/><path d='M16 16v8' stroke='#7db2ff' stroke-width='1.2' stroke-linecap='round'/><path d='M7 24.3h18' stroke='#e8720c' stroke-width='1.9' stroke-linecap='round'/><circle cx='16' cy='24.3' r='1.4' fill='#ffd9b0'/></svg>TinyLaser</div>
  <div class="sp"></div><span class="chip" id="netChip">connecting…</span>
 </div>
-<div class="links"><span><a href="https://tinyowllabs.com/tinylaser/" target="_blank" rel="noopener">Manual</a> · <a href="https://github.com/slibbinas/TinyLaser/issues" target="_blank" rel="noopener">Feedback</a></span><span class="themeSw" role="group" aria-label="Theme"><button data-m="system" title="System" aria-label="System theme"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button><button data-m="light" title="Light" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></button><button data-m="dark" title="Dark" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg></button></span></div>
+<div class="links"><span><a href="https://tinyowllabs.com/tinylaser/" target="_blank" rel="noopener">Manual</a> · <a class="fbLink" href="https://tinymakerwifi.com/feedback/?device=tinylaser&amp;fw={{TINYLASER_VERSION}}" target="_blank" rel="noopener">Feedback</a></span><span class="themeSw" role="group" aria-label="Theme"><button data-m="system" title="System" aria-label="System theme"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button><button data-m="light" title="Light" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></button><button data-m="dark" title="Dark" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg></button></span></div>
 <div class="tabs"><button data-p="ctl" class="on">Control</button><button data-p="img">Image</button><button data-p="files">Files</button><button data-p="set">Settings</button><button data-p="stats">Statistics</button></div>
 <div class="bnr" id="bnr"></div>
 
@@ -301,19 +301,18 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
  <div class="card"><h3>About</h3>
   <div class="kv"><div><span class="k">Firmware</span><b id="abVer">-</b></div><div><span class="k">Based on</span><b>FluidNC 4.1.1</b></div></div>
   <div class="note" style="margin-top:8px">Open-source firmware for the Hanboost T1 / T1 Pro laser engraver by Viktoras Sidlauskas, built on FluidNC.</div>
-  <div class="note" style="margin-top:6px"><a href="https://github.com/slibbinas/TinyLaser" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/slibbinas/TinyLaser/blob/main/t1/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> · <a href="https://tinyowllabs.com/tinylaser/" target="_blank" rel="noopener">Manual</a> · <a href="https://github.com/slibbinas/TinyLaser/issues" target="_blank" rel="noopener">Feedback</a></div>
+  <div class="note" style="margin-top:6px"><a href="https://github.com/slibbinas/TinyLaser" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/slibbinas/TinyLaser/blob/main/t1/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> · <a href="https://tinyowllabs.com/tinylaser/" target="_blank" rel="noopener">Manual</a> · <a class="fbLink" href="https://tinymakerwifi.com/feedback/?device=tinylaser&amp;fw={{TINYLASER_VERSION}}" target="_blank" rel="noopener">Feedback</a></div>
  </div>
 </div></div>
 
 <!-- Statistics -->
-<div class="page" id="p-stats"><div class="card"><h3>Statistics<span class="q" tabindex="0" data-tip="Counted by the engraver since TinyLaser 0.1.0: moving time while it runs a job, frames or moves; laser on-time while it moves with the laser on. Community: how many engravers run TinyLaser and the version most of them are on, from the anonymous install reports (needs the internet in this browser).">?</span></h3>
+<div class="page" id="p-stats"><div class="card"><h3>Statistics<span class="q" tabindex="0" data-tip="Counted by the engraver since TinyLaser 0.1.0: moving time while it runs a job, frames or moves; laser on-time while it moves with the laser on. TinyLaser engravers: how many engravers run TinyLaser and the version most of them are on, from the anonymous install reports (needs the internet in this browser).">?</span></h3>
  <div class="kv">
   <div><span class="k">Jobs</span><b id="stJobs">-</b></div><div><span class="k">Laser on-time</span><b id="stLaser">-</b></div>
   <div><span class="k">Moving time</span><b id="stRun">-</b></div><div><span class="k">Power-ons</span><b id="stBoots">-</b></div>
   <div><span class="k">Last start</span><b id="stBoot">-</b></div><div><span class="k">Firmware</span><b id="stFw">-</b></div>
+  <div id="stComBox" style="display:none"><span class="k">TinyLaser engravers</span><b id="stCom">-</b></div>
  </div>
- <div id="stComBox" style="display:none"><div class="sep"></div><div class="note">COMMUNITY</div>
- <div class="kv" style="margin-top:6px"><div><span class="k">TinyLaser engravers</span><b id="stCom">-</b></div><div><span class="k">Most on</span><b id="stComTop">-</b></div></div></div>
  <div class="sep"></div><div class="note">NETWORK</div>
  <div class="kv" style="margin-top:6px"><div><span class="k">Wi-Fi</span><b id="stRssi">-</b></div><div><span class="k">IP</span><b id="stIp">-</b></div></div>
  <div class="sep"></div><div class="note">SYSTEM</div>
@@ -458,11 +457,11 @@ function render(){
   if(run){$('#bRun').textContent=hold?'▶ Resume':'❚❚ Pause';$('#bRun').disabled=false}
   else{$('#bRun').textContent=needHome()?'⌂ Home + Start':'▶ Start';$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!free}
   $('#bStop').disabled=!(busy()||acting());$('#mSel').disabled=run;
-  // one filled orange button = the next step: Home when it is all there is to do, ringed when Start already homes;
-  // Pause is grey so that the red Stop stands out while something runs
-  const homeNext=needHome()&&!$('#bHome').disabled,startOn=!$('#bRun').disabled&&!(run&&!hold);
+  // Not homed: Home is filled orange - the step the engraver waits for (V 2026-12-11), also when Start would home
+  // first. Pause is grey so that the red Stop stands out while something runs.
+  const homeNext=needHome()&&!$('#bHome').disabled;
   $('#bRun').classList.toggle('sec',run&&!hold);
-  $('#bHome').classList.toggle('sec',!homeNext);$('#bHome').classList.toggle('ring',homeNext&&startOn);
+  $('#bHome').classList.toggle('sec',!homeNext);
   if($('#p-ctl').classList.contains('on'))drawHead();
   handPlace();
   if($('#p-set').classList.contains('on'))fwPaint();
@@ -472,6 +471,7 @@ function render(){
 /* ---------- info ---------- */
 async function refreshAll(){
   try{const o=await send('$I');for(const l of o){const m=l.match(/Mode=(\w+):SSID=([^:]*):(?:Status=[^:]*:)?IP=([\d.]+)/);if(m){S.mode=m[1];S.ssid=m[2];S.ip=m[3]}const v=l.match(/^\[VER:[^ ]+ .*? \((?:main-)?([^)]+)\)/);if(v)S.fw=v[1]}  // the build (git commit) only, as "TinyLaser 0.1.0 (7ac01719)"
+    fbLinks();
     $('#wMode').textContent=S.mode==='STA'?'Home network':'Own network (AP)';$('#wSsid').textContent=S.ssid;$('#wIp').textContent=S.mode==='STA'?S.ip+' · tinylaser.local':S.ip;$('#fwVer').textContent='TinyLaser {{TINYLASER_VERSION}}'+(S.fw?' ('+S.fw+')':'');$('#abVer').textContent='TinyLaser {{TINYLASER_VERSION}}';render();
     if(S.mode==='AP'&&!localStorage.getItem('tlSkipWifi'))openWifi();
   }catch(e){log('$I: '+e.message)}
@@ -1107,6 +1107,10 @@ async function loadStats(){
 setInterval(()=>{if($('#p-stats').classList.contains('on')&&!document.hidden&&!cur&&!queue.length)loadStats()},10000);
 
 /* ---------- tabs ---------- */
+// Feedback: the TinyMakerWiFi form in its TinyLaser mode, with the version, build and theme attached (as TinyMaker does)
+function fbLinks(){const th=document.documentElement.getAttribute('data-theme')||'';
+  $$('a.fbLink').forEach(a=>a.href='https://tinymakerwifi.com/feedback/?device=tinylaser&fw='+encodeURIComponent('{{TINYLASER_VERSION}}')+(S.fw?'&build='+encodeURIComponent(S.fw):'')+(th?'&theme='+th:''))}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a.fbLink'))fbLinks()},true);  // the theme may have changed since
 function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(armed)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
 // Anonymous install count and crash reports (firmware Telemetry module, $TE), and the count of engravers on TinyLaser
 async function teleShow(){try{for(const l of await send('$TE')){const m=l.match(/Telemetry: (on|off)/);if(m)$('#swTele').classList.toggle('on',m[1]==='on')}}catch(e){}}
@@ -1115,7 +1119,7 @@ let comDone=false;
 function comShow(){if(comDone)return;comDone=true;
   fetch('https://tinymaker-stats.slibbinas.workers.dev/stats').then(r=>r.json()).then(s=>{if(!s.lasers)return;let top='',n=0;const bv=s.lasers_by_version||{};
     for(const v in bv)if(bv[v]>n){n=bv[v];top=v}$('#fwCom').textContent=String(s.lasers);$('#fwComTop').textContent=top?' · most on '+top:'';$('#fwComRow').style.display='';
-    $('#stCom').textContent=String(s.lasers);$('#stComTop').textContent=top||'-';$('#stComBox').style.display=''})
+    $('#stCom').textContent=s.lasers+(top?' · most on '+top:'');$('#stComBox').style.display=''})
   .catch(()=>{comDone=false})}  // offline (its own network): try again next time
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
 // Computer: Before start and Move head share the space below the job - one open, the other folded, so the column
