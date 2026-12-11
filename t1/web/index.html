@@ -71,6 +71,7 @@ input[type=password],input[type=text]{width:100%;padding:11px;border-radius:10px
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:none;z-index:40;max-width:90vw}
 .toast.show{display:block}
 button.b svg.ic{width:15px;height:15px;vertical-align:-2px;margin-right:4px;fill:currentColor}button.b:has(svg.ic){padding-left:6px;padding-right:6px;white-space:nowrap}
+@keyframes tlPulse{0%,100%{color:inherit}30%{color:var(--accent)}}#imInfo.pulse{animation:tlPulse 1.2s ease 2}
 .pager{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 2px}.pager button{width:34px;height:30px;padding:0;margin:0}.pager span{min-width:56px;text-align:center}
 pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;max-height:180px;overflow:auto;white-space:pre-wrap;margin:6px 0 0}
 .links{display:flex;align-items:center}.themeSw{margin-left:auto;display:inline-flex;gap:1px}.themeSw button{background:none;border:0;padding:5px;margin:0;cursor:pointer;color:var(--muted);line-height:0;border-radius:7px}.themeSw svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.themeSw button:hover{color:var(--text)}.themeSw button[aria-pressed=true]{color:var(--accent)}
@@ -239,7 +240,8 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
     <label class="note">Passes<input type="number" id="imPass" class="inp" min="1" max="50" step="1"></label>
     <label class="note" data-m="threshold jarvis stucki dither halftone lines gray sketch">Dot, mm<input type="number" id="imStep" class="inp" step="0.005"></label>
    </div>
-   <label class="note imInv" data-m="threshold" style="margin-top:8px" title="After an object is filled, its edges are traced once more along the outline: sharp edges instead of the steps of the rows. Takes longer."><input type="checkbox" id="imOutl" checked> Outline the edges</label>
+   <label class="note" style="margin-top:6px" title="Row by row: every row across the whole picture. Object by object: each object (a logo, a line of text) filled on its own - less travel over empty space. Outline + fill: as object by object, then each edge traced once more - sharp edges, takes longer (black and white only).">Order<select id="imOrder" class="inp">
+    <option value="rows">Row by row</option><option value="objects" selected>Object by object</option><option value="outline">Outline + fill</option></select></label>
    <label class="note" style="margin-top:6px">Text under the picture (optional)<input type="text" id="imText" class="inp" maxlength="40"></label>
    <button class="b sec" id="imMat">Save as a material…</button>
   </details>
@@ -602,7 +604,8 @@ $('#bReload').onclick=loadFiles;
 $('#bUpload').onclick=()=>$('#upFile').click();
 $('#upFile').onchange=()=>{const f=$('#upFile').files[0];if(!f)return;if(busy()){$('#upFile').value='';toast('The TF card is in use while a job runs');return}const x=new XMLHttpRequest(),bar=$('#upBar');bar.style.display='block';
   x.upload.onprogress=e=>bar.firstElementChild.style.width=(e.loaded/e.total*100)+'%';
-  x.onload=()=>{bar.style.display='none';toast(x.status<300?'Uploaded '+f.name:'Upload failed ('+x.status+')');loadFiles()};
+  x.onload=async()=>{bar.style.display='none';toast(x.status<300?'Uploaded '+f.name:'Upload failed ('+x.status+')');await loadFiles();
+    const u=x.status<300&&files.find(y=>y.name===f.name);if(u)chooseFile(u)};
   x.onerror=()=>{bar.style.display='none';toast('Upload failed')};
   x.open('PUT','/sd/'+encodeURIComponent(f.name));x.send(f);$('#upFile').value=''};
 
@@ -928,7 +931,8 @@ function imParams(){
   const v=k=>parseFloat($(imF[k]).value),mode=$('#imMode').value,w=v('w'),step=v('step')||0.1;
   const ratio=mode==='cut'&&imSvg?imSvg.h/imSvg.w:imPic?imPic.height/imPic.width:1,h=mode==='cut'?w*ratio:Math.round(w*ratio/step)*step;
   $('#imH').value=h.toFixed(1);
-  return{mode,w,h,step,outline:mode==='threshold'&&$('#imOutl').checked,cx:v('cx'),cy:v('cy'),feed:Math.round(v('feed')),power:Math.round(v('power')*10),passes:Math.max(1,Math.min(50,Math.round(v('passes'))||1)),
+  const order=$('#imOrder').value==='outline'&&mode!=='threshold'?'objects':$('#imOrder').value;
+  return{mode,w,h,step,order,outline:order==='outline',cx:v('cx'),cy:v('cy'),feed:Math.round(v('feed')),power:Math.round(v('power')*10),passes:Math.max(1,Math.min(50,Math.round(v('passes'))||1)),
     thresh:v('thresh'),blur:v('blur')||0,pmin:Math.round(v('pmin')*10),cell:v('cell'),sparsePower:Math.round(v('sparse')*10),
     sketch:isNaN(v('sketch'))?IMDEF.sketch:v('sketch'),bright:+$('#imBr').value,contrast:+$('#imCo').value,invert:$('#imInv').checked,
     white:IMDEF.white,cmin:IMDEF.cmin,tones:IMDEF.tones,overscan:IMDEF.overscan,grayLevels:0};
@@ -946,7 +950,7 @@ function imMeta(p){const m=allMats()[+$('#imRecipe').value]||{};
   return s}
 function imResult(lines,min,w,h,out,extra){
   imOut={lines};const s=document.createElement('span');$('#imInfo').innerHTML='';
-  s.textContent=w.toFixed(1)+' x '+h.toFixed(1)+' mm · ~'+Math.ceil(min)+' min · '+lines.length+' lines'+(extra||'')+(out?' · OUTSIDE the 55 mm field':'');if(out)s.className='warnt';$('#imInfo').appendChild(s);
+  s.textContent=w.toFixed(1)+' x '+h.toFixed(1)+' mm · ~'+fmtT(min*60)+' · '+lines.length+' lines'+(extra||'')+(out?' · OUTSIDE the 55 mm field':'');if(out)s.className='warnt';$('#imInfo').appendChild(s);
   $('#imSave').disabled=out||lines.length<5}
 function imRun(){stepSums();
   const cv=$('#imCv'),c=cv.getContext('2d'),k=cv.width/W;imGrid(c,k);
@@ -965,20 +969,28 @@ function imRun(){stepSums();
   const g=TLImg.prepare(imPic,p),nx=g.w;let L=TLImg.levels(g,p);
   const txt=$('#imText').value.trim();
   if(txt){const th=Math.round(5.5/p.step),gap=Math.round(0.8/p.step);for(let i=0;i<gap;i++)L.push(new Array(nx).fill(0));L=L.concat(TLImg.textRows(txt,'sans-serif',nx,th,p.power))}
-  const one=TLImg.gcodeObjects(L,nx,p),lines=[imMeta(p)].concat(TLImg.repeat(one,p.passes)),hh=L.length*p.step;
+  const gen=o=>o==='rows'?TLImg.gcode(L,nx,p):TLImg.gcodeObjects(L,nx,Object.assign({},p,{outline:o==='outline'}));
+  const one=gen(p.order),lines=[imMeta(p)].concat(TLImg.repeat(one,p.passes)),hh=L.length*p.step;
   const x0=p.cx-p.w/2,x1=p.cx+p.w/2,y0=p.cy-hh/2,y1=p.cy+hh/2,out=x0<0||y0<0||x1>W||y1>H;
   // preview: burnt dots on the 55 x 55 mm field
   const lo=p.mode==='gray'?p.pmin:0;
   L.forEach((row,r)=>row.forEach((s,cc)=>{if(!s)return;const t=.25+.75*Math.max(0,(s-lo)/Math.max(1,p.power-lo));c.fillStyle='rgba(58,42,26,'+t.toFixed(2)+')';c.fillRect((x0+cc*p.step)*k,(H-(y1-r*p.step))*k,p.step*k+.5,p.step*k+.5)}));
   c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-y1)*k,p.w*k,hh*k);c.setLineDash([]);
   imResult(lines,TLImg.minutes(one,p.feed)*p.passes,p.w,hh,out,p.passes>1?' · '+p.passes+' passes':'');
+  if(imPulse){imPulse=false;const b=$('#imInfo');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}
+  const run=++imOrdRun;setTimeout(()=>{if(run!==imOrdRun)return;
+    for(const o of $('#imOrder').options){o.hidden=o.value==='outline'&&p.mode!=='threshold';if(o.hidden)continue;
+      const m=(o.value===p.order?TLImg.minutes(one,p.feed):TLImg.minutes(gen(o.value),p.feed))*p.passes;
+      o.textContent=({rows:'Row by row',objects:'Object by object',outline:'Outline + fill'})[o.value]+' · ~'+fmtT(m*60)}
+    if($('#imOrder').selectedOptions[0]?.hidden)$('#imOrder').value='objects'},60);
 }
+let imPulse=false,imOrdRun=0;
 function imLater(){clearTimeout(imTimer);imTimer=setTimeout(imRun,250)}
 $('#imMatSel').onchange=()=>imPickMat($('#imMatSel').value);
 $('#imRecipe').onchange=imApply;
 $('#imMode').onchange=()=>{imChanged=true;imMatNote();imModeVis();imLater()};
 // Brightness, Contrast and Invert belong to the picture, not to the material
-$('#imOutl').addEventListener('change',()=>imLater());
+$('#imOrder').addEventListener('change',()=>{imPulse=true;imLater()});
 $$('#imBr, #imCo, #imInv').forEach(e=>e.addEventListener('input',()=>{$('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imLater()}));
 $$('#p-img input.inp, #imText').forEach(e=>e.addEventListener('input',()=>{if(Object.entries(imF).some(([k,s])=>MATF.includes(k)&&s==='#'+e.id)){imChanged=true;imMatNote()}if(e.id!=='imName'){imTest=null;imLater()}}));
 $('#imMat').onclick=async()=>{const cur=allMats()[+$('#imRecipe').value]||{},n=prompt('Material name, e.g. "Oak 4 mm":',cur.mat||'');if(!n||!n.trim())return;
@@ -1094,7 +1106,7 @@ $('#tRamp').onclick=()=>{const c=document.createElement('canvas');c.width=1000;c
 
 /* ---------- Save and choose, and back from Control with Edit picture ---------- */
 // the picture (up to 1200 px) and every setting of the last 5 files made here, so Control can bring them back
-const IMIDS=['imMatSel','imRecipe','imMode','imBr','imCo','imInv','imThr','imSk','imCell','imSparse','imPmin','imBlur','imW','imCx','imCy','imPow','imFeed','imPass','imStep','imText','imName'];
+const IMIDS=['imMatSel','imRecipe','imMode','imOrder','imBr','imCo','imInv','imThr','imSk','imCell','imSparse','imPmin','imBlur','imW','imCx','imCy','imPow','imFeed','imPass','imStep','imText','imName'];
 function picKeep(name){
   const st={svg:imSvg,f:{},changed:imChanged};for(const id of IMIDS){const e=$('#'+id);st.f[id]=e.type==='checkbox'?e.checked:e.value}
   if(imPic){const k=Math.min(1,1200/Math.max(imPic.width,imPic.height)),t=document.createElement('canvas');t.width=Math.round(imPic.width*k);t.height=Math.round(imPic.height*k);t.getContext('2d').drawImage(imPic,0,0,t.width,t.height);st.pic=t.toDataURL('image/jpeg',.9)}
@@ -1107,7 +1119,7 @@ async function picBack(name){let st;try{st=JSON.parse(localStorage.getItem('tlPi
   imSvg=st.svg||null;imTest=null;imSetBase(null);
   if(st.pic){const im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=st.pic});imSetBase(imCanvas(im,im.naturalWidth,im.naturalHeight))}
   $('#imMatSel').value=st.f.imMatSel;imRecipes();
-  for(const id of IMIDS){if(id==='imMatSel')continue;const e=$('#'+id);if(e.type==='checkbox')e.checked=st.f[id];else e.value=st.f[id]}
+  for(const id of IMIDS){if(id==='imMatSel'||st.f[id]===undefined)continue;const e=$('#'+id);if(e.type==='checkbox')e.checked=st.f[id];else e.value=st.f[id]}
   $('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imChanged=!!st.changed;imModeVis();imMatNote();showTab('img');imRun()}
 var imSaving=false;   // var: render() reads it before this line runs
 $('#imSave').onclick=async()=>{

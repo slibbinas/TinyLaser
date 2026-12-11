@@ -8,7 +8,8 @@ Thirteenth test build (beta).
 
 - Files, Recent jobs and Materials are split into pages (8, 8 and 6 rows, ‹ 1 / 3 ›) instead of scrolling inside the card - easier on a phone, and the cards keep their height. Files show the newest first.
 - Image burns object by object: each object (a logo, a line of text, an icon) is filled on its own, top to bottom, so the head no longer runs across the empty space between objects on every row.
-- Image, Black and white: "Outline the edges" (on by default) traces each object's outline after its fill, like a 3D printer's perimeter - sharp edges instead of the steps of the rows. It takes longer (a business card half: about 7 -> 9 min).
+- Image, step 5: "Order" - Row by row, Object by object (default) or Outline + fill (black and white only: each object's outline traced after its fill, like a 3D printer's perimeter - sharp edges, takes longer). Each choice shows its time; the result pulses when it changes, and shows minutes and seconds.
+- A file uploaded in Files opens in Control at once.
 
 ## 0.1.11
 

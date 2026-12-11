@@ -23,6 +23,19 @@ window.fetch = async (u, o) => {
   if (u.startsWith('/updatefw')) return new Response('{"status":"3"}');
   return new Response('', { status: 404 });
 };
+// Files → Upload sends the file with XMLHttpRequest (for its progress bar): kept on the pretend TF card
+const _X = window.XMLHttpRequest;
+window.XMLHttpRequest = function () {
+  const x = new _X(), o = x.open.bind(x), s = x.send.bind(x);
+  let put = null;
+  x.open = (m, u, ...r) => { put = m === 'PUT' && String(u).startsWith('/sd/') ? decodeURIComponent(String(u).slice(4)) : null; if (!put) o(m, u, ...r); };
+  x.send = (b) => {
+    if (put == null) return s(b);
+    Object.defineProperty(x, 'status', { value: 201 }); Object.defineProperty(x, 'responseText', { value: '' });
+    (b && b.text ? b.text() : Promise.resolve(String(b))).then((t) => { PFILES[put] = t; x.onload && x.onload(); });
+  };
+  return x;
+};
 class FakeWS {
   constructor() { this.readyState = 1; window.WSI = this; setTimeout(() => this.onopen && this.onopen(), 10); this.iv = setInterval(() => this.tick(), 250); }
   emit(l) { this.onmessage && this.onmessage({ data: l + '\n' }); }
