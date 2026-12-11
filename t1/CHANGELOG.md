@@ -6,7 +6,8 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
 
 Fifteenth test build (beta).
 
-- Control with no file chosen: a quiet one-line hint instead of a bold title over two lines.
+- Control with no file chosen: a quiet "No file chosen" instead of a bold hint over two lines.
+- Frame and Test fire light up violet inside the button; the glow around it was cut off by the card edge.
 
 ## 0.1.13
 

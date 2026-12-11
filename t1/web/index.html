@@ -30,7 +30,7 @@ a{color:var(--link)}
 .card h3{margin:0 0 8px;font-size:15px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .row:last-child{border-bottom:0}.row .k{color:var(--muted)}
-button.b:not(:disabled):hover{filter:brightness(1.12)}#bFrame:not(:disabled):hover,#bFire:not(:disabled):hover{box-shadow:0 0 0 2px #8b5cf6,0 0 12px #8b5cf680;filter:none}
+button.b:not(:disabled):hover{filter:brightness(1.12)}#bFrame:not(:disabled):hover,#bFire:not(:disabled):hover{box-shadow:inset 0 0 0 2px #8b5cf6,inset 0 0 10px #8b5cf660;filter:none}
 button.b{display:block;width:100%;padding:12px 0;border-radius:10px;border:0;background:var(--accent);color:#fff;font:700 15px inherit;margin-top:8px;cursor:pointer}
 button.b.sec{background:var(--btnsec);color:var(--btnsec-t);font-weight:600}
 button.b.red{background:var(--danger)}
@@ -155,7 +155,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
     <div><span class="k">Position X / Y</span><b id="sPos">-</b></div><div><span class="k">Tilt</span><b id="sTilt">-</b></div>
    </div>
    <div class="sep"></div>
-   <div class="jrow"><b id="jName" class="jn none">No file - pick one in Files or Image</b><span class="q" tabindex="0" data-tip="Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops. A file made in Image shows what it was made with; Edit picture takes you back to change it. For other files a material other than &quot;As in the file&quot; runs the job with feed and laser overrides. Passes runs the file that many times one after another - the engraver does it itself, so it goes on with this page closed; Stop ends all passes. A Cut material fills it in.">?</span></div>
+   <div class="jrow"><b id="jName" class="jn none">No file chosen</b><span class="q" tabindex="0" data-tip="Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops. A file made in Image shows what it was made with; Edit picture takes you back to change it. For other files a material other than &quot;As in the file&quot; runs the job with feed and laser overrides. Passes runs the file that many times one after another - the engraver does it itself, so it goes on with this page closed; Stop ends all passes. A Cut material fills it in.">?</span></div>
    <div class="kv" style="margin-top:8px">
     <div><span class="k">Done</span><b id="jPct">-</b></div><div><span class="k">Elapsed / left</span><b id="jTime">-</b></div>
     <div><span class="k">Size · time</span><b id="jInfo">-</b></div><div><span class="k">Laser / feed</span><b id="jFs">-</b></div>
@@ -481,7 +481,7 @@ function render(){
       addHistory({n:S.jobName.replace(/^\//,'')+(S.pass&&S.pass.n>1?' · '+S.pass.n+' passes':''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;localStorage.removeItem('tlJob');S.lastJob=ok?'finished':'stopped';passSet(null);raw('');raw('');if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
       if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
     const nm=selPath?selPath.slice(1):S.jobName?S.jobName.replace(/^\//,''):'';
-    $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file - pick one in Files or Image';$('#jName').classList.toggle('none',!nm)}
+    $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file chosen';$('#jName').classList.toggle('none',!nm)}
   const hold=st.startsWith('Hold');
   if(run){btnSet('#bRun',hold?'play':'pause',hold?'Resume':'Pause');$('#bRun').disabled=false}
   else{btnSet('#bRun',needHome()?'home':'play',needHome()?'Home + Start':'Start');$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!!sel.long||!free}
