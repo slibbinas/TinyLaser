@@ -162,7 +162,7 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
    <div class="grid3"><button class="b" id="bRun" disabled>▶ Start</button><button class="b red" id="bStop" disabled>■ Stop</button><button class="b" id="bHome">⌂ Home</button></div>
    <button class="b amber" id="bUnlock" style="display:none">⚠ Clear alarm</button>
   </div>
-  <details class="card" id="cPrep" open><summary><b>Before start</b><span class="note"> - Laser, Frame, Test fire</span><span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 30 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser switch arms one of them and turns itself off after it.">?</span></summary>
+  <details class="card" id="cPrep" open><summary><b>Before start</b><span class="note"> - Laser, Frame, Test fire</span><span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 30 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser switch arms one of them and turns itself off after it. Hand framing: with the Laser switch on, drag the head on the picture - the head follows at 1 % power, so the beam shows where it is; letting go switches the laser off.">?</span></summary>
    <div class="row" style="margin-top:8px"><span><b>Laser</b> <span class="note">- arm it for one Frame or Test fire</span></span><button class="sw" id="swLaser" aria-label="Arm the laser"></button></div>
    <div class="two"><button class="b sec" id="bFrame" disabled>▭ Frame</button><button class="b sec" id="bFire" disabled>✶ Test fire · 4 s</button></div>
   </details>
@@ -463,6 +463,7 @@ function render(){
   $('#bRun').classList.toggle('sec',run&&!hold);
   $('#bHome').classList.toggle('sec',!homeNext);$('#bHome').classList.toggle('ring',homeNext&&startOn);
   if($('#p-ctl').classList.contains('on'))drawHead();
+  if(handHop)handHop();
   if($('#p-set').classList.contains('on'))fwPaint();
   if(S.mode)setChip(S.mode==='STA'?'Wi-Fi · '+S.ip:'AP · '+S.ssid,S.mode==='STA'?'ok':'al');
 }
@@ -491,7 +492,35 @@ $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.c
 $$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];if(needHome()&&!await homeNow())return;send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
 $('#bCenter').onclick=async()=>{if(needHome()&&!await homeNow())return;send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message))};
 // Frame and Test fire start without a question: the Laser switch above them is the one-shot safety catch
-function setArm(v){armed=v;$('#swLaser').classList.toggle('on',v);render()}
+function setArm(v){armed=v;$('#swLaser').classList.toggle('on',v);if(v)armFx();render()}
+/* Hand framing: with the Laser armed, the head marker fills, a light wave pulses around it and four arrows show
+   for a moment - then it can be dragged with the mouse or a finger. The head follows the pointer at 1 % power
+   (the beam shows where it is), the laser goes off when you let go and the switch turns itself off. */
+let handHop=null,fxT0=0,fxRaf=0;
+function armFx(){fxT0=performance.now();if(!fxRaf)fxRaf=requestAnimationFrame(fxDraw)}
+function fxDraw(t){const o=$('#jFx');if(!o){fxRaf=0;return}const c=o.getContext('2d'),k=o.width/W;c.clearRect(0,0,o.width,o.height);
+  if(!armed||needHome()||!$('#p-ctl').classList.contains('on')){fxRaf=0;return}
+  const hx=Math.min(Math.max(S.x*k,9),o.width-9),hy=Math.min(Math.max((H-S.y)*k,9),o.height-9),ph=((t-fxT0)%1300)/1300;
+  for(const d of [0,.5]){const q=(ph+d)%1;c.beginPath();c.arc(hx,hy,9+q*24,0,7);c.strokeStyle='rgba(124,58,237,'+(.55*(1-q)).toFixed(2)+')';c.lineWidth=3;c.stroke()}
+  const a=1-Math.max(0,(t-fxT0-1800)/700);  // arrows: 1.8 s, then they fade
+  if(a>0){c.save();c.globalAlpha=a;c.fillStyle='#7c3aed';c.translate(hx,hy);for(let i=0;i<4;i++){c.beginPath();c.moveTo(0,-34);c.lineTo(-7,-24);c.lineTo(7,-24);c.closePath();c.fill();c.rotate(Math.PI/2)}c.restore()}
+  fxRaf=requestAnimationFrame(fxDraw)}
+(function(){const cv=$('#jCv');let drag=false,last=0,tgt=null,beam=false;
+  const pt=e=>{const r=cv.getBoundingClientRect(),k=cv.width/W,px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
+    return[Math.min(W,Math.max(0,px/k)),Math.min(H,Math.max(0,H-py/k)),px,py]};
+  const near=p=>{const k=cv.width/W;return Math.hypot(p[2]-Math.min(Math.max(S.x*k,9),cv.width-9),p[3]-Math.min(Math.max((H-S.y)*k,9),cv.height-9))<26};
+  const can=()=>armed&&!needHome()&&idle()&&!acting()&&!S.sd;
+  // one jog at a time towards the pointer: the next hop leaves when the head is Idle again (status every 300 ms)
+  handHop=()=>{if(!drag||!tgt||S.state!=='Idle'||Date.now()-last<120||Math.hypot(tgt[0]-S.x,tgt[1]-S.y)<.05)return;last=Date.now();
+    send('$J=G90 G21 X'+tgt[0].toFixed(2)+' Y'+tgt[1].toFixed(2)+' F2000').catch(()=>{})};
+  cv.addEventListener('pointermove',e=>{const p=pt(e);if(drag){tgt=p;handHop();return}cv.style.cursor=can()&&near(p)?'grab':cv.style.cursor==='grab'?'':cv.style.cursor});
+  cv.addEventListener('pointerdown',async e=>{const p=pt(e);if(!can()||!near(p))return;e.preventDefault();e.stopImmediatePropagation();
+    cv.setPointerCapture(e.pointerId);drag=true;framing=true;tgt=p;cv.style.cursor='grabbing';cv.style.touchAction='none';render();
+    try{await send('M3 S10');beam=true}catch(err){toast(err.message)}handHop()});
+  const end=async()=>{if(!drag)return;drag=false;cv.style.cursor='';cv.style.touchAction='';
+    for(let i=0;i<40&&S.state!=='Idle';i++)await new Promise(r=>setTimeout(r,100));  // the last hop ends, then the laser goes off
+    try{if(beam)await send('M5')}catch(e){raw('M5\n')}beam=false;framing=false;setArm(false)};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)})();
 $('#swLaser').onclick=()=>{if(!firing)setArm(!armed)};
 async function frame(){
   const b=sel&&sel.seg.length&&!sel.out?sel.bb:{x0:0,y0:0,x1:W,y1:H};
@@ -668,7 +697,8 @@ async function drawHead(){
   const hx=Math.min(Math.max(S.x*k,9),cv.width-9),hy=Math.min(Math.max((H-S.y)*k,9),cv.height-9);
   c.save();c.strokeStyle='rgba(124,58,237,.5)';c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(hx,0);c.lineTo(hx,cv.height);c.moveTo(0,hy);c.lineTo(cv.width,hy);c.stroke();c.restore();
   c.beginPath();c.arc(hx,hy,7,0,7);
-  if(S.fs[1]>0){c.fillStyle='#7c3aed';c.fill();c.strokeStyle='rgba(124,58,237,.35)';c.lineWidth=6;c.stroke()}else{c.strokeStyle='#7c3aed';c.lineWidth=2.5;c.stroke()}
+  if(S.fs[1]>0){c.fillStyle='#7c3aed';c.fill();c.strokeStyle='rgba(124,58,237,.35)';c.lineWidth=6;c.stroke()}
+  else{if(armed){c.fillStyle='rgba(124,58,237,.35)';c.fill()}c.strokeStyle='#7c3aed';c.lineWidth=2.5;c.stroke()}  // armed: filled lightly, it can be dragged
 }
 $('#bStop').onclick=async()=>{if(firing){firing=0;render();return}if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))raw('\x18')};
 
@@ -1044,7 +1074,7 @@ async function loadStats(){
 setInterval(()=>{if($('#p-stats').classList.contains('on')&&!document.hidden&&!cur&&!queue.length)loadStats()},10000);
 
 /* ---------- tabs ---------- */
-function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl')drawHead();if(p==='files')loadFiles();if(p==='stats')loadStats();if(p==='set'){fwPaint();fwCheck(false)}}
+function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(armed)armFx()}if(p==='files')loadFiles();if(p==='stats')loadStats();if(p==='set'){fwPaint();fwCheck(false)}}
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
 // Computer: Before start and Move head share the space below the job - one open, the other folded, so the column
 // keeps the picture's height. Phone: one long column anyway, so both stay open.
@@ -1053,7 +1083,9 @@ const accordion=()=>{if(!wide.matches){$('#cPrep').open=true;$('#cMove').open=tr
 $('#cMove').addEventListener('toggle',()=>{if(wide.matches)$('#cPrep').open=!$('#cMove').open});
 $('#cPrep').addEventListener('toggle',()=>{if(!wide.matches)return;if($('#cPrep').open)$('#cMove').open=false;else if(!$('#cMove').open)$('#cMove').open=true});
 wide.addEventListener('change',accordion);accordion();
-measure($('#jCv'));measure($('#imCv'));draw($('#jCv'),null);imCompose();imRun();showHistory();connect();
+measure($('#jCv'));measure($('#imCv'));
+{const fx=document.createElement('canvas');fx.id='jFx';fx.className='mz';fx.width=fx.height=$('#jCv').width;$('#jCv').parentNode.appendChild(fx)}  // hand framing effects
+draw($('#jCv'),null);imCompose();imRun();showHistory();connect();
 </script>
 </body>
 </html>
