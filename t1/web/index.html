@@ -84,7 +84,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 .q:hover,.q:focus{color:var(--accent);border-color:var(--accent);outline:none}
 .q:hover::after,.q:focus::after{content:attr(data-tip);position:absolute;right:-4px;top:26px;width:min(300px,80vw);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:400 13px/1.4 system-ui,sans-serif;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:20;white-space:normal}
 /* Settings: Console beside Backup and About, as tall as both */
-@media(min-width:760px){#cCon pre.log{height:360px;max-height:none}}  /* a fixed box: the text scrolls inside, the card never grows */
+@media(min-width:760px){#cCon{grid-row:span 2;display:flex;flex-direction:column;margin-bottom:10px;contain:size}#cCon pre.log{flex:1;max-height:none;min-height:0;height:0}}  /* as tall as Backup + About; contain:size - the log never makes it taller, it scrolls inside */
 /* Control: the picture | the job, Before start, Move (folded). Phone: the job first, then the picture. */
 .ctl{display:grid;gap:10px}.ctl .card{margin:0}.side{display:flex;flex-direction:column;gap:10px}
 /* both columns one height: the job card grows and keeps Start / Stop / Home at its bottom */
