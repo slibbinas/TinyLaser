@@ -13,6 +13,9 @@ Twelfth test build (beta).
 - Materials and Console keep their height; a long list or log scrolls inside.
 - Image: the five steps fold like an accordion - one open at a time, each closed one shows its value - so the settings fit without scrolling; Brightness, Contrast and Invert evenly spaced; Material and What to make full width.
 - Statistics: the engraver count is one line, not its own block.
+- Settings card (was At power-on): Auto home - Frame and head moves home first when needed, Start asks "Not homed - home and start?" (off: they wait for Home); Frame laps - how many times Frame traces the outline. Kept on the engraver for every browser.
+- A picture chosen in Image takes the largest size that fits the 55 x 55 area (a 42.5 x 55 mm half card comes out 42.5 x 55), centred.
+- About: Live demo link.
 - No "Error writing to I2C device" warning at each start (the tilt sensor search probes quietly).
 - Header as in TinyMakerWiFi: a version badge that opens Settings -> Firmware (marked when an update is waiting) and Wi-Fi bars that show the signal and the address.
 

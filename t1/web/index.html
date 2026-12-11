@@ -269,9 +269,11 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
   <div class="row"><span class="k">Address</span><b id="wIp">-</b></div>
   <button class="b sec" id="bWifi">Change network</button>
  </div>
- <div class="card"><h3>At power-on<span class="q" tabindex="0" data-tip="Tilt towards the AP side: own network, one long beep, and one more when it is up. The other side: home network, two beeps, and two more when connected. Standing level: one long - own network, two - home network. Lying on the front: 10 beeps, then all settings are erased; stand it up to cancel.">?</span></h3>
+ <div class="card"><h3>Settings<span class="q" tabindex="0" data-tip="Pick Wi-Fi by tilting, at power-on: tilt towards the AP side - own network, one long beep, and one more when it is up; the other side - home network, two beeps, and two more when connected; standing level - one long for its own network, two for home. Reset when lying on the front: powered on lying on its front it beeps 10 times, then erases all settings; stand it up to cancel. Auto home: Frame and the head moves home first when the engraver is not homed; Start asks first. Off: they wait for Home. Frame laps: how many times Frame traces the outline.">?</span></h3>
   <div class="row"><span>Pick Wi-Fi by tilting (10°)</span><button class="sw" id="swPose" data-k="wifi_by_pose"></button></div>
   <div class="row"><span>Reset when lying on the front</span><button class="sw" id="swReset" data-k="reset_by_pose"></button></div>
+  <div class="row"><span>Auto home before Frame and moves</span><button class="sw" id="swAuto" aria-label="Auto home"></button></div>
+  <div class="row"><span>Frame laps</span><select id="uiLaps" class="inp" style="width:auto;padding:5px 8px"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select></div>
  </div>
  <div class="card"><h3>Materials<span class="q" tabindex="0" data-tip="Each entry is a material and what to make on it (photo with tones, black and white, fill, outline, cut). Tested - burnt and checked on a T1 Pro. Start values - from other small diode lasers, burn the test patterns in Image first. Hanboost table - from the Hanboost app, not checked. Your own: tune a job in Image and save it under More → Save as a material.">?</span></h3>
   <div id="matList" class="note"></div>
@@ -305,7 +307,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
  <div class="card"><h3>About</h3>
   <div class="kv"><div><span class="k">Firmware</span><b id="abVer">-</b></div><div><span class="k">Based on</span><b>FluidNC 4.1.1</b></div></div>
   <div class="note" style="margin-top:8px">Open-source firmware for the Hanboost T1 / T1 Pro laser engraver by Viktoras Sidlauskas, built on FluidNC.</div>
-  <div class="note" style="margin-top:6px"><a href="https://github.com/slibbinas/TinyLaser" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/slibbinas/TinyLaser/blob/main/t1/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> · <a class="mnLink" href="https://slibbinas.github.io/TinyLaser/manual/" target="_blank" rel="noopener" title="User manual - opens in a new tab">Manual</a> · <a class="fbLink" href="https://tinymakerwifi.com/feedback/?device=tinylaser&amp;fw={{TINYLASER_VERSION}}" target="_blank" rel="noopener" title="Send feedback - the firmware version is attached">Feedback</a></div>
+  <div class="note" style="margin-top:6px"><a href="https://github.com/slibbinas/TinyLaser" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/slibbinas/TinyLaser/blob/main/t1/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> · <a href="https://slibbinas.github.io/TinyLaser/demo/" target="_blank" rel="noopener" title="The web page with a pretend engraver - opens in a new tab">Live demo</a> · <a class="mnLink" href="https://slibbinas.github.io/TinyLaser/manual/" target="_blank" rel="noopener" title="User manual - opens in a new tab">Manual</a> · <a class="fbLink" href="https://tinymakerwifi.com/feedback/?device=tinylaser&amp;fw={{TINYLASER_VERSION}}" target="_blank" rel="noopener" title="Send feedback - the firmware version is attached">Feedback</a></div>
  </div>
 </div></div>
 
@@ -487,7 +489,7 @@ async function refreshAll(){
     if(S.mode==='AP'&&!localStorage.getItem('tlSkipWifi'))openWifi();
   }catch(e){log('$I: '+e.message)}
   try{await send('$Tilt/Show')}catch(e){}
-  await loadNames();loadCfg();loadFiles();loadMats();
+  await loadNames();loadCfg();loadFiles();loadMats();loadUi();
 }
 async function loadCfg(){try{const o=await send('$/tilt');for(const l of o){const m=l.match(/^\s*(\w+):\s*(.*)$/);if(m)S.cfg[m[1]]=m[2]}
   $$('.sw[data-k]').forEach(e=>e.classList.toggle('on',S.cfg[e.dataset.k]==='true'))}catch(e){}}
@@ -501,8 +503,8 @@ $('#bHome').onclick=homeNow;
 // after a hard limit, soft limit or tilt FluidNC takes no commands until a reset; other alarms clear with $X
 $('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm])resetNow();else send('$X').then(()=>{localStorage.setItem('tlNoHome','1');}).then(()=>setTimeout(()=>{if(S.state.startsWith('Alarm')&&!CRIT[S.lastAlarm]&&S.lastAlarm!==14){setAlarm(99);render()}},1000)).catch(e=>toast(e.message))};
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
-$$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];if(needHome()&&!await homeNow())return;send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
-$('#bCenter').onclick=async()=>{if(needHome()&&!await homeNow())return;send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message))};
+$$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];if(!await ensureHome())return;send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
+$('#bCenter').onclick=async()=>{if(!await ensureHome())return;send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message))};
 // Frame and Test fire start without a question: the Laser aim switch above them is the one-shot safety catch
 function setArm(v){armed=v;$('#swLaser').classList.toggle('on',v);if(v)armFx();render()}
 /* Hand move (homed): drag the head marker - a pulsing target follows the pointer while the head stays; let go and the head
@@ -553,8 +555,9 @@ $('#swLaser').onclick=()=>{if(!firing)setArm(!armed)};
 async function frame(){
   const b=sel&&sel.seg.length&&!sel.out?sel.bb:{x0:0,y0:0,x1:W,y1:H};
   framing=true;render();
-  try{if(needHome()&&!await homeNow())return;
-    for(const l of ['G90 G21','G0 X'+b.x0+' Y'+b.y0+' F3000','M3 S10','G1 X'+b.x1+' Y'+b.y0+' F1500','G1 Y'+b.y1,'G1 X'+b.x0,'G1 Y'+b.y0,'M5'])await send(l)}
+  try{if(!await ensureHome())return;
+    const lap=['G1 X'+b.x1+' Y'+b.y0+' F1500','G1 Y'+b.y1,'G1 X'+b.x0,'G1 Y'+b.y0];
+    for(const l of ['G90 G21','G0 X'+b.x0+' Y'+b.y0+' F3000','M3 S10'].concat(...Array(UI.laps).fill(lap),['M5']))await send(l)}
   catch(e){raw('M5\n');toast(e.message)}
   finally{framing=false;setArm(false)}
 }
@@ -682,7 +685,8 @@ async function delFile(f){if(!await ask('Delete '+f.name+'?','The file is remove
   catch(e){toast('Delete failed')}loadFiles()}
 $('#bRun').onclick=async()=>{
   if(S.sd){raw(S.state.startsWith('Hold')?'~':'!');return}
-  if(!sel)return;const o=ovPlan(),np=passes();if(!await ask('Start '+selPath.slice(1)+(np>1?' · '+np+' passes':'')+'?','About '+fmtT((o?sel.t*100/o.f:sel.t)*np)+(np>1?' for '+np+' passes - the engraver runs them all itself, also with this page closed':'')+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, '+(o?matLabel(o.m)+': F'+Math.round(sel.maxF*o.f/100)+', '+Math.round(sel.maxS*o.p/1000)+' % power':'up to '+Math.round(sel.maxS/10)+' % power')+'.'+(needHome()?' It homes first.':'')+' Never leave the engraver running alone.','Start'))return;
+  if(!sel)return;if(needHome()&&!UI.autoHome){toast('Not homed - press Home first',5000);return}
+  const o=ovPlan(),np=passes();if(!await ask((needHome()?'Not homed - home and start ':'Start ')+selPath.slice(1)+(np>1?' · '+np+' passes':'')+'?','About '+fmtT((o?sel.t*100/o.f:sel.t)*np)+(np>1?' for '+np+' passes - the engraver runs them all itself, also with this page closed':'')+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, '+(o?matLabel(o.m)+': F'+Math.round(sel.maxF*o.f/100)+', '+Math.round(sel.maxS*o.p/1000)+' % power':'up to '+Math.round(sel.maxS/10)+' % power')+'.'+(needHome()?' It homes first.':'')+' Never leave the engraver running alone.','Start'))return;
   if(needHome()&&!await homeNow())return;
   setOv(o?o.f:100,0x90);setOv(o?o.p:100,0x99);
   let run=selPath;
@@ -860,6 +864,15 @@ const purposeOf=m=>m.purpose||(m.mode==='cut'?'cut':m.mode==='sketch'?'outline':
 const allMats=()=>FIXED.map(m=>Object.assign({passes:1},m)).concat(MATS.map(m=>Object.assign({passes:1},m,{src:'user',mat:m.mat||m.name,purpose:purposeOf(m)})));
 const whatLabel=m=>PURP[m.purpose]+(m.variant?' - '+m.variant:'');
 const matLabel=m=>m.mat+' · '+whatLabel(m);
+// Engraver-wide page settings (Settings card): Auto home and Frame laps, in /flash/tinylaser-ui.json
+let UI={autoHome:true,laps:1};
+function uiPaint(){$('#swAuto').classList.toggle('on',UI.autoHome);$('#uiLaps').value=String(UI.laps)}
+async function loadUi(){try{const r=await fetch('/flash/tinylaser-ui.json',{cache:'no-store'});if(r.ok)UI=Object.assign(UI,await r.json())}catch(e){}uiPaint()}
+async function saveUi(){uiPaint();try{const r=await fetch('/flash/tinylaser-ui.json',{method:'PUT',body:JSON.stringify(UI)});if(!r.ok)throw new Error('HTTP '+r.status)}catch(e){toast('Save failed: '+e.message)}}
+$('#swAuto').onclick=()=>{UI.autoHome=!UI.autoHome;saveUi()};
+$('#uiLaps').onchange=()=>{UI.laps=Math.max(1,Math.min(10,+$('#uiLaps').value||1));saveUi()};
+// A step that needs the position: home first with Auto home on, else say so and wait
+async function ensureHome(){if(!needHome())return true;if(!UI.autoHome){toast('Not homed - press Home first',5000);return false}return await homeNow()}
 async function loadMats(){try{const r=await fetch('/flash/materials.json',{cache:'no-store'});MATS=r.ok?await r.json():[]}catch(e){MATS=[]}if(!Array.isArray(MATS))MATS=[];showMats();if(!imPic&&!imSvg){imSet(IMDEF);imPickMat(allMats()[0].mat)}}
 async function saveMats(){const r=await fetch('/flash/materials.json',{method:'PUT',body:JSON.stringify(MATS,null,1)});if(!r.ok)throw new Error('HTTP '+r.status)}
 function showMats(){
@@ -976,10 +989,10 @@ async function imLoad(f){
   imTest=null;$('#imName').value=(f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,24)||'image')+'.nc';
   try{if(/\.svg$/i.test(f.name)||f.type==='image/svg+xml'){const s=svgLines(await f.text());imSvg={polys:s.polys,w:s.w,h:s.h};
       const u=URL.createObjectURL(new Blob([s.img],{type:'image/svg+xml'})),im=new Image();
-      await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});URL.revokeObjectURL(u);imSetBase(imCanvas(im,im.naturalWidth||1600,im.naturalHeight||1600));
+      await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});URL.revokeObjectURL(u);imSetBase(imCanvas(im,im.naturalWidth||1600,im.naturalHeight||1600));imFit(imBase);
       toast('SVG: '+s.polys.length+' lines - Cut follows them, the other modes engrave the drawing')}
     else{const u=URL.createObjectURL(f),im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});URL.revokeObjectURL(u);
-      imSetBase(imCanvas(im,im.naturalWidth,im.naturalHeight));imSvg=null;if($('#imMode').value==='cut')toast('Cut needs an SVG drawing; pick another mode for a photo',5000)}}
+      imSetBase(imCanvas(im,im.naturalWidth,im.naturalHeight));imFit(imBase);imSvg=null;if($('#imMode').value==='cut')toast('Cut needs an SVG drawing; pick another mode for a photo',5000)}}
   catch(e){toast('This file cannot be opened'+(e&&e.message?': '+e.message:''));return}
   imRun()}
 $('#imPick').onclick=()=>$('#imFile').click();$('#imShot').onclick=()=>$('#imCam').click();
@@ -990,6 +1003,8 @@ $('#imFile').onchange=$('#imCam').onchange=e=>{const f=e.target.files[0];e.targe
    (the eraser in white), so they go through the same mode, sliders and material as the picture. Blank = a white field. */
 let imBase=null,dObjs=[],dRedo=[],dTool='',dDrag=null;
 function imSetBase(c){if($('#st1').open)$('#st2').open=true;imBase=c;dObjs=[];dRedo=[];imCompose()}
+// A picture just chosen: as large as fits the work area (a 42.5 x 55 mm half card comes out 42.5 x 55), centred
+function imFit(c){if(!c)return;const a=c.width/c.height;$('#imW').value=(Math.min(W,H*a)).toFixed(1);$('#imCx').value=W/2;$('#imCy').value=H/2}
 function dPaint(x,o){x.save();x.lineCap=x.lineJoin='round';x.lineWidth=o.lw;x.strokeStyle=x.fillStyle=o.t==='erase'?'#fff':'#000';x.beginPath();
   if(o.t==='pen'||o.t==='erase'){o.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(o.pts.length===1)x.lineTo(o.pts[0][0]+.1,o.pts[0][1]);x.stroke()}
   else if(o.t==='line'){x.moveTo(o.a[0],o.a[1]);x.lineTo(o.b[0],o.b[1]);x.stroke()}
