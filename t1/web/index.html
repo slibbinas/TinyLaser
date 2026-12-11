@@ -46,7 +46,7 @@ button.b:disabled{background:var(--btnsec);color:var(--btnsec-t);box-shadow:none
 .seg button.on{border-color:var(--accent);color:var(--accent)}
 .note{font-size:13px;color:var(--muted)}
 .bnr{background:var(--accent);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;display:none}
-.bnr.show{display:block}.bnr.warn{background:#7b2f2f}
+.bnr.show{display:block}.bnr.warn{background:#7b2f2f}.bnr.act{cursor:pointer;display:flex;align-items:center;gap:8px}.bnr.act:hover{filter:brightness(1.1)}.bnr svg{width:18px;height:18px;fill:currentColor;flex:none}.bnr .go{margin-left:auto;font-weight:700;white-space:nowrap}
 #p-files .card{display:flex;flex-direction:column}#fList,#jHist{flex:1;display:flex;flex-direction:column}#fList .pager,#jHist .pager{margin-top:auto;padding-top:8px}
 :root{interpolate-size:allow-keywords}
 details::details-content{height:0;overflow:clip;transition:height .28s ease,content-visibility .28s allow-discrete}
@@ -456,7 +456,11 @@ function render(){
   const tt=S.tilt?S.tilt[0].toFixed(1)+'° (limit '+S.tilt[1].toFixed(0)+'°)':'-';
   $('#sTilt').textContent=tt;
   const b=$('#bnr');
-  if(alarm){b.textContent=S.lastAlarm===13?'Stopped because the engraver tilted. Stand it level, then press Home.':S.lastAlarm===1?'Stopped: the head hit a limit switch (Hard limit). Nothing moves until you press Home.':S.lastAlarm===99?'The engraver is stopped and needs a reset. Press Home.':crit?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Nothing moves until you press Home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Clear the alarm, then home.':'The engraver waits for homing - no job can start before it.';b.className='bnr show'+(S.lastAlarm&&S.lastAlarm!==14?' warn':'')}else b.className='bnr';
+  if(alarm){const txt=S.lastAlarm===13?'Stopped because the engraver tilted. Stand it level, then press Home.':S.lastAlarm===1?'Stopped: the head hit a limit switch (Hard limit). Nothing moves until you press Home.':S.lastAlarm===99?'The engraver is stopped and needs a reset. Press Home.':crit?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Nothing moves until you press Home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Clear the alarm, then home.':'The engraver waits for homing - no job can start before it.';
+    const act=!busy()&&!acting()&&(!S.lastAlarm||S.lastAlarm===14||S.lastAlarm===13||S.lastAlarm===1||S.lastAlarm===99||crit),key=txt+'|'+act;
+    if(b.dataset.k!==key){b.dataset.k=key;b.className='bnr show'+(S.lastAlarm&&S.lastAlarm!==14?' warn':'')+(act?' act':'');  // rebuilt only when it changes
+      if(act){b.innerHTML='<svg viewBox="0 0 16 16">'+IC.home+'</svg><span></span><span class="go">Home now ›</span>';b.children[1].textContent=txt;b.title='Home the engraver and open Control'}else{b.textContent=txt;b.title=''}}}
+  else{b.className='bnr';b.dataset.k=''}
   $('#bUnlock').style.display=alarm?'block':'none';$('#bUnlock').textContent=crit?'⚠ Reset':'⚠ Clear alarm';
   // not homed (Alarm): Start, Frame and moves home first; Test fire unlocks and burns where the head stands
   const homeable=alarm&&!busy(),free=!acting()&&(idle()||homeable);
@@ -518,6 +522,7 @@ setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden&&!cur&&!queue.length
 // in a hard limit, soft limit or tilt alarm Home resets the engraver first, so one press is enough
 async function homeNow(){if(homing||queue.some(c=>c.cmd==='$H')||(cur&&cur.cmd==='$H')){toast('Homing is already on its way');return false}homing=true;render();try{if((S.state||'').startsWith('Alarm')&&CRIT[S.lastAlarm]){toast('Resetting the engraver, then homing');await resetNow()}await send('$H');toast('Homed');return true}catch(e){toast(e.message);return false}finally{homing=false;render()}}
 $('#bHome').onclick=homeNow;
+$('#bnr').onclick=()=>{if(!$('#bnr').classList.contains('act'))return;showTab('ctl');homeNow()};
 // after a hard limit, soft limit or tilt FluidNC takes no commands until a reset; other alarms clear with $X
 $('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm])resetNow();else send('$X').then(()=>{localStorage.setItem('tlNoHome','1');}).then(()=>setTimeout(()=>{if(S.state.startsWith('Alarm')&&!CRIT[S.lastAlarm]&&S.lastAlarm!==14){setAlarm(99);render()}},1000)).catch(e=>toast(e.message))};
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});

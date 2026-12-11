@@ -7,6 +7,7 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
 Fourteenth test build (beta).
 
 - Settings → Firmware: the progress bar sits right under the update message.
+- The orange "waits for homing" banner is a button: "Home now ›" homes the engraver and opens Control, from any tab.
 
 ## 0.1.12
 
