@@ -36,17 +36,20 @@ A power x speed test grid burnt on 3 mm birch plywood with a T1 Pro:
 
 ## Status
 
-Beta. Test releases are on the [Releases page](https://github.com/slibbinas/TinyLaser/releases); an engraver on
-TinyLaser updates itself from there (Settings -> Firmware, Beta channel). Do not flash it unless you have a full backup
-of your engraver and know how to write it back.
+Ready to use, on the way to 1.0. The stable release is on the [Releases page](https://github.com/slibbinas/TinyLaser/releases/latest);
+an engraver on TinyLaser updates over Wi-Fi from there (Settings -> Firmware). Back up the original firmware with the
+flasher before the first install: that copy is the only way back.
 
-## What it is meant to do
+**New features are frozen until 1.0** - now it is about finding and fixing bugs. If you miss something important, ask:
+a feature many people need can still get in. [Report a problem or an idea](https://tinymakerwifi.com/feedback/?device=tinylaser)
+
+## What it does
 
 - Join your home Wi-Fi, and fall back to its own access point when it can't.
 - Run from a web page in any browser, with no app to install.
 - Stop and turn the laser off if the engraver tilts more than 15° while moving or with the laser on.
   If the motion sensor does not answer, it will not move or fire the laser.
-- Material profiles with a guided calibration test.
+- Material profiles, and test patterns to find the right power and speed for your own material.
 - Frame the job at 1 %, or move the head by hand on the picture - with Test fire the beam shows where the job goes.
 - Repeat the last job on the next piece with one button; the engraver remembers it and the pieces are counted.
 - Run a file several times in a row (passes) for cutting; the engraver runs them by itself.
@@ -58,7 +61,8 @@ of your engraver and know how to write it back.
 - Live demo: https://slibbinas.github.io/TinyLaser/demo/
 - Product page: https://tinyowllabs.com/tinylaser/
 - Firmware flasher (backup, install, restore the original): https://flash.tinyowllabs.com/tinylaser
-- Problems and ideas: [Issues](https://github.com/slibbinas/TinyLaser/issues)
+- User manual: https://slibbinas.github.io/TinyLaser/manual/
+- Problems and ideas: https://tinymakerwifi.com/feedback/?device=tinylaser
 
 ## What is ours
 

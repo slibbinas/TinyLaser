@@ -4,7 +4,8 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
 
 ## 0.1.17
 
-Seventeenth test build (beta). Includes the fixes of 0.1.16, which was not released.
+Stable release, with the fixes of 0.1.16, which was not released. New features are frozen until 1.0: now it is about
+finding and fixing bugs.
 
 - Control: when a job ends, Start turns into Repeat - the same file, passes, feed and power on the next piece, with a count
   of the pieces done. The engraver remembers the job, so any phone or computer can repeat it, also after a power-off.
