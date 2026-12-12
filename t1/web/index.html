@@ -520,7 +520,7 @@ function render(){
   if($('#p-ctl').classList.contains('on'))drawHead();
   handPlace();
   if($('#p-set').classList.contains('on'))fwPaint();
-  if(S.mode){setChip('',S.mode==='STA'?'ok':'al');rssiPoll()}
+  if(S.mode){setChip('',S.mode==='STA'?'ok':'al')}
 }
 
 /* ---------- info ---------- */
@@ -530,11 +530,13 @@ async function refreshAll(){
     $('#wMode').textContent=S.mode==='STA'?'Home network':'Own network (AP)';$('#wSsid').textContent=S.ssid;$('#wIp').textContent=S.mode==='STA'?S.ip+' · tinylaser.local':S.ip;$('#fwVer').textContent='TinyLaser {{TINYLASER_VERSION}}'+(S.fw?' ('+S.fw+')':'');$('#abVer').textContent='TinyLaser {{TINYLASER_VERSION}}';render();
     if(S.mode==='AP'&&!localStorage.getItem('tlSkipWifi'))openWifi();
   }catch(e){log('$I: '+e.message)}
+  await rssiPoll();  // then every 30 s
   try{await send('$Tilt/Show')}catch(e){}
   // the console starts with the engraver's own log since power-on (warnings, errors and the main steps)
   try{const L=(await send('$LG')).map(l=>l.match(/^\[MSG:Log: ([\d.]+) (.*)\]$/)).filter(m=>m&&!/WebUI: Request|auto report|Update \d+%|Stepping:|Motor\d|Axis |stepstick|Limit|LEDC/.test(m[2]));
     if(L.length&&!$('#log').textContent)$('#log').textContent=L.slice(-40).map(m=>m[1].padStart(6)+' s  '+m[2].replace(/^\[MSG:(INFO: )?|\]$/g,'')).join('\n')+'\n';}catch(e){}
-  await loadNames();loadCfg();loadFiles();loadMats();loadUi();
+  // one after another: all at once, with a second window opening too, left the engraver 14 KB of free memory
+  for(const f of [loadUi,loadCfg,loadNames,loadMats,loadFiles])await f();
 }
 async function loadCfg(){try{const o=await send('$/tilt');for(const l of o){const m=l.match(/^\s*(\w+):\s*(.*)$/);if(m)S.cfg[m[1]]=m[2]}
   $$('.sw[data-k]').forEach(e=>e.classList.toggle('on',S.cfg[e.dataset.k]==='true'))}catch(e){}}
@@ -588,6 +590,7 @@ function handInit(h){const cv=$('#jCv');let drag=false,hinted=false;
   const end=async()=>{if(!drag)return;drag=false;h.style.cursor='';const t=handTgt;
     if(!t||Math.hypot(t[0]-S.x,t[1]-S.y)<.2){handTgt=null;return}
     handGoing=true;render();  // during Test fire its strokes wait (handGoing) and the beam stays on while the head travels
+    while(stroke)await new Promise(r=>setTimeout(r,50));
     try{await send('$J=G90 G21 X'+t[0].toFixed(2)+' Y'+t[1].toFixed(2)+' F1500');
       await new Promise(r=>setTimeout(r,400));  // the jog starts; then wait until the head is there and stands
       for(let i=0;i<300&&!S.state.startsWith('Alarm')&&!(S.state==='Idle'&&Math.hypot(t[0]-S.x,t[1]-S.y)<.1);i++)await new Promise(r=>setTimeout(r,100))}
@@ -614,18 +617,20 @@ $('#bFrame').onclick=frame;
 // Test fire: 0.25 mm strokes at F30, 0.5 s each. FluidNC cannot step slower than about F18 on this
 // machine (one slow 0.1 mm stroke at F2.4 took 0.4 s, measured 2026-12-10). After each stroke G4 P0
 // waits until it is done, so a second press stops the laser within half a second.
-const FIRE_S=60;
+const FIRE_S=60;let stroke=false;
 async function testFire(){
   if(firing){firing=0;render();return}
   firing=Date.now();armFx();render();
   try{if((S.state||'').startsWith('Alarm')){if(CRIT[S.lastAlarm])await resetNow();await send('$X');localStorage.setItem('tlNoHome','1')}
     await send('G91 G21');await send('M3 S10');
     // strokes in pairs (back where they started); while the head is dragged (handGoing) they wait and the beam stays on
-    while(firing&&Date.now()-firing<FIRE_S*1000){if(handGoing){await new Promise(r=>setTimeout(r,100));continue}
-      for(const d of ['0.25','-0.25']){await send('G1 X'+d+' F30');await send('G4 P0')}}
+    // A jog is refused while a stroke moves and a stroke while the head jogs: one ends before the other starts.
+    // Strokes in pairs: after a stop the second one still brings the head back
+    for(let d=0.25;(firing&&Date.now()-firing<FIRE_S*1000)||d<0;){if(handGoing){await new Promise(r=>setTimeout(r,100));continue}
+      stroke=true;await send('G1 X'+d+' F30');await send('G4 P0');stroke=false;d=-d}
     await send('M5');await send('G90')}
   catch(e){if(e.message!==STOPPED)raw('M5\n');toast(e.message)}  // a reset has switched the laser off already
-  finally{firing=0;setArm(false)}
+  finally{firing=0;stroke=false;setArm(false)}
 }
 $('#bFire').onclick=testFire;
 

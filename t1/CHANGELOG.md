@@ -9,6 +9,9 @@ Seventeenth test build (beta).
 - Stop during Frame, Home or a hand move: Home, Frame and Clear alarm can be used at once. Before, they stayed disabled for
   up to 30 seconds, as if the page was stuck.
 - A Frame that takes longer than 30 seconds (many laps) is no longer taken for an engraver that does not answer.
+- Dragging the head during Test fire works every time. Before, the engraver sometimes refused the move or Test fire ended.
+- The page asks the engraver for less: the Wi-Fi signal every 30 seconds (before: with every status, up to 7 times a
+  second), and settings, materials and files one after another when it opens.
 - Image: Save and choose stays off until there is a job that fits the 55 mm field. Before, it came back on by itself with
   no picture or with the picture outside the field.
 - On a phone: the bar with Save and choose is whole on the screen, switches and the small buttons (steps, pages, update

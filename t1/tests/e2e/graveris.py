@@ -7,6 +7,7 @@ Answers copied from the real engraver 2026-12-12 ($/tilt, $Tilt/Show, $ST, $A, $
 Rules of the firmware kept here:
   - the newest WebSocket of a browser wins, the older one is closed (WSChannel closeSessionChannels);
   - not homed = Alarm 14: moves and jobs get error:9; $H homes, $X unlocks;
+  - a jog only while idle or jogging (else error:8), no G-code while it jogs (error:9);
   - hard limit, soft limit and tilt alarms (1, 2, 13) need a reset (Ctrl-X) before anything else;
   - a G-code line over 127 characters stops the job with ALARM:17, a move off the field with ALARM:2;
   - while it moves, HTTP writes and the local file system answer 503.
@@ -93,6 +94,7 @@ class Graveris:
         self.darbas = None          # {'file', 'pct'}
         self.ov = [100, 100, 100]
         self.eile = 0               # moves accepted and not done yet
+        self.last = None            # the newest of them
         self.hold = False
         self.komandos = []          # every command line received, in order
         self.realtime = []          # Ctrl-X, !, ~, override bytes
@@ -368,6 +370,8 @@ class Graveris:
         elif c.startswith('$J='):
             if self.state == 'Alarm':
                 return 'error:9'
+            if self.state not in ('Idle', 'Jog'):       # Settings.cpp notIdleOrJog
+                return 'error:8'
             w = dict(re.findall(r'([XYF])(-?[\d.]+)', c))
             rel = 'G91' in c
             tx = self.x * rel + float(w['X']) if 'X' in w else self.x
@@ -377,7 +381,7 @@ class Graveris:
         elif c[0] == '$':
             return 'error:3'
         else:
-            if self.state == 'Alarm':
+            if self.state in ('Alarm', 'Jog'):          # ProcessSettings.cpp execute_line
                 return 'error:9'
             await self._gcode(c, wait=c.startswith(('G4', 'M3', 'M5')))
 
@@ -492,7 +496,8 @@ class Graveris:
             if job:
                 raise
         finally:
-            self.eile -= 1
+            if ep[0] == self.epoch:     # a stroke of the case before must not touch this one
+                self.eile -= 1
 
     async def _job(self, name, outer=None):
         """$SD/Run: the file line by line; a file of $SD/Run lines runs those files one after another."""

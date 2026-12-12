@@ -1,7 +1,6 @@
 """The connection: several tabs, a cut connection, an engraver that does not answer. These are the faults
 fixed in 0.1.11-0.1.15; each one left the page with dead buttons."""
 
-
 def test_du_skirtukai(pultas, g):
     """Du skirtukai, pirmas paslėptas: prisijungia vieną kartą ir nebesistumdo."""
     p = pultas
@@ -129,3 +128,11 @@ def test_perkrovus_per_darba(pultas, g):
     assert 'ilgas.nc' in p.text('#jName')
     p.until('jobPv&&jobPv.hi>0')
     assert g.darbai == ['ilgas.nc']
+
+
+def test_nereikalingos_uzklausos(pultas, g):
+    """Ramybėje puslapis graverio neapkrauna: signalo stiprumo ($ST) klausia kas 30 s, ne su kiekviena būsena."""
+    p = pultas
+    g.komandos.clear()
+    p.wait(8000)
+    assert len(g.gauta('$ST')) <= 1, '$ST per 8 s: %d' % len(g.gauta('$ST'))
