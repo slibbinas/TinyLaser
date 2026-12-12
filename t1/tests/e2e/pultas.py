@@ -181,11 +181,11 @@ class Pultas:
         self.page.locator('#fList .file', has=self.page.get_by_text(name, exact=True)).first.click()
         self.until("sel&&selPath==='/%s'&&document.querySelector('#p-ctl').classList.contains('on')" % name)
 
-    def start(self, name=None):
+    def start(self, name=None, klausimas='Start '):
         if name:
             self.choose(name)
         self.click('#bRun')
-        q = self.question('Start ')
+        q = self.question(klausimas)
         self.yes()
         return q
 

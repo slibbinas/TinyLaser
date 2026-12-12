@@ -176,8 +176,8 @@ def test_kito_paleistas_darbas(pultas, g):
 def test_istorijos_valymas(pultas, g):
     """Darbų sąraše ✕ išima vieną įrašą, „Clear the list“ paklausia ir išvalo viską; failai lieka."""
     p = pultas
-    for _ in range(2):
-        p.start('kvadratas.nc')
+    for klausimas in ('Start ', 'Repeat '):
+        p.start('kvadratas.nc', klausimas)
         baigesi(p)
     p.tab('files')
     p.click('#jHist .x')
