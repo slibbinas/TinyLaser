@@ -4,16 +4,11 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
 
 ## 0.1.17
 
-Eighteenth test build (beta).
+Seventeenth test build (beta). Includes the fixes of 0.1.16, which was not released.
 
 - Control: when a job ends, Start turns into Repeat - the same file, passes, feed and power on the next piece, with a count
   of the pieces done. The engraver remembers the job, so any phone or computer can repeat it, also after a power-off.
   Another file or other settings make it Start again. A stopped piece does not count; Reset count sets it back to 0.
-
-## 0.1.16
-
-Seventeenth test build (beta).
-
 - Stop during Frame, Home or a hand move: Home, Frame and Clear alarm can be used at once. Before, they stayed disabled for
   up to 30 seconds, as if the page was stuck.
 - A Frame that takes longer than 30 seconds (many laps) is no longer taken for an engraver that does not answer.
