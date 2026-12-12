@@ -65,4 +65,6 @@ $('open').addEventListener('click', async () => {
 $('refresh').addEventListener('click', load);
 $('opts').addEventListener('click', e => { e.preventDefault(); chrome.runtime.openOptionsPage(); });
 
+// a popup left open follows the minute readings, as the icon does
+chrome.storage.onChanged.addListener(render);
 chrome.runtime.sendMessage('seen').catch(() => {}).then(render).then(load);
