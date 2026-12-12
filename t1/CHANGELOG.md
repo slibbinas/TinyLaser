@@ -6,9 +6,9 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
 
 Eighteenth test build (beta).
 
-- Control: Repeat runs the last job once more with the same file, passes, feed and power, and counts the pieces. The
-  engraver remembers the job, so any phone or computer can repeat it, also after a power-off. A stopped piece does
-  not count as done; Reset count sets the count back to 0.
+- Control: when a job ends, Start turns into Repeat - the same file, passes, feed and power on the next piece, with a count
+  of the pieces done. The engraver remembers the job, so any phone or computer can repeat it, also after a power-off.
+  Another file or other settings make it Start again. A stopped piece does not count; Reset count sets it back to 0.
 
 ## 0.1.16
 

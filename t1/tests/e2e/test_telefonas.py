@@ -64,11 +64,11 @@ def test_nuotrauka_telefone(telefonas, g, png):
 
 
 def test_repeat_telefone(telefonas, g):
-    """Telefone Repeat eilutė telpa į ekraną ir po darbo iškart spaudžiama."""
+    """Telefone po darbo Start virsta „Repeat“ ir telpa į ekraną."""
     p = telefonas
     p.start('kvadratas.nc')
     p.until("!S.sd&&S.lastJob==='finished'", timeout=40000)
     p.wait(500)
     p.shot('Repeat telefone')
-    b = p.page.locator('#bRep').bounding_box()
-    assert p.enabled('#bRep') and b['height'] >= 32 and b['x'] + b['width'] <= p.js('innerWidth')
+    b = p.page.locator('#bRun').bounding_box()
+    assert p.text('#bRun') == 'Repeat' and p.enabled('#bRun') and b['height'] >= 32 and b['x'] + b['width'] <= p.js('innerWidth')
