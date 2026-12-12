@@ -44,6 +44,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
     <li><b>Calibration</b>: test patterns burnt on a scrap (power x speed grid, line spacing, grey ramp).</li>
     <li><b>Framing</b>: Frame traces the outline of the job at 1 % power; with Test fire you move the beam by hand to the exact spot.</li>
     <li><b>Image to job in the browser</b>: photo, camera or SVG, nine modes, brightness and contrast, drawing tools, a mm ruler.</li>
+    <li><b>Repeat</b>: the last job again on the next piece with one button, with a piece counter.</li>
     <li><b>Cutting with passes</b>: any file from the TF card runs several times in a row; the engraver runs the passes itself.</li>
     <li><b>Updates over Wi-Fi</b>, signed, from GitHub; a Stable and a Beta channel.</li>
     <li><b>Tilt protection</b>: the engraver stops and switches the laser off if it tilts more than 15° while it moves or the laser is on.</li>
@@ -120,6 +121,13 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
     <li>The orange banner on top, "The engraver waits for homing", is a button too: <b>Home now ›</b> homes the engraver and opens Control from any tab.</li>
   </ul>
   <p>While a job runs the card shows done %, elapsed and remaining time, laser power and feed, and "pass 2 / 3" when it has passes. The time left comes from the file's own time estimate and is corrected by how fast the engraver really goes. Reloading the page, or opening it on another device, during a job shows the burnt part and the elapsed time again.</p>
+  <h3 id="repeat">Repeat: the same job on the next piece</h3>
+  <p>When a job ends, <b>↻ Repeat · piece 2</b> appears under Start. Put the next piece in the same place, press it and confirm: the same file runs with the same passes, feed and power. The number counts the pieces.</p>
+  <ul>
+    <li>The <b>engraver</b> remembers the last job, so you can repeat it from any phone or computer, also after a power-off.</li>
+    <li>A piece you stopped is made again under the same number. <b>Count from 1</b> starts a new batch.</li>
+    <li>When the file on the card has changed since, Repeat does not burn it: look at it and press Start.</li>
+  </ul>
 </section>
 
 <section>

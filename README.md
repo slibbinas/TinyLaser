@@ -48,6 +48,7 @@ of your engraver and know how to write it back.
   If the motion sensor does not answer, it will not move or fire the laser.
 - Material profiles with a guided calibration test.
 - Frame the job at 1 %, or move the head by hand on the picture - with Test fire the beam shows where the job goes.
+- Repeat the last job on the next piece with one button; the engraver remembers it and the pieces are counted.
 - Run a file several times in a row (passes) for cutting; the engraver runs them by itself.
 - Turn a photo or an SVG into a job right in the browser.
 - Updates over Wi-Fi, with a stable and a beta channel.

@@ -3,6 +3,7 @@
    fetch() calls (TF card, materials) and its WebSocket commands (status, Home, moves, Frame, Test fire, jobs,
    update check) the way the T1 Pro does, slowed to be watchable. Nothing leaves the browser except the
    release list read from GitHub. __FILES__ and __VERSION__ are filled in by build_demo.py. */
+let LASTJOB = 'null';
 window.PFILES = __FILES__;
 window.FW = { state: 'Alarm', x: 0, y: 0, sd: '', s: 0, job: null, jog: null };
 localStorage.setItem('tlSkipWifi', '1');
@@ -19,6 +20,7 @@ window.fetch = async (u, o) => {
     if (m === 'PUT') { PFILES[n] = o.body; return new Response('', { status: 201 }); }
     return PFILES[n] != null ? new Response(PFILES[n]) : new Response('', { status: 404 });
   }
+  if (u.startsWith('/flash/tinylaser-last')) { if (m === 'PUT') LASTJOB = o.body; return new Response(LASTJOB, { status: m === 'PUT' ? 201 : 200 }); }  // Repeat
   if (u.startsWith('/flash/')) return m === 'GET' ? new Response(u.includes('config') ? 'name: Hanboost T1 (TinyLaser)\n' : '[]') : new Response('', { status: 201 });
   if (u.startsWith('/updatefw')) return new Response('{"status":"3"}');
   return new Response('', { status: 404 });
