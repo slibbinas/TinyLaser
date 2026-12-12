@@ -108,7 +108,7 @@ details[open]>summary::before{transform:rotate(90deg)}
 details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}details.sub summary{font-size:13px;color:var(--muted);font-weight:600}
 .made{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:var(--muted)}.made button.b{width:auto;padding:7px 12px;margin:0 0 0 auto;font-size:13px;flex:none}
 
-.rep{display:flex;gap:6px;margin-top:6px}.rep button.b{margin:0}.rep #bRep{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.rep #bRep1{width:auto;padding:7px 10px;font-size:13px;flex:none}
+.rep{margin-top:6px}.rep button.b{margin:0}.repN{display:flex;align-items:center;gap:6px;margin-top:4px;min-height:34px}.repN span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.repN b{flex:none;color:var(--text)}.repN b::before{content:'· '}.repN button{margin-left:auto;flex:none;background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;min-height:34px;padding:0 4px}
 /* Image: settings | picture; the settings card is as tall as the picture card and scrolls inside when it has more.
    Phone: the same picture (full width, pen and ruler buttons on its corners), the settings below it. */
 .img{display:grid;gap:10px}.img .card{margin:0}
@@ -169,7 +169,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
    <div id="mWrap"><div style="display:flex;gap:8px"><label class="note" style="flex:1;min-width:0">Material<select id="mSel" class="inp"></select></label><label class="note" style="width:72px">Passes<input id="mPass" class="inp" type="number" min="1" max="50" value="1"></label></div>
    <div class="note" id="mInfo" style="margin-top:4px"></div></div>
    <div class="grid3" style="grid-template-columns:1.4fr 1fr 1fr"><button class="b" id="bRun" disabled></button><button class="b red" id="bStop" disabled></button><button class="b" id="bHome"></button></div>
-   <div class="rep" id="jRep" style="display:none"><button class="b sec" id="bRep"></button><button class="b sec" id="bRep1" title="The next piece is number 1 again">Count from 1</button></div>
+   <div class="rep" id="jRep" style="display:none"><button class="b sec" id="bRep">↻ Repeat</button><div class="repN note"><span id="repF"></span><b id="repC"></b><button id="bRep1" title="Start counting the pieces again">Reset count</button></div></div>
    <button class="b amber" id="bUnlock" style="display:none">⚠ Clear alarm</button>
   </div>
   <details class="card" id="cPrep" open><summary><b>Before start</b><span class="note"> - Laser aim, Frame, Test fire</span><span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 60 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser aim switch arms one of them and turns itself off after it. Hand move (homed): with Laser aim off, drag the head on the picture - a pulsing target shows the place, let go and the head goes there, without the beam. With Laser aim on it waits for Frame or Test fire; during Test fire drag it the same way and the beam stays on while it moves - hand framing.">?</span></summary>
@@ -520,7 +520,7 @@ function render(){
   $('#bRun').classList.toggle('sec',run&&!hold);
   const again=!run&&!busy()&&LAST&&files.some(f=>'/'+f.name===LAST.f);
   $('#jRep').style.display=again?'':'none';
-  if(again){$('#bRep').textContent='↻ Repeat · piece '+nextPiece()+' · '+LAST.f.slice(1);$('#bRep').title=LAST.f.slice(1)+(LAST.n>1?' · '+LAST.n+' passes':'')+(LAST.m?' · '+LAST.m:'');$('#bRep').disabled=!free;$('#bRep1').style.display=nextPiece()>1?'':'none'}
+  if(again){$('#repF').textContent=LAST.f.slice(1);$('#repC').textContent=nextPiece()-1+' done';$('#repF').title=$('#bRep').title=LAST.f.slice(1)+(LAST.n>1?' · '+LAST.n+' passes':'')+(LAST.m?' · '+LAST.m:'');$('#bRep').disabled=!free;$('#bRep1').style.display=nextPiece()>1?'':'none'}
   $('#bHome').classList.toggle('sec',!homeNext);
   if($('#p-ctl').classList.contains('on'))drawHead();
   handPlace();

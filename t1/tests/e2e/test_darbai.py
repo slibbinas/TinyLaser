@@ -205,7 +205,7 @@ def test_repeat_kartoja_ir_skaiciuoja(pultas, g):
     assert not p.visible('#jRep'), 'degant Repeat nerodomas'
     baigesi(p)
     pirmas = list(g.degimai)
-    assert 'piece 2' in p.text('#bRep')
+    assert p.text('#repC') == '1 done'
     g.degimai.clear()
     assert 'Piece 2' in kartoti(p)
     p.until('!!S.sd')
@@ -213,10 +213,10 @@ def test_repeat_kartoja_ir_skaiciuoja(pultas, g):
     assert g.degimai == pirmas and g.darbai == ['kvadratas.nc'] * 2
     p.page.reload()
     p.ready()
-    p.until("document.querySelector('#bRep').textContent.includes('piece 3')")
+    p.until("document.querySelector('#repC').textContent==='2 done'")
     p.shot('Repeat')
     p.click('#bRep1')
-    p.until("document.querySelector('#bRep').textContent.includes('piece 1')")
+    p.until("document.querySelector('#repC').textContent==='0 done'")
     assert not p.visible('#bRep1')
 
 
@@ -250,12 +250,12 @@ def test_repeat_po_stop(pultas, g):
     p.yes()
     p.until("S.state.startsWith('Alarm')&&S.lastJob==='stopped'")
     p.wait(500)
-    assert 'piece 1' in p.text('#bRep')
+    assert p.text('#repC') == '0 done'
     p.click('#bRep')
     q = p.question('Not homed - home and repeat ilgas.nc?')
     assert 'Piece 1' in q
     p.no()
-    assert 'piece 1' in p.text('#bRep')
+    assert p.text('#repC') == '0 done'
 
 
 def test_repeat_pakeistas_failas(pultas, g):
