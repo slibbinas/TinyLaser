@@ -1,0 +1,193 @@
+"""Control: homing, moves, Laser aim with Frame and Test fire, alarms. What counts is what the engraver got."""
+import pytest
+
+neparuostas = pytest.mark.neparuostas
+JOG = ".jog button[data-j='%s']"
+
+
+def arti(a, b, d=0.06):
+    return abs(a - b) <= d
+
+
+def atverti_judesius(p):
+    if not p.js("document.querySelector('#cMove').open"):
+        p.click('#cMove > summary')
+        p.wait(400)
+
+
+@neparuostas
+def test_juosta_home(pultas, g):
+    """Ką tik įjungus geltona juosta siūlo „Home now“; paspaudus galva grįžta į 0 / 0 ir juosta dingsta."""
+    p = pultas
+    assert 'Home now' in p.text('#bnr')
+    p.click('#bnr')
+    p.toast('Homed')
+    p.until("S.state==='Idle'")
+    assert not p.visible('#bnr')
+    assert g.gauta('$H') == ['$H']
+
+
+@neparuostas
+def test_judesys_neparuostas(pultas, g):
+    """Nepadarius Home, žingsnio rodyklė pirma atrakina graverį ($X) ir pajuda 1 mm."""
+    p = pultas
+    atverti_judesius(p)
+    p.click(JOG % 'X1')
+    p.until("S.state==='Idle'")
+    assert g.gauta('$X') and g.gauta('$J') == ['$J=G91 G21 X1 F1000']
+
+
+@pytest.mark.parametrize('zingsnis,laukta', [('0.1', 0.1), ('1', 1), ('10', 10)])
+def test_zingsniai(pultas, g, zingsnis, laukta):
+    """Rodyklė X+ pajudina lygiai pasirinktą žingsnį."""
+    p = pultas
+    atverti_judesius(p)
+    p.click("#steps button[data-s='%s']" % zingsnis)
+    p.click(JOG % 'X1')
+    p.wait(1200)
+    assert arti(g.x, laukta, 0.001) and g.y == 0
+
+
+def test_krastas_ir_centras(pultas, g):
+    """„Edge“ nuveda į lauko kraštą (55 mm), ⌖ - į vidurį (27,5 / 27,5)."""
+    p = pultas
+    atverti_judesius(p)
+    p.click("#steps button[data-s='edge']")
+    p.click(JOG % 'Y1')
+    p.until("S.state==='Idle'&&S.y>54.9", timeout=20000)
+    p.click('#bCenter')
+    p.until("S.state==='Idle'&&Math.abs(S.x-27.5)<.01&&Math.abs(S.y-27.5)<.01", timeout=20000)
+
+
+def test_galva_tempiant(pultas, g):
+    """Patempus galvos žymeklį, galva nuvažiuoja ten, kur paleista, be lazerio."""
+    p = pultas
+    x, y = p.mm('#jCv', 1, 1)
+    tx, ty = p.mm('#jCv', 30, 20)
+    p.drag(x, y, tx - x, ty - y)
+    p.until("S.state==='Idle'&&!handGoing&&S.x>5", timeout=20000)
+    assert arti(g.x, 30, 1) and arti(g.y, 20, 1)
+    assert not g.gauta('M3') and g.degimai == []
+
+
+def test_laser_aim_uzraktas(pultas, g):
+    """Kol Laser aim išjungtas, Frame ir Test fire nespaudžiami; po vieno Frame jis išsijungia pats."""
+    p = pultas
+    assert not p.enabled('#bFrame') and not p.enabled('#bFire')
+    p.click('#swLaser')
+    assert p.enabled('#bFrame') and p.enabled('#bFire')
+    p.click('#bFrame')
+    p.until('!framing&&!armed', timeout=30000)
+    assert not p.enabled('#bFrame')
+
+
+def test_frame_apeina_darba(pultas, g):
+    """Frame apeina tikslų darbo kraštą 1 % galia ir pabaigoje išjungia lazerį."""
+    p = pultas
+    p.choose('kvadratas.nc')
+    g.komandos.clear()
+    p.click('#swLaser')
+    p.click('#bFrame')
+    p.until('!framing', timeout=30000)
+    k = [c for c in g.komandos if c[0] in 'GM']
+    assert k == ['G90 G21', 'G0 X10 Y20 F3000', 'M3 S10', 'G1 X20 Y20 F1500', 'G1 Y30', 'G1 X10', 'G1 Y20', 'M5']
+    assert {d[4] for d in g.degimai} == {10}, 'Frame galia turi būti 1 %'
+    p.wait(300)
+    assert not g.on
+
+
+def test_frame_nutrauktas_stop(pultas, g):
+    """Stop per Frame: graveris iškart gauna Ctrl-X, lazeris išjungtas."""
+    p = pultas
+    p.click('#swLaser')
+    p.click('#bFrame')
+    p.until('S.fs[1]>0')
+    p.click('#bStop')
+    p.question('Stop the job?')
+    p.yes()
+    p.wait(500)
+    assert '\x18' in g.realtime and not g.on
+
+
+@neparuostas
+def test_frame_pirma_home(pultas, g):
+    """Nepadarius Home, Frame pirma grįžta į namus, tik tada įjungia lazerį."""
+    p = pultas
+    p.click('#swLaser')
+    p.click('#bFrame')
+    p.until('!framing&&!homing&&S.state==="Idle"', timeout=40000)
+    k = [c for c in g.komandos if c[0] in 'GM' or c == '$H']
+    assert k[0] == '$H' and k.index('$H') < k.index('M3 S10') and k[-1] == 'M5'
+
+
+def test_test_fire(pultas, g):
+    """Test fire degina 1 % galia vietoje, antras paspaudimas išjungia."""
+    p = pultas
+    p.click('#swLaser')
+    p.click('#bFire')
+    p.until('firing')
+    p.until('S.fs[1]>0')
+    assert 'Stop fire' in p.text('#bFire')
+    p.click('#bFire')
+    p.until('!firing&&!armed')
+    p.wait(1500)
+    assert not g.on and g.komandos[-1] != 'M3 S10'
+    assert 'M5' in g.komandos and 'G90' in g.komandos
+    assert {d[4] for d in g.degimai} == {10}
+    assert max(abs(d[2]) for d in g.degimai) <= 0.26, 'galva nuvažiavo tolyn'
+
+
+def test_test_fire_tempiant(pultas, g):
+    """Degant Test fire galvą galima patempti su įjungtu lazeriu (rankinis rėminimas)."""
+    p = pultas
+    p.click('#swLaser')
+    p.click('#bFire')
+    p.until('S.fs[1]>0')
+    x, y = p.mm('#jCv', 1, 1)
+    p.drag(x, y, 150, -150)
+    p.until('!handGoing&&S.x>5', timeout=20000)
+    assert p.js('!!firing')
+    p.click('#bFire')
+    p.until('!firing')
+    p.wait(1500)
+    assert not g.on
+
+
+@pytest.mark.parametrize('nr,tekstas', [(13, 'tilted'), (1, 'limit switch')])
+def test_kritinis_aliarmas(pultas, g, nr, tekstas):
+    """Pakrypus ar atsitrenkus į ribą, juosta pasako kodėl; vienas Home paspaudimas atstato ir grįžta į namus."""
+    p = pultas
+    g.sukelti(nr)
+    p.until("S.state.startsWith('Alarm')")
+    assert tekstas in p.text('#bnr')
+    p.shot('Aliarmas')
+    g.komandos.clear()
+    p.click('#bHome')
+    p.toast('Homed')
+    assert '\x18' in g.realtime and g.gauta('$H') == ['$H']
+    assert g.state == 'Idle'
+
+
+def test_aliarmas_stabdo_darba(pultas, g):
+    """Pakrypus darbo viduryje: darbas istorijoje pažymimas „stopped“, o ne „finished“."""
+    p = pultas
+    p.start('ilgas.nc')
+    p.until('S.sd&&S.sd.pct>5', timeout=20000)
+    g.sukelti(13)
+    p.until("S.state.startsWith('Alarm')&&!S.jobStart")
+    assert p.js("history()[0].r") == 'stopped'
+    assert not g.on
+
+
+@neparuostas
+def test_auto_home_isjungtas(pultas, g):
+    """Išjungus „Auto home“, Start be Home nepaleidžia, o paprašo paspausti Home."""
+    p = pultas
+    p.tab('set')
+    p.click('#swAuto')
+    p.wait(400)
+    p.choose('kvadratas.nc')
+    p.click('#bRun')
+    p.toast('press Home first')
+    p.wait(500)
+    assert g.darbai == [] and g.gauta('$H') == []

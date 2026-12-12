@@ -1,0 +1,187 @@
+"""Jobs: what starts, what the engraver burns, pause, stop, passes, material, history, locks."""
+import asyncio
+
+import pytest
+
+
+def baigesi(p, timeout=40000):
+    p.until("!S.sd&&!S.jobStart&&S.state==='Idle'&&S.lastJob", timeout=timeout)
+
+
+def test_start_klausia(pultas, g):
+    """Start parodo failą, trukmę ir dydį; „Cancel“ nieko nepaleidžia."""
+    p = pultas
+    p.choose('kvadratas.nc')
+    p.click('#bRun')
+    q = p.question('Start kvadratas.nc?')
+    assert '10.0 x 10.0 mm' in q
+    p.no()
+    p.wait(800)
+    assert g.darbai == [] and p.text('#sState') == 'Idle'
+
+
+def test_darbas_isdegina_faila(pultas, g):
+    """Darbas išdegina lygiai tai, kas faile, ir istorijoje atsiranda „finished“."""
+    p = pultas
+    p.start('kvadratas.nc')
+    baigesi(p)
+    assert g.darbai == ['kvadratas.nc']
+    assert len(g.degimai) == 11
+    assert g.degimai[0] == (10, 20, 20, 20, 400, 500) and g.degimai[-1] == (10, 30, 20, 30, 400, 500)
+    assert 'finished' in p.text('#jName')
+    assert p.js("history()[0].n+' '+history()[0].r") == 'kvadratas.nc finished'
+    p.tab('files')
+    assert 'kvadratas.nc' in p.text('#jHist')
+
+
+def test_pauze_ir_tesimas(pultas, g):
+    """Pause sustabdo ir užgesina lazerį, Resume tęsia iki galo nieko nepraleidęs."""
+    p = pultas
+    p.start('ilgas.nc')
+    p.until('S.sd&&S.sd.pct>5', timeout=20000)
+    p.click('#bRun')
+    p.until("S.state.startsWith('Hold')")
+    assert 'Resume' in p.text('#bRun')
+    a = (g.x, g.y)
+    p.wait(1200)
+    assert (g.x, g.y) == a and p.js('S.fs[1]') == 0
+    p.click('#bRun')
+    baigesi(p, 60000)
+    assert len(g.degimai) == 40
+
+
+def test_stop(pultas, g):
+    """Stop paklausia ir iškart sustabdo: Ctrl-X, lazeris išjungtas, istorijoje „stopped“."""
+    p = pultas
+    p.start('ilgas.nc')
+    p.until('S.sd&&S.sd.pct>5', timeout=20000)
+    p.click('#bStop')
+    p.question('Stop the job?')
+    p.yes()
+    p.until("S.state.startsWith('Alarm')&&!S.jobStart")
+    n = len(g.degimai)
+    p.wait(800)
+    assert not g.on and len(g.degimai) == n < 40
+    assert p.js('history()[0].r') == 'stopped'
+
+
+def test_stop_atsauktas(pultas, g):
+    """Stop, tada „Cancel“: darbas degina toliau."""
+    p = pultas
+    p.start('ilgas.nc')
+    p.until('S.sd&&S.sd.pct>3', timeout=20000)
+    p.click('#bStop')
+    p.question('Stop the job?')
+    p.no()
+    p.wait(500)
+    assert p.js('!!S.sd') and '\x18' not in g.realtime
+
+
+@pytest.mark.neparuostas
+def test_home_ir_start(pultas, g):
+    """Nepadarius Home mygtukas vadinasi „Home + Start“: pirma namai, tada darbas."""
+    p = pultas
+    p.choose('kvadratas.nc')
+    assert 'Home + Start' in p.text('#bRun')
+    p.click('#bRun')
+    p.question('Not homed')
+    p.yes()
+    p.until('S.sd', timeout=20000)
+    k = [c for c in g.komandos if c == '$H' or c.startswith('$SD/Run')]
+    assert k == ['$H', '$SD/Run=/kvadratas.nc']
+
+
+def test_ejimai(pultas, g):
+    """3 ėjimai: graveris pats kartoja failą 3 kartus, puslapis rodo „pass 2 / 3“, istorijoje vienas įrašas."""
+    p = pultas
+    p.choose('kvadratas.nc')
+    p.type_into('#mPass', 3)
+    p.click('#bRun')
+    p.question('3 passes')
+    p.yes()
+    p.until("document.querySelector('#jName').textContent.includes('pass 2 / 3')", timeout=30000)
+    baigesi(p, 60000)
+    assert [d for d in g.darbai if d == 'kvadratas.nc'] == ['kvadratas.nc'] * 3
+    assert len(g.degimai) == 33
+    assert p.js('history()[0].n') == 'kvadratas.nc · 3 passes'
+    p.tab('files')
+    assert 'tinylaser-passes' not in p.text('#fList'), 'pagalbinis failas neturi būti rodomas'
+
+
+def test_medziaga_keicia_galia(pultas, g):
+    """Pasirinkus medžiagą svetimam failui, greitis ir galia perskaičiuojami į jos reikšmes."""
+    p = pultas
+    p.choose('kvadratas.nc')                      # F500, 40 %
+    p.select('#mSel', str(p.js("allMats().findIndex(m=>m.feed===800&&m.power===70)")))
+    assert 'F800 (160 %' in p.text('#mInfo')
+    p.click('#bRun')
+    p.question('F800')
+    p.yes()
+    p.until('S.sd', timeout=20000)
+    assert g.ov == [160, 100, 175]
+
+
+def test_medziaga_nelieka(pultas, g):
+    """Po darbo su medžiaga kitas darbas be jos degina 100 % greičiu ir galia."""
+    p = pultas
+    p.choose('kvadratas.nc')
+    p.select('#mSel', str(p.js("allMats().findIndex(m=>m.feed===800&&m.power===70)")))
+    p.start()
+    baigesi(p)
+    p.start('kvadratas.nc')
+    p.until('S.sd', timeout=20000)
+    assert g.ov == [100, 100, 100]
+
+
+@pytest.mark.parametrize('failas,tekstas', [('uz-lauko.nc', 'Outside the 55 x 55 mm field'),
+                                            ('ilga-eilute.nc', 'longer than 127')])
+def test_netinkamas_failas(pultas, g, failas, tekstas):
+    """Failas už lauko ribų ar su per ilga eilute: parašoma kodėl, Start neveikia."""
+    p = pultas
+    p.choose(failas)
+    assert tekstas in p.text('#jInfo')
+    assert not p.enabled('#bRun')
+
+
+def test_failas_be_lazerio(pultas, g):
+    """Failas be lazerio judesių: „no laser moves“, Start neveikia."""
+    p = pultas
+    p.choose('be-lazerio.nc')
+    assert 'no laser moves' in p.text('#jFs') and not p.enabled('#bRun')
+
+
+def test_uzraktai_per_darba(pultas, g):
+    """Darbui einant TF kortelė neliečiama: įkelti, trinti ir išsaugoti negalima, Home neveikia."""
+    p = pultas
+    p.start('ilgas.nc')
+    p.until('S.sd', timeout=20000)
+    assert not p.enabled('#bHome') and not p.enabled('#mSel')
+    p.tab('files')
+    p.wait(400)
+    assert not p.enabled('#bUpload') and not p.enabled('#fList .x')
+    p.tab('img')
+    assert not p.enabled('#imSave')
+    assert g.http == []
+
+
+def test_kito_paleistas_darbas(pultas, g):
+    """Darbą paleido kitas langas ar telnet: puslapis pats parodo failą, eigą ir piešinį."""
+    p = pultas
+    asyncio.run_coroutine_threadsafe(g._job('ilgas.nc'), g.loop)
+    p.until("S.sd&&jobPv&&jobPv.seg.length===40", timeout=20000)
+    assert 'ilgas.nc' in p.text('#jName')
+
+
+def test_istorijos_valymas(pultas, g):
+    """Darbų sąraše ✕ išima vieną įrašą, „Clear the list“ paklausia ir išvalo viską; failai lieka."""
+    p = pultas
+    for _ in range(2):
+        p.start('kvadratas.nc')
+        baigesi(p)
+    p.tab('files')
+    p.click('#jHist .x')
+    assert p.js('history().length') == 1
+    p.click('#bHistClr')
+    p.question('Clear the list')
+    p.yes()
+    assert p.js('history().length') == 0 and 'kvadratas.nc' in g.kortele

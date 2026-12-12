@@ -1,0 +1,42 @@
+name: TinyLaser e2e
+
+# The engraver's web page with a pretend engraver (t1/tests/e2e), driven in Chrome without a window by real
+# mouse, finger and keyboard input. Report-only: it does not block a merge; the HTML report is attached.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 't1/web/**'
+      - 't1/demo/**'
+      - 't1/data/config.yaml'
+      - 't1/tests/e2e/**'
+      - '.github/workflows/tinylaser-e2e.yml'
+  pull_request:
+    paths:
+      - 't1/web/**'
+      - 't1/demo/**'
+      - 't1/tests/e2e/**'
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      # Google Chrome is preinstalled on GitHub's Ubuntu runners (Playwright channel 'chrome').
+      - name: Install test packages
+        run: pip install pytest playwright pillow aiohttp
+      - name: Run the suite
+        run: python -m pytest t1/tests/e2e -q -p no:cacheprovider -W ignore
+      - name: Attach the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tinylaser-e2e
+          path: t1/tests/e2e/ataskaita/
+          if-no-files-found: ignore

@@ -1,0 +1,285 @@
+"""Image: from a picture to G-code. Every mode must give a file the engraver takes: lines of at most 127
+characters, inside the 55 x 55 mm field, power at most 100 %, the laser off at the end."""
+import json
+import re
+
+import pytest
+
+REZIMAI = ['threshold', 'jarvis', 'stucki', 'dither', 'halftone', 'lines', 'gray', 'sketch']
+CONTROL = "sel&&document.querySelector('#p-ctl').classList.contains('on')"
+
+
+def tikrinti(lines, power=1000):
+    """Returns the burnt strokes; fails on anything the engraver must not get."""
+    assert max(len(l) for l in lines) <= 127, 'eilutė ilgesnė nei 127 ženklai'
+    x = y = s = 0.0
+    on, rapid, strokes = False, True, []
+    for l in lines:
+        l = re.sub(r';.*', '', l).strip()
+        if not l:
+            continue
+        w = re.findall(r'([A-Z])(-?[\d.]+)', l)
+        assert ''.join(a + b for a, b in w) == l.replace(' ', ''), 'nesuprantama eilutė: ' + l
+        d = {}
+        for a, b in w:
+            d.setdefault(a, []).append(float(b))
+        assert 91 not in d.get('G', []), 'santykiniai judesiai faile'
+        on = True if 3 in d.get('M', []) or 4 in d.get('M', []) else False if 5 in d.get('M', []) else on
+        s = d['S'][0] if 'S' in d else s
+        assert 0 <= s <= power, 'galia %s' % s
+        assert 'F' not in d or 0 < d['F'][0] <= 3000
+        rapid = True if 0 in d.get('G', []) else False if 1 in d.get('G', []) else rapid
+        if 'X' in d or 'Y' in d:
+            nx, ny = d.get('X', [x])[0], d.get('Y', [y])[0]
+            assert -0.001 <= nx <= 55.001 and -0.001 <= ny <= 55.001, 'už lauko: ' + l
+            if on and s > 0 and not rapid:
+                strokes.append((x, y, nx, ny, s))
+            x, y = nx, ny
+    assert not on, 'failo gale lazeris neišjungtas'
+    return strokes
+
+
+def ribos(st):
+    xs = [v for q in st for v in (q[0], q[2])]
+    ys = [v for q in st for v in (q[1], q[3])]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+@pytest.mark.parametrize('rezimas', REZIMAI)
+def test_rezimai(pultas, png, rezimas):
+    """Kiekvienas vaizdo režimas duoda tinkamą G-kodą: lauke, iki 100 % galios, eilutės iki 127 ženklų."""
+    p = pultas
+    p.picture(png)
+    p.step(3)
+    p.select('#imMode', rezimas)
+    p.step(4)
+    p.type_into('#imW', 30)
+    p.wait(1200)
+    st = tikrinti(p.gcode())
+    assert len(st) > 50
+    x0, y0, x1, y1 = ribos(st)
+    assert 20 < x1 - x0 <= 30.2 and y1 - y0 <= 22.8
+
+
+@pytest.mark.parametrize('tvarka', ['rows', 'objects', 'outline'])
+def test_tvarka(pultas, png, tvarka):
+    """„Order“ eilėmis, objektais ir su kontūru: piešinys toje pačioje vietoje, prie pasirinkimo rodoma trukmė."""
+    p = pultas
+    p.picture(png)
+    p.step(4)
+    p.type_into('#imW', 30)
+    p.step(5)
+    p.until("document.querySelector('#imOrder').options[0].textContent.includes('·')")
+    p.select('#imOrder', tvarka)
+    p.wait(1500)
+    x0, y0, x1, y1 = ribos(tikrinti(p.gcode()))
+    assert abs((x0 + x1) / 2 - 27.5) < 0.8 and 24 < x1 - x0 < 30.3
+    assert re.search(r'· \d+:\d\d', p.js("document.querySelector('#imOrder').selectedOptions[0].textContent"))
+
+
+def test_ejimai_ir_galia(pultas, png):
+    """Galia, greitis ir ėjimai iš laukelių patenka į G-kodą; 3 ėjimai - trigubai judesių."""
+    p = pultas
+    p.picture(png)
+    p.step(5)
+    p.type_into('#imPow', 55)
+    p.type_into('#imFeed', 640)
+    p.wait(800)
+    one = tikrinti(p.gcode(), 550)
+    assert {q[4] for q in one} == {550} and any('F640' in l for l in p.gcode())
+    p.type_into('#imPass', 3)
+    p.wait(1200)
+    assert len(tikrinti(p.gcode(), 550)) == 3 * len(one)
+
+
+@pytest.mark.xfail(reason='radinys 1: „Save and choose“ lieka įjungtas, nes jį kas atnaujinimą įjungia render() (nuo bba1ccf8)', strict=False)
+def test_uz_lauko_neissaugoma(pultas, png):
+    """Vaizdą pastūmus už lauko, parašoma „OUTSIDE“ ir išsaugoti negalima."""
+    p = pultas
+    p.picture(png)
+    p.step(4)
+    p.type_into('#imCx', 5)
+    p.wait(800)
+    assert 'OUTSIDE' in p.text('#imInfo') and not p.enabled('#imSave')
+
+
+def test_issaugoti_ir_pasirinkti(pultas, g, png):
+    """„Save and choose“: failas kortelėje sutampa su paruoštu G-kodu, atsidaro Control su „Made with“ ir „Edit picture“."""
+    p = pultas
+    p.picture(png)
+    k = p.gcode()
+    p.click('#imSave')
+    p.until(CONTROL)
+    n = p.text('#jName')
+    assert n == 'Bandymo-nuotrauka.nc'
+    assert g.kortele[n] == '\n'.join(k) + '\n'
+    assert p.text('#jMadeT').startswith('Made with: ') and p.visible('#bEdit')
+    assert not p.visible('#mWrap'), 'savo failui medžiagos keitimas nerodomas'
+
+
+def test_nuo_svg_iki_degimo(pultas, g, svg):
+    """Nuo SVG iki degimo: Cut failas išsaugomas, paleidžiamas ir išdeginamas iki galo, be aliarmo."""
+    p = pultas
+    p.tab('img')
+    p.give_file('#imFile', svg)
+    p.until('imSvg')
+    p.step(3)
+    p.select('#imMode', 'cut')
+    p.step(4)
+    p.type_into('#imW', 20)
+    p.step(5)
+    p.type_into('#imFeed', 900)
+    p.type_into('#imPass', 1)
+    p.wait(800)
+    st = tikrinti(p.gcode())
+    p.click('#imSave')
+    p.until(CONTROL)
+    p.start()
+    p.until("!S.sd&&!S.jobStart&&S.lastJob", timeout=90000)
+    assert p.js('S.lastJob') == 'finished' and len(g.degimai) == len(st)
+
+
+def test_svg_cut(pultas, svg):
+    """Cut eina SVG linijomis: du kontūrai, dydis toks, koks nustatytas."""
+    p = pultas
+    p.tab('img')
+    p.give_file('#imFile', svg)
+    p.until('imSvg')
+    assert p.js('imSvg.polys.length') == 2
+    p.step(3)
+    p.select('#imMode', 'cut')
+    p.step(4)
+    p.type_into('#imW', 40)
+    p.wait(800)
+    x0, y0, x1, y1 = ribos(tikrinti(p.gcode()))
+    assert abs(x1 - x0 - 40) < 0.2 and abs((x0 + x1) / 2 - 27.5) < 0.1
+
+
+def test_edit_picture(pultas, g, png):
+    """„Edit picture“ grąžina paveikslą ir nustatymus, kuriais failas padarytas, net perkrovus puslapį."""
+    p = pultas
+    p.picture(png)
+    p.step(4)
+    p.type_into('#imW', 31)
+    p.step(5)
+    p.type_into('#imPow', 45)
+    p.wait(700)
+    k = p.gcode()
+    p.click('#imSave')
+    p.until(CONTROL)
+    p.page.reload()
+    p.ready()
+    p.choose('Bandymo-nuotrauka.nc')
+    p.click('#bEdit')
+    p.until("document.querySelector('#p-img').classList.contains('on')&&imOut")
+    p.wait(800)
+    assert (p.value('#imW'), p.value('#imPow')) == ('31', '45')
+    # the picture is kept as a JPEG, so a few dots may differ
+    assert abs(len(p.gcode()) - len(k)) < 0.02 * len(k)
+
+
+def test_pakeisti_esama(pultas, g, png):
+    """Tokiu pat vardu išsaugant paklausiama; „Cancel“ seno failo nepakeičia."""
+    p = pultas
+    g.kortele['Bandymo-nuotrauka.nc'] = 'senas\n'
+    p.tab('files')
+    p.until("files.some(f=>f.name==='Bandymo-nuotrauka.nc')")
+    p.picture(png)
+    p.click('#imSave')
+    p.question('Replace Bandymo-nuotrauka.nc?')
+    p.no()
+    p.wait(300)
+    assert g.kortele['Bandymo-nuotrauka.nc'] == 'senas\n'
+
+
+def test_issaugoti_nepavyko(pultas, g, png):
+    """Kortelei atmetus įrašymą, parašoma „Save failed“ ir mygtukas vėl veikia."""
+    p = pultas
+    p.picture(png)
+    g.atsisakyti = {'/sd/': 507}
+    p.click('#imSave')
+    p.toast('Save failed')
+    assert p.enabled('#imSave')
+
+
+@pytest.mark.parametrize('mygtukas,vardas', [('#tGrid', 'test-power-speed'), ('#tLine', 'test-line-spacing')])
+def test_bandymo_rastai(pultas, mygtukas, vardas):
+    """Medžiagos bandymo raštai telpa į lauką ir yra tinkamas G-kodas."""
+    p = pultas
+    p.tab('img')
+    p.click('#st1 details > summary')
+    p.click(mygtukas)
+    p.toast('Test pattern ready')
+    assert p.value('#imName') == vardas + '.nc'
+    st = tikrinti(p.gcode())
+    if vardas == 'test-power-speed':
+        assert {200, 400, 600, 800, 1000} <= {q[4] for q in st}
+
+
+def test_piesimas(pultas):
+    """Tuščiame lauke pele nupieštas stačiakampis tampa G-kodu; Undo jį pašalina, Redo grąžina."""
+    p = pultas
+    p.tab('img')
+    p.click('#dOpen')
+    p.click("#dBar button[data-t='rect']")
+    a, b = p.mm('#imCv', 22, 33), p.mm('#imCv', 33, 22)
+    p.drag(a[0], a[1], b[0] - a[0], b[1] - a[1])
+    p.until('dObjs.length===1&&imOut')
+    p.wait(600)
+    x0, y0, x1, y1 = ribos(tikrinti(p.gcode()))
+    assert abs(x0 - 22) < 1 and abs(x1 - 33) < 1 and abs(y0 - 22) < 1 and abs(y1 - 33) < 1
+    p.click('#dUndo')
+    p.until('dObjs.length===0')
+    p.click('#dRedo')
+    p.until('dObjs.length===1')
+
+
+def test_tekstas_po_paveikslu(pultas, png):
+    """Tekstas po paveikslu prideda eilučių apačioje."""
+    p = pultas
+    p.picture(png)
+    p.step(4)
+    p.type_into('#imW', 30)
+    p.wait(700)
+    a = ribos(tikrinti(p.gcode()))
+    p.step(5)
+    p.type_into('#imText', 'Labas 2026')
+    p.wait(1000)
+    b = ribos(tikrinti(p.gcode()))
+    assert (b[3] - b[1]) - (a[3] - a[1]) > 3
+
+
+def test_ne_paveikslas(pultas, tmp_path):
+    """Pasirinkus ne paveikslą, parašoma, kad failo atidaryti nepavyko."""
+    p = pultas
+    f = tmp_path / 'ne.png'
+    f.write_text('ne paveikslas')
+    p.tab('img')
+    p.give_file('#imFile', f)
+    p.toast('This file cannot be opened')
+
+
+def test_medziaga_uzpildo(pultas):
+    """Pasirinkus medžiagą ir ką daryti, jos režimas, galia ir greitis atsiranda laukeliuose."""
+    p = pultas
+    p.tab('img')
+    p.step(2)
+    p.select('#imMatSel', 'Birch plywood 3 mm')
+    p.page.locator('#imRecipe').select_option(label='Black and white, portrait')
+    p.wait(400)
+    assert [p.value(s) for s in ('#imMode', '#imPow', '#imFeed', '#imStep')] == ['threshold', '70', '800', '0.065']
+
+
+def test_ilgas_medziagos_vardas(pultas, g, png):
+    """Labai ilgas medžiagos vardas: pirma failo eilutė vis tiek telpa į 127 ženklus ir yra skaitomas įrašas."""
+    p = pultas
+    v = 'Ąžuolas ' * 11
+    g.flash['materials.json'] = json.dumps([dict(name=v, mat=v, purpose='fill', mode='threshold', feed=500, power=50, step=0.1)])
+    p.page.reload()
+    p.ready()
+    p.picture(png)
+    p.step(2)
+    p.select('#imMatSel', v)
+    p.wait(900)
+    l = p.gcode()[0]
+    assert len(l) <= 127 and json.loads(l.replace('; TinyLaser image ', ''))['p'] == 50
