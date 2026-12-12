@@ -79,13 +79,13 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
   <p>This one-time step is done over USB. <b>After it, every update comes over Wi-Fi</b> (see <a href="#update">Updating the firmware</a>).</p>
   <img class="shot" style="max-width:min(100%,620px)" src="images/flasher.png" alt="The web flasher with TinyLaser selected">
   <ol class="steps">
-    <li>Connect the engraver to your computer by USB.</li>
+    <li>Connect <b>both USB-C cables</b> and don't mix them up: the <b>lower</b> one to a power supply, the <b>upper</b> one (data) to your computer.</li>
     <li>Open <a href="https://flash.tinyowllabs.com/tinylaser"><b>flash.tinyowllabs.com/tinylaser</b></a> in <b>Chrome or Edge</b> (they support Web Serial; Firefox and Safari don't).</li>
     <li>Click <b>Connect</b> and pick the engraver's serial port (USB CH340). Unsure which one? Unplug and replug the cable and watch which entry appears.</li>
     <li><b>Back up first.</b> The flasher saves the engraver's whole 8 MB flash to your computer. Keep that file: it is the only way back to the original firmware - we do not distribute it.</li>
     <li><b>Install</b> TinyLaser. The engraver restarts when it finishes and opens its own network (one long beep).</li>
   </ol>
-  <div class="note">🔌 <b>Windows doesn't see the engraver?</b> Install the CH340 USB driver, then try again. If writing stops partway, connect again (the next try uses a slower speed), use a short data cable and plug it straight into the computer.</div>
+  <div class="note">🔌 <b>The computer doesn't see the engraver?</b> Check that the power cable (the lower USB-C) is connected too - without it no serial port appears. On Windows, install the CH340 USB driver, then try again. If writing stops partway, connect again (the next try uses a slower speed), use a short data cable and plug it straight into the computer.</div>
 </section>
 
 <section>
@@ -238,7 +238,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
 
 <section>
   <h2 class="sec" id="back"><span class="num">15</span>Going back to the original firmware</h2>
-  <p>Open the <a href="https://flash.tinyowllabs.com/tinylaser">web flasher</a>, connect the engraver by USB and use <b>Restore</b> with the backup you made before installing. The engraver is then exactly as it came from Hanboost. The T1 runs on an ESP32 chip, so flashing changes no hardware - only the program in its memory.</p>
+  <p>Open the <a href="https://flash.tinyowllabs.com/tinylaser">web flasher</a>, connect both USB-C cables (lower = power, upper = data to the computer) and use <b>Restore</b> with the backup you made before installing. The engraver is then exactly as it came from Hanboost. The T1 runs on an ESP32 chip, so flashing changes no hardware - only the program in its memory.</p>
   <div class="warn">⚠️ Without your own backup there is no way back to the original firmware: we do not distribute it.</div>
 </section>
 

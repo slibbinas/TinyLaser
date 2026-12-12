@@ -166,7 +166,7 @@ window.addEventListener('DOMContentLoaded',tlWireSw);
   <div class="themeSw" role="group" aria-label="Theme"><button data-m="system" title="System" aria-label="System theme"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button><button data-m="light" title="Light" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></button><button data-m="dark" title="Dark" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg></button></div>
 </div>
 <header class="hero">
-  <span class="badge">User Manual · v0.1.11</span>
+  <span class="badge">User Manual · v0.1.16</span>
   <h1>TinyLaser</h1>
   <p class="tag">Open firmware for the Hanboost T1 / T1 Pro laser engraver - a web page in the engraver itself, no app to install</p>
   <p class="author">by <b>Viktoras Šidlauskas</b> · <a href="https://github.com/slibbinas">@slibbinas</a> · <a href="https://github.com/slibbinas/TinyLaser">github.com/slibbinas/TinyLaser</a></p>
@@ -246,13 +246,13 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
   <p>This one-time step is done over USB. <b>After it, every update comes over Wi-Fi</b> (see <a href="#update">Updating the firmware</a>).</p>
   <img class="shot" style="max-width:min(100%,620px)" src="images/flasher.png" alt="The web flasher with TinyLaser selected">
   <ol class="steps">
-    <li>Connect the engraver to your computer by USB.</li>
+    <li>Connect <b>both USB-C cables</b> and don't mix them up: the <b>lower</b> one to a power supply, the <b>upper</b> one (data) to your computer.</li>
     <li>Open <a href="https://flash.tinyowllabs.com/tinylaser"><b>flash.tinyowllabs.com/tinylaser</b></a> in <b>Chrome or Edge</b> (they support Web Serial; Firefox and Safari don't).</li>
     <li>Click <b>Connect</b> and pick the engraver's serial port (USB CH340). Unsure which one? Unplug and replug the cable and watch which entry appears.</li>
     <li><b>Back up first.</b> The flasher saves the engraver's whole 8 MB flash to your computer. Keep that file: it is the only way back to the original firmware - we do not distribute it.</li>
     <li><b>Install</b> TinyLaser. The engraver restarts when it finishes and opens its own network (one long beep).</li>
   </ol>
-  <div class="note">🔌 <b>Windows doesn't see the engraver?</b> Install the CH340 USB driver, then try again. If writing stops partway, connect again (the next try uses a slower speed), use a short data cable and plug it straight into the computer.</div>
+  <div class="note">🔌 <b>The computer doesn't see the engraver?</b> Check that the power cable (the lower USB-C) is connected too - without it no serial port appears. On Windows, install the CH340 USB driver, then try again. If writing stops partway, connect again (the next try uses a slower speed), use a short data cable and plug it straight into the computer.</div>
 </section>
 
 <section>
@@ -284,8 +284,9 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
     <li><b>Passes</b>: runs the file that many times in a row - see <a href="#cut">Cutting with passes</a>.</li>
     <li><b>Start / Pause / Stop</b>: Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops.</li>
     <li><b>Clear alarm</b> appears after an alarm (for example the tilt protection): clear it, then Home.</li>
+    <li>The orange banner on top, "The engraver waits for homing", is a button too: <b>Home now ›</b> homes the engraver and opens Control from any tab.</li>
   </ul>
-  <p>While a job runs the card shows done %, elapsed and remaining time, laser power and feed, and "pass 2 / 3" when it has passes.</p>
+  <p>While a job runs the card shows done %, elapsed and remaining time, laser power and feed, and "pass 2 / 3" when it has passes. The time left comes from the file's own time estimate and is corrected by how fast the engraver really goes. Reloading the page, or opening it on another device, during a job shows the burnt part and the elapsed time again.</p>
 </section>
 
 <section>
@@ -313,6 +314,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
     <li>Pick the <b>Material</b> and <b>What</b> to make. Power, feed, dot size, mode and passes follow from them; the <b>?</b> next to What tells where the values come from.</li>
     <li>Set the <b>size</b> (width or height, in mm) and the <b>position</b> on the 55 x 55 mm area.</li>
     <li>Adjust <b>Brightness</b>, <b>Contrast</b> or <b>Invert</b> if the picture needs it.</li>
+    <li>Pick the <b>Order</b> (step 5): <b>Rows</b> - every row across the whole picture; <b>Objects</b> - each object (a logo, a line of text) filled on its own, less travel over empty space; <b>Outline + fill</b> - as Objects, then each edge traced once more for sharp edges on text and logos (black and white only, takes longer). Each choice shows its time, and the result line flashes when it changes.</li>
     <li><b>Save and choose</b>: the job is saved to the TF card and opens in Control.</li>
   </ol>
   <h3>Modes</h3>
@@ -365,12 +367,13 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
 <section>
   <h2 class="sec" id="files"><span class="num">11</span>Files on the TF card</h2>
   <img class="shot" src="images/files.png" alt="Files: the TF card list">
-  <p>Tap a file to choose it: it opens in Control, where you frame and start it. <b>Upload</b> adds G-code files from your computer (for example from LightBurn or LaserGRBL); <b>✕</b> deletes a file. Recent jobs lists the last ten jobs in this browser.</p>
+  <p>Tap a file to choose it: it opens in Control, where you frame and start it. <b>Upload</b> adds G-code files from your computer (for example from LightBurn or LaserGRBL); <b>✕</b> deletes a file. An uploaded file opens in Control at once. The newest files are first, eight to a page (‹ 1 / 3 ›); a small picture shows what is in each file this browser has opened or made. Nothing can be uploaded, saved or deleted while a job runs - the job reads its file from the card.</p>
+  <p><b>Recent jobs</b> keeps the last 50 jobs run from this browser, with their time and how they ended: <b>✕</b> removes one, <b>Clear the list</b> all of them (the files stay on the card).</p>
 </section>
 
 <section>
   <h2 class="sec" id="settings"><span class="num">12</span>Settings</h2>
-  <img class="shot" src="images/settings.png" alt="Settings: Wi-Fi, At power-on, Materials, Firmware, Backup, Console">
+  <img class="shot" src="images/settings.png" alt="Settings: Wi-Fi, Settings, Materials, Firmware, Backup, Console">
   <div class="table-scroll"><table>
     <tr><th>Card</th><th>What it does</th></tr>
     <tr><td><b>Wi-Fi</b></td><td>The mode, network and address; <b>Change network</b>.</td></tr>
@@ -378,7 +381,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
     <tr><td><b>Materials</b></td><td>All materials with their source; rename or delete your own; Export and Import.</td></tr>
     <tr><td><b>Firmware</b></td><td>Installed and latest version, Stable or Beta channel, <b>Install latest</b>, a specific version, <b>Update from file</b>, how many engravers run TinyLaser, and the switch for the anonymous reports.</td></tr>
     <tr><td><b>Backup</b></td><td>One file with the machine settings and your own materials (not the Wi-Fi or the statistics): <b>Download backup</b>, <b>Backup to SD</b>, <b>Restore from file</b> or <b>from SD</b>, <b>Reset to defaults</b> (Wi-Fi stays).</td></tr>
-    <tr><td><b>Console</b></td><td>The engraver's messages, for troubleshooting.</td></tr>
+    <tr><td><b>Console</b></td><td>The engraver's own log since power-on (the main steps, warnings and errors, with seconds since start), then its warnings and errors as they come - for troubleshooting.</td></tr>
   </table></div>
 </section>
 
@@ -390,19 +393,19 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
 
 <section>
   <h2 class="sec" id="update"><span class="num">14</span>Updating the firmware</h2>
-  <p>Settings → Firmware → <b>Install latest</b>. The engraver downloads the release from GitHub and installs it <b>only if it carries the TinyLaser signature</b>; then it restarts and the page reloads by itself and shows "Updated: TinyLaser x → y". All it needs is power and the home network (not its own one) - no cable.</p>
+  <p>Settings → Firmware → <b>Install latest</b>. The page downloads the release from GitHub and sends it to the engraver; the engraver installs it <b>only if it carries the TinyLaser signature</b> and its content is exactly the signed one. Then it restarts, and the page reloads by itself and shows "Updated: TinyLaser x → y". Keep the page open until then. It needs power and a browser that reaches the internet - no cable.</p>
   <ul>
     <li><b>Stable</b> gets tested releases; <b>Beta</b> also the newest test releases. Stable is the default - pick Beta only if you want to test.</li>
     <li><b>A specific version</b> installs an older or newer one from the list.</li>
     <li><b>Update from file</b> installs a <code>firmware.bin</code> from a <a href="https://github.com/slibbinas/TinyLaser/releases">GitHub Release</a> page.</li>
     <li>Beeps: one short when the update starts, three short when the new firmware starts the first time.</li>
   </ul>
-  <div class="note">💡 An update is refused while a job runs or the laser is on.</div>
+  <div class="note">💡 An update is refused while a job runs or the laser is on. From 0.1.11 or older the engraver still downloads the update itself, which is slow and can fail - if it does, power the engraver off and on and try again at once, or use Update from file.</div>
 </section>
 
 <section>
   <h2 class="sec" id="back"><span class="num">15</span>Going back to the original firmware</h2>
-  <p>Open the <a href="https://flash.tinyowllabs.com/tinylaser">web flasher</a>, connect the engraver by USB and use <b>Restore</b> with the backup you made before installing. The engraver is then exactly as it came from Hanboost. The T1 runs on an ESP32 chip, so flashing changes no hardware - only the program in its memory.</p>
+  <p>Open the <a href="https://flash.tinyowllabs.com/tinylaser">web flasher</a>, connect both USB-C cables (lower = power, upper = data to the computer) and use <b>Restore</b> with the backup you made before installing. The engraver is then exactly as it came from Hanboost. The T1 runs on an ESP32 chip, so flashing changes no hardware - only the program in its memory.</p>
   <div class="warn">⚠️ Without your own backup there is no way back to the original firmware: we do not distribute it.</div>
 </section>
 
@@ -419,11 +422,11 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
 <section>
   <h2 class="sec" id="faq"><span class="num">17</span>Troubleshooting &amp; FAQ</h2>
   <h3>"The engraver waits for homing"</h3>
-  <p>Press <b>Home</b>. After power-on, an alarm or Clear alarm the position is unknown, so no job, Frame or move starts before it.</p>
+  <p>Press <b>Home now ›</b> on the banner, or <b>Home</b> in Control. After power-on, an alarm or Clear alarm the position is unknown, so no job, Frame or move starts before it.</p>
   <h3>It stopped and says it tilted</h3>
   <p>The tilt protection stopped it and switched the laser off. Stand it level, press <b>Clear alarm</b>, then <b>Home</b>.</p>
   <h3>Every command says "Invalid $ statement" and Statistics is empty</h3>
-  <p>The engraver started in its safe mode after a crash and did not load its settings. Restart it (power off and on). If it keeps happening, send feedback - with the reports on, the crash is already reported.</p>
+  <p>The engraver started in its safe mode after a crash and did not load its settings. Restart it (power off and on). If it keeps happening, send feedback - with the reports on, the crash is already reported. Right after an update the same message can also come from the old page still open in the browser: reload it (Ctrl+F5).</p>
   <h3>Does it work on Android, iPhone, a tablet?</h3>
   <p>Yes - it is a web page. Join the same Wi-Fi as the engraver (or its own network) and open its address in the browser. Only the very first install needs a computer with Chrome or Edge.</p>
   <h3>The photo comes out too dark or too light</h3>
@@ -448,7 +451,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
 <script>/* Opened from the engraver's own page (a local address): a Close link, and the crumb leads back to it. */
 (function(){try{var h=document.referrer?new URL(document.referrer).hostname:"";var lan=/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.)/.test(h)||/\.local$/.test(h);if(!lan)return;document.querySelectorAll(".tmclose").forEach(function(e){e.hidden=false;});var a=document.querySelector(".tmcrumb a");if(a){var o=new URL(document.referrer).origin+"/";a.textContent="Engraver";a.href=o;a.title="Back to the engraver page";}}catch(e){}})();</script>
 <footer>
-  <p>TinyLaser · User Manual · v0.1.11 · by Viktoras Šidlauskas · <a href="https://github.com/slibbinas/TinyLaser">github.com/slibbinas/TinyLaser</a><br>
+  <p>TinyLaser · User Manual · v0.1.16 · by Viktoras Šidlauskas · <a href="https://github.com/slibbinas/TinyLaser">github.com/slibbinas/TinyLaser</a><br>
   Built on <a href="https://github.com/bdring/FluidNC">FluidNC</a>. GPL-3.0. Not affiliated with Hanboost.</p>
 </footer>
 </body>

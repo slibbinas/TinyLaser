@@ -25,7 +25,8 @@ The engraver serves this page itself: open it in any browser on a phone, a table
 </details>
 
 **The web flasher** backs up the original firmware first, then installs TinyLaser over USB from Chrome or Edge -
-[flash.tinyowllabs.com/tinylaser](https://flash.tinyowllabs.com/tinylaser). Later updates come over Wi-Fi.
+[flash.tinyowllabs.com/tinylaser](https://flash.tinyowllabs.com/tinylaser). Connect both USB-C cables:
+lower = power, upper = data. Later updates come over Wi-Fi.
 
 ![The TinyLaser web flasher](docs/img/flasher.png)
 
