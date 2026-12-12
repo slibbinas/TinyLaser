@@ -108,6 +108,7 @@ details[open]>summary::before{transform:rotate(90deg)}
 details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}details.sub summary{font-size:13px;color:var(--muted);font-weight:600}
 .made{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:var(--muted)}.made button.b{width:auto;padding:7px 12px;margin:0 0 0 auto;font-size:13px;flex:none}
 
+.rep{display:flex;gap:6px;margin-top:6px}.rep button.b{margin:0}.rep #bRep{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.rep #bRep1{width:auto;padding:7px 10px;font-size:13px;flex:none}
 /* Image: settings | picture; the settings card is as tall as the picture card and scrolls inside when it has more.
    Phone: the same picture (full width, pen and ruler buttons on its corners), the settings below it. */
 .img{display:grid;gap:10px}.img .card{margin:0}
@@ -168,6 +169,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
    <div id="mWrap"><div style="display:flex;gap:8px"><label class="note" style="flex:1;min-width:0">Material<select id="mSel" class="inp"></select></label><label class="note" style="width:72px">Passes<input id="mPass" class="inp" type="number" min="1" max="50" value="1"></label></div>
    <div class="note" id="mInfo" style="margin-top:4px"></div></div>
    <div class="grid3" style="grid-template-columns:1.4fr 1fr 1fr"><button class="b" id="bRun" disabled></button><button class="b red" id="bStop" disabled></button><button class="b" id="bHome"></button></div>
+   <div class="rep" id="jRep" style="display:none"><button class="b sec" id="bRep"></button><button class="b sec" id="bRep1" title="The next piece is number 1 again">Count from 1</button></div>
    <button class="b amber" id="bUnlock" style="display:none">⚠ Clear alarm</button>
   </div>
   <details class="card" id="cPrep" open><summary><b>Before start</b><span class="note"> - Laser aim, Frame, Test fire</span><span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 60 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser aim switch arms one of them and turns itself off after it. Hand move (homed): with Laser aim off, drag the head on the picture - a pulsing target shows the place, let go and the head goes there, without the beam. With Laser aim on it waits for Frame or Test fire; during Test fire drag it the same way and the beam stays on while it moves - hand framing.">?</span></summary>
@@ -501,7 +503,7 @@ function render(){
     const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').classList.remove('none');$('#jName').textContent=S.sd.file.replace(/^\//,'')+(S.pass&&S.pass.f===S.sd.file?' · pass '+S.pass.k+' / '+S.pass.n:'');$('#jBar').style.width=pc+'%';fx('#jPct',[[pc.toFixed(1),5],' %']);
     const lf=timeLeft(el,pc);fx('#jTime',[[fmtT(el),5],' / ',lf!=null?'~'+fmtT(lf):'-']);fx('#jFs',[[Math.round(S.fs[1]/10),3],' % · ',[Math.round(S.fs[0]),4],' mm/min'+(S.ov&&(S.ov[0]!==100||S.ov[2]!==100)?' · material: F '+S.ov[0]+' %, laser '+S.ov[2]+' %':'')])}
   else{if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm');
-      addHistory({n:S.jobName.replace(/^\//,'')+(S.pass&&S.pass.n>1?' · '+S.pass.n+' passes':''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;localStorage.removeItem('tlJob');S.lastJob=ok?'finished':'stopped';passSet(null);raw('');raw('');if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
+      addHistory({n:S.jobName.replace(/^\//,'')+(S.pass&&S.pass.n>1?' · '+S.pass.n+' passes':''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;localStorage.removeItem('tlJob');S.lastJob=ok?'finished':'stopped';lastEnd(ok);passSet(null);raw('');raw('');if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
       if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
     const nm=selPath?selPath.slice(1):S.jobName?S.jobName.replace(/^\//,''):'';
     $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file chosen';$('#jName').classList.toggle('none',!nm)}
@@ -516,6 +518,9 @@ function render(){
   // first. Pause is grey so that the red Stop stands out while something runs.
   const homeNext=!$('#bHome').disabled&&(needHome()||(idle()&&!S.sd&&Math.hypot(S.x,S.y)>0.5));
   $('#bRun').classList.toggle('sec',run&&!hold);
+  const again=!run&&!busy()&&LAST&&files.some(f=>'/'+f.name===LAST.f);
+  $('#jRep').style.display=again?'':'none';
+  if(again){$('#bRep').textContent='↻ Repeat · piece '+nextPiece()+' · '+LAST.f.slice(1);$('#bRep').title=LAST.f.slice(1)+(LAST.n>1?' · '+LAST.n+' passes':'')+(LAST.m?' · '+LAST.m:'');$('#bRep').disabled=!free;$('#bRep1').style.display=nextPiece()>1?'':'none'}
   $('#bHome').classList.toggle('sec',!homeNext);
   if($('#p-ctl').classList.contains('on'))drawHead();
   handPlace();
@@ -536,7 +541,7 @@ async function refreshAll(){
   try{const L=(await send('$LG')).map(l=>l.match(/^\[MSG:Log: ([\d.]+) (.*)\]$/)).filter(m=>m&&!/WebUI: Request|auto report|Update \d+%|Stepping:|Motor\d|Axis |stepstick|Limit|LEDC/.test(m[2]));
     if(L.length&&!$('#log').textContent)$('#log').textContent=L.slice(-40).map(m=>m[1].padStart(6)+' s  '+m[2].replace(/^\[MSG:(INFO: )?|\]$/g,'')).join('\n')+'\n';}catch(e){}
   // one after another: all at once, with a second window opening too, left the engraver 14 KB of free memory
-  for(const f of [loadUi,loadCfg,loadNames,loadMats,loadFiles])await f();
+  for(const f of [loadUi,loadCfg,loadNames,loadMats,loadLast,loadFiles])await f();
 }
 async function loadCfg(){try{const o=await send('$/tilt');for(const l of o){const m=l.match(/^\s*(\w+):\s*(.*)$/);if(m)S.cfg[m[1]]=m[2]}
   $$('.sw[data-k]').forEach(e=>e.classList.toggle('on',S.cfg[e.dataset.k]==='true'))}catch(e){}}
@@ -757,14 +762,38 @@ async function delFile(f){if(busy()){toast('The TF card is in use while a job ru
 $('#bRun').onclick=async()=>{
   if(S.sd){raw(S.state.startsWith('Hold')?'~':'!');return}
   if(!sel)return;if(needHome()&&!UI.autoHome){toast('Not homed - press Home first',5000);return}
-  const o=ovPlan(),np=passes();if(!await ask((needHome()?'Not homed - home and start ':'Start ')+selPath.slice(1)+(np>1?' · '+np+' passes':'')+'?','About '+fmtT((o?sel.t*100/o.f:sel.t)*np)+(np>1?' for '+np+' passes - the engraver runs them all itself, also with this page closed':'')+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, '+(o?matLabel(o.m)+': F'+Math.round(sel.maxF*o.f/100)+', '+Math.round(sel.maxS*o.p/1000)+' % power':'up to '+Math.round(sel.maxS/10)+' % power')+'.'+(needHome()?' It homes first.':'')+' Never leave the engraver running alone.','Start'))return;
+  const o=ovPlan(),j={f:selPath,b:sel.bytes,n:passes(),o:o?[o.f,o.p]:null,m:o?matLabel(o.m):''};
+  startJob(j,LAST&&['f','b','n','o'].every(k=>JSON.stringify(LAST[k])===JSON.stringify(j[k]))?nextPiece():1,0)};
+// Start and Repeat: ask, home when needed, set the overrides, write the passes file, run
+async function startJob(j,piece,again){
+  const np=j.n,o=j.o;if(!await ask((needHome()?'Not homed - home and '+(again?'repeat ':'start '):again?'Repeat ':'Start ')+j.f.slice(1)+(np>1?' · '+np+' passes':'')+'?',
+    (again?'Piece '+piece+', the same settings as last time. Put the new piece in the same place. ':'')+'About '+fmtT((o?sel.t*100/o[0]:sel.t)*np)+(np>1?' for '+np+' passes - the engraver runs them all itself, also with this page closed':'')+', '+(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm, '+(o?j.m+': F'+Math.round(sel.maxF*o[0]/100)+', '+Math.round(sel.maxS*o[1]/1000)+' % power':'up to '+Math.round(sel.maxS/10)+' % power')+'.'+(needHome()?' It homes first.':'')+' Never leave the engraver running alone.',again?'Repeat':'Start'))return;
+  if(busy()){toast('The engraver is already working');return}  // started from another window while this one asked
   if(needHome()&&!await homeNow())return;
-  setOv(o?o.f:100,0x90);setOv(o?o.p:100,0x99);
-  let run=selPath;
-  if(np>1){try{const r=await fetch('/sd/'+PASS_SD,{method:'PUT',body:('$SD/Run='+selPath+'\n').repeat(np)});if(!r.ok)throw new Error('HTTP '+r.status)}
+  setOv(o?o[0]:100,0x90);setOv(o?o[1]:100,0x99);
+  let run=j.f;
+  if(np>1){try{const r=await fetch('/sd/'+PASS_SD,{method:'PUT',body:('$SD/Run='+j.f+'\n').repeat(np)});if(!r.ok)throw new Error('HTTP '+r.status)}
     catch(e){toast('Could not write the passes file: '+e.message);return}run='/'+PASS_SD}
-  passSet(np>1?{f:selPath,n:np,k:1}:null);
-  S.jobStart=0;localStorage.removeItem('tlJob');S.lastJob='';sel.hi=0;sel.hit=0;sel.seeded=0;sel.end=null;sel.file=selPath;jobPv=sel;send('$SD/Run='+run).catch(e=>toast(e.message))};
+  await saveLast(Object.assign({},j,{c:piece}));
+  passSet(np>1?{f:j.f,n:np,k:1}:null);
+  S.jobStart=0;localStorage.removeItem('tlJob');S.lastJob='';sel.hi=0;sel.hit=0;sel.seeded=0;sel.end=null;sel.file=j.f;jobPv=sel;send('$SD/Run='+run).catch(e=>toast(e.message))}
+/* Repeat: the last job once more - the same file, passes and feed / power overrides. The engraver keeps it
+   (/flash/tinylaser-last.json, written before a start, never while it burns), so any browser can repeat it after a
+   power-off. c = the piece being made; r = it was stopped: it is made again under the same number. */
+var LAST=null;   // var: render() reads it before this line runs
+const nextPiece=()=>LAST?LAST.c+(LAST.r?0:1):1;
+async function loadLast(){try{const r=await fetch('/flash/tinylaser-last.json',{cache:'no-store'}),j=r.ok?await r.json():null;LAST=j&&j.f&&j.n>0&&j.c>=0?j:null}catch(e){LAST=null}render()}
+async function saveLast(j){LAST=j;try{const r=await fetch('/flash/tinylaser-last.json',{method:'PUT',body:JSON.stringify(j)});if(!r.ok)throw 0}catch(e){toast('The engraver could not keep this job for Repeat')}}
+// a job ended: a stopped one is marked; after the others it is read again - another browser may have started that one
+function lastEnd(ok){if(ok||!LAST||LAST.f!==(S.pass?S.pass.f:'/'+S.jobName.replace(/^\//,'')))loadLast();else saveLast(Object.assign({},LAST,{r:1}))}
+$('#bRep').onclick=async()=>{if(!LAST)return;if(needHome()&&!UI.autoHome){toast('Not homed - press Home first',5000);return}
+  const j=LAST,f=files.find(x=>'/'+x.name===j.f);if(!f){toast('The file is no longer on the TF card');return}
+  await chooseFile(f);
+  if(selPath!==j.f||!sel||!sel.seg.length||sel.out||sel.long){toast('The file cannot be run');return}
+  if(sel.bytes!==j.b){toast(f.name+' has changed since the last time - check it and press Start',8000);return}
+  $('#mPass').value=j.n;const i=j.m?allMats().findIndex(m=>matLabel(m)===j.m):-1;if(i>=0)$('#mSel').value=i;showPlan();
+  startJob({f:j.f,b:j.b,n:j.n,o:j.o,m:j.m},nextPiece(),1)};
+$('#bRep1').onclick=async()=>{if(LAST&&!busy()){await saveLast(Object.assign({},LAST,{c:0,r:0}));render()}};
 // Passes: the engraver runs PASS_SD, a file of N "$SD/Run=<file>" lines (FluidNC runs a file from a file), so all the
 // passes go on with this page closed; Stop ends them all. Between passes the status names PASS_SD: it is shown as the
 // file itself, and the next pass starting counts it. The pass count is known only to the page that started it.

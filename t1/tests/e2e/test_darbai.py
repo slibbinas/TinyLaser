@@ -185,3 +185,89 @@ def test_istorijos_valymas(pultas, g):
     p.question('Clear the list')
     p.yes()
     assert p.js('history().length') == 0 and 'kvadratas.nc' in g.kortele
+
+
+# ---------- Repeat ----------
+def kartoti(p, klausimas='Repeat kvadratas.nc?'):
+    p.click('#bRep')
+    q = p.question(klausimas)
+    p.yes()
+    return q
+
+
+def test_repeat_kartoja_ir_skaiciuoja(pultas, g):
+    """Repeat paleidžia tą patį darbą, skaitiklis didėja; graveris paskutinį darbą prisimena po puslapio perkrovimo."""
+    p = pultas
+    assert not p.visible('#jRep'), 'kol nieko nedeginta, Repeat nerodomas'
+    p.start('kvadratas.nc')
+    p.until('!!S.sd')
+    assert not p.visible('#jRep'), 'degant Repeat nerodomas'
+    baigesi(p)
+    pirmas = list(g.degimai)
+    assert 'piece 2' in p.text('#bRep')
+    g.degimai.clear()
+    assert 'Piece 2' in kartoti(p)
+    p.until('!!S.sd')
+    baigesi(p)
+    assert g.degimai == pirmas and g.darbai == ['kvadratas.nc'] * 2
+    p.page.reload()
+    p.ready()
+    p.until("document.querySelector('#bRep').textContent.includes('piece 3')")
+    p.shot('Repeat')
+    p.click('#bRep1')
+    p.until("document.querySelector('#bRep').textContent.includes('piece 1')")
+    assert not p.visible('#bRep1')
+
+
+def test_repeat_ejimai_ir_medziaga(pultas, g):
+    """Repeat pakartoja ir ėjimus, ir medžiagos greičio bei galios pataisas, net po puslapio perkrovimo."""
+    p = pultas
+    p.choose('kvadratas.nc')
+    p.select('#mSel', '1')
+    p.js("(()=>{const e=document.querySelector('#mPass');e.value=2;e.dispatchEvent(new Event('input'))})()")
+    p.click('#bRun')
+    p.yes()
+    p.until('!!S.sd')
+    baigesi(p)
+    pirmas = list(g.degimai)
+    g.degimai.clear()
+    p.page.reload()
+    p.ready()
+    p.until("getComputedStyle(document.querySelector('#jRep')).display!=='none'&&getComputedStyle(document.querySelector('#bRep')).pointerEvents!=='none'")
+    kartoti(p, 'Repeat kvadratas.nc · 2 passes?')
+    p.until('!!S.sd')
+    baigesi(p)
+    assert g.degimai == pirmas and g.darbai.count('kvadratas.nc') == 4
+
+
+def test_repeat_po_stop(pultas, g):
+    """Sustabdytas gabalas kartojamas tuo pačiu numeriu."""
+    p = pultas
+    p.start('ilgas.nc')
+    p.until('S.sd&&S.sd.pct>5', timeout=20000)
+    p.click('#bStop')
+    p.yes()
+    p.until("S.state.startsWith('Alarm')&&S.lastJob==='stopped'")
+    p.wait(500)
+    assert 'piece 1' in p.text('#bRep')
+    p.click('#bRep')
+    q = p.question('Not homed - home and repeat ilgas.nc?')
+    assert 'Piece 1' in q
+    p.no()
+    assert 'piece 1' in p.text('#bRep')
+
+
+def test_repeat_pakeistas_failas(pultas, g):
+    """Jei failas tuo pačiu vardu kortelėje pakeistas, Repeat jo nedegina, o ištrynus failą - nerodomas."""
+    p = pultas
+    p.start('kvadratas.nc')
+    baigesi(p)
+    g.kortele['kvadratas.nc'] += 'G0 X0 Y0\n'
+    n = len(g.darbai)
+    p.click('#bRep')
+    p.toast('has changed since')
+    p.wait(500)
+    assert len(g.darbai) == n and not p.visible('#ovAsk')
+    del g.kortele['kvadratas.nc']
+    p.js('loadFiles()')
+    p.until("getComputedStyle(document.querySelector('#jRep')).display==='none'")
