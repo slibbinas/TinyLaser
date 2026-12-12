@@ -418,17 +418,23 @@ function linkLost(){if(framing||firing)beamLeft=true;if(cur){const c=cur;cur=nul
 function raw(c){if(ws&&ws.readyState===1)ws.send(c)}
 // nothing is kept for later while there is no connection: a Start pressed then must not run by itself minutes after
 function send(cmd){return new Promise((res,rej)=>{if(!ws||ws.readyState!==1){rej(new Error('not connected'));return}queue.push({cmd,res,rej,out:[]});pump()})}
-function pump(){if(cur||!queue.length||!ws||ws.readyState!==1)return;cur=queue.shift();cur.t=setTimeout(()=>{const c=cur;cur=null;c.rej(new Error('timeout'));dropQueue('engraver did not answer')},30000);raw(cur.cmd+'\n')}
+function pump(){if(cur||!queue.length||!ws||ws.readyState!==1)return;cur=queue.shift();waitAnswer(cur);raw(cur.cmd+'\n')}
+// 30 s without an answer = it will not come; while the engraver moves it may (M5 after a long Frame answers when the moves are done)
+function waitAnswer(c){c.t=setTimeout(()=>{if(cur!==c)return;if(busy()){waitAnswer(c);return}cur=null;c.rej(new Error('timeout'));dropQueue('engraver did not answer')},30000)}
 // a command that got no answer leaves the engraver busy: the queued ones are dropped, not sent one by one later
+// a reset (Stop, Clear alarm) wipes the command being carried out: no answer comes, it fails now. Without this Frame and
+// Home stayed disabled after Stop
+const STOPPED='Stopped';
+function wiped(){if(cur){const c=cur;cur=null;clearTimeout(c.t);c.rej(new Error(STOPPED))}dropQueue(STOPPED)}
 function dropQueue(why){const q=queue;queue=[];for(const c of q)c.rej(new Error(why))}
 function setAlarm(n){S.lastAlarm=n;if(n)localStorage.setItem('tlAlarm',n);else localStorage.removeItem('tlAlarm')}
 // Ctrl-X: the engraver drops everything and prints its start line; resolves on that line or after 3 s
-function resetNow(){dropQueue('reset');if(cur){clearTimeout(cur.t);cur=null}setAlarm(0);render();return new Promise(r=>{const t=setTimeout(()=>{afterReset=null;r()},3000);afterReset=()=>{clearTimeout(t);afterReset=null;r()};raw('')})}
+function resetNow(){wiped();setAlarm(0);render();return new Promise(r=>{const t=setTimeout(()=>{afterReset=null;r()},3000);afterReset=()=>{clearTimeout(t);afterReset=null;r()};raw('')})}
 function line(l){
   if(l[0]==='<'){status(l);return}
   if(afterReset&&l.startsWith('Grbl '))afterReset();
   if(l.startsWith('[MSG:Homed'))localStorage.removeItem('tlNoHome');
-  const al=l.match(/^ALARM:(\d+)/);if(al){setAlarm(+al[1]);alarmNote()}
+  const al=l.match(/^ALARM:(\d+)/);if(al){setAlarm(+al[1]);if(+al[1]===3)wiped();alarmNote()}
   if(l.includes('Reset to continue')&&!CRIT[S.lastAlarm]){setAlarm(1);render()}
   if(l.startsWith('[MSG:Tilt:')){tilt(l)}
   const fwm=l.match(/^\[MSG:(?:INFO: )?FW: (.*)\]$/);if(fwm)fwLine(fwm[1]);
@@ -584,7 +590,7 @@ function handInit(h){const cv=$('#jCv');let drag=false,hinted=false;
     handGoing=true;render();  // during Test fire its strokes wait (handGoing) and the beam stays on while the head travels
     try{await send('$J=G90 G21 X'+t[0].toFixed(2)+' Y'+t[1].toFixed(2)+' F1500');
       await new Promise(r=>setTimeout(r,400));  // the jog starts; then wait until the head is there and stands
-      for(let i=0;i<300&&!(S.state==='Idle'&&Math.hypot(t[0]-S.x,t[1]-S.y)<.1);i++)await new Promise(r=>setTimeout(r,100))}
+      for(let i=0;i<300&&!S.state.startsWith('Alarm')&&!(S.state==='Idle'&&Math.hypot(t[0]-S.x,t[1]-S.y)<.1);i++)await new Promise(r=>setTimeout(r,100))}
     catch(e){toast(e.message)}
     handTgt=null;handGoing=false;render()};  // Laser aim stays on: move again and again
   h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
@@ -601,7 +607,7 @@ async function frame(){
   try{if(!await ensureHome())return;
     const lap=['G1 X'+b.x1+' Y'+b.y0+' F1500','G1 Y'+b.y1,'G1 X'+b.x0,'G1 Y'+b.y0];
     for(const l of ['G90 G21','G0 X'+b.x0+' Y'+b.y0+' F3000','M3 S10'].concat(...Array(UI.laps).fill(lap),['M5']))await send(l)}
-  catch(e){raw('M5\n');toast(e.message)}
+  catch(e){if(e.message!==STOPPED)raw('M5\n');toast(e.message)}  // a reset has switched the laser off already
   finally{framing=false;setArm(false)}
 }
 $('#bFrame').onclick=frame;
@@ -618,7 +624,7 @@ async function testFire(){
     while(firing&&Date.now()-firing<FIRE_S*1000){if(handGoing){await new Promise(r=>setTimeout(r,100));continue}
       for(const d of ['0.25','-0.25']){await send('G1 X'+d+' F30');await send('G4 P0')}}
     await send('M5');await send('G90')}
-  catch(e){raw('M5\n');toast(e.message)}
+  catch(e){if(e.message!==STOPPED)raw('M5\n');toast(e.message)}  // a reset has switched the laser off already
   finally{firing=0;setArm(false)}
 }
 $('#bFire').onclick=testFire;
@@ -823,7 +829,7 @@ async function drawHead(){
   if(S.fs[1]>0){c.fillStyle='#7c3aed';c.fill();c.strokeStyle='rgba(124,58,237,.35)';c.lineWidth=6;c.stroke()}
   else{if(armed){c.fillStyle='rgba(124,58,237,.35)';c.fill()}c.strokeStyle='#7c3aed';c.lineWidth=2.5;c.stroke()}  // armed: filled lightly, it can be dragged
 }
-$('#bStop').onclick=async()=>{if(firing){firing=0;render();return}if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))raw('\x18')};
+$('#bStop').onclick=async()=>{if(firing){firing=0;render();return}if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))resetNow()};
 
 /* ---------- settings ---------- */
 $$('.sw[data-k]').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('on');

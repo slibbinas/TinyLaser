@@ -107,6 +107,42 @@ def test_frame_nutrauktas_stop(pultas, g):
     p.yes()
     p.wait(500)
     assert '\x18' in g.realtime and not g.on
+    # po Stop niekas nelieka užrakinta: Clear alarm ir Home veikia iš karto (2026-12-12 graveryje buvo užstrigę 30 s)
+    p.until("S.state.startsWith('Alarm')&&!framing", timeout=3000)
+    assert p.enabled('#bHome')
+    g.komandos.clear()
+    p.click('#bHome')
+    p.toast('Homed')
+    assert g.gauta('$H') == ['$H'] and not g.gauta('M5') and g.state == 'Idle'
+
+
+def test_home_nutrauktas_stop(pultas, g):
+    """Stop per Home: Home vėl spaudžiamas iš karto."""
+    p = pultas
+    p.click('#bHome')
+    p.until("S.state.startsWith('Home')")
+    p.click('#bStop')
+    p.yes()
+    p.until("S.state.startsWith('Alarm')&&!homing", timeout=3000)
+    p.click('#bHome')
+    p.toast('Homed')
+    assert g.state == 'Idle'
+
+
+def test_frame_ilgesnis_nei_30s(pultas, g):
+    """Frame, kuris trunka ilgiau nei 30 s (daug ratų), nenutraukiamas: lazeris išjungiamas tik apėjus."""
+    p = pultas
+    sena, g.greitis = g.greitis, 0.24
+    try:
+        p.click('#swLaser')
+        p.click('#bFrame')
+        p.until('framing')
+        p.wait(32000)
+        assert p.js('framing') and g.state == 'Run'
+        p.until('!framing', timeout=30000)
+        assert g.gauta('M5') == ['M5'] and not g.on and g.state == 'Idle'
+    finally:
+        g.greitis = sena
 
 
 @neparuostas
