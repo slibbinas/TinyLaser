@@ -92,7 +92,6 @@ def test_ejimai_ir_galia(pultas, png):
     assert len(tikrinti(p.gcode(), 550)) == 3 * len(one)
 
 
-@pytest.mark.xfail(reason='radinys 1: „Save and choose“ lieka įjungtas, nes jį kas atnaujinimą įjungia render() (nuo bba1ccf8)', strict=False)
 def test_uz_lauko_neissaugoma(pultas, png):
     """Vaizdą pastūmus už lauko, parašoma „OUTSIDE“ ir išsaugoti negalima."""
     p = pultas

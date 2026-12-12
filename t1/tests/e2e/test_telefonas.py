@@ -14,10 +14,7 @@ def test_telpa(telefonas, skirtukas):
     assert w[0] <= w[1], 'puslapis %d px, ekranas %d px' % tuple(w)
 
 
-MAZI = pytest.mark.xfail(reason='radinys 3: telefone jungikliai 26 px, žingsnių, lapavimo ir kanalo mygtukai 30-31 px', strict=False)
-
-
-@pytest.mark.parametrize('skirtukas', [pytest.param(s, marks=MAZI) if s != 'stats' else s for s in SKIRTUKAI])
+@pytest.mark.parametrize('skirtukas', SKIRTUKAI)
 def test_mygtukai_pirstui(telefonas, skirtukas):
     """Telefone mygtukai bent 32 px aukščio, kad pataikytų pirštas."""
     p = telefonas
@@ -57,7 +54,6 @@ def test_slinkimas_pirstu(telefonas):
     assert p.js('scrollY') > s + 50
 
 
-@pytest.mark.xfail(reason='radinys 2: mygtuko apačia 8 px už ekrano (.imSaveBar bottom:-12px)', strict=False)
 def test_nuotrauka_telefone(telefonas, g, png):
     """Telefone paruošus nuotrauką, „Save and choose“ matomas ekrane neslenkant."""
     p = telefonas

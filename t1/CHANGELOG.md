@@ -2,6 +2,15 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.16
+
+Seventeenth test build (beta).
+
+- Image: Save and choose stays off until there is a job that fits the 55 mm field. Before, it came back on by itself with
+  no picture or with the picture outside the field.
+- On a phone: the bar with Save and choose is whole on the screen, switches and the small buttons (steps, pages, update
+  channel) are taller.
+
 ## 0.1.15
 
 Sixteenth test build (beta).

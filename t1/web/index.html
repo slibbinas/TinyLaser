@@ -132,6 +132,9 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-of-type{border-top:0;padding-top:0}details.step>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;min-height:26px}details.step>summary::-webkit-details-marker{display:none}details.step>summary::after{content:"▸";color:var(--muted);margin-left:6px;transition:transform .15s}details.step[open]>summary::after{transform:rotate(90deg);margin-left:auto}.stN{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:grid;place-items:center}.stV{margin-left:auto;color:var(--muted);font-weight:400;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}details.step[open] .stV{display:none}details.step[open]>summary{margin-bottom:6px}.lbl .q{margin-left:auto}
 .imSet label.note{display:block;margin-top:9px}.imSet #imMat{padding:8px 0;margin-top:10px}.imSet .lbl{margin-top:9px}.imSet .q{width:17px;height:17px;font-size:11px;line-height:15px}
 .file .x{margin-left:6px;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
+/* Phone: the save bar stays whole on the screen, switches and small buttons are tall enough for a finger */
+@media(max-width:759px){.imSaveBar{bottom:0}.sw{width:56px;height:32px;border-radius:16px}.sw::after{width:26px;height:26px}.sw.on::after{left:27px}
+ .seg button,.pager button,.imSet #imMat{min-height:34px}}
 </style>
 </head>
 <body>
@@ -500,7 +503,7 @@ function render(){
   if(run){btnSet('#bRun',hold?'play':'pause',hold?'Resume':'Pause');$('#bRun').disabled=false}
   else{btnSet('#bRun',needHome()?'home':'play',needHome()?'Home + Start':'Start');$('#bRun').disabled=!sel||!sel.seg.length||!!sel.out||!!sel.long||!free}
   // nothing is written to the TF card while a job reads from it: Save in Image, Upload, removing a file (backup has its own check)
-  const sdw=busy();$('#imSave').disabled=sdw||imSaving;$('#bUpload').disabled=sdw;$$('#fList .x').forEach(b=>b.disabled=sdw);
+  const sdw=busy();imCanSave();$('#bUpload').disabled=sdw;$$('#fList .x').forEach(b=>b.disabled=sdw);
   $('#imSave').title=$('#bUpload').title=sdw?'The TF card is in use while a job runs - save after it ends':'';
   $('#bStop').disabled=!(busy()||acting());$('#mSel').disabled=run;
   // Not homed: Home is filled orange - the step the engraver waits for (V 2026-12-11), also when Start would home
@@ -988,7 +991,7 @@ function showMats(){
     if(v&&[...r.options].some(x=>x.value===v))r.value=v;imRecipes()}
 }
 const IMDEF={mode:'threshold',w:28,step:0.1,cx:W/2,cy:H/2,feed:800,power:100,passes:1,thresh:128,blur:0,pmin:40,cell:0.5,sparse:80,white:245,cmin:0.4,tones:[215,160,90],overscan:1,sketch:80};
-let imPic=null,imSvg=null,imTest=null,imOut=null,imTimer=0,imChanged=false;
+let imPic=null,imSvg=null,imTest=null,imTimer=0,imChanged=false;var imOut=null;  // var: render() reads it before this line runs
 const imF={w:'#imW',step:'#imStep',cx:'#imCx',cy:'#imCy',feed:'#imFeed',power:'#imPow',passes:'#imPass',thresh:'#imThr',blur:'#imBlur',pmin:'#imPmin',cell:'#imCell',sparse:'#imSparse',sketch:'#imSk'};
 // fields that belong to the material: changing one marks the material as changed
 const MATF=['step','feed','power','passes','thresh','blur','pmin','cell','sparse','sketch'];
@@ -1025,9 +1028,9 @@ function imMeta(p){const m=allMats()[+$('#imRecipe').value]||{};
   let s;while((s='; TinyLaser image '+JSON.stringify(d)).length>GC_MAXLINE&&(d.m||d.w)){if(d.w.length>=d.m.length)d.w=d.w.slice(0,-1);else d.m=d.m.slice(0,-1)}
   return s}
 function imResult(lines,min,w,h,out,extra){
-  imOut={lines};const s=document.createElement('span');$('#imInfo').innerHTML='';
+  imOut={lines,bad:out||lines.length<5};const s=document.createElement('span');$('#imInfo').innerHTML='';
   s.textContent=w.toFixed(1)+' x '+h.toFixed(1)+' mm · ~'+fmtT(min*60)+' · '+lines.length+' lines'+(extra||'')+(out?' · OUTSIDE the 55 mm field':'');if(out)s.className='warnt';$('#imInfo').appendChild(s);
-  $('#imSave').disabled=out||lines.length<5}
+  imCanSave()}
 function imRun(){stepSums();
   const cv=$('#imCv'),c=cv.getContext('2d'),k=cv.width/W;imGrid(c,k);
   if(imTest){const t=parse(imTest.lines.join('\n'));c.strokeStyle='rgba(58,42,26,.9)';c.lineWidth=Math.max(1,.1*k);c.beginPath();
@@ -1035,13 +1038,13 @@ function imRun(){stepSums();
     imResult(imTest.lines,imTest.min,t.bb.x1-t.bb.x0,t.bb.y1-t.bb.y0,t.bb.x0<0||t.bb.y0<0||t.bb.x1>W||t.bb.y1>H,' · '+imTest.info);return}
   const p=imParams();
   if(p.mode==='cut'){
-    if(!imSvg){$('#imInfo').textContent='Cut needs an SVG drawing: choose an .svg file';imOut=null;$('#imSave').disabled=true;return}
+    if(!imSvg){$('#imInfo').textContent='Cut needs an SVG drawing: choose an .svg file';imOut=null;imCanSave();return}
     const sc=p.w/imSvg.w,x0=p.cx-p.w/2,yT=p.cy+p.h/2,polys=imSvg.polys.map(pl=>pl.map(([x,y])=>[x0+x*sc,yT-y*sc]));
     const lines=[imMeta(p)].concat(TLImg.cutGcode(polys,p));
     c.strokeStyle='#3a2a1a';c.lineWidth=1.6;c.beginPath();for(const pl of polys){c.moveTo(pl[0][0]*k,(H-pl[0][1])*k);for(const q of pl)c.lineTo(q[0]*k,(H-q[1])*k)}c.stroke();
     const out=x0<0||yT-p.h<0||x0+p.w>W||yT>H;c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-yT)*k,p.w*k,p.h*k);c.setLineDash([]);
     imResult(lines,TLImg.minutes(lines,p.feed),p.w,p.h,out,' · '+p.passes+(p.passes>1?' passes':' pass'));return}
-  if(!imPic){$('#imInfo').textContent='Choose an image';imOut=null;$('#imSave').disabled=true;return}
+  if(!imPic){$('#imInfo').textContent='Choose an image';imOut=null;imCanSave();return}
   const g=TLImg.prepare(imPic,p),nx=g.w;let L=TLImg.levels(g,p);
   const txt=$('#imText').value.trim();
   if(txt){const th=Math.round(5.5/p.step),gap=Math.round(0.8/p.step);for(let i=0;i<gap;i++)L.push(new Array(nx).fill(0));L=L.concat(TLImg.textRows(txt,'sans-serif',nx,th,p.power))}
@@ -1198,13 +1201,15 @@ async function picBack(name){let st;try{st=JSON.parse(localStorage.getItem('tlPi
   for(const id of IMIDS){if(id==='imMatSel'||st.f[id]===undefined)continue;const e=$('#'+id);if(e.type==='checkbox')e.checked=st.f[id];else e.value=st.f[id]}
   $('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imChanged=!!st.changed;imModeVis();imMatNote();showTab('img');imRun()}
 var imSaving=false;   // var: render() reads it before this line runs
+// Save and choose: there is a job, it fits the field, the card is free and nothing is being saved - one rule for every caller
+function imCanSave(){$('#imSave').disabled=!imOut||imOut.bad||imSaving||busy()}
 $('#imSave').onclick=async()=>{
-  if(!imOut)return;if(busy()){toast('The TF card is in use while a job runs');return}let n=$('#imName').value.trim().replace(/[^A-Za-z0-9_.-]+/g,'-');if(!/\.(nc|gcode|gc)$/i.test(n))n+='.nc';
+  if(!imOut||imOut.bad)return;if(busy()){toast('The TF card is in use while a job runs');return}let n=$('#imName').value.trim().replace(/[^A-Za-z0-9_.-]+/g,'-');if(!/\.(nc|gcode|gc)$/i.test(n))n+='.nc';
   if(files.some(f=>f.name===n)&&!await ask('Replace '+n+'?','A file with this name is already on the card.','Replace'))return;
-  imSaving=true;$('#imSave').disabled=true;
+  imSaving=true;imCanSave();
   try{const r=await fetch('/sd/'+encodeURIComponent(n),{method:'PUT',body:imOut.lines.join('\n')+'\n'});
-    if(!r.ok)throw new Error('HTTP '+r.status);if(!imTest)picKeep(n);toast('Saved '+n);imSaving=false;$('#imSave').disabled=false;await loadFiles();const f=files.find(x=>x.name===n);if(f)chooseFile(f)}
-  catch(e){toast('Save failed: '+e.message);imSaving=false;$('#imSave').disabled=false}};
+    if(!r.ok)throw new Error('HTTP '+r.status);if(!imTest)picKeep(n);toast('Saved '+n);imSaving=false;imCanSave();await loadFiles();const f=files.find(x=>x.name===n);if(f)chooseFile(f)}
+  catch(e){toast('Save failed: '+e.message);imSaving=false;imCanSave()}};
 
 /* ---------- backup: config.yaml and the user's materials in one file ---------- */
 const BK_SD='tinylaser-backup.json';
