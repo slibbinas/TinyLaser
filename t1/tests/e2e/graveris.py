@@ -100,6 +100,7 @@ class Graveris:
         self.realtime = []          # Ctrl-X, !, ~, override bytes
         self.degimai = []           # strokes with the beam on: (x0, y0, x1, y1, s, f)
         self.darbai = []            # files run
+        self.http_busena = []           # its state at each of these writes
         self.http = []              # (method, path) of every write
         self.nutildyta = ()         # prefixes of commands that get no answer
         self.atsisakyti = {}        # path prefix -> HTTP status to answer with
@@ -153,6 +154,7 @@ class Graveris:
             return await self._ws(rq)
         if rq.method not in ('GET', 'HEAD'):
             self.http.append((rq.method, path))
+            self.http_busena.append(self.state)
         for pre, st in self.atsisakyti.items():
             if path.startswith(pre):
                 return web.Response(status=st)

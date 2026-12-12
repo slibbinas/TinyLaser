@@ -161,7 +161,8 @@ def test_uzraktai_per_darba(pultas, g):
     assert not p.enabled('#bUpload') and not p.enabled('#fList .x')
     p.tab('img')
     assert not p.enabled('#imSave')
-    assert g.http == []
+    # Repeat darbą įsimena prieš paleidžiant, kol graveris stovi; degant nerašoma nieko
+    assert g.http == [('PUT', '/flash/tinylaser-last.json')] and g.http_busena == ['Idle']
 
 
 def test_kito_paleistas_darbas(pultas, g):
