@@ -19,7 +19,12 @@ parameter matters: without it the engraver would close the connection of an open
 
 Time left is counted from the speed the extension has seen itself; the page's own estimate knows the file and is better.
 
-## Install by hand
+## Install
+
+From the Chrome Web Store: [TinyLaser status](https://chromewebstore.google.com/detail/tinylaser-status/cifbijephjfmnejcanchkceefndpejpf).
+Then the puzzle icon on the toolbar -> pin **TinyLaser status**.
+
+## Install by hand (development)
 
 1. `chrome://extensions` -> switch on **Developer mode** (top right).
 2. **Load unpacked** -> pick this folder (`t1/chrome`).

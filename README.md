@@ -55,6 +55,7 @@ a feature many people need can still get in. [Report a problem or an idea](https
 - Run a file several times in a row (passes) for cutting; the engraver runs them by itself.
 - Turn a photo or an SVG into a job right in the browser.
 - Updates over Wi-Fi, with a stable and a beta channel.
+- Burn progress on the Chrome toolbar with the [TinyLaser status](https://chromewebstore.google.com/detail/tinylaser-status/cifbijephjfmnejcanchkceefndpejpf) extension.
 
 ## Links
 
@@ -62,6 +63,7 @@ a feature many people need can still get in. [Report a problem or an idea](https
 - Product page: https://tinyowllabs.com/tinylaser/
 - Firmware flasher (backup, install, restore the original): https://flash.tinyowllabs.com/tinylaser
 - User manual: https://slibbinas.github.io/TinyLaser/manual/
+- Chrome extension (status on the toolbar): https://chromewebstore.google.com/detail/tinylaser-status/cifbijephjfmnejcanchkceefndpejpf
 - Problems and ideas: https://tinymakerwifi.com/feedback/?device=tinylaser
 
 ## What is ours
