@@ -118,19 +118,19 @@ def test_demo(browser, tmp_path):
 
 
 def test_padeklo_fonas(pultas):
-    """Fono mygtukas: piešinys rodomas ant padėklo platformos su skylutėmis kas 10 mm; tas pats Image skirtuke, lieka perkrovus."""
+    """Iš karto matomas padėklas: skylutės kas 10 mm nuo apatinio kairiojo kampo; mygtukas grąžina popierių, tai lieka perkrovus."""
     p = pultas
     spalva = "(s=>{const c=document.querySelector(s),k=c.width/55,d=c.getContext('2d').getImageData((%s)*k,(55-(%s))*k,1,1).data;return d[0]})('%s')"
-    tx, ty = p.js('[tray().x,tray().y]')
-    skyle, tarp = (40 - tx, 30 - ty), (37.5 - tx, 32.5 - ty)         # the hole at 40 / 30 of the platform; beside it
-    popierius = p.js("document.querySelector('#jCv').toDataURL()")
-    p.click('#cPic .bgB')
     assert p.on('#cPic .bgB') and p.on('#p-img .bgB')
     for cv in ('#jCv', '#imCv'):
-        assert p.js(spalva % (skyle + (cv,))) < 90 < p.js(spalva % (tarp + (cv,)))
+        for x, y in ((10, 10), (50, 10), (10, 50), (40, 30)):
+            assert p.js(spalva % (x, y, cv)) < 90 < p.js(spalva % (x - 2.5, y + 2.5, cv)), (cv, x, y)
     p.shot('Padėklo fonas')
+    p.click('#cPic .bgB')
+    assert not p.on('#cPic .bgB') and not p.on('#p-img .bgB')
+    assert p.js(spalva % (40, 30, '#jCv')) > 150 and p.js(spalva % (40, 30, '#imCv')) > 150
     p.page.reload()
     p.ready()
-    assert p.on('#cPic .bgB')
+    assert not p.on('#cPic .bgB')
     p.click('#cPic .bgB')
-    assert p.js("document.querySelector('#jCv').toDataURL()") == popierius
+    assert p.js(spalva % (40, 30, '#jCv')) < 90

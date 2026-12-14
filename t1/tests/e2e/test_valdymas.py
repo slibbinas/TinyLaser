@@ -277,7 +277,6 @@ def test_rodykles_per_test_fire(pultas, g):
 def test_rodykles_be_home(pultas, g):
     """Test fire be Home: galvos vieta nežinoma, rodyklės ir kalibravimas tuo metu užrakinti."""
     p = pultas
-    p.click('#cPic .bgB')
     p.click('#swLaser')
     p.click('#bFire')
     p.until('S.fs[1]>0')
@@ -291,25 +290,24 @@ def test_rodykles_be_home(pultas, g):
 def test_padeklo_kalibravimas(pultas, g):
     """„Beam is in the hole“: piešinys pasislenka taip, kad artimiausia skylutė būtų ten, kur spindulys; lieka graveryje; Reset grąžina."""
     p = pultas
-    p.click('#cPic .bgB')
     atverti_judesius(p)
     assert not p.enabled('#bCal') and not p.visible('#bCal0')
     p.js("document.querySelector('#cPrep').open=true")
     p.wait(400)
-    i_taska(p, 33, 27)                          # our place: the hole 40 / 30 is at 31.8 / 25.6
+    i_taska(p, 33, 27)                          # our place: the hole 30 / 30 is at 31.8 / 25.6
     atverti_judesius(p)
     p.click('#bCal')
-    p.question('hole 40 / 30')
+    p.question('hole 30 / 30')
     p.no()
     assert p.js('!!firing&&!UI.tray'), 'atsisakius niekas nesikeičia'
     p.click('#bCal')
-    p.question('hole 40 / 30')
+    p.question('hole 30 / 30')
     p.yes()
     p.until('!firing&&UI.tray')
     p.wait(500)
     assert not g.on
     t = json.loads(g.flash['tinylaser-ui.json'])['tray']
-    assert abs(t['x'] - 7) < 0.4 and abs(t['y'] - 3) < 0.4
+    assert abs(t['x'] + 3) < 0.4 and abs(t['y'] - 3) < 0.4
     p.page.reload()
     p.ready()
     assert p.js('[tray().x,tray().y]') == [t['x'], t['y']]
