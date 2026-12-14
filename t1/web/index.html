@@ -374,7 +374,8 @@ const NAMES={alarm:{},error:{}};
 const CRIT={1:1,2:1,13:1,99:1};
 const S={pass:(()=>{try{return JSON.parse(localStorage.getItem('tlPass'))}catch(e){return null}})(),passGap:false,lastAlarm:+(localStorage.getItem('tlAlarm')||0),state:'',x:0,y:0,sd:null,fs:[0,0],tilt:null,mode:'',ssid:'',ip:'',fw:'',jobStart:0,jobName:'',cfg:{},step:1};
 let ws=null,rx='',queue=[],cur=null,files=[],sel=null,selPath=null;
-let armed=false,firing=0,framing=false;  // Laser aim: one Frame, Test fire or hand move; firing = Test fire start time
+// Laser aim: one Frame, Test fire or hand move; firing = Test fire start time, until the laser is off; fireEnd = it was told to stop
+let armed=false,firing=0,fireEnd=false,framing=false;
 // Frame, Test fire and homing send several commands; the state flips Run / Idle between them, so the buttons
 // follow these flags, not the state, until the action ends
 const acting=()=>homing||framing||!!firing;
@@ -498,8 +499,8 @@ function render(){
   $('#bCenter').disabled=!free;
   $$('.jog button[data-j]').forEach(e=>e.disabled=!(free||(S.state==='Jog'&&!acting())));
   $('#bFrame').disabled=!armed||!free;
-  $('#bFire').disabled=firing?false:!armed||!free;
-  btnSet('#bFire',firing?'stop':'fire',firing?'Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'Test fire · up to '+FIRE_S+' s');
+  $('#bFire').disabled=firing?fireEnd:!armed||!free;
+  btnSet('#bFire',firing?'stop':'fire',fireEnd?'Stopping…':firing?'Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'Test fire · up to '+FIRE_S+' s');
   // the chosen file, or the running job
   const run=!!S.sd;
   if(run){if(!S.jobStart){let js=null;try{js=JSON.parse(localStorage.getItem('tlJob'))}catch(e){}
@@ -608,7 +609,7 @@ function handInit(h){const cv=$('#jCv');let drag=false,hinted=false;
   h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
 // The head moves by hand when it is homed and free (not while Measure is on): with Laser aim off freely, without the
 // beam; during Test fire with the beam on - hand framing. With Laser aim on and no Test fire it waits (pointerdown says so).
-const handCan=()=>!handGoing&&!needHome()&&!homing&&!framing&&!S.sd&&(idle()||!!firing)&&!$('#cPic .mb.on');
+const handCan=()=>!handGoing&&!needHome()&&!homing&&!framing&&!S.sd&&(idle()||!!firing)&&!fireEnd&&!$('#cPic .mb.on');
 function handPlace(){const h=$('#jHandle'),cv=$('#jCv');if(!h)return;const k=cv.width/W;
   h.style.display=handGoing||handTgt||handCan()?'':'none';
   h.style.left=Math.min(Math.max(S.x*k,9),cv.width-9)/cv.width*100+'%';h.style.top=Math.min(Math.max((H-S.y)*k,9),cv.height-9)/cv.height*100+'%'}
@@ -633,7 +634,7 @@ async function fireStroke(d,cut){
   S.state='Jog';for(let i=0;i<40&&S.state==='Jog'&&!cut();i++){raw('?');await new Promise(r=>setTimeout(r,50))}
   stroke=false}
 async function testFire(){
-  if(firing){firing=0;render();return}
+  if(firing){fireEnd=true;render();return}  // the last strokes end first: the buttons wait until the laser is off
   firing=Date.now();armFx();render();
   try{if((S.state||'').startsWith('Alarm')){if(CRIT[S.lastAlarm])await resetNow();await send('$X');localStorage.setItem('tlNoHome','1')}
     await send('M3 S10');
@@ -641,11 +642,11 @@ async function testFire(){
     // A jog is refused while a stroke moves and a stroke while the head jogs: one ends before the other starts.
     // Strokes in pairs: after a stop the second one still brings the head back
     const d=S.x>W-1?-.25:.25,link=ws,was=wipes,cut=()=>wipes!==was?STOPPED:ws!==link?'connection lost':'';
-    for(let back=false;(firing&&Date.now()-firing<FIRE_S*1000)||back||handGoing;){if(cut())throw new Error(cut());if(handGoing){await new Promise(r=>setTimeout(r,100));continue}
+    for(let back=false;(!fireEnd&&Date.now()-firing<FIRE_S*1000)||back||handGoing;){if(cut())throw new Error(cut());if(handGoing){await new Promise(r=>setTimeout(r,100));continue}
       await fireStroke(back?-d:d,cut);back=!back}
     await send('M5')}
   catch(e){if(e.message!==STOPPED)raw('M5\n');toast(e.message)}  // a reset has switched the laser off already
-  finally{firing=0;stroke=false;setArm(false)}
+  finally{firing=0;fireEnd=false;stroke=false;setArm(false)}
 }
 $('#bFire').onclick=testFire;
 
@@ -892,7 +893,7 @@ async function drawHead(){
   if(S.fs[1]>0){c.fillStyle='#7c3aed';c.fill();c.strokeStyle='rgba(124,58,237,.35)';c.lineWidth=6;c.stroke()}
   else{if(armed){c.fillStyle='rgba(124,58,237,.35)';c.fill()}c.strokeStyle='#7c3aed';c.lineWidth=2.5;c.stroke()}  // armed: filled lightly, it can be dragged
 }
-$('#bStop').onclick=async()=>{if(firing){firing=0;render();return}if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))resetNow()};
+$('#bStop').onclick=async()=>{if(firing){fireEnd=true;render();return}if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))resetNow()};
 
 /* ---------- settings ---------- */
 $$('.sw[data-k]').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('on');

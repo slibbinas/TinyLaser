@@ -231,8 +231,14 @@ def test_test_fire_nemirga(pultas, g):
     v = p.js("[...matyta.v]")
     assert len(v) == 1, v
     assert p.text('#sState') == 'Test fire'
+    # the end: Start and Home come back once, when the laser is off, not for a moment between the last strokes
+    p.js("""window.eiga=[];window.seka=setInterval(()=>{const v=['#bRun','#bStop','#bHome'].map(s=>document.querySelector(s).disabled).join();
+        if(eiga[eiga.length-1]!==v)eiga.push(v)},5)&&0""")
     p.click('#bFire')
     p.until('!firing')
+    p.wait(800)
+    assert p.js("clearInterval(seka),eiga") == ['true,false,true', 'false,true,false']
+    assert not g.on
 
 
 def test_stop_per_test_fire(pultas, g):
