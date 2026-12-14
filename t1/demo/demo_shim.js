@@ -69,7 +69,7 @@ class FakeWS {
     if (c.startsWith('$ST')) { setTimeout(() => { for (const l of ['run_s=7380', 'laser_s=3120', 'jobs=12', 'jobs_s=6900', 'boots=41', 'uptime_s=3725', 'reset=power-on', 'rssi=-58', 'heap=82000', 'heap_min=46000', 'heap_block=73000']) this.emit('[MSG:Stats: ' + l + ']'); this.emit('ok'); }, 5); return; }
     if (c.startsWith('$TE')) { if (c[3] === '=') FW.tele = c[4] !== '0'; setTimeout(() => { this.emit('[MSG:Telemetry: ' + (FW.tele === false ? 'off' : 'on') + ']'); this.emit('ok'); }, 5); return; }
     if (c.startsWith('$FW/Expect=')) { ok(); setTimeout(() => this.emit('[MSG:INFO: FW: expect ok version=' + c.slice(11).split(',')[0] + ']'), 300); return; }
-    if (c.startsWith('$SD/Run=')) { const n = c.slice(9), runs = (PFILES[n] || '').split('\n').map(l => l.trim()).filter(l => l.startsWith('$SD/Run=')).map(l => l.slice(9));
+    if (c.startsWith('$SD/Run=')) { const n = decodeURIComponent(c.slice(9)), runs = (PFILES[n] || '').split('\n').map(l => l.trim()).filter(l => l.startsWith('$SD/Run=')).map(l => decodeURIComponent(l.slice(9)));
       if (runs.length) { FW.outer = n; FW.runs = runs; this.start(FW.runs.shift()); } else { FW.runs = null; this.start(n); } ok(); return; }
     let m = c.match(/^\$J=G9([01]) G21 (.*)/);
     if (m) { const g = { x: FW.x, y: FW.y, f: +((m[2].match(/F([\d.]+)/) || [0, 1000])[1]) }; for (const w of m[2].matchAll(/([XY])(-?[\d.]+)/g)) { const v = +w[2], k = w[1].toLowerCase(); g[k] = Math.max(0, Math.min(55, m[1] === '0' ? v : FW[k] + v)); } FW.jog = g; FW.state = 'Jog'; ok(); return; }

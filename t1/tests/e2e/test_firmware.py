@@ -90,3 +90,39 @@ def test_per_darba_negalima(pultas, g):
     p.tab('set')
     p.wait(400)
     assert not p.enabled('#fwInstLatest') and not p.enabled('#bFw')
+
+
+def test_zenkliukas_atidarius(pultas, g):
+    """Nauja stable versija matoma vos atidarius puslapį: versija antraštėje ir taškas prie Settings; paspaudus atsidaro atnaujinimas."""
+    p = pultas
+    p.until("fwState.latest")
+    assert not p.js("document.querySelector('#fwBadge').classList.contains('upd')"), 'ta pati versija'
+    p.github.files['update.json'] = failai.manifestas('9.9.9')
+    p.page.reload()
+    p.until("document.querySelector('#fwBadge').classList.contains('upd')")
+    assert p.js("document.querySelector('.tabs button[data-p=set]').classList.contains('upd')")
+    p.shot('Nauja versija')
+    p.click('#fwBadge')
+    p.until("document.querySelector('#p-set').classList.contains('on')")
+    zinute(p, 'newer firmware is available')
+    assert p.enabled('#fwInstLatest')
+
+
+def test_savame_tinkle_netikrina(pultas, g):
+    """Graverio savame tinkle (AP) GitHub neklausiamas: vietoj klaidos parašyta, kad reikia namų Wi-Fi."""
+    p = pultas
+    p.github.files['update.json'] = failai.manifestas('9.9.9')
+    g.rezimas, g.ssid = 'AP', 'TinyLaser-0000'
+    uzklausos = []
+    p.page.on('request', lambda r: uzklausos.append(r.url) if 'github' in r.url else None)
+    p.page.reload()
+    p.page.wait_for_selector('#ovWifi.show')
+    p.click('#wSkip')
+    p.tab('set')
+    zinute(p, 'Updates need your home Wi-Fi')
+    p.click("#fwCh button[data-c='beta']")
+    p.wait(500)
+    zinute(p, 'Updates need your home Wi-Fi')
+    assert uzklausos == []
+    assert not p.enabled('#fwInstLatest') and p.enabled('#bFw')
+    assert not p.js("document.querySelector('#fwBadge').classList.contains('upd')")

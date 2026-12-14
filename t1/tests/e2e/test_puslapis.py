@@ -115,3 +115,21 @@ def test_demo(browser, tmp_path):
     pg.wait_for_function("!S.sd&&S.lastJob==='finished'", timeout=60000)
     ctx.close()
     assert err == []
+
+
+def test_padeklo_fonas(pultas):
+    """Fono mygtukas: piešinys rodomas ant padėklo platformos su skylutėmis kas 10 mm; tas pats Image skirtuke, lieka perkrovus."""
+    p = pultas
+    spalva = "(s=>{const c=document.querySelector(s),k=c.width/55,d=c.getContext('2d').getImageData((%s)*k,(55-(%s))*k,1,1).data;return d[0]})('%s')"
+    skyle, tarp = (40 - 4.4, 30 - 2.9), (37.5 - 4.4, 32.5 - 2.9)     # the hole at 40 / 30 of the platform; beside it
+    popierius = p.js("document.querySelector('#jCv').toDataURL()")
+    p.click('#cPic .bgB')
+    assert p.on('#cPic .bgB') and p.on('#p-img .bgB')
+    for cv in ('#jCv', '#imCv'):
+        assert p.js(spalva % (skyle + (cv,))) < 90 < p.js(spalva % (tarp + (cv,)))
+    p.shot('Padėklo fonas')
+    p.page.reload()
+    p.ready()
+    assert p.on('#cPic .bgB')
+    p.click('#cPic .bgB')
+    assert p.js("document.querySelector('#jCv').toDataURL()") == popierius

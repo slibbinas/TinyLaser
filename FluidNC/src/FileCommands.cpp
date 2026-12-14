@@ -277,8 +277,22 @@ static Error runFile(const Volume& fs, const char* parameter, AuthenticationLeve
     return Error::Deferred;
 }
 
+// The page sends the name with %XX for the characters that are real-time commands on a channel (! ? ~ and bytes
+// above 0x7F).  A % that is not followed by two hex digits stays as it is.
 static Error runSDFile(const char* parameter, AuthenticationLevel auth_level, Channel& out) {  // ESP220
-    return runFile(SDVolume, parameter, auth_level, out);
+    std::string      name;
+    std::string_view s(parameter);
+    while (!s.empty()) {
+        uint8_t c;
+        if (s[0] == '%' && s.length() > 2 && string_util::from_hex(s.substr(1, 2), c)) {
+            name += char(c);
+            s.remove_prefix(3);
+        } else {
+            name += s[0];
+            s.remove_prefix(1);
+        }
+    }
+    return runFile(SDVolume, name.c_str(), auth_level, out);
 }
 
 // Used by js/controls.js

@@ -23,7 +23,7 @@ a{color:var(--link)}
 .links{font-size:13px;margin-bottom:10px}.links a{text-decoration:none}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
 .tabs button{padding:11px 0;border-radius:10px;border:0;background:var(--btnsec);color:var(--btnsec-t);font:600 14px inherit;cursor:pointer}
-.tabs button.on{background:var(--accent);color:#fff}
+.tabs button.on{background:var(--accent);color:#fff}.tabs button.upd::after{content:'';display:inline-block;width:7px;height:7px;margin-left:5px;border-radius:50%;background:var(--accent);vertical-align:2px}.tabs button.on.upd::after{background:#fff}
 .page{display:none}.page.on{display:block}
 .cols{display:grid;gap:10px}@media(min-width:760px){.cols{grid-template-columns:1fr 1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
@@ -61,8 +61,8 @@ canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
 .imAdj{grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;margin-top:6px}.imAdj input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:6px 0 4px}
 .imInv{display:flex!important;align-items:center;gap:6px;height:28px;margin:0 0 1px!important;white-space:nowrap}.imInv input{accent-color:var(--accent);width:18px;height:18px;margin:0}
 .pvw{position:relative}#jHandle{position:absolute;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:2}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.pvw .mb{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;line-height:0}
-.pvw .mb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}.pvw .mb.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pvw .mb,.pvw .bgB{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;line-height:0}
+.pvw .bgB{bottom:50px}.pvw .bgB.on{border-color:var(--accent);color:var(--accent)}.pvw .bgB svg{width:20px;height:20px;fill:currentColor}.pvw .mb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}.pvw .mb.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:30}
 .ov.show{display:flex}
 .sheet{background:var(--card);border-radius:18px 18px 0 0;padding:14px;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-top:1px solid var(--line)}
@@ -535,7 +535,7 @@ function render(){
 async function refreshAll(){
   try{const o=await send('$I');for(const l of o){const m=l.match(/Mode=(\w+):SSID=([^:]*):(?:Status=[^:]*:)?IP=([\d.]+)/);if(m){S.mode=m[1];S.ssid=m[2];S.ip=m[3]}const v=l.match(/^\[VER:[^ ]+ .*? \((?:main-)?([^)]+)\)/);if(v)S.fw=v[1]}  // the build (git commit) only, as "TinyLaser 0.1.0 (7ac01719)"
     fbLinks();
-    $('#wMode').textContent=S.mode==='STA'?'Home network':'Own network (AP)';$('#wSsid').textContent=S.ssid;$('#wIp').textContent=S.mode==='STA'?S.ip+' · tinylaser.local':S.ip;$('#fwVer').textContent='TinyLaser {{TINYLASER_VERSION}}'+(S.fw?' ('+S.fw+')':'');$('#abVer').textContent='TinyLaser {{TINYLASER_VERSION}}';render();
+    $('#wMode').textContent=S.mode==='STA'?'Home network':'Own network (AP)';$('#wSsid').textContent=S.ssid;$('#wIp').textContent=S.mode==='STA'?S.ip+' · tinylaser.local':S.ip;$('#fwVer').textContent='TinyLaser {{TINYLASER_VERSION}}'+(S.fw?' ('+S.fw+')':'');$('#abVer').textContent='TinyLaser {{TINYLASER_VERSION}}';render();fwCheck(false);
     if(S.mode==='AP'&&!localStorage.getItem('tlSkipWifi'))openWifi();
   }catch(e){log('$I: '+e.message)}
   await rssiPoll();  // then every 30 s
@@ -695,11 +695,26 @@ function ruler(c,k){const f=Math.max(11,Math.round(c.canvas.width/46)),T=i=>i%10
   for(let i=1;i<W;i++){c.moveTo(i*k,0);c.lineTo(i*k,T(i))}for(let i=1;i<H;i++){c.moveTo(0,(H-i)*k);c.lineTo(T(i),(H-i)*k)}c.stroke();
   c.textAlign='center';c.textBaseline='top';for(let i=10;i<W;i+=10)c.fillText(i,i*k,17);
   c.textAlign='left';c.textBaseline='middle';for(let i=10;i<H;i+=10)c.fillText(i,18,(H-i)*k);c.fillText('mm',18,17+f/2);c.restore()}
+// Background of the picture: paper with a ruler, or the platform of the printed alignment tray (A and B) with its lines and
+// its holes for toothpicks every 10 mm. TRAY: where the engraver's 0 / 0 stands on the platform's own scale, mm
+const TRAY={x:4.4,y:2.9};
+const trayOn=()=>localStorage.getItem('tlBg')==='tray';
+function field(c,k){if(!trayOn()){c.strokeStyle='#c9bfae';c.lineWidth=1;c.globalAlpha=.25;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,H*k);c.moveTo(0,i*k);c.lineTo(W*k,i*k);c.stroke()}c.globalAlpha=1;ruler(c,k);return}
+  const X=v=>(v-TRAY.x)*k,Y=v=>(H-v+TRAY.y)*k,f=Math.max(11,Math.round(W*k/40));
+  c.save();c.fillStyle='#e9e9e7';c.fillRect(0,0,W*k,H*k);c.strokeStyle='#6b6e73';
+  for(let i=5;i<=60;i+=5){c.globalAlpha=i%10?.35:.8;c.lineWidth=(i%10?.18:.3)*k;c.beginPath();c.moveTo(X(i),0);c.lineTo(X(i),H*k);c.moveTo(0,Y(i));c.lineTo(W*k,Y(i));c.stroke()}
+  c.globalAlpha=1;const dot=(x,y,r,s)=>{c.fillStyle=s;c.beginPath();c.arc(X(x),Y(y),r*k,0,7);c.fill()};
+  for(let x=0;x<=60;x+=10)for(let y=0;y<=60;y+=10){dot(x,y,1.85,'#e9e9e7');dot(x,y,1.15,'#3b3d41')}
+  c.font='700 '+f+'px system-ui,sans-serif';c.fillStyle='#55585d';c.textBaseline='top';
+  for(let i=10;i<60;i+=10){c.fillText(i,X(i)+1.9*k,H*k-f-3);c.fillText(i,4,Y(i)-f-1.9*k)}c.restore()}
 // Measure: after the ruler button, drag across a picture (mouse or finger); off, a finger scrolls and a click does nothing
 function measure(cv){const w=document.createElement('div');w.className='pvw';cv.parentNode.insertBefore(w,cv);w.appendChild(cv);
   const o=document.createElement('canvas');o.className='mz';o.width=cv.width;o.height=cv.height;w.appendChild(o);
   const b=document.createElement('button');b.className='mb';b.title='Measure: drag across the picture';b.setAttribute('aria-label','Measure');
   b.innerHTML='<svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>';w.appendChild(b);
+  const g=document.createElement('button');g.className='bgB';g.title='Background: paper or the printed alignment tray';g.setAttribute('aria-label','Alignment tray background');
+  g.innerHTML='<svg viewBox="0 0 24 24">'+[6,12,18].flatMap(y=>[6,12,18].map(x=>'<circle cx="'+x+'" cy="'+y+'" r="2"/>')).join('')+'</svg>';w.appendChild(g);
+  g.onclick=()=>{if(trayOn())localStorage.removeItem('tlBg');else localStorage.setItem('tlBg','tray');bgPaint();render();imRun()};
   const oc=o.getContext('2d'),k=cv.width/W;let on=false,a=null;
   const pt=e=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width;return[(e.clientX-r.left)*s,(e.clientY-r.top)*s]};
   const paint=(p,q)=>{oc.clearRect(0,0,o.width,o.height);if(!p)return;
@@ -714,10 +729,10 @@ function measure(cv){const w=document.createElement('div');w.className='pvw';cv.
   cv.addEventListener('pointermove',e=>{if(a)paint(a,pt(e))});
   const end=e=>{if(!a)return;const q=pt(e);if(Math.hypot(q[0]-a[0],q[1]-a[1])<4)paint(null);a=null};
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{a=null;paint(null)})}
+const bgPaint=()=>$$('.bgB').forEach(b=>{b.classList.toggle('on',trayOn());b.setAttribute('aria-pressed',String(trayOn()))});
 function draw(cv,p,done){
   const c=cv.getContext('2d'),k=cv.width/W;c.clearRect(0,0,cv.width,cv.height);
-  c.strokeStyle='#c9bfae';c.lineWidth=1;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,cv.height);c.moveTo(0,i*k);c.lineTo(cv.width,i*k);c.globalAlpha=.25;c.stroke();c.globalAlpha=1}
-  ruler(c,k);if(!p)return;const lim=done==null?p.seg.length:done.i;
+  field(c,k);if(!p)return;const lim=done==null?p.seg.length:done.i;
   c.lineWidth=1.4;c.strokeStyle='#3a2a1a';c.beginPath();
   p.seg.forEach((s,i)=>{if(i===lim){if(done.on){c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(done.x*k,(H-done.y)*k)}c.stroke();c.strokeStyle='#c9bfae';c.beginPath()}c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)});c.stroke();
   if(p.seg.length){c.setLineDash([6,4]);c.strokeStyle='#e8720c';c.strokeRect(p.bb.x0*k,(H-p.bb.y1)*k,(p.bb.x1-p.bb.x0)*k,(p.bb.y1-p.bb.y0)*k);c.setLineDash([])}
@@ -792,11 +807,11 @@ async function startJob(j,piece,again){
   if(needHome()&&!await homeNow())return;
   setOv(o?o[0]:100,0x90);setOv(o?o[1]:100,0x99);
   let run=j.f;
-  if(np>1){try{const r=await fetch('/sd/'+PASS_SD,{method:'PUT',body:('$SD/Run='+j.f+'\n').repeat(np)});if(!r.ok)throw new Error('HTTP '+r.status)}
+  if(np>1){try{const r=await fetch('/sd/'+PASS_SD,{method:'PUT',body:('$SD/Run='+j.f.replace(/%/g,'%25')+'\n').repeat(np)});if(!r.ok)throw new Error('HTTP '+r.status)}
     catch(e){toast('Could not write the passes file: '+e.message);return}run='/'+PASS_SD}
   await saveLast(Object.assign({},j,{c:piece}));
   passSet(np>1?{f:j.f,n:np,k:1}:null);
-  S.jobStart=0;localStorage.removeItem('tlJob');S.lastJob='';sel.hi=0;sel.hit=0;sel.seeded=0;sel.end=null;sel.file=j.f;jobPv=sel;send('$SD/Run='+run).catch(e=>toast(e.message))}
+  S.jobStart=0;localStorage.removeItem('tlJob');S.lastJob='';sel.hi=0;sel.hit=0;sel.seeded=0;sel.end=null;sel.file=j.f;jobPv=sel;send('$SD/Run='+run.split('/').map(enc).join('/')).catch(e=>toast(e.message))}
 /* Repeat: the last job once more - the same file, passes and feed / power overrides. The engraver keeps it
    (/flash/tinylaser-last.json, written before a start, never while it burns), so any browser can repeat it after a
    power-off. c = the piece being made; r = it was stopped: it is made again under the same number. */
@@ -854,7 +869,7 @@ async function drawHead(){
   if(S.sd&&(!jobPv||jobPv.file!==S.sd.file)){
     if(sel&&selPath===S.sd.file){jobPv=sel;jobPv.file=selPath}
     else if(!pvLoading&&Date.now()>pvRetry){const f=S.sd.file;pvLoading=1;
-      try{const r=await fetch('/sd'+encodeURI(f));if(!r.ok)throw 0;const p=parse(await r.text());if(!p.seg.length)throw 0;jobPv=p;jobPv.file=f}catch(e){pvRetry=Date.now()+10000}pvLoading=0}}
+      try{const r=await fetch('/sd'+f.split('/').map(encodeURIComponent).join('/'));if(!r.ok)throw 0;const p=parse(await r.text());if(!p.seg.length)throw 0;jobPv=p;jobPv.file=f}catch(e){pvRetry=Date.now()+10000}pvLoading=0}}
   if(S.sd&&S.fs[1]>0){const l=trail[trail.length-1];if(!l||l[2]!==S.x||l[3]!==S.y)trail.push([l&&l[4]?l[2]:S.x,l&&l[4]?l[3]:S.y,S.x,S.y,1])}
   else if(S.sd){const l=trail[trail.length-1];if(l)l[4]=0}
   // what to draw: the running job darkened up to the head; else the last job (its file, or its trail); else the chosen file
@@ -896,17 +911,21 @@ function fwRebooting(){fwReboot=true;try{sessionStorage.setItem('tlUpdFrom','{{T
 const fwCh=()=>localStorage.getItem('tlFwCh')==='beta'?'beta':'stable';
 function fwPaint(){$$('#fwCh button').forEach(b=>b.classList.toggle('on',b.dataset.c===fwCh()));
   const can=!busy()&&!acting()&&!fwState.working;
+  $('#fwBadge').classList.toggle('upd',fwState.newer);$('.tabs button[data-p=set]').classList.toggle('upd',fwState.newer);
   $('#fwInstLatest').disabled=!can||!fwState.newer;$('#fwInstLatest').classList.toggle('sec',!fwState.newer);
   $('#fwInstPick').disabled=!can||!$('#fwPick').value||$('#fwPick').value==='{{TINYLASER_VERSION}}';$('#bFw').disabled=!can}
 // a signed manifest from gh-pages: {version, sha256, sig}; null when it is not there
 async function fwManifest(name){const r=await fetch(FW_PAGES+name,{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('GitHub answered '+r.status);
   const m=await r.json();if(!/^\d+\.\d+\.\d+$/.test(m.version||'')||!/^[0-9a-f]{64}$/i.test(m.sha256||'')||!m.sig)throw new Error(name+' is not a TinyLaser release');return m}
-async function fwCheck(force){if(!force&&Date.now()-fwState.checkedAt<300000)return;fwState.checkedAt=Date.now();const ch=fwCh();
+// when the page opens and in Settings: a newer release lights the version in the header and a dot on Settings
+async function fwCheck(force){if(!S.mode)return;
+  if(S.mode==='AP'){fwState.newer=false;fwState.latest='';$('#fwLatest').textContent='-';$('#fwPickRow').style.display='none';$('#fwMsg').textContent='Updates need your home Wi-Fi: connect the engraver in Settings → Wi-Fi. Update from file works here too.';fwPaint();return}
+  if(!force&&Date.now()-fwState.checkedAt<300000)return;fwState.checkedAt=Date.now();const ch=fwCh();
   $('#fwMsg').textContent='Checking GitHub for '+ch+' releases…';fwVersions();
   try{const m=await fwManifest(ch==='beta'?'update-beta.json':'update.json');
     if(!m){fwState.latest='';fwState.newer=false;$('#fwLatest').textContent='-';$('#fwMsg').textContent='No stable release yet - try the Beta channel.';fwPaint();return}
     const inst='{{TINYLASER_VERSION}}',c=cmpV(m.version,inst);fwState.latest=m.version;fwState.newer=c>0;
-    $('#fwBadge').classList.toggle('upd',fwState.newer);$('#fwLatest').textContent=m.version;$('#fwLatestK').textContent=ch==='beta'?'Latest (beta)':'Latest';fwNotes();
+    $('#fwLatest').textContent=m.version;$('#fwLatestK').textContent=ch==='beta'?'Latest (beta)':'Latest';fwNotes();
     $('#fwMsg').textContent=fwState.newer?'A newer firmware is available.':c<0?'You run a newer test release than the '+ch+' channel.':'Firmware is up to date.';fwPaint()}
   catch(e){$('#fwMsg').textContent='Update: cannot reach GitHub from this browser ('+e.message+')';fwPaint()}}
 async function fwVersions(){await fwReleases();try{const r=await fetch(FW_PAGES+'versions.txt',{cache:'no-store'});if(!r.ok)throw 0;
@@ -984,6 +1003,7 @@ $('#bWifi').onclick=openWifi;$('#wScan').onclick=scan;
 $('#wSkip').onclick=()=>{localStorage.setItem('tlSkipWifi','1');$('#ovWifi').classList.remove('show')};
 // ! ? ~ and letters outside ASCII are live commands on the WebSocket and never reach the setting: a value goes as %XX, which
 // the engraver decodes
+// ! ? ~ and letters outside English are real-time commands on the way to the engraver: it gets them as %XX
 const enc=s=>encodeURIComponent(s).replace(/[!~*'()]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
 $('#wJoin').onclick=async()=>{if(!pickSsid)return;const pw=$('#wPass').value;
   try{await send('$Sta/SSID='+enc(pickSsid));await send('$Sta/Password='+enc(pw));await send('$WiFi/Mode=STA>AP');
@@ -1072,8 +1092,7 @@ function imParams(){
     sketch:isNaN(v('sketch'))?IMDEF.sketch:v('sketch'),bright:+$('#imBr').value,contrast:+$('#imCo').value,invert:$('#imInv').checked,
     white:IMDEF.white,cmin:IMDEF.cmin,tones:IMDEF.tones,overscan:IMDEF.overscan,grayLevels:0};
 }
-function imGrid(c,k){const cv=c.canvas;c.fillStyle='#f3efe6';c.fillRect(0,0,cv.width,cv.height);
-  c.strokeStyle='#c9bfae';c.globalAlpha=.25;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,cv.height);c.moveTo(0,i*k);c.lineTo(cv.width,i*k);c.stroke()}c.globalAlpha=1;ruler(c,k)}
+function imGrid(c,k){const cv=c.canvas;c.fillStyle='#f3efe6';c.fillRect(0,0,cv.width,cv.height);field(c,k)}
 // what the file was made with: the first line of the G-code, read back in Control
 // The first line of a file made here says what it was made with. FluidNC takes G-code lines (comments included)
 // of at most 127 characters - a longer one stops the job at line 1 ("Line too long"), so the keys are short and the
@@ -1345,7 +1364,7 @@ const accordion=()=>{if(!wide.matches){$('#cPrep').open=true;$('#cMove').open=tr
 $('#cMove').addEventListener('toggle',()=>{if(wide.matches)$('#cPrep').open=!$('#cMove').open});
 $('#cPrep').addEventListener('toggle',()=>{if(!wide.matches)return;if($('#cPrep').open)$('#cMove').open=false;else if(!$('#cMove').open)$('#cMove').open=true});
 wide.addEventListener('change',accordion);accordion();
-measure($('#jCv'));measure($('#imCv'));
+measure($('#jCv'));measure($('#imCv'));bgPaint();
 {const fx=document.createElement('canvas');fx.id='jFx';fx.className='mz';fx.width=fx.height=$('#jCv').width;$('#jCv').parentNode.appendChild(fx);
  const h=document.createElement('div');h.id='jHandle';h.title='Drag to move the head';$('#jCv').parentNode.appendChild(h);handInit(h)}  // hand move: effects and the handle
 draw($('#jCv'),null);imCompose();imRun();showHistory();connect();

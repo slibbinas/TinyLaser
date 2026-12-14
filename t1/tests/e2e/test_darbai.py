@@ -307,3 +307,20 @@ def test_repeat_pakeistas_failas(pultas, g):
     p.ready()
     p.until("files.length&&document.querySelector('#jName').textContent==='No file chosen'")
     assert not p.enabled('#bRun')
+
+
+@pytest.mark.parametrize('ejimai', [1, 2])
+@pytest.mark.parametrize('vardas', ['Kalėdos šaka.nc', 'kaina 50%!~.nc', 'a%41 #1.nc'])
+def test_failo_vardas_su_zenklais(pultas, g, vardas, ejimai):
+    """Failas su lietuviškomis raidėmis ar ženklais ! ~ % # varde pasileidžia, ir kartojant ėjimus; atsitiktinių komandų nėra."""
+    p = pultas
+    g.kortele[vardas] = g.kortele['kvadratas.nc']
+    p.choose(vardas)
+    if ejimai > 1:
+        p.type_into('#mPass', ejimai)
+    g.realtime.clear()
+    p.start(klausimas=vardas)
+    p.until('S.sd', timeout=20000)
+    assert not {'!', '~', '?'} & set(g.realtime)
+    baigesi(p, 60000)
+    assert [d for d in g.darbai if d == vardas] == [vardas] * ejimai

@@ -371,9 +371,10 @@ class Graveris:
         elif c.startswith('$SD/Run='):
             if self.state != 'Idle':
                 return 'error:9' if self.state == 'Alarm' else 'error:8'
-            if c[9:] not in self.kortele:
+            name = unquote(c[9:])                       # FileCommands.cpp runSDFile
+            if name not in self.kortele:
                 return 'error:61'
-            asyncio.ensure_future(self._job(c[9:]))
+            asyncio.ensure_future(self._job(name))
         elif c.startswith('$J='):
             if self.state == 'Alarm':
                 return 'error:9'
@@ -524,7 +525,7 @@ class Graveris:
                 if ep != self._ep():
                     raise Stop
                 if l.startswith('$SD/Run='):
-                    if await self._job(l[9:].strip(), outer=name) is False:
+                    if await self._job(unquote(l[9:].strip()), outer=name) is False:
                         return False
                     self.darbas = dict(file='/' + name, pct=100.0 * pos / size)
                     self.state = 'Run'

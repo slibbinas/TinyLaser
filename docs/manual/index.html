@@ -166,7 +166,7 @@ window.addEventListener('DOMContentLoaded',tlWireSw);
   <div class="themeSw" role="group" aria-label="Theme"><button data-m="system" title="System" aria-label="System theme"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button><button data-m="light" title="Light" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></button><button data-m="dark" title="Dark" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg></button></div>
 </div>
 <header class="hero">
-  <span class="badge">User Manual · v0.1.17</span>
+  <span class="badge">User Manual · v0.1.18</span>
   <h1>TinyLaser</h1>
   <p class="tag">Open firmware for the Hanboost T1 / T1 Pro laser engraver - a web page in the engraver itself, no app to install</p>
   <p class="author">by <b>Viktoras Šidlauskas</b> · <a href="https://github.com/slibbinas">@slibbinas</a> · <a href="https://github.com/slibbinas/TinyLaser">github.com/slibbinas/TinyLaser</a></p>
@@ -344,6 +344,8 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
   <p>The ✎ button opens a bar over the picture: <b>Pen</b>, <b>Line</b>, <b>Rectangle</b>, <b>Circle</b> (with <b>Fill</b>), <b>Text</b> (click, or drag for its height), <b>Eraser</b>, <b>Undo / Redo</b>, line widths and <b>Blank</b> to start from an empty area. What you draw goes through the same mode and material as the picture.</p>
   <h3>Ruler and measuring</h3>
   <p>The picture has mm rulers along its sides. Switch on the ruler button and drag on the picture to measure a distance.</p>
+  <h3>Alignment tray background</h3>
+  <p>The button with nine dots shows the picture on the platform of the printed alignment tray, with its lines and its holes for toothpicks every 10 mm, so you see beside which holes the picture will be. Press it again for the paper. Control and Image share it, and this browser remembers it.</p>
 </section>
 
 <section>
@@ -406,6 +408,8 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
   <h2 class="sec" id="update"><span class="num">14</span>Updating the firmware</h2>
   <p>Settings → Firmware → <b>Install latest</b>. The page downloads the release from GitHub and sends it to the engraver; the engraver installs it <b>only if it carries the TinyLaser signature</b> and its content is exactly the signed one. Then it restarts, and the page reloads by itself and shows "Updated: TinyLaser x → y". Keep the page open until then. It needs power and a browser that reaches the internet - no cable.</p>
   <ul>
+    <li>When a newer release is out, the version in the header turns orange with an arrow and Settings gets a dot. Tap the version to open the update.</li>
+    <li>In the engraver's own network (AP) there is no check for updates: connect it to your home Wi-Fi first.</li>
     <li><b>Stable</b> gets tested releases; <b>Beta</b> also the newest test releases. Stable is the default - pick Beta only if you want to test.</li>
     <li><b>A specific version</b> installs an older or newer one from the list.</li>
     <li><b>Update from file</b> installs a <code>firmware.bin</code> from a <a href="https://github.com/slibbinas/TinyLaser/releases">GitHub Release</a> page.</li>
@@ -462,7 +466,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
 <script>/* Opened from the engraver's own page (a local address): a Close link, and the crumb leads back to it. */
 (function(){try{var h=document.referrer?new URL(document.referrer).hostname:"";var lan=/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.)/.test(h)||/\.local$/.test(h);if(!lan)return;document.querySelectorAll(".tmclose").forEach(function(e){e.hidden=false;});var a=document.querySelector(".tmcrumb a");if(a){var o=new URL(document.referrer).origin+"/";a.textContent="Engraver";a.href=o;a.title="Back to the engraver page";}}catch(e){}})();</script>
 <footer>
-  <p>TinyLaser · User Manual · v0.1.17 · by Viktoras Šidlauskas · <a href="https://github.com/slibbinas/TinyLaser">github.com/slibbinas/TinyLaser</a><br>
+  <p>TinyLaser · User Manual · v0.1.18 · by Viktoras Šidlauskas · <a href="https://github.com/slibbinas/TinyLaser">github.com/slibbinas/TinyLaser</a><br>
   Built on <a href="https://github.com/bdring/FluidNC">FluidNC</a>. GPL-3.0. Not affiliated with Hanboost.</p>
 </footer>
 </body>

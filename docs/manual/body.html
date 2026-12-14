@@ -177,6 +177,8 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
   <p>The ✎ button opens a bar over the picture: <b>Pen</b>, <b>Line</b>, <b>Rectangle</b>, <b>Circle</b> (with <b>Fill</b>), <b>Text</b> (click, or drag for its height), <b>Eraser</b>, <b>Undo / Redo</b>, line widths and <b>Blank</b> to start from an empty area. What you draw goes through the same mode and material as the picture.</p>
   <h3>Ruler and measuring</h3>
   <p>The picture has mm rulers along its sides. Switch on the ruler button and drag on the picture to measure a distance.</p>
+  <h3>Alignment tray background</h3>
+  <p>The button with nine dots shows the picture on the platform of the printed alignment tray, with its lines and its holes for toothpicks every 10 mm, so you see beside which holes the picture will be. Press it again for the paper. Control and Image share it, and this browser remembers it.</p>
 </section>
 
 <section>
@@ -239,6 +241,8 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
   <h2 class="sec" id="update"><span class="num">14</span>Updating the firmware</h2>
   <p>Settings → Firmware → <b>Install latest</b>. The page downloads the release from GitHub and sends it to the engraver; the engraver installs it <b>only if it carries the TinyLaser signature</b> and its content is exactly the signed one. Then it restarts, and the page reloads by itself and shows "Updated: TinyLaser x → y". Keep the page open until then. It needs power and a browser that reaches the internet - no cable.</p>
   <ul>
+    <li>When a newer release is out, the version in the header turns orange with an arrow and Settings gets a dot. Tap the version to open the update.</li>
+    <li>In the engraver's own network (AP) there is no check for updates: connect it to your home Wi-Fi first.</li>
     <li><b>Stable</b> gets tested releases; <b>Beta</b> also the newest test releases. Stable is the default - pick Beta only if you want to test.</li>
     <li><b>A specific version</b> installs an older or newer one from the list.</li>
     <li><b>Update from file</b> installs a <code>firmware.bin</code> from a <a href="https://github.com/slibbinas/TinyLaser/releases">GitHub Release</a> page.</li>

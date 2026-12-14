@@ -12,6 +12,12 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
 - After Clear alarm ($X) no job runs before Home, wherever it is started from: this page, another phone or computer,
   LightBurn or LaserGRBL. Before, the engraver took the place where the head stood for the zero, so the 55 mm limits were
   counted from a wrong place and X or Y could run into its end. Moving the head by hand and Test fire work as before.
+- A newer firmware is shown as soon as the page opens: the version in the header and a dot on Settings. Before, it was
+  looked for only after Settings was opened. In the engraver's own network the page does not look for updates and says
+  that they need the home Wi-Fi.
+- Control and Image: a button shows the picture on the platform of the printed alignment tray, with its lines and its
+  holes for toothpicks, instead of the paper.
+- Files with ! ~ % or letters outside English in their names (Kalėdos.nc) can be started.
 - The page learns from the engraver that it is not homed, also when another page or program cleared the alarm.
 - On a phone: the delete button of a file is taller.
 
