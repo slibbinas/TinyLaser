@@ -108,7 +108,7 @@ details[open]>summary::before{transform:rotate(90deg)}
 details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}details.sub summary{font-size:13px;color:var(--muted);font-weight:600}
 .made{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:var(--muted)}.made button.b{width:auto;padding:7px 12px;margin:0 0 0 auto;font-size:13px;flex:none}
 
-.calRow{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.calRow b{color:var(--text)}.calRow span{flex:1}.calRow button.b{width:auto;margin:0;padding:8px 12px;font-size:13px;flex:none}
+.calRow{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}.calRow b{color:var(--text)}.calRow i{flex:1}.calRow button.b{width:auto;margin:0;padding:6px 10px;font-size:13px;flex:none}
 .repN{display:flex;align-items:center;margin-top:4px;min-height:34px}.repN b{color:var(--text)}.repN button{margin-left:auto;background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;min-height:34px;padding:0 4px}
 /* Image: settings | picture; the settings card is as tall as the picture card and scrolls inside when it has more.
    Phone: the same picture (full width, pen and ruler buttons on its corners), the settings below it. */
@@ -188,7 +188,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
     <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="edge" title="Go to the edge of the work area">Edge</button></div></div>
    </div>
    <div class="note mvNote" style="margin-top:6px">Moves home first if the engraver is not homed.</div>
-   <div id="calRow" class="calRow note" style="display:none"><span><b>Tray</b> - fit the holes in the picture: during Test fire bring the beam into a hole, then press</span><button class="b sec" id="bCal">Beam is in the hole</button><button class="b sec" id="bCal0">Reset</button></div>
+   <div id="calRow" class="calRow note" style="display:none"><b>Tray</b><span class="q" tabindex="0" data-tip="Fits the holes in the picture to your engraver and tray. Home, Laser aim, Test fire, drag the head to a hole, bring the beam exactly into that hole of the tray with the arrows (step 0.1), then press Beam is in the hole. The engraver keeps it; Reset brings our place back.">?</span><i></i><button class="b sec" id="bCal">Beam is in the hole</button><button class="b sec" id="bCal0">Reset</button></div>
   </details>
   </div>
 </div></div>
