@@ -239,7 +239,7 @@ def test_test_fire_nemirga(pultas, g):
     p.click('#bFire')
     p.until('!firing')
     p.wait(800)
-    assert p.js("clearInterval(seka),eiga") == ['true,false,true', 'false,true,false']
+    assert p.js("clearInterval(seka),eiga") == ['true,true,true', 'false,true,false']
     assert not g.on
 
 
@@ -267,6 +267,11 @@ def test_rodykles_per_test_fire(pultas, g):
     p.until('!handGoing&&S.x>%f' % (x + 2.5))
     assert p.js('!!firing') and g.on
     assert abs(g.x - x - 3) <= 0.3 and abs(g.y - y + 0.1) <= 0.02
+    assert p.enabled('#bStop')                  # Move head folds Before start away, so Stop stops it
+    p.js("document.querySelector('#cPrep').open=true")
+    p.until("document.querySelector('#bStop').disabled&&!document.querySelector('#bFire').disabled")    # one button: Stop fire
+    p.js("document.querySelector('#cPrep').open=false")
+    p.until("!document.querySelector('#bStop').disabled")
     p.click('#bStop')
     p.until('!firing')
     p.wait(500)
@@ -292,6 +297,8 @@ def test_padeklo_kalibravimas(pultas, g):
     p = pultas
     atverti_judesius(p)
     assert not p.enabled('#bCal') and not p.visible('#bCal0')
+    # the help is not cut off by the card it opens in
+    assert p.js("getComputedStyle(document.querySelector('#cMove'),'::details-content').overflowY") == 'visible'
     p.js("document.querySelector('#cPrep').open=true")
     p.wait(400)
     i_taska(p, 33, 27)                          # our place: the hole 30 / 30 is at 31.8 / 25.6
