@@ -108,6 +108,7 @@ details[open]>summary::before{transform:rotate(90deg)}
 details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}details.sub summary{font-size:13px;color:var(--muted);font-weight:600}
 .made{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:var(--muted)}.made button.b{width:auto;padding:7px 12px;margin:0 0 0 auto;font-size:13px;flex:none}
 
+.calRow{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.calRow b{color:var(--text)}.calRow span{flex:1}.calRow button.b{width:auto;margin:0;padding:8px 12px;font-size:13px;flex:none}
 .repN{display:flex;align-items:center;margin-top:4px;min-height:34px}.repN b{color:var(--text)}.repN button{margin-left:auto;background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;min-height:34px;padding:0 4px}
 /* Image: settings | picture; the settings card is as tall as the picture card and scrolls inside when it has more.
    Phone: the same picture (full width, pen and ruler buttons on its corners), the settings below it. */
@@ -187,6 +188,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
     <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="edge" title="Go to the edge of the work area">Edge</button></div></div>
    </div>
    <div class="note mvNote" style="margin-top:6px">Moves home first if the engraver is not homed.</div>
+   <div id="calRow" class="calRow note" style="display:none"><span><b>Tray</b> - fit the holes in the picture: during Test fire bring the beam into a hole, then press</span><button class="b sec" id="bCal">Beam is in the hole</button><button class="b sec" id="bCal0">Reset</button></div>
   </details>
   </div>
 </div></div>
@@ -497,7 +499,8 @@ function render(){
   const homeable=alarm&&!busy(),free=!acting()&&(idle()||homeable);
   $('#bHome').disabled=acting()||busy();
   $('#bCenter').disabled=!free;
-  $$('.jog button[data-j]').forEach(e=>e.disabled=!(free||(S.state==='Jog'&&!acting())));
+  $$('.jog button[data-j]').forEach(e=>e.disabled=!(free||(S.state==='Jog'&&!acting())||fireMove()));
+  $('#bCal').disabled=!fireMove();$('#bCal0').style.display=UI.tray?'':'none';$('#bCal0').disabled=busy()||acting();
   $('#bFrame').disabled=!armed||!free;
   $('#bFire').disabled=firing?fireEnd:!armed||!free;
   btnSet('#bFire',firing?'stop':'fire',fireEnd?'Stopping…':firing?'Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'Test fire · up to '+FIRE_S+' s');
@@ -562,6 +565,7 @@ $('#bnr').onclick=()=>{if(!$('#bnr').classList.contains('act'))return;showTab('c
 $('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm])resetNow();else send('$X').then(()=>{localStorage.setItem('tlNoHome','1');}).then(()=>setTimeout(()=>{if(S.state.startsWith('Alarm')&&!CRIT[S.lastAlarm]&&S.lastAlarm!==14){setAlarm(99);render()}},1000)).catch(e=>toast(e.message))};
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
 $$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];
+  if(firing){if(fireMove())fireNudge(ax,S.step!=='edge'?+sg*S.step:ax==='X'?(+sg>0?W:0)-S.x:(+sg>0?H:0)-S.y);return}
   if(S.step==='edge'){if(!await ensureHome())return}
   else if(needHome()&&(S.state||'').startsWith('Alarm')){try{if(CRIT[S.lastAlarm])await resetNow();await send('$X');localStorage.setItem('tlNoHome','1')}catch(e){toast(e.message);return}}
   send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
@@ -627,7 +631,30 @@ $('#bFrame').onclick=frame;
 // Test fire: 0.25 mm strokes at F30, 0.5 s each. FluidNC cannot step slower than about F18 on this
 // machine (one slow 0.1 mm stroke at F2.4 took 0.4 s, measured 2026-12-10). The strokes are jogs: the engraver takes
 // no other move before Home. Each is waited for, so a second press stops the laser within half a second.
-const FIRE_S=60;let stroke=false;
+const FIRE_S=60;let stroke=false,fireD=.25,fireHalf=false;  // fireHalf: the head stands at the far end of a pair of strokes
+// Homed, the head can be moved during Test fire with the beam on: dragged, or with the arrows of Move head. Taps while it
+// moves add up. The strokes wait meanwhile (handGoing).
+let nudge=null;
+const fireMove=()=>!!firing&&!fireEnd&&!needHome()&&(!handGoing||!!nudge);
+async function fireNudge(ax,v){
+  if(nudge){nudge[ax]+=v;return}
+  nudge={X:0,Y:0};nudge[ax]=v;handGoing=true;render();
+  try{while(stroke)await new Promise(r=>setTimeout(r,50));
+    while(firing&&(nudge.X||nudge.Y)){const n=nudge;nudge={X:0,Y:0};
+      await send('$J=G91 G21 X'+n.X.toFixed(2)+' Y'+n.Y.toFixed(2)+' F1000');await new Promise(r=>setTimeout(r,100));
+      S.state='Jog';for(let i=0;i<120&&S.state==='Jog'&&firing;i++){raw('?');await new Promise(r=>setTimeout(r,50))}}}
+  catch(e){toast(e.message)}
+  nudge=null;handGoing=false;render()}
+// The tray's picture is moved so that the hole nearest to the beam is where the beam is. The engraver writes nothing
+// while it moves: Test fire ends first.
+$('#bCal').onclick=async()=>{if(!fireMove()||nudge)return;
+  handGoing=true;while(stroke)await new Promise(r=>setTimeout(r,50));raw('?');await new Promise(r=>setTimeout(r,250));
+  const T=tray(),x=S.x+(fireHalf?-fireD:fireD)/2,y=S.y,near=v=>Math.min(60,Math.max(0,Math.round(v/10)*10)),hx=near(x+T.x),hy=near(y+T.y);handGoing=false;render();
+  if(!await ask('Is the beam in the hole '+hx+' / '+hy+' of the tray?','The picture of the tray moves by '+(T.x-hx+x).toFixed(1)+' / '+(T.y-hy+y).toFixed(1)+' mm (X / Y), so that this hole is where the beam is. Test fire ends.','Yes, save'))return;
+  if(firing){fireEnd=true;render()}
+  while(firing)await new Promise(r=>setTimeout(r,100));
+  UI.tray={x:+(hx-x).toFixed(2),y:+(hy-y).toFixed(2)};await saveUi();render();imRun()};
+$('#bCal0').onclick=async()=>{if(busy()||acting())return;delete UI.tray;await saveUi();render();imRun()};
 // cut(): why the strokes must end - a reset (Stop, also between two strokes) or a lost connection; '' = go on
 async function fireStroke(d,cut){
   stroke=true;await send('$J=G91 G21 X'+d+' F30');await new Promise(r=>setTimeout(r,450));
@@ -641,12 +668,12 @@ async function testFire(){
     // strokes in pairs (back where they started); while the head is dragged (handGoing) they wait and the beam stays on
     // A jog is refused while a stroke moves and a stroke while the head jogs: one ends before the other starts.
     // Strokes in pairs: after a stop the second one still brings the head back
-    const d=S.x>W-1?-.25:.25,link=ws,was=wipes,cut=()=>wipes!==was?STOPPED:ws!==link?'connection lost':'';
+    const d=fireD=S.x>W-1?-.25:.25,link=ws,was=wipes,cut=()=>wipes!==was?STOPPED:ws!==link?'connection lost':'';
     for(let back=false;(!fireEnd&&Date.now()-firing<FIRE_S*1000)||back||handGoing;){if(cut())throw new Error(cut());if(handGoing){await new Promise(r=>setTimeout(r,100));continue}
-      await fireStroke(back?-d:d,cut);back=!back}
+      await fireStroke(back?-d:d,cut);fireHalf=back=!back}
     await send('M5')}
   catch(e){if(e.message!==STOPPED)raw('M5\n');toast(e.message)}  // a reset has switched the laser off already
-  finally{firing=0;fireEnd=false;stroke=false;setArm(false)}
+  finally{firing=0;fireEnd=false;stroke=false;fireHalf=false;setArm(false)}
 }
 $('#bFire').onclick=testFire;
 
@@ -701,9 +728,11 @@ function ruler(c,k){const f=Math.max(11,Math.round(c.canvas.width/46)),T=i=>i%10
 // its holes for toothpicks every 10 mm. TRAY: where the engraver's 0 / 0 stands on the platform's own scale, mm (measured
 // on a printed tray 2026-12-14: the beam in the hole 50 / 10 = the head at 41.8 / 5.6)
 const TRAY={x:8.2,y:4.4};
+// the place set with the beam on this engraver (Beam is in the hole), kept in its tinylaser-ui.json
+const tray=()=>UI.tray&&isFinite(UI.tray.x)&&isFinite(UI.tray.y)?UI.tray:TRAY;
 const trayOn=()=>localStorage.getItem('tlBg')==='tray';
 function field(c,k){if(!trayOn()){c.strokeStyle='#c9bfae';c.lineWidth=1;c.globalAlpha=.25;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,H*k);c.moveTo(0,i*k);c.lineTo(W*k,i*k);c.stroke()}c.globalAlpha=1;ruler(c,k);return}
-  const X=v=>(v-TRAY.x)*k,Y=v=>(H-v+TRAY.y)*k,f=Math.max(11,Math.round(W*k/40));
+  const T=tray(),X=v=>(v-T.x)*k,Y=v=>(H-v+T.y)*k,f=Math.max(11,Math.round(W*k/40));
   c.save();c.fillStyle='#e9e9e7';c.fillRect(0,0,W*k,H*k);c.strokeStyle='#6b6e73';
   for(let i=5;i<=60;i+=5){c.globalAlpha=i%10?.35:.8;c.lineWidth=(i%10?.18:.3)*k;c.beginPath();c.moveTo(X(i),0);c.lineTo(X(i),H*k);c.moveTo(0,Y(i));c.lineTo(W*k,Y(i));c.stroke()}
   c.globalAlpha=1;const dot=(x,y,r,s)=>{c.fillStyle=s;c.beginPath();c.arc(X(x),Y(y),r*k,0,7);c.fill()};
@@ -732,7 +761,7 @@ function measure(cv){const w=document.createElement('div');w.className='pvw';cv.
   cv.addEventListener('pointermove',e=>{if(a)paint(a,pt(e))});
   const end=e=>{if(!a)return;const q=pt(e);if(Math.hypot(q[0]-a[0],q[1]-a[1])<4)paint(null);a=null};
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{a=null;paint(null)})}
-const bgPaint=()=>$$('.bgB').forEach(b=>{b.classList.toggle('on',trayOn());b.setAttribute('aria-pressed',String(trayOn()))});
+const bgPaint=()=>{$$('.bgB').forEach(b=>{b.classList.toggle('on',trayOn());b.setAttribute('aria-pressed',String(trayOn()))});$('#calRow').style.display=trayOn()?'':'none'};
 function draw(cv,p,done){
   const c=cv.getContext('2d'),k=cv.width/W;c.clearRect(0,0,cv.width,cv.height);
   field(c,k);if(!p)return;const lim=done==null?p.seg.length:done.i;
@@ -1046,7 +1075,7 @@ const matLabel=m=>m.mat+' · '+whatLabel(m);
 // Engraver-wide page settings (Settings card): Auto home and Frame laps, in /flash/tinylaser-ui.json
 let UI={autoHome:true,laps:1};
 function uiPaint(){$('#swAuto').classList.toggle('on',UI.autoHome);$('#uiLaps').value=String(UI.laps)}
-async function loadUi(){try{const r=await fetch('/flash/tinylaser-ui.json',{cache:'no-store'});if(r.ok)UI=Object.assign(UI,await r.json())}catch(e){}uiPaint()}
+async function loadUi(){try{const r=await fetch('/flash/tinylaser-ui.json',{cache:'no-store'});if(r.ok)UI=Object.assign(UI,await r.json())}catch(e){}uiPaint();if(trayOn())imRun()}
 async function saveUi(){uiPaint();try{const r=await fetch('/flash/tinylaser-ui.json',{method:'PUT',body:JSON.stringify(UI)});if(!r.ok)throw new Error('HTTP '+r.status)}catch(e){toast('Save failed: '+e.message)}}
 $('#swAuto').onclick=()=>{UI.autoHome=!UI.autoHome;saveUi()};
 $('#uiLaps').onchange=()=>{UI.laps=Math.max(1,Math.min(10,+$('#uiLaps').value||1));saveUi()};

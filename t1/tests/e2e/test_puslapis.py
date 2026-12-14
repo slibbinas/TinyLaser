@@ -121,7 +121,7 @@ def test_padeklo_fonas(pultas):
     """Fono mygtukas: piešinys rodomas ant padėklo platformos su skylutėmis kas 10 mm; tas pats Image skirtuke, lieka perkrovus."""
     p = pultas
     spalva = "(s=>{const c=document.querySelector(s),k=c.width/55,d=c.getContext('2d').getImageData((%s)*k,(55-(%s))*k,1,1).data;return d[0]})('%s')"
-    tx, ty = p.js('[TRAY.x,TRAY.y]')
+    tx, ty = p.js('[tray().x,tray().y]')
     skyle, tarp = (40 - tx, 30 - ty), (37.5 - tx, 32.5 - ty)         # the hole at 40 / 30 of the platform; beside it
     popierius = p.js("document.querySelector('#jCv').toDataURL()")
     p.click('#cPic .bgB')

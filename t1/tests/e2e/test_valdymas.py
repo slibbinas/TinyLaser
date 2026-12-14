@@ -1,4 +1,6 @@
 """Control: homing, moves, Laser aim with Frame and Test fire, alarms. What counts is what the engraver got."""
+import json
+
 import pytest
 
 neparuostas = pytest.mark.neparuostas
@@ -239,6 +241,83 @@ def test_test_fire_nemirga(pultas, g):
     p.wait(800)
     assert p.js("clearInterval(seka),eiga") == ['true,false,true', 'false,true,false']
     assert not g.on
+
+
+def i_taska(p, x, y):
+    """Home, Laser aim, Test fire, and the head marker dragged to a place on the field."""
+    p.click('#swLaser')
+    p.click('#bFire')
+    p.until('S.fs[1]>0')
+    a, b = p.mm('#jCv', 1, 1), p.mm('#jCv', x, y)
+    p.drag(a[0], a[1], b[0] - a[0], b[1] - a[1])
+    p.until('!handGoing&&S.x>%f' % (x - 1), timeout=20000)
+
+
+def test_rodykles_per_test_fire(pultas, g):
+    """Per Test fire galvą galima pastumti „Move head“ rodyklėmis su įjungtu spinduliu; greiti paspaudimai susideda."""
+    p = pultas
+    i_taska(p, 20, 20)
+    atverti_judesius(p)
+    x, y = p.js('[S.x,S.y]')
+    p.click("#steps button[data-s='1']")
+    for _ in range(3):
+        p.click(JOG % 'X1')
+    p.click("#steps button[data-s='0.1']")
+    p.click(JOG % 'Y-1')
+    p.until('!handGoing&&S.x>%f' % (x + 2.5))
+    assert p.js('!!firing') and g.on
+    assert abs(g.x - x - 3) <= 0.3 and abs(g.y - y + 0.1) <= 0.02
+    p.click('#bStop')
+    p.until('!firing')
+    p.wait(500)
+    assert not g.on and {d[4] for d in g.degimai} == {10}
+
+
+@neparuostas
+def test_rodykles_be_home(pultas, g):
+    """Test fire be Home: galvos vieta nežinoma, rodyklės ir kalibravimas tuo metu užrakinti."""
+    p = pultas
+    p.click('#cPic .bgB')
+    p.click('#swLaser')
+    p.click('#bFire')
+    p.until('S.fs[1]>0')
+    p.wait(600)
+    assert not p.enabled(JOG % 'X1')
+    assert not p.enabled('#bCal')
+    p.click('#bFire')
+    p.until('!firing')
+
+
+def test_padeklo_kalibravimas(pultas, g):
+    """„Beam is in the hole“: piešinys pasislenka taip, kad artimiausia skylutė būtų ten, kur spindulys; lieka graveryje; Reset grąžina."""
+    p = pultas
+    p.click('#cPic .bgB')
+    atverti_judesius(p)
+    assert not p.enabled('#bCal') and not p.visible('#bCal0')
+    p.js("document.querySelector('#cPrep').open=true")
+    p.wait(400)
+    i_taska(p, 33, 27)                          # our place: the hole 40 / 30 is at 31.8 / 25.6
+    atverti_judesius(p)
+    p.click('#bCal')
+    p.question('hole 40 / 30')
+    p.no()
+    assert p.js('!!firing&&!UI.tray'), 'atsisakius niekas nesikeičia'
+    p.click('#bCal')
+    p.question('hole 40 / 30')
+    p.yes()
+    p.until('!firing&&UI.tray')
+    p.wait(500)
+    assert not g.on
+    t = json.loads(g.flash['tinylaser-ui.json'])['tray']
+    assert abs(t['x'] - 7) < 0.4 and abs(t['y'] - 3) < 0.4
+    p.page.reload()
+    p.ready()
+    assert p.js('[tray().x,tray().y]') == [t['x'], t['y']]
+    atverti_judesius(p)
+    p.click('#bCal0')
+    p.until('!UI.tray')
+    p.wait(500)
+    assert 'tray' not in json.loads(g.flash['tinylaser-ui.json']) and not p.visible('#bCal0')
 
 
 def test_stop_per_test_fire(pultas, g):

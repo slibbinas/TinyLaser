@@ -16,7 +16,8 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
   looked for only after Settings was opened. In the engraver's own network the page does not look for updates and says
   that they need the home Wi-Fi.
 - Control and Image: a button shows the picture on the platform of the printed alignment tray, with its lines and its
-  holes for toothpicks, instead of the paper.
+  holes for toothpicks, instead of the paper. Beam is in the hole fits the holes to your engraver and tray.
+- During Test fire the arrows of Move head move the head with the beam on, also by 0.1 mm.
 - Files with ! ~ % or letters outside English in their names (Kalėdos.nc) can be started.
 - During Test fire the buttons and the state in Control stand still; they jumped twice a second. After Stop fire they come
   back once, when the laser is off.
