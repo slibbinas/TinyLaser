@@ -19,6 +19,7 @@ import math
 import re
 import threading
 from pathlib import Path
+from urllib.parse import unquote
 
 from aiohttp import WSMsgType, web
 
@@ -85,6 +86,7 @@ class Graveris:
         self.versija = versija()
         self.rezimas, self.ssid = 'STA', 'BandymuTinklas'
         self.tele = True
+        self.sta = {}               # SSID and Password as saved
         self.x = self.y = 0.0
         self.rel = self.on = False
         self.s = self.f = 0
@@ -351,7 +353,10 @@ class Graveris:
                 out.append('[MSG:INFO: FW: error=the signature does not match]')
         elif c == '$Bye':
             asyncio.ensure_future(self._restart())
-        elif c.startswith(('$Report/Interval=', '$CD=', '$Sta/', '$WiFi/Mode=')):
+        elif c.startswith('$Sta/'):                     # ProcessSettings.cpp uriDecode
+            k, v = c[5:].split('=', 1)
+            self.sta[k] = unquote(v)
+        elif c.startswith(('$Report/Interval=', '$CD=', '$WiFi/Mode=')):
             pass
         elif c == '$X':
             if self.aliarmas in KRITINIAI:

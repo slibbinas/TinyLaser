@@ -7,6 +7,8 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
 - Image: a picture as wide as the field (55 mm) no longer stops with a limit alarm on X. The head ran up 1 mm beside
   each line, so past the field; now the run-up ends at the edge of the field.
 - Control checks every move of a file against the 55 mm field, not only the burnt lines, and says so before Start.
+- Wi-Fi: a password or network name with ! ? ~ % or letters outside English (á, š) is saved right. Before, these signs
+  got lost on the way, and the engraver could not join the home network and came back as its own.
 - After Clear alarm ($X) no job runs before Home, wherever it is started from: this page, another phone or computer,
   LightBurn or LaserGRBL. Before, the engraver took the place where the head stood for the zero, so the 55 mm limits were
   counted from a wrong place and X or Y could run into its end. Moving the head by hand and Test fire work as before.

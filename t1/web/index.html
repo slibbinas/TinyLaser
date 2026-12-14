@@ -982,8 +982,11 @@ async function scan(){$('#nets').textContent='Scanning…';
   catch(e){$('#nets').textContent='Scan failed.'}}
 $('#bWifi').onclick=openWifi;$('#wScan').onclick=scan;
 $('#wSkip').onclick=()=>{localStorage.setItem('tlSkipWifi','1');$('#ovWifi').classList.remove('show')};
+// ! ? ~ and letters outside ASCII are live commands on the WebSocket and never reach the setting: a value goes as %XX, which
+// the engraver decodes
+const enc=s=>encodeURIComponent(s).replace(/[!~*'()]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
 $('#wJoin').onclick=async()=>{if(!pickSsid)return;const pw=$('#wPass').value;
-  try{await send('$Sta/SSID='+pickSsid);await send('$Sta/Password='+pw);await send('$WiFi/Mode=STA>AP');
+  try{await send('$Sta/SSID='+enc(pickSsid));await send('$Sta/Password='+enc(pw));await send('$WiFi/Mode=STA>AP');
     $('#ovWifi').classList.remove('show');$('#wPass').value='';
     await ask('Restarting','The engraver joins '+pickSsid+'. Connect this phone to the same network and open http://tinylaser.local - two short beeps mean it is connected. If it cannot join, it comes back as its own network.','OK');
     raw('$Bye\n')}catch(e){toast(e.message)}};

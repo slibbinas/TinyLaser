@@ -18,7 +18,26 @@ def test_wifi_prijungimas(pultas, g):
     p.yes()
     p.wait(600)
     k = [c for c in g.komandos if c.startswith(('$Sta', '$WiFi', '$Bye'))]
-    assert k == ['$Sta/SSID=Kaimynas', '$Sta/Password=bandymas 1', '$WiFi/Mode=STA>AP', '$Bye']
+    assert [c.split('=')[0] for c in k] == ['$Sta/SSID', '$Sta/Password', '$WiFi/Mode', '$Bye']
+    assert g.sta == {'SSID': 'Kaimynas', 'Password': 'bandymas 1'}
+
+
+def test_wifi_zenklai_slaptazodyje(pultas, g):
+    """Tinklo varde ir slaptažodyje ženklai ! ? ~ % ir lietuviškos raidės graverį pasiekia nepakitę, be atsitiktinių komandų."""
+    p = pultas
+    vardas, slapt = "Namų ~ tinklas!", " 100% ar?! ~á(š)*'#=;+ "
+    g.tinklai = [(vardas, 80, '1')]
+    p.tab('set')
+    p.click('#bWifi')
+    p.until("document.querySelectorAll('#nets .net').length===1")
+    p.click('#nets .net')
+    p.type_into('#wPass', slapt)
+    g.realtime.clear()
+    p.click('#wJoin')
+    p.question('joins ' + vardas)
+    assert g.sta == {'SSID': vardas, 'Password': slapt}
+    assert g.realtime == []
+    p.yes()
 
 
 def test_wifi_savas_tinklas(pultas, g):
