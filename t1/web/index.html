@@ -427,7 +427,8 @@ function waitAnswer(c){c.t=setTimeout(()=>{if(cur!==c)return;if(busy()){waitAnsw
 // a reset (Stop, Clear alarm) wipes the command being carried out: no answer comes, it fails now. Without this Frame and
 // Home stayed disabled after Stop
 const STOPPED='Stopped';
-function wiped(){if(cur){const c=cur;cur=null;clearTimeout(c.t);c.rej(new Error(STOPPED))}dropQueue(STOPPED)}
+let wipes=0;
+function wiped(){wipes++;if(cur){const c=cur;cur=null;clearTimeout(c.t);c.rej(new Error(STOPPED))}dropQueue(STOPPED)}
 function dropQueue(why){const q=queue;queue=[];for(const c of q)c.rej(new Error(why))}
 function setAlarm(n){S.lastAlarm=n;if(n)localStorage.setItem('tlAlarm',n);else localStorage.removeItem('tlAlarm')}
 // Ctrl-X: the engraver drops everything and prints its start line; resolves on that line or after 3 s
@@ -625,9 +626,10 @@ $('#bFrame').onclick=frame;
 // machine (one slow 0.1 mm stroke at F2.4 took 0.4 s, measured 2026-12-10). The strokes are jogs: the engraver takes
 // no other move before Home. Each is waited for, so a second press stops the laser within half a second.
 const FIRE_S=60;let stroke=false;
-async function fireStroke(d){
+// cut(): why the strokes must end - a reset (Stop, also between two strokes) or a lost connection; '' = go on
+async function fireStroke(d,cut){
   stroke=true;await send('$J=G91 G21 X'+d+' F30');await new Promise(r=>setTimeout(r,450));
-  S.state='Jog';for(let i=0;i<40&&S.state==='Jog';i++){raw('?');await new Promise(r=>setTimeout(r,50))}
+  S.state='Jog';for(let i=0;i<40&&S.state==='Jog'&&!cut();i++){raw('?');await new Promise(r=>setTimeout(r,50))}
   stroke=false}
 async function testFire(){
   if(firing){firing=0;render();return}
@@ -637,9 +639,9 @@ async function testFire(){
     // strokes in pairs (back where they started); while the head is dragged (handGoing) they wait and the beam stays on
     // A jog is refused while a stroke moves and a stroke while the head jogs: one ends before the other starts.
     // Strokes in pairs: after a stop the second one still brings the head back
-    const d=S.x>W-1?-.25:.25;
-    for(let back=false;(firing&&Date.now()-firing<FIRE_S*1000)||back||handGoing;){if(handGoing){await new Promise(r=>setTimeout(r,100));continue}
-      await fireStroke(back?-d:d);back=!back}
+    const d=S.x>W-1?-.25:.25,link=ws,was=wipes,cut=()=>wipes!==was?STOPPED:ws!==link?'connection lost':'';
+    for(let back=false;(firing&&Date.now()-firing<FIRE_S*1000)||back||handGoing;){if(cut())throw new Error(cut());if(handGoing){await new Promise(r=>setTimeout(r,100));continue}
+      await fireStroke(back?-d:d,cut);back=!back}
     await send('M5')}
   catch(e){if(e.message!==STOPPED)raw('M5\n');toast(e.message)}  // a reset has switched the laser off already
   finally{firing=0;stroke=false;setArm(false)}

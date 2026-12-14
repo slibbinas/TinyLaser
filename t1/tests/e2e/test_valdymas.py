@@ -212,6 +212,23 @@ def test_test_fire(pultas, g):
     assert max(abs(d[2]) for d in g.degimai) <= 0.26, 'galva nuvažiavo tolyn'
 
 
+def test_stop_per_test_fire(pultas, g):
+    """Stop degant Test fire: lazeris išjungiamas, galva nebejuda, Home iškart spaudžiamas ir po jo brūkšniai netęsiami."""
+    p = pultas
+    p.click('#swLaser')
+    p.click('#bFire')
+    p.until('S.fs[1]>0')
+    p.js("resetNow()&&0")
+    p.until('!firing')
+    p.wait(500)
+    assert not g.on
+    p.click('#bHome')
+    p.toast('Homed')
+    g.komandos.clear()
+    p.wait(1500)
+    assert g.gauta('$J') == [] and not g.on
+
+
 def test_test_fire_tempiant(pultas, g):
     """Degant Test fire galvą galima patempti su įjungtu lazeriu (rankinis rėminimas)."""
     p = pultas
