@@ -62,9 +62,6 @@ namespace Machine {
             _unhomed_axes = Machine::Axes::homingMask;
         }
     }
-    void Homing::set_all_axes_homed() {
-        _unhomed_axes = 0;
-    }
 
     AxisMask Homing::unhomed_axes() {
         return _unhomed_axes;

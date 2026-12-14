@@ -31,7 +31,6 @@ namespace Machine {
         static void set_axis_homed(axis_t axis);
         static void set_axis_unhomed(axis_t axis);
         static bool axis_is_homed(axis_t axis);
-        static void set_all_axes_homed();
         static void set_all_axes_unhomed();
 
         Homing() = default;

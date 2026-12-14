@@ -193,6 +193,9 @@
   }
   T.f2 = f2;
 
+  // The run-up beside a line (overscan) ends at the edge of the work area: past it the engraver stops with a soft limit alarm
+  const FIELD = 55, inField = (x) => Math.min(FIELD, Math.max(0, x));
+
   // ---- G-code, the same as nuotrauka2gcode.py ----
   T.gcode = function (levels, nx, p) {
     const x0 = p.cx - p.w / 2, yTop = p.cy + levels.length * p.step / 2, lines = ['G21', 'G90', 'M3 S0'];
@@ -207,9 +210,9 @@
       const fwd = r % 2 === 0;
       if (!fwd) segs = segs.slice().reverse().map(([st, e, s]) => [e, st, s]);
       const dd = fwd ? 1 : -1;
-      lines.push('G0 X' + f2(x0 + segs[0][0] * p.step - dd * p.overscan) + ' Y' + f2(y), 'G1 X' + f2(x0 + segs[0][0] * p.step) + ' F' + p.feed + ' S0');
+      lines.push('G0 X' + f2(inField(x0 + segs[0][0] * p.step - dd * p.overscan)) + ' Y' + f2(y), 'G1 X' + f2(x0 + segs[0][0] * p.step) + ' F' + p.feed + ' S0');
       for (const [, e, s] of segs) lines.push(s > 0 ? 'G1 X' + f2(x0 + e * p.step) + ' S' + s : 'G0 X' + f2(x0 + e * p.step));
-      lines.push('G0 X' + f2(x0 + segs[segs.length - 1][1] * p.step + dd * p.overscan));
+      lines.push('G0 X' + f2(inField(x0 + segs[segs.length - 1][1] * p.step + dd * p.overscan)));
     });
     lines.push('M5 S0', 'G0 X' + f2(p.cx) + ' Y' + f2(p.cy));
     return lines;
@@ -345,9 +348,9 @@
         }
         if (!fwd) segs = segs.slice().reverse().map(([st, e, s]) => [e, st, s]);
         const dd = fwd ? 1 : -1, sx = fwd ? first : last;
-        lines.push('G0 X' + f2(X(sx) - dd * p.overscan) + ' Y' + f2(y), 'G1 X' + f2(X(sx)) + ' F' + p.feed + ' S0');
+        lines.push('G0 X' + f2(inField(X(sx) - dd * p.overscan)) + ' Y' + f2(y), 'G1 X' + f2(X(sx)) + ' F' + p.feed + ' S0');
         for (const [, e, s] of segs) lines.push(s > 0 ? 'G1 X' + f2(X(e)) + ' S' + s : 'G0 X' + f2(X(e)));
-        hx = X(segs[segs.length - 1][1]) + dd * p.overscan;
+        hx = inField(X(segs[segs.length - 1][1]) + dd * p.overscan);
         lines.push('G0 X' + f2(hx));
         fwd = !fwd;
       }

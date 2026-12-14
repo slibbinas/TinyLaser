@@ -37,6 +37,45 @@ def test_judesys_neparuostas(pultas, g):
     assert g.gauta('$X') and g.gauta('$J') == ['$J=G91 G21 X1 F1000']
 
 
+@neparuostas
+def test_atrakintas_be_home_darbo_nevykdo(pultas, g):
+    """Atrakinus ($X) be Home, failas nepaleidžiamas iš niekur: graveris sustoja su Alarm 14, neišdeginęs nieko."""
+    p = pultas
+    p.js("send('$X').then(()=>send('$SD/Run=/kvadratas.nc'))&&0")
+    p.until("S.state.startsWith('Alarm')&&S.lastAlarm===14&&!S.sd")
+    assert g.degimai == [] and (g.x, g.y) == (0, 0) and not g.on
+
+
+@neparuostas
+def test_atrakino_kitas_puslapis(pultas, g):
+    """Graverį atrakino kita programa ar telefonas: šis puslapis tai sužino ir prieš darbą pasiūlo Home."""
+    p = pultas
+    p.js("send('$X').then(()=>localStorage.removeItem('tlNoHome'))&&0")
+    p.until("S.state==='Idle'&&needHome()", timeout=8000)
+    p.choose('kvadratas.nc')
+    assert 'Home' in p.text('#bRun')
+    p.click('#bHome')
+    p.toast('Homed')
+    p.wait(3500)
+    assert not p.js('needHome()')
+
+
+@neparuostas
+def test_test_fire_be_home(pultas, g):
+    """Test fire veikia ir be Home: dega vietoje 1 % galia, po jo lazeris išjungtas."""
+    p = pultas
+    p.click('#swLaser')
+    p.click('#bFire')
+    p.until('S.fs[1]>0')
+    p.wait(1500)
+    p.click('#bFire')
+    p.until('!firing&&!armed')
+    p.wait(500)
+    assert g.state == 'Idle' and not g.on and g.gauta('$H') == []
+    assert g.degimai and {d[4] for d in g.degimai} == {10}
+    assert g.x == 0 and max(abs(d[2]) for d in g.degimai) <= 0.26
+
+
 @pytest.mark.parametrize('zingsnis,laukta', [('0.1', 0.1), ('1', 1), ('10', 10)])
 def test_zingsniai(pultas, g, zingsnis, laukta):
     """Rodyklė X+ pajudina lygiai pasirinktą žingsnį."""
@@ -168,7 +207,7 @@ def test_test_fire(pultas, g):
     p.until('!firing&&!armed')
     p.wait(1500)
     assert not g.on and g.komandos[-1] != 'M3 S10'
-    assert 'M5' in g.komandos and 'G90' in g.komandos
+    assert 'M5' in g.komandos
     assert {d[4] for d in g.degimai} == {10}
     assert max(abs(d[2]) for d in g.degimai) <= 0.26, 'galva nuvažiavo tolyn'
 

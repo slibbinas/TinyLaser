@@ -347,7 +347,8 @@ void TiltSensor::show(Channel& out) {
     }
     log_msg_to(out,
                "Tilt: chip " << to_hex(_chip_id) << " at " << to_hex(_address) << " g=" << _g[0] << "," << _g[1] << "," << _g[2]
-                               << " angle=" << _angle << " threshold=" << _threshold_deg << " up=" << _up_axis);
+                               << " angle=" << _angle << " threshold=" << _threshold_deg << " up=" << _up_axis
+                               << " homed=" << (Machine::Homing::unhomed_axes() ? 0 : 1));
 }
 
 const char* boot_wifi_mode() {

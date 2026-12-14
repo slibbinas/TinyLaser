@@ -2,6 +2,17 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.18
+
+- Image: a picture as wide as the field (55 mm) no longer stops with a limit alarm on X. The head ran up 1 mm beside
+  each line, so past the field; now the run-up ends at the edge of the field.
+- Control checks every move of a file against the 55 mm field, not only the burnt lines, and says so before Start.
+- After Clear alarm ($X) no job runs before Home, wherever it is started from: this page, another phone or computer,
+  LightBurn or LaserGRBL. Before, the engraver took the place where the head stood for the zero, so the 55 mm limits were
+  counted from a wrong place and X or Y could run into its end. Moving the head by hand and Test fire work as before.
+- The page learns from the engraver that it is not homed, also when another page or program cleared the alarm.
+- On a phone: the delete button of a file is taller.
+
 ## 0.1.17
 
 Stable release, with the fixes of 0.1.16, which was not released. New features are frozen until 1.0: now it is about

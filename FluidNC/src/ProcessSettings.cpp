@@ -321,7 +321,9 @@ static Error disable_alarm_lock(const char* value, AuthenticationLevel auth_leve
         send_alarm(ExecAlarm::StartupPin);
         return Error::CheckDoor;
     }
-    Homing::set_all_axes_homed();
+    // TinyLaser: $X clears the alarm, it does not tell where the head is.  Soft limits count from the
+    // machine position, so G-code motion waits for $H (the planner raises ExecAlarm::Unhomed); jogs work.
+    Homing::set_all_axes_unhomed();
     // Release every motor, including the second motor of a ganged axis.  This
     // deliberately bypasses Kinematics::releaseMotors(): that is a homing
     // primitive whose overrides apply kinematics-specific rules (CoreXY frees

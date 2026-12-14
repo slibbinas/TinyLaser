@@ -134,6 +134,7 @@ def test_medziaga_nelieka(pultas, g):
 
 
 @pytest.mark.parametrize('failas,tekstas', [('uz-lauko.nc', 'Outside the 55 x 55 mm field'),
+                                           ('isibegejimas.nc', 'run past the 55 x 55 mm field'),
                                             ('ilga-eilute.nc', 'longer than 127')])
 def test_netinkamas_failas(pultas, g, failas, tekstas):
     """Failas už lauko ribų ar su per ilga eilute: parašoma kodėl, Start neveikia."""

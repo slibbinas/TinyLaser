@@ -4,6 +4,7 @@ import json
 import re
 
 import pytest
+from PIL import Image
 
 REZIMAI = ['threshold', 'jarvis', 'stucki', 'dither', 'halftone', 'lines', 'gray', 'sketch']
 CONTROL = "sel&&document.querySelector('#p-ctl').classList.contains('on')"
@@ -90,6 +91,23 @@ def test_ejimai_ir_galia(pultas, png):
     p.type_into('#imPass', 3)
     p.wait(1200)
     assert len(tikrinti(p.gcode(), 550)) == 3 * len(one)
+
+
+@pytest.mark.parametrize('tvarka', ['rows', 'objects', 'outline'])
+def test_per_visa_lauka(pultas, g, tmp_path, tvarka):
+    """Paveikslas, deginamas nuo krašto iki krašto (55 mm): įsibėgėjimas neišeina už lauko, darbas baigiamas be aliarmo."""
+    p = pultas
+    f = tmp_path / 'pilnas.png'
+    Image.new('RGB', (400, 40), 'black').save(f)
+    p.picture(f)
+    p.step(5)
+    p.select('#imOrder', tvarka)
+    p.wait(1200)
+    x0, _, x1, _ = ribos(tikrinti(p.gcode()))
+    assert x0 < 0.2 and x1 > 54.8
+    p.click('#imSave')
+    p.until(CONTROL, timeout=15000)
+    assert not p.js('!!sel.out')
 
 
 def test_uz_lauko_neissaugoma(pultas, png):

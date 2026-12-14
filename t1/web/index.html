@@ -456,7 +456,10 @@ function status(l){
   passSeen();
   render();
 }
-function tilt(l){const m=l.match(/angle=([\d.]+)\s+threshold=([\d.]+)/);if(m)S.tilt=[+m[1],+m[2]];else S.tilt=null;render()}
+function tilt(l){const m=l.match(/angle=([\d.]+)\s+threshold=([\d.]+)/);if(m)S.tilt=[+m[1],+m[2]];else S.tilt=null;
+  // homed=0: cleared with $X, by any page or program - a job would run from a wrong zero, so it waits for Home here too
+  const h=l.match(/ homed=([01])/);if(h){if(h[1]==='0')localStorage.setItem('tlNoHome','1');else localStorage.removeItem('tlNoHome')}
+  render()}
 function errText(l,c){const n=+(l.split(':')[1]||0),why=c.out.filter(x=>/^\[MSG:(ERR|WARN)/.test(x)).map(x=>x.replace(/^\[MSG:\w+:?\s*/,'').replace(/\]$/,'')).join(' ');
   return(NAMES.error[n]||l)+(why?' - '+why:'')}
 function alarmNote(){const n=S.lastAlarm;
@@ -619,20 +622,25 @@ async function frame(){
 }
 $('#bFrame').onclick=frame;
 // Test fire: 0.25 mm strokes at F30, 0.5 s each. FluidNC cannot step slower than about F18 on this
-// machine (one slow 0.1 mm stroke at F2.4 took 0.4 s, measured 2026-12-10). After each stroke G4 P0
-// waits until it is done, so a second press stops the laser within half a second.
+// machine (one slow 0.1 mm stroke at F2.4 took 0.4 s, measured 2026-12-10). The strokes are jogs: the engraver takes
+// no other move before Home. Each is waited for, so a second press stops the laser within half a second.
 const FIRE_S=60;let stroke=false;
+async function fireStroke(d){
+  stroke=true;await send('$J=G91 G21 X'+d+' F30');await new Promise(r=>setTimeout(r,450));
+  S.state='Jog';for(let i=0;i<40&&S.state==='Jog';i++){raw('?');await new Promise(r=>setTimeout(r,50))}
+  stroke=false}
 async function testFire(){
   if(firing){firing=0;render();return}
   firing=Date.now();armFx();render();
   try{if((S.state||'').startsWith('Alarm')){if(CRIT[S.lastAlarm])await resetNow();await send('$X');localStorage.setItem('tlNoHome','1')}
-    await send('G91 G21');await send('M3 S10');
+    await send('M3 S10');
     // strokes in pairs (back where they started); while the head is dragged (handGoing) they wait and the beam stays on
     // A jog is refused while a stroke moves and a stroke while the head jogs: one ends before the other starts.
     // Strokes in pairs: after a stop the second one still brings the head back
-    for(let d=0.25;(firing&&Date.now()-firing<FIRE_S*1000)||d<0;){if(handGoing){await new Promise(r=>setTimeout(r,100));continue}
-      stroke=true;await send('G1 X'+d+' F30');await send('G4 P0');stroke=false;d=-d}
-    await send('M5');await send('G90')}
+    const d=S.x>W-1?-.25:.25;
+    for(let back=false;(firing&&Date.now()-firing<FIRE_S*1000)||back||handGoing;){if(handGoing){await new Promise(r=>setTimeout(r,100));continue}
+      await fireStroke(back?-d:d);back=!back}
+    await send('M5')}
   catch(e){if(e.message!==STOPPED)raw('M5\n');toast(e.message)}  // a reset has switched the laser off already
   finally{firing=0;stroke=false;setArm(false)}
 }
@@ -666,7 +674,8 @@ function timeLeft(el,pc){const p=sel&&sel.file===S.sd.file&&sel.cb?sel:null;if(!
   const ps=S.pass&&S.pass.f===S.sd.file?S.pass:{k:1,n:1},done=(ps.k-1)*p.t+estAt(p,pc),k=done>15?Math.min(4,Math.max(.5,el/done)):1;
   return(ps.n*p.t-done)*k}
 function parse(txt){
-  let x=0,y=0,rel=false,on=false,s=0,f=1000,t=0,maxS=0,maxF=0,pos=0;const seg=[],sb=[],cb=[],ct=[];const bb={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
+  let x=0,y=0,rel=false,on=false,s=0,f=1000,t=0,maxS=0,maxF=0,pos=0;const seg=[],sb=[],cb=[],ct=[];const bb={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9},
+    all={x0:0,y0:0,x1:0,y1:0};  // where the head goes, with the beam on or off: the engraver's limits count every move
   for(let l of txt.split('\n')){pos+=l.length+1;l=l.replace(/;.*|\(.*?\)/g,'').toUpperCase().trim();if(!l)continue;
     const w={};for(const m of l.matchAll(/([A-Z])\s*(-?[\d.]+)/g))(w[m[1]]=w[m[1]]||[]).push(+m[2]);
     const G=w.G||[],M=w.M||[];if(G.includes(90))rel=false;if(G.includes(91))rel=true;
@@ -674,8 +683,9 @@ function parse(txt){
     const mv=G.find(g=>g<=3);if(mv===undefined&&!w.X&&!w.Y)continue;
     const nx=w.X?(rel?x+w.X[0]:w.X[0]):x,ny=w.Y?(rel?y+w.Y[0]:w.Y[0]):y,cut=(mv!==0)&&on&&s>0,d=Math.hypot(nx-x,ny-y);
     t+=d/((mv===0?3000:f)/60);if(cut){seg.push([x,y,nx,ny]);sb.push(pos);maxS=Math.max(maxS,s);maxF=Math.max(maxF,f);for(const [a,b] of [[x,y],[nx,ny]]){bb.x0=Math.min(bb.x0,a);bb.y0=Math.min(bb.y0,b);bb.x1=Math.max(bb.x1,a);bb.y1=Math.max(bb.y1,b)}}
+    all.x0=Math.min(all.x0,nx);all.y0=Math.min(all.y0,ny);all.x1=Math.max(all.x1,nx);all.y1=Math.max(all.y1,ny);
     x=nx;y=ny;cb.push(pos);ct.push(t)}
-  if(!seg.length)bb.x0=bb.y0=bb.x1=bb.y1=0;return{seg,sb,bb,t,maxS,maxF,cb,ct,bytes:pos}
+  if(!seg.length)bb.x0=bb.y0=bb.x1=bb.y1=0;return{seg,sb,bb,all,t,maxS,maxF,cb,ct,bytes:pos}
 }
 // mm ruler inside the top and left edges, counted from the home corner (bottom left): 1 / 5 / 10 mm ticks
 function ruler(c,k){const f=Math.max(11,Math.round(c.canvas.width/46)),T=i=>i%10?(i%5?5:9):15;
@@ -724,11 +734,11 @@ async function chooseFile(f){
   $('#jInfo').textContent='reading…';for(const id of ['#jPct','#jTime','#jFs'])$(id).textContent='-';$('#jBar').style.width='0';
   showTab('ctl');
   try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);madeShow(txt,f.name);thumbPut(f,sel);
-    sel.out=sel.seg.length&&(sel.bb.x0<0||sel.bb.y0<0||sel.bb.x1>W||sel.bb.y1>H);
+    const past=(b,e)=>b.x0<-e||b.y0<-e||b.x1>W+e||b.y1>H+e,burnOut=past(sel.bb,0);sel.out=sel.seg.length&&(burnOut||past(sel.all,.005));
     sel.long=txt.split('\n').findIndex(l=>l.replace(/\r$/,'').length>GC_MAXLINE)+1;  // 0: none
     const I=$('#jInfo');I.textContent='';
     if(sel.long){const w=document.createElement('span');w.className='warnt';w.textContent='Line '+sel.long+' is longer than '+GC_MAXLINE+' characters - the engraver would stop there';I.appendChild(w)}else
-    if(sel.out){const w=document.createElement('span');w.className='warnt';w.textContent='Outside the 55 x 55 mm field: X'+sel.bb.x0.toFixed(1)+'..'+sel.bb.x1.toFixed(1)+', Y'+sel.bb.y0.toFixed(1)+'..'+sel.bb.y1.toFixed(1);I.appendChild(w)}
+    if(sel.out){const w=document.createElement('span');w.className='warnt';const b=burnOut?sel.bb:sel.all;w.textContent=(burnOut?'Outside the 55 x 55 mm field: X':'The head would run past the 55 x 55 mm field between the lines: X')+b.x0.toFixed(1)+'..'+b.x1.toFixed(1)+', Y'+b.y0.toFixed(1)+'..'+b.y1.toFixed(1)+(burnOut?'':'. If it was made in Image, press Edit picture and save it again; otherwise make it a little smaller.');I.appendChild(w)}
     else I.textContent=(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm · ~'+fmtT(sel.t);
     $('#jFs').textContent=sel.maxS?Math.round(sel.maxS/10)+' % · '+sel.maxF+' mm/min':'no laser moves'}
   catch(e){$('#jInfo').textContent='cannot read the file'}

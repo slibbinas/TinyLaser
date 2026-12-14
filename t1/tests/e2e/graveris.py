@@ -6,7 +6,7 @@ raise an alarm, refuse a write) - that is what the tests of the connection need.
 Answers copied from the real engraver 2026-12-12 ($/tilt, $Tilt/Show, $ST, $A, $E, /upload).
 Rules of the firmware kept here:
   - the newest WebSocket of a browser wins, the older one is closed (WSChannel closeSessionChannels);
-  - not homed = Alarm 14: moves and jobs get error:9; $H homes, $X unlocks;
+  - not homed = Alarm 14: moves and jobs get error:9; $H homes, $X unlocks jogs only: G-code motion is Alarm 14 again;
   - a jog only while idle or jogging (else error:8), no G-code while it jogs (error:9);
   - hard limit, soft limit and tilt alarms (1, 2, 13) need a reset (Ctrl-X) before anything else;
   - a G-code line over 127 characters stops the job with ALARM:17, a move off the field with ALARM:2;
@@ -319,7 +319,7 @@ class Graveris:
                     '[MSG: Mode=%s:SSID=%s:Status=Connected:IP=%s:MAC=00-00-00-00-00-00]'.replace(': Mode', ':Mode') % (
                         self.rezimas, self.ssid, '192.168.0.1' if self.rezimas == 'AP' else '192.168.1.200')]
         elif c == '$Tilt/Show':
-            out.append('[MSG:Tilt: chip 0x44 at 0x19 g=1.009,-0.015,0.020 angle=1.396 threshold=15.000 up=+X]')
+            out.append('[MSG:Tilt: chip 0x44 at 0x19 g=1.009,-0.015,0.020 angle=1.396 threshold=15.000 up=+X homed=%d]' % self.namai)
         elif c == '$/tilt':
             out += ['/tilt:'] + ['  %s: %s' % kv for kv in self.cfg.items()]
         elif c.startswith('$/tilt/'):
@@ -357,7 +357,7 @@ class Graveris:
             if self.aliarmas in KRITINIAI:
                 out.append('[MSG:INFO: Reset to continue]')
             elif self.state == 'Alarm':
-                self.state, self.aliarmas = 'Idle', 0
+                self.state, self.aliarmas, self.namai = 'Idle', 0, False
         elif c == '$H':
             if self.aliarmas in KRITINIAI:
                 return 'error:9'
@@ -424,6 +424,8 @@ class Graveris:
 
     async def _jog(self, tx, ty, f):
         ep, self.state = self._ep(), 'Jog'
+        if self.on and self.s:
+            self.degimai.append((self.x, self.y, tx, ty, self.s, f))
         try:
             await self._move(tx, ty, f, ep)
             if self.state == 'Jog':
@@ -463,6 +465,9 @@ class Graveris:
         self.feed = feed
         if 'X' not in w and 'Y' not in w:
             return
+        if not self.namai:
+            await self._alarm(14)
+            raise Stop
         self.mode = next((int(q) for q in g if q <= 3), getattr(self, 'mode', 0))
         bx, by = (self.planned if self.eile else (self.x, self.y))
         tx = w['X'][0] + (bx if self.rel else 0) if 'X' in w else bx

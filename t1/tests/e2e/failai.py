@@ -20,6 +20,7 @@ def kortele():
         'kvadratas.nc': eilutes(10, 20, 10, 11),                # 10 x 10 mm at 10..20 / 20..30
         'ilgas.nc': eilutes(5, 5, 40, 40, f=1000),              # long enough to pause, reload, stop
         'uz-lauko.nc': eilutes(40, 10, 30, 3),                  # runs to X70, the field ends at 55
+        'isibegejimas.nc': 'G21\nG90\nM3 S0\nG0 X-1 Y10\nG1 X0 S0 F500\nG1 X55 S300\nG0 X56\nM5 S0\n',  # only the run-up is past the field
         'ilga-eilute.nc': 'G21\n; ' + 'x' * 140 + '\nM3 S0\nG0 X5 Y5\nG1 X9 S300 F500\nM5 S0\n',
         'be-lazerio.nc': 'G21\nG90\nG0 X5 Y5\nG0 X9 Y9\n',
     }
