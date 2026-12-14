@@ -212,6 +212,29 @@ def test_test_fire(pultas, g):
     assert max(abs(d[2]) for d in g.degimai) <= 0.26, 'galva nuvažiavo tolyn'
 
 
+def test_test_fire_nemirga(pultas, g):
+    """Per Test fire puslapis nemirga: būsena, mygtukų vieta ir užraktai nesikeičia, nors graveris vis persijungia Idle / Jog."""
+    p = pultas
+    p.start('kvadratas.nc')                     # the last job is known: the line with its count stands above the buttons
+    p.until('S.sd', timeout=20000)
+    p.until("!S.sd&&S.state==='Idle'", timeout=40000)
+    p.click('#swLaser')
+    p.click('#bFire')
+    p.until('S.fs[1]>0')
+    p.js("""window.matyta={b:new Set(),v:new Set()};window.seka=setInterval(()=>{const q=s=>document.querySelector(s);
+        matyta.b.add(S.state);
+        matyta.v.add([q('#sState').textContent,q('#bStop').getBoundingClientRect().top,
+            ...['#bRun','#bStop','#bHome','#bFrame','#bUpload','#imSave','#bRep1','#bFw'].map(s=>q(s).disabled),
+            q('#bRun').textContent,q('#bRun').className,q('#bHome').className].join('|'))},10)&&0""")
+    p.wait(3000)
+    assert set(p.js("clearInterval(seka),[...matyta.b]")) == {'Idle', 'Jog'}
+    v = p.js("[...matyta.v]")
+    assert len(v) == 1, v
+    assert p.text('#sState') == 'Test fire'
+    p.click('#bFire')
+    p.until('!firing')
+
+
 def test_stop_per_test_fire(pultas, g):
     """Stop degant Test fire: lazeris išjungiamas, galva nebejuda, Home iškart spaudžiamas ir po jo brūkšniai netęsiami."""
     p = pultas

@@ -18,6 +18,7 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
 - Control and Image: a button shows the picture on the platform of the printed alignment tray, with its lines and its
   holes for toothpicks, instead of the paper.
 - Files with ! ~ % or letters outside English in their names (Kalėdos.nc) can be started.
+- During Test fire the buttons and the state in Control stand still; they jumped twice a second.
 - The page learns from the engraver that it is not homed, also when another page or program cleared the alarm.
 - On a phone: the delete button of a file is taller.
 

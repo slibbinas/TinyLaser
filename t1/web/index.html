@@ -480,7 +480,8 @@ function render(){
   const st=S.state||'-',alarm=st.startsWith('Alarm');
   if(S.state&&!alarm&&S.lastAlarm)setAlarm(0);
   const crit=alarm&&!!CRIT[S.lastAlarm];
-  $('#sState').textContent=alarm?'Alarm - home first':st;$('#sState').style.color=alarm?'var(--warn)':st==='Idle'?'var(--ok)':'';
+  // Test fire is many short jogs: the engraver says Jog, Idle, Jog… twice a second, the page shows one steady state
+  const fireOn=!!firing&&!alarm;$('#sState').textContent=alarm?'Alarm - home first':fireOn?'Test fire':st;$('#sState').style.color=alarm?'var(--warn)':st==='Idle'&&!fireOn?'var(--ok)':'';
   fx('#sPos',[[S.x.toFixed(2),5],' / ',[S.y.toFixed(2),5],' mm']);
   const tt=S.tilt?S.tilt[0].toFixed(1)+'° (limit '+S.tilt[1].toFixed(0)+'°)':'-';
   $('#sTilt').textContent=tt;
@@ -515,15 +516,15 @@ function render(){
   if(run){btnSet('#bRun',hold?'play':'pause',hold?'Resume':'Pause');$('#bRun').disabled=false}
   else{const ag=isAgain();btnSet('#bRun',ag?'repeat':needHome()?'home':'play',(needHome()?'Home + ':'')+(ag?'Repeat':'Start'));$('#bRun').disabled=!free||(sel?!sel.seg.length||!!sel.out||!!sel.long:!ag)}
   // nothing is written to the TF card while a job reads from it: Save in Image, Upload, removing a file (backup has its own check)
-  const sdw=busy();imCanSave();$('#bUpload').disabled=sdw;$$('#fList .x').forEach(b=>b.disabled=sdw);
+  const sdw=busy()||acting();imCanSave();$('#bUpload').disabled=sdw;$$('#fList .x').forEach(b=>b.disabled=sdw);
   $('#imSave').title=$('#bUpload').title=sdw?'The TF card is in use while a job runs - save after it ends':'';
   $('#bStop').disabled=!(busy()||acting());$('#mSel').disabled=run;
   // Not homed: Home is filled orange - the step the engraver waits for (V 2026-12-11), also when Start would home
   // first. Pause is grey so that the red Stop stands out while something runs.
   const homeNext=!$('#bHome').disabled&&(needHome()||(idle()&&!S.sd&&Math.hypot(S.x,S.y)>0.5));
   $('#bRun').classList.toggle('sec',run&&!hold);
-  const cnt=!run&&!busy()&&isAgain();$('#jRep').style.display=cnt?'':'none';
-  if(cnt){$('#repC').textContent=nextPiece()-1+' done';$('#bRep1').style.display=nextPiece()>1?'':'none'}
+  const cnt=!run&&isAgain();$('#jRep').style.display=cnt?'':'none';
+  if(cnt){$('#repC').textContent=nextPiece()-1+' done';$('#bRep1').style.display=nextPiece()>1?'':'none';$('#bRep1').disabled=busy()||acting()}
   $('#bHome').classList.toggle('sec',!homeNext);
   if($('#p-ctl').classList.contains('on'))drawHead();
   handPlace();
@@ -1277,7 +1278,7 @@ async function picBack(name){let st;try{st=JSON.parse(localStorage.getItem('tlPi
   $('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imChanged=!!st.changed;imModeVis();imMatNote();showTab('img');imRun()}
 var imSaving=false;   // var: render() reads it before this line runs
 // Save and choose: there is a job, it fits the field, the card is free and nothing is being saved - one rule for every caller
-function imCanSave(){$('#imSave').disabled=!imOut||imOut.bad||imSaving||busy()}
+function imCanSave(){$('#imSave').disabled=!imOut||imOut.bad||imSaving||busy()||acting()}
 $('#imSave').onclick=async()=>{
   if(!imOut||imOut.bad)return;if(busy()){toast('The TF card is in use while a job runs');return}let n=$('#imName').value.trim().replace(/[^A-Za-z0-9_.-]+/g,'-');if(!/\.(nc|gcode|gc)$/i.test(n))n+='.nc';
   if(files.some(f=>f.name===n)&&!await ask('Replace '+n+'?','A file with this name is already on the card.','Replace'))return;
