@@ -60,7 +60,7 @@ details[open]::details-content{height:auto}
 canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
 .imAdj{grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;margin-top:6px}.imAdj input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:6px 0 4px}
 .imInv{display:flex!important;align-items:center;gap:6px;height:28px;margin:0 0 1px!important;white-space:nowrap}.imInv input{accent-color:var(--accent);width:18px;height:18px;margin:0}
-.pvw{position:relative}.trayw{position:relative;width:100%;border-radius:10px;overflow:hidden}.trayBg{display:none;position:absolute;inset:0;width:100%;height:100%}.trayw.on{padding:2% 2% 8% 8%}.trayw.on .trayBg{display:block}.trayw.on canvas.pv{border-radius:0}#jHandle{position:absolute;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:2}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pvw{position:relative}.trayw{position:relative;width:100%;border-radius:10px;overflow:hidden}.trayBg{display:none;position:absolute;inset:0;width:100%;height:100%}.trayw.on{padding:1.69% .85% 5.4% 6.25%}.trayw.on .trayBg{display:block}.trayw.on canvas.pv{border-radius:0}#jHandle{position:absolute;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:2}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pvw .mb,.pvw .bgB{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;line-height:0}
 #imMove{position:absolute;z-index:1;touch-action:none;cursor:move}#imMove.on{outline:2px dashed var(--accent)}#imMove i{position:absolute;inset:0;display:none;border-radius:50%;background:#f3efe6cc;border:1px solid #c9bfae;color:#6f6453;font:600 22px/38px system-ui,sans-serif;text-align:center}
 @media(pointer:coarse){#imMove i{display:block}#imMove.on i{display:none}}.pvw .mb,.pvw .bgB{z-index:2}.pvw .bgB{bottom:50px}.pvw .bgB.on{border-color:var(--accent);color:var(--accent)}.pvw .bgB svg{width:20px;height:20px;fill:currentColor}.pvw .mb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}.pvw .mb.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -742,13 +742,13 @@ function trayDraw(c,k){const T=tray(),X=v=>(v-T.x)*k,Y=v=>(H-v+T.y)*k,near=v=>v>
   for(let x=0;x<=60;x+=10)for(let y=0;y<=60;y+=10)if(near(x-T.x)&&near(y-T.y)){dot(x,y,1.8,'#e9e9e7');dot(x,y,1.05,'#3b3d41')}
   c.restore()}
 // the platform around the field: the corner 0 / 0 in full, the numbers beside the field as on the platform (.trayw.on
-// leaves 8 % on the left and below, 2 % above and on the right)
-function trayRim(){$$('.trayBg').forEach(o=>{const c=o.getContext('2d'),k=o.width*.9/W,T=tray(),f=Math.round(o.width/36);c.setTransform(1,0,0,1,0,0);c.fillStyle='#e9e9e7';c.fillRect(0,0,o.width,o.height);
-  c.translate(o.width*.08,o.height*.02);trayDraw(c,k);c.font='700 '+f+'px system-ui,sans-serif';c.fillStyle='#55585d';c.textAlign='center';c.textBaseline='middle';
-  for(let i=0;i<=60;i+=10){const x=i-T.x,y=i-T.y;if(x>-1&&x<W+1)c.fillText(i,x*k,(H+3)*k);if(y>-1&&y<H+1)c.fillText(i,-2.9*k,(H-y)*k)}})}
+// leaves 3.7 mm on the left, 3.2 below, 1 above and 0.5 on the right: 59.2 mm in all)
+function trayRim(){$$('.trayBg').forEach(o=>{const c=o.getContext('2d'),k=o.width/59.2,T=tray(),f=Math.round(1.75*k);c.setTransform(1,0,0,1,0,0);c.fillStyle='#e9e9e7';c.fillRect(0,0,o.width,o.height);
+  c.translate(3.7*k,k);trayDraw(c,k);c.font='700 '+f+'px system-ui,sans-serif';c.fillStyle='#55585d';c.textAlign='center';c.textBaseline='middle';
+  for(let i=0;i<=60;i+=10){const x=i-T.x,y=i-T.y;if(x>-1&&x<W+1)c.fillText(i,x*k,(H+2.15)*k);if(y>-1&&y<H+1)c.fillText(i,-2.4*k,(H-y)*k)}})}
 // Measure: after the ruler button, drag across a picture (mouse or finger); off, a finger scrolls and a click does nothing
 function measure(cv){const w=document.createElement('div');w.className='pvw';cv.parentNode.insertBefore(w,cv);w.appendChild(cv);
-  const tw=document.createElement('div'),tb=document.createElement('canvas');tw.className='trayw';tb.className='trayBg';tb.width=tb.height=Math.round(cv.width/.9);w.parentNode.insertBefore(tw,w);tw.append(tb,w);if(cv.id==='imCv')w.appendChild($('#dOpen'));  // Drawing tools: over the tray and the ruler buttons
+  const tw=document.createElement('div'),tb=document.createElement('canvas');tw.className='trayw';tb.className='trayBg';tb.width=tb.height=Math.round(cv.width*59.2/55);w.parentNode.insertBefore(tw,w);tw.append(tb,w);if(cv.id==='imCv')w.appendChild($('#dOpen'));  // Drawing tools: over the tray and the ruler buttons
   const o=document.createElement('canvas');o.className='mz';o.width=cv.width;o.height=cv.height;w.appendChild(o);
   const b=document.createElement('button');b.className='mb';b.title='Measure: drag across the picture';b.setAttribute('aria-label','Measure');
   b.innerHTML='<svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>';w.appendChild(b);

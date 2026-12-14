@@ -126,9 +126,9 @@ def test_padeklo_fonas(pultas):
         for x, y in ((10, 10), (50, 10), (10, 50), (40, 30)):
             assert p.js(spalva % (x, y, cv)) < 90 < p.js(spalva % (x - 2.5, y + 2.5, cv)), (cv, x, y)
     # the corner 0 / 0 is whole: its hole goes on beyond the field, and the numbers stand out there
-    krastas = "(()=>{const c=document.querySelector('.trayBg'),k=c.width*.9/55,d=c.getContext('2d').getImageData(c.width*.08-.6*k,c.height*.92+.6*k,1,1).data;return d[0]})()"
+    krastas = "(()=>{const c=document.querySelector('.trayBg'),k=c.width/59.2,d=c.getContext('2d').getImageData(3.1*k,56.6*k,1,1).data;return d[0]})()"
     assert p.js(krastas) < 90
-    assert p.box('#jCv')['width'] < p.box('.trayBg')['width'] * .92
+    assert p.box('#jCv')['width'] < p.box('.trayBg')['width'] * .94
     p.shot('Padėklo fonas')
     p.click('#cPic .bgB')
     assert not p.on('#cPic .bgB') and not p.on('#p-img .bgB') and not p.visible('#cPic .trayBg')
