@@ -320,7 +320,7 @@ def qr(url):
 def build():
     cells = "".join(
         f'<article class="step"><header><span class="num">{i}</span><h2>{title}</h2></header>{pic}'
-        f'<p>{text} <a class="ref" href="../manual/#{ref}">Manual: {refname} &rsaquo;</a></p></article>'
+        f'<p>{text} <a class="ref" href="{MANUAL}#{ref}">Manual: {refname} &rsaquo;</a></p></article>'
         for i, (pic, title, text, ref, refname) in enumerate(STEPS, 1))
     tpl = (HERE / "template.html").read_text(encoding="utf-8")
     out = (tpl.replace("{{STEPS}}", cells)
