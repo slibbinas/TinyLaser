@@ -791,11 +791,11 @@ function trayDraw(c,k){const T=tray(),X=v=>(v-T.x)*k,Y=v=>(H-v+T.y)*k,near=v=>v>
   c.globalAlpha=1;const dot=(x,y,r,s)=>{c.fillStyle=s;c.beginPath();c.arc(X(x),Y(y),r*k,0,7);c.fill()};
   for(let x=0;x<=60;x+=10)for(let y=0;y<=60;y+=10)if(near(x-T.x)&&near(y-T.y)){dot(x,y,1.8,'#e9e9e7');dot(x,y,1.05,'#3b3d41')}
   // the calibration hole (1 mm through, the beam shows through it): a small arrow up and to the right of it, its tip
-  // 2 mm from the centre, its tail 4.3 mm, 2.2 mm wide - as printed on the tray (C has it at 40 / 10, not drawn)
+  // 2 mm from the centre, its tail 4.3 mm, 2.2 mm wide - as printed on the tray
   const [hx,hy]=CALHOLE,u=Math.SQRT1_2,P=(d,s)=>[X(hx+u*d-u*s),Y(hy+u*d+u*s)];
   c.fillStyle='#3b3d41';c.beginPath();for(const q of [P(2,0),P(3.1,1.1),P(3.1,.4),P(4.3,.4),P(4.3,-.4),P(3.1,-.4),P(3.1,-1.1)])c.lineTo(q[0],q[1]);c.closePath();c.fill();
   c.restore()}
-const CALHOLE=[30,0];
+const CALHOLE=[30,10];  // not 30 / 0: on the Y limit a wrong calibration could not be moved past it (V 2026-12-15)
 // the platform around the field: the corner 0 / 0 in full, the numbers beside the field as on the platform (.trayw.on
 // leaves 3.7 mm on the left, 3.2 below, 1 above and 0.5 on the right: 59.2 mm in all)
 function trayRim(){$$('.trayBg').forEach(o=>{const c=o.getContext('2d'),k=o.width/59.2,T=tray(),f=Math.round(1.75*k);c.setTransform(1,0,0,1,0,0);c.fillStyle='#e9e9e7';c.fillRect(0,0,o.width,o.height);
