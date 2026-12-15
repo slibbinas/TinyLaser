@@ -701,7 +701,7 @@ function modePaint(free){const nh=needHome(),cal=MODE==='cal',fm=fireMove(),b=!!
   $$('#modes button').forEach(e=>e.classList.toggle('on',e.dataset.m===MODE));
   $('#cMode').classList.toggle('lit',b);$('#svMode').textContent={move:'Move',beam:'Beam',cal:'Calibrate'}[MODE]+(b?' · beam on':'');
   $('#svJob').textContent=$('#cJob').open?'':$('#jName').textContent+($('#jInfo').textContent.length>1?' · '+$('#jInfo').textContent:'');
-  $('#bHome2').style.display=nh&&MODE!=='cal'&&!b?'':'none';$('#bHome2').disabled=$('#bHome').disabled;$('#bFire').classList.toggle('lit',b&&!fireEnd);
+  $('#bHome2').style.display=nh&&!b?'':'none';$('#bHome2').disabled=$('#bHome').disabled;$('#bFire').classList.toggle('lit',b&&!fireEnd);
   const pad=MODE!=='cal'||!!CAL.h,step2=cal&&!!CAL.h;
   $('#pad').style.display=pad?'':'none';$('#beamRow').style.display=MODE==='beam'||step2?'':'none';$('#bFrame').style.display=MODE==='beam'?'':'none';
   $('#calS').style.display=cal&&!nh?'':'none';$('#calBtns').style.display=step2?'':'none';$('#calRow').style.display=cal&&!CAL.h?'':'none';

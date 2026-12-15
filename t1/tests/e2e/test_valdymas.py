@@ -36,6 +36,9 @@ def test_judesys_neparuostas(pultas, g):
     p.wait(600)
     assert g.gauta('$X') == [] and g.gauta('$J') == []
     assert 'Home first' in p.text('#mSay')
+    for m in ('move', 'beam', 'cal'):                 # Home first in every mode
+        rezimas(p, m)
+        assert p.visible('#bHome2'), m
 
 
 @neparuostas
