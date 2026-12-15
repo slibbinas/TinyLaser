@@ -41,6 +41,11 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
   shows through it.
 - Materials: thin plywood (1-1.5 mm) has the engraving recipes of birch plywood 3 mm (tones, contrast, fill, outline),
   marked as not tried yet; before, it could only be cut.
+- Test patterns always start in the middle of the field (after Snap one could land outside it). Once burnt, a tap on
+  the square you like takes its values: Power x speed sets power and feed, Line spacing the dot. On the grey ramp two
+  taps - the darkest patch still different from black, then the lightest one still seen - set Brightness and Contrast.
+- Materials: saving under the name of a built-in one asks first and takes its place in the list, marked "yours";
+  Revert to default brings the built-in one back. Undo changes returns the recipe's values.
 
 ## 0.1.17
 

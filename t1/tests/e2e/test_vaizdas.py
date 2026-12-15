@@ -356,3 +356,63 @@ def test_snap(pultas, g, png):
     p.click('#imSnapSeg button[data-s="off"]')
     p.wait(800)
     assert p.text('#imPins') == '' and not p.gcode()[1].startswith('; TinyLaser pins ')
+
+
+def test_testo_rastai(pultas, g, png):
+    """Testo raštai: visada lauko centre (ir po Snap, kai paveikslas buvo kampe); paspaudus išdegtą kvadratą jo
+    reikšmės ateina į 5 žingsnį, „Undo changes“ jas grąžina; Grey ramp du paspaudimai nustato Brightness / Contrast."""
+    p = pultas
+    p.picture(png)
+    p.js("$('#imCx').value=9;$('#imCy').value=46;imRun()")
+    p.wait(600)
+    p.js("$('#tGrid').click()")
+    p.until("imTest&&imTest.cells")
+    assert 'OUTSIDE' not in p.text('#imInfo') and p.enabled('#imSave')
+    c = p.js("imTest.cells.find(q=>q.v.power===60&&q.v.feed===400)")
+    p.page.mouse.click(*p.mm('#imCv', (c['x0'] + c['x1']) / 2, (c['y0'] + c['y1']) / 2))
+    p.wait(400)
+    assert (p.value('#imPow'), p.value('#imFeed')) == ('60', '400')
+    assert 'Picked: 60 %, F400' in p.text('#imPins') and p.visible('#imUndo')
+    pw0 = p.js("String(allMats()[+$('#imRecipe').value].power)")
+    p.click('#imUndo')
+    p.wait(400)
+    assert p.value('#imPow') == pw0 and not p.visible('#imUndo')
+    p.js("$('#tLine').click()")
+    p.until("imTest&&imTest.cells&&imTest.cells.length===5")
+    c = p.js("imTest.cells[3]")
+    p.page.mouse.click(*p.mm('#imCv', (c['x0'] + c['x1']) / 2, (c['y0'] + c['y1']) / 2))
+    p.wait(400)
+    assert p.value('#imStep') == '0.15'
+    p.js("$('#tRamp').click()")
+    p.until("imRamp&&imArea&&imOut")
+    p.wait(600)
+    a = p.js("imArea")
+    for patch in (2, 7):
+        p.page.mouse.click(*p.mm('#imCv', a['x'] - a['w'] / 2 + a['w'] * (patch + .5) / 10, a['y']))
+        p.wait(400)
+    assert (p.value('#imBr'), p.value('#imCo')) != ('0', '0'), (p.value('#imBr'), p.value('#imCo'))
+
+
+def test_savo_vietoj_numatytos(pultas, g, png):
+    """Išsaugojus pastovios medžiagos vardu klausia, sąraše lieka vienas receptas „(yours)“; „Revert to default“ grąžina."""
+    p = pultas
+    p.picture(png)
+    p.step(2)
+    p.js("imPickMat('Birch plywood 3 mm');$('#imRecipe').value=String(allMats().findIndex(m=>m.mat==='Birch plywood 3 mm'&&m.purpose==='tones'));imApply()")
+    p.step(5)
+    p.type_into('#imPow', 55)
+    p.page.once('dialog', lambda d: d.accept('Birch plywood 3 mm'))
+    p.click('#imMat')
+    p.question('Save your own Birch plywood 3 mm · Photo with tones')
+    p.yes()
+    p.toast('Material saved')
+    opts = p.js("[...$('#imRecipe').options].map(o=>o.textContent)")
+    assert opts.count('Photo with tones (yours)') == 1 and 'Photo with tones' not in opts, opts
+    p.step(2)
+    assert p.visible('#imRevert')
+    p.click('#imRevert')
+    p.question('Revert Birch plywood 3 mm · Photo with tones to default')
+    p.yes()
+    p.toast('Back to the built-in values')
+    assert json.loads(g.flash['materials.json']) == []
+    assert p.value('#imPow') == '65' and not p.visible('#imRevert')
