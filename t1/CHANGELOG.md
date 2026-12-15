@@ -34,6 +34,13 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
   back once, when the laser is off.
 - The page learns from the engraver that it is not homed, also when another page or program cleared the alarm.
 - On a phone: the delete button of a file is taller.
+- Image: Snap under the picture - Off, Grid (edges or middle to the 5 mm lines) or Pins (for the printed tray: the
+  picture touches filament pins in the holes, and orange dots show which holes). The pins are kept in the file, so
+  Control shows them too.
+- Calibrate: the calibration hole 30 / 10 is marked with the tray's arrow and offered first; on the new tray the beam
+  shows through it.
+- Materials: thin plywood (1-1.5 mm) has the engraving recipes of birch plywood 3 mm (tones, contrast, fill, outline),
+  marked as not tried yet; before, it could only be cut.
 
 ## 0.1.17
 
