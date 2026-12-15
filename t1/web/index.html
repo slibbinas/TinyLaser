@@ -72,7 +72,8 @@ canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
 .snapOpts button b{min-width:38px}.snapOpts button span{color:var(--muted,#8a8f98)}.snapOpts button.on{border-color:var(--accent)}.snapOpts button.on b{color:var(--accent)}
 .imK{position:absolute;z-index:2;width:14px;height:14px;margin:-7px 0 0 -7px;background:#fff;border:2px solid var(--accent);border-radius:3px;touch-action:none;display:none}
 @media(pointer:coarse){.imK{width:22px;height:22px;margin:-11px 0 0 -11px}}
-#imPins{min-height:1.3em;margin-top:4px}#imPins:empty{display:none}.pvw{position:relative}.trayw{position:relative;width:100%;border-radius:10px;overflow:hidden}.trayBg{display:none;position:absolute;inset:0;width:100%;height:100%}.trayw.on{padding:1.69% .85% 5.4% 6.25%}.trayw.on .trayBg{display:block}.trayw.on canvas.pv{border-radius:0}#jHandle{position:absolute;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:2}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#imPins{min-height:1.3em;margin-top:4px}#imPins:empty{display:none}.pvw{position:relative}.calPulse{position:absolute;z-index:1;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid #e8720c;border-radius:50%;pointer-events:none;display:none;animation:calP 1.2s ease-out infinite}@keyframes calP{0%{transform:scale(.45);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.trayw{position:relative;width:100%;border-radius:10px;overflow:hidden}.trayBg{display:none;position:absolute;inset:0;width:100%;height:100%}.trayw.on{padding:1.69% .85% 5.4% 6.25%}.trayw.on .trayBg{display:block}.trayw.on canvas.pv{border-radius:0}#jHandle{position:absolute;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:2}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pvw .mb{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;line-height:0}
 #imMove{position:absolute;z-index:1;touch-action:none;cursor:move}#imMove.on{outline:2px dashed var(--accent)}#imMove i{position:absolute;inset:0;display:none;border-radius:50%;background:#f3efe6cc;border:1px solid #c9bfae;color:#6f6453;font:600 22px/38px system-ui,sans-serif;text-align:center}
 @media(pointer:coarse){#imMove i{display:block}#imMove.on i{display:none}}.pvw .mb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
@@ -134,7 +135,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 .card.locked,.imPv.locked{opacity:.5}details.locked>summary{cursor:not-allowed}details.locked .stN{background:var(--btnsec);color:var(--muted)}
 #cJob.pinned>summary{cursor:default}#cJob.pinned>summary::after{visibility:hidden}
 details.step>summary{white-space:nowrap}details.step>summary .stV{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#cSt details.cs{margin:0}#cSt details.cs:first-of-type{padding-top:9px}#cSt .sep{margin-bottom:0}#cJob .jrow{margin-top:4px}#cSt>#bHome{margin-top:8px;width:100%}
+#cSt details.cs{margin:0}#cSt details.cs:first-of-type{padding-top:9px}#cSt .sep{margin-bottom:0}#cJob .jrow{margin-top:4px}#cSt>#bHome{margin-top:8px;width:100%}#bHome.stopping{background:var(--bad,#e5484d);border-color:var(--bad,#e5484d);color:#fff}
 details.card summary,details.sub summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
 details.card summary::before,details.sub summary::before{content:"▸";color:var(--muted);transition:transform .15s}
 details[open]>summary::before{transform:rotate(90deg)}
@@ -539,7 +540,8 @@ function render(){
   else{b.className='bnr';b.dataset.k=''}
   // not homed (Alarm): Start and Frame home first, nothing else moves; Beam on unlocks and burns where the head stands
   const homeable=alarm&&!busy(),free=!acting()&&(idle()||homeable);
-  $('#bHome').disabled=acting()||busy()||!!firing;btnSet('#bHome','home',needHome()?'Home first':'Home');
+  const hm=homing||(S.state||'').startsWith('Home');$('#bHome').disabled=!hm&&(acting()||busy()||!!firing);
+  btnSet('#bHome',hm?'stop':'home',hm?'Stop':needHome()?'Home first':'Home');$('#bHome').classList.toggle('stopping',hm);
   modePaint(free);
   // the chosen file, or the running job
   const run=!!S.sd;
@@ -563,13 +565,13 @@ function render(){
   $('#bStop').disabled=!(busy()||acting())||!!firing;$('#mSel').disabled=run;
   // Not homed: Home is filled orange - the step the engraver waits for (V 2026-12-11), also when Start would home
   // first. Pause is grey so that the red Stop stands out while something runs.
-  const homeNext=!$('#bHome').disabled&&needHome();  // orange only while the position is not known (V 2026-12-15)
+  const homeNext=!$('#bHome').disabled&&needHome()&&!$('#bHome').classList.contains('stopping');  // orange only while the position is not known (V 2026-12-15)
   $('#bRun').classList.toggle('sec',run&&!hold);
   const cnt=!run&&isAgain();$('#jRep').style.display=cnt?'':'none';
   if(cnt){$('#repC').textContent=nextPiece()-1+' done';$('#bRep1').style.display=nextPiece()>1?'':'none';$('#bRep1').disabled=busy()||acting()}
   $('#bHome').classList.toggle('sec',!homeNext);
   if($('#p-ctl').classList.contains('on'))drawHead();
-  handPlace();locks();
+  handPlace();locks();calPulse();
   if($('#p-set').classList.contains('on'))fwPaint();
   if(S.mode){setChip('',S.mode==='STA'?'ok':'al')}
 }
@@ -597,7 +599,7 @@ setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden&&!cur&&!queue.length
 /* ---------- control ---------- */
 // in a hard limit, soft limit or tilt alarm Home resets the engraver first, so one press is enough
 async function homeNow(){if(homing||queue.some(c=>c.cmd==='$H')||(cur&&cur.cmd==='$H')){toast('Homing is already on its way');return false}homing=true;render();try{if((S.state||'').startsWith('Alarm')&&CRIT[S.lastAlarm]){toast('Resetting the engraver, then homing');await resetNow()}await send('$H');toast('Homed');return true}catch(e){toast(e.message);return false}finally{homing=false;render()}}
-$('#bHome').onclick=homeNow;
+$('#bHome').onclick=()=>{if($('#bHome').classList.contains('stopping'))resetNow();else homeNow()};
 $('#bnr').onclick=()=>{if(!$('#bnr').classList.contains('act'))return;showTab('ctl');homeNow()};
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
 $$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];
@@ -647,6 +649,8 @@ function handInit(h){const cv=$('#jCv');let drag=false,hinted=false;
 // The head moves by hand when it is homed and free (not while Measure is on): without the beam, or with Beam on - hand
 // framing. In Calibrate it waits until the hole is chosen.
 const handCan=()=>!handGoing&&!needHome()&&!homing&&!framing&&!S.sd&&(idle()||!!firing)&&!fireEnd&&!$('#cPic .mb.on')&&(MODE!=='cal'||!!CAL.h);
+function calPulse(){const e=$('#calPulse');if(!e)return;const T=tray(),on=MODE==='cal'&&!CAL.h;e.style.display=on?'block':'none';
+  if(on){e.style.left=(CALHOLE[0]-T.x)/W*100+'%';e.style.top=(H-CALHOLE[1]+T.y)/H*100+'%'}}
 function handPlace(){const h=$('#jHandle'),cv=$('#jCv');if(!h)return;const k=cv.width/W;
   h.style.display=handGoing||handTgt||handCan()?'':'none';
   h.style.left=Math.min(Math.max(S.x*k,9),cv.width-9)/cv.width*100+'%';h.style.top=Math.min(Math.max((H-S.y)*k,9),cv.height-9)/cv.height*100+'%'}
@@ -729,9 +733,9 @@ $$('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
    what would mix with it is folded or locked, each saying what to finish first. Tabs stay open to look; Settings, the
    TF card list and Save in Image wait, as they write to the engraver or the card. The table: tinylaser-image-irankiai-planas */
 function locks(){const job=!!S.sd,hm=homing||(S.state||'').startsWith('Home'),fr=framing,fire=!!firing&&!job,w=job||hm||fr;
-  // a locked section is folded, its number grey and it cannot open; Job stays open while it runs (V 2026-12-16)
+  // a locked section is folded, its number grey and it cannot open; Job stays open while a job runs (V 2026-12-16)
   lockCard('#cMode',job||hm);lockCard('#cJob',fire||fr);
-  const jp=w&&!fr;$('#cJob').classList.toggle('pinned',jp);if(jp&&!$('#cJob').open)$('#cJob').open=true;
+  const jp=job;$('#cJob').classList.toggle('pinned',jp);if(jp&&!$('#cJob').open)$('#cJob').open=true;
   $$('#modes button').forEach(b=>b.disabled=fire||w);$('#bEdit').disabled=w;
   const what=job?'a job runs':hm?'it homes':'Frame runs';
   note('#setLock',w&&'Settings are locked while '+what+' - they come back when it ends.');
@@ -741,8 +745,8 @@ function locks(){const job=!!S.sd,hm=homing||(S.state||'').startsWith('Home'),fr
   note('#imgLock',w&&'Image is locked while '+what+' - it comes back when it ends.');
   [$('#p-img .imSet'),$('#p-img .imPv')].forEach(c=>{c.inert=w;c.classList.toggle('locked',w)})}
 function note(sel,txt){const e=$(sel);e.textContent=txt||'';e.classList.toggle('on',!!txt)}
-// a locked section folds; the other one opens in its place
-function lockCard(sel,on){const d=$(sel);d.inert=on;d.classList.toggle('locked',on);if(on&&d.open){d.open=false;$(sel==='#cJob'?'#cMode':'#cJob').open=true}}
+// a locked section folds; the other one is left as it was (a job opens Job itself)
+function lockCard(sel,on){const d=$(sel);d.inert=on;d.classList.toggle('locked',on);if(on)d.open=false}
 $('#cJob>summary').addEventListener('click',e=>{if($('#cJob').classList.contains('pinned'))e.preventDefault()});
 function modePaint(free){const nh=needHome(),cal=MODE==='cal',fm=fireMove(),b=!!firing;
   $$('#modes button').forEach(e=>e.classList.toggle('on',e.dataset.m===MODE));
@@ -838,7 +842,7 @@ function trayDraw(c,k){const T=tray(),X=v=>(v-T.x)*k,Y=v=>(H-v+T.y)*k,near=v=>v>
   // the calibration hole (1 mm through, the beam shows through it): a small arrow up and to the right of it, its tip
   // 2 mm from the centre, its tail 4.3 mm, 2.2 mm wide - as printed on the tray
   const [hx,hy]=CALHOLE,u=Math.SQRT1_2,P=(d,s)=>[X(hx+u*d-u*s),Y(hy+u*d+u*s)];
-  c.fillStyle='#3b3d41';c.beginPath();for(const q of [P(2,0),P(3.1,1.1),P(3.1,.4),P(4.3,.4),P(4.3,-.4),P(3.1,-.4),P(3.1,-1.1)])c.lineTo(q[0],q[1]);c.closePath();c.fill();
+  c.fillStyle='#e8720c';c.beginPath();for(const q of [P(2,0),P(3.1,1.1),P(3.1,.4),P(4.3,.4),P(4.3,-.4),P(3.1,-.4),P(3.1,-1.1)])c.lineTo(q[0],q[1]);c.closePath();c.fill();
   c.restore()}
 const CALHOLE=[30,10];  // not 30 / 0: on the Y limit a wrong calibration could not be moved past it (V 2026-12-15)
 // the platform around the field: the corner 0 / 0 in full, the numbers beside the field as on the platform (.trayw.on
@@ -1645,6 +1649,7 @@ function comShow(){if(comDone)return;comDone=true;
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
 measure($('#jCv'));measure($('#imCv'));bgPaint();
 {const fx=document.createElement('canvas');fx.id='jFx';fx.className='mz';fx.width=fx.height=$('#jCv').width;$('#jCv').parentNode.appendChild(fx);
+ {const q=document.createElement('div');q.id='calPulse';q.className='calPulse';$('#jCv').parentNode.appendChild(q)}
  const h=document.createElement('div');h.id='jHandle';h.title='Drag to move the head';$('#jCv').parentNode.appendChild(h);handInit(h)}  // hand move: effects and the handle
 draw($('#jCv'),null);imCompose();imRun();showHistory();connect();
 // back after a firmware update (fwRebooting kept the old version): say what is running now

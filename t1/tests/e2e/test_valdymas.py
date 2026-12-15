@@ -477,3 +477,36 @@ def test_move_isdestymas_antrastes(pultas):
     for d in ('#cMode', '#cJob'):
         h = box(d + ' > summary')['height']
         assert h < 34, (d, h)
+
+
+def test_po_pakrypimo_home_first_iskart(pultas, g):
+    """Pakrypus Home mygtukas iš karto oranžinis „Home first“ ir aktyvus; „Home“ metu jis pats yra „Stop“, Job
+    neatsidaro (V 2026-12-16: atrodė, kad prasidėjo darbas); Stop sustabdo Home."""
+    p = pultas
+    rezimas(p, 'move')
+    g.sukelti(13)
+    p.until("S.state.startsWith('Alarm')")
+    p.wait(400)
+    assert p.enabled('#bHome') and 'Home first' in p.text('#bHome')
+    assert not p.js("$('#bHome').classList.contains('sec')"), 'Home first oranžinis iš karto'
+    job = p.js("$('#cJob').open")
+    g.greitis = 1
+    p.click('#bHome')
+    p.until("$('#bHome').classList.contains('stopping')")
+    assert p.text('#bHome').endswith('Stop') and p.js("$('#cJob').open") == job, 'Home metu Job lieka, koks buvo'
+    p.click('#bHome')
+    p.until("!homing&&!$('#bHome').classList.contains('stopping')", timeout=8000)
+    assert '\x18' in g.realtime
+
+
+def test_kalibravimo_skyle_pulsuoja(pultas):
+    """Calibrate: kol skylė nepasirinkta, ties 30 / 10 pulsuoja oranžinis žiedas; pasirinkus - dingsta."""
+    p = pultas
+    rezimas(p, 'cal')
+    p.wait(300)
+    assert p.visible('#calPulse')
+    T = p.js('tray()')
+    p.page.mouse.click(*p.mm('#jCv', 30 - T['x'], 10 - T['y']))
+    p.until('CAL.h')
+    p.wait(300)
+    assert not p.visible('#calPulse')

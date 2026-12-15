@@ -65,6 +65,8 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
   Settings are locked whole, under a yellow note with a lock. A locked section has a grey number and no text beside it;
   section titles stay on one line.
 - Move: bigger arrows and step buttons - 0.1 and 1 beside X- / X+, 10 and Edge beside Y-; more room under Beam on.
+- Home stops by its own button: while it homes it is a red Stop, and Job no longer opens (it looked like a job had
+  started). The calibration hole 30 / 10 has an orange arrow and a pulsing orange ring until a hole is chosen.
 
 ## 0.1.17
 
