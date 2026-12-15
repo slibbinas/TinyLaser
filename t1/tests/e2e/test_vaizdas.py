@@ -321,3 +321,38 @@ def test_paveikslas_tempiamas(pultas, png):
     x0, y0, x1, y1 = ribos(tikrinti(p.gcode()))
     assert 10.9 <= x0 and x1 <= 31.5 and 12.9 <= y0 and y1 <= 28.5
     assert tempti(54, 54) == [45, 47.5]         # the field's edge
+
+
+def test_snap(pultas, g, png):
+    """Snap po paveikslu: Grid kraštą ar vidurį pritraukia prie 5 mm linijos; Pins prispaudžia prie pagaliukų
+    (kraštas 0,875 mm nuo skylės centro), pagaliukai įrašomi į failą ir rodomi Control; Off palieka vietoje."""
+    p = pultas
+    p.picture(png)
+    p.step(4)
+    p.type_into('#imW', 18)
+    p.type_into('#imCx', 23.3)
+    p.type_into('#imCy', 21.7)
+    p.wait(800)
+    p.click('#imSnapSeg button[data-s="grid"]')
+    p.wait(800)
+    a = p.js("imArea")
+    on = lambda v: min(abs(v - round(v / 5) * 5), 1) < .01
+    assert on(a['x'] - a['w'] / 2) or on(a['x']) or on(a['x'] + a['w'] / 2), a
+    assert on(a['y'] - a['h'] / 2) or on(a['y']) or on(a['y'] + a['h'] / 2), a
+    p.click('#imSnapSeg button[data-s="pins"]')
+    p.wait(800)
+    a = p.js("imArea")
+    pin = lambda v: min(abs((v - .875) - round((v - .875) / 10) * 10), abs((v + .875) - round((v + .875) / 10) * 10)) < .01
+    assert pin(a['x'] - a['w'] / 2) or pin(a['x'] + a['w'] / 2), a
+    assert pin(a['y'] - a['h'] / 2) or pin(a['y'] + a['h'] / 2), a
+    assert p.text('#imPins').startswith('Pins in holes '), p.text('#imPins')
+    k = p.gcode()
+    assert k[1].startswith('; TinyLaser pins '), k[:2]
+    p.click('#imSave')
+    p.until(CONTROL)
+    assert 'Pins in holes ' in p.text('#jMadeT') and 'part' not in p.text('#jMadeT')
+    p.until("sel&&sel.pins&&sel.pins.length>0")
+    p.tab('img')
+    p.click('#imSnapSeg button[data-s="off"]')
+    p.wait(800)
+    assert p.text('#imPins') == '' and not p.gcode()[1].startswith('; TinyLaser pins ')
