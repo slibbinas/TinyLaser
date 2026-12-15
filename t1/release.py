@@ -204,6 +204,9 @@ def write_demo():
     sys.path.insert(0, str(ROOT / "docs" / "manual"))
     import build_manual
     build_manual.build(GHP / "manual")
+    # the one-page Quick Start (docs/quickstart, built by its build_quickstart.py): .../TinyLaser/quickstart/
+    (GHP / "quickstart").mkdir(parents=True, exist_ok=True)
+    (GHP / "quickstart" / "index.html").write_bytes((ROOT / "docs" / "quickstart" / "index.html").read_bytes())
 
 
 def publish_demo():

@@ -63,6 +63,7 @@ a feature many people need can still get in. [Report a problem or an idea](https
 - Product page: https://tinyowllabs.com/tinylaser/
 - Firmware flasher (backup, install, restore the original): https://flash.tinyowllabs.com/tinylaser
 - User manual: https://slibbinas.github.io/TinyLaser/manual/
+- Quick start, one printable page with pictures: https://slibbinas.github.io/TinyLaser/quickstart/
 - Chrome extension (status on the toolbar): https://chromewebstore.google.com/detail/tinylaser-status/cifbijephjfmnejcanchkceefndpejpf
 - Problems and ideas: https://tinymakerwifi.com/feedback/?device=tinylaser
 
