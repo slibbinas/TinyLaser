@@ -75,7 +75,7 @@ def test_frame_laps(pultas, g):
     p.select('#uiLaps', '3')
     assert json.loads(g.flash['tinylaser-ui.json'])['laps'] == 3
     p.choose('kvadratas.nc')
-    p.click("#modes button[data-m='beam']")
+    p.click("#modes button[data-m='move']")
     p.click('#bFrame')
     p.until('!framing', timeout=40000)
     assert len(g.gauta('G1')) == 12

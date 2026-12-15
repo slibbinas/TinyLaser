@@ -238,7 +238,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
     <li>Settings → Wi-Fi → <b>Change network</b>: pick your home network and type its password. The engraver restarts, joins it with two beeps and is then at <b><code>http://tinylaser.local</code></b>.</li>
     <li><b>Home</b> (Control): the head drives to its corner. No job, Frame or move starts before it.</li>
     <li><b>Image</b>: choose a picture, pick the material and what to make, then <b>Save and choose</b>.</li>
-    <li><b>Control</b>: choose <b>Beam</b>, press <b>Frame</b> to see where it burns, then <b>Start</b>.</li>
+    <li><b>Control</b>: press <b>Frame</b> to see where it burns, then <b>Start</b>.</li>
   </ol>
 </section>
 
@@ -284,7 +284,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
     <li><b>Material</b>: for a file made in Image it shows what it was made with. For any other file, a material other than <i>As in the file</i> runs the job with feed and laser overrides; the line under it shows the speed and power it will use.</li>
     <li><b>Passes</b>: runs the file that many times in a row - see <a href="#cut">Cutting with passes</a>.</li>
     <li><b>Start / Pause / Stop</b>: Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops.</li>
-    <li><b>Clear alarm</b> appears after an alarm (for example the tilt protection): clear it, then Home.</li>
+    <li><b>Home</b> under the state sends the head to 0 / 0; it says <b>Home first</b> while the position is not known. After a hard limit or the tilt protection it restarts the engraver first.</li>
     <li>The orange banner on top, "The engraver waits for homing", is a button too: <b>Home now ›</b> homes the engraver and opens Control from any tab.</li>
   </ul>
   <p>While a job runs the card shows done %, elapsed and remaining time, laser power and feed, and "pass 2 / 3" when it has passes. The time left comes from the file's own time estimate and is corrected by how fast the engraver really goes. Reloading the page, or opening it on another device, during a job shows the burnt part and the elapsed time again.</p>
@@ -302,13 +302,12 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
 
 <section>
   <h2 class="sec" id="framing"><span class="num">7</span>Framing and moving the head</h2>
-  <p>On the right the state, the position and the tilt always stay on top. Below them two parts open one at a time, as the steps of Image: <b>1 Head and beam</b> and <b>2 Job</b> (the file, its progress, material and passes, with Start, Stop and Home). Choosing a file or starting a job opens Job; choosing a mode opens Head and beam. Head and beam has three modes; changing the mode switches the beam off.</p>
+  <p>On the right the state, the position and the tilt always stay on top. Below them two parts open one at a time, as the steps of Image: <b>1 Head and beam</b> and <b>2 Job</b> (the file, its progress, material and passes, with Start and Stop). Choosing a file or starting a job opens Job; choosing a mode opens Head and beam. Head and beam has two modes; changing the mode switches the beam off.</p>
   <ul>
-    <li><b>Move</b>: the laser stays off. Drag the head marker on the picture (a pulsing target shows the place; let go and the head drives there) or use the arrows, steps, centre and edge buttons.</li>
-    <li><b>Beam</b>: <b>Beam on</b> lights the laser at 1 % where the head stands. Drag the head or use the arrows and the beam stays on while it moves - <b>hand framing</b>: you see on the material exactly where the job will go. Every move starts its 60 s again; <b>Beam off</b> (it glows while the beam is on) switches it off. <b>Frame</b> homes first if needed, then traces the outline of the chosen file (or the whole area) at 1 % power; the same button, now <b>Stop frame</b>, stops it.</li>
+    <li><b>Move</b>: drag the head marker on the picture (a pulsing target shows the place; let go and the head drives there) or use the arrows, steps, centre and edge buttons. <b>Beam on</b> lights the laser at 1 % where the head stands. Drag the head or use the arrows and the beam stays on while it moves - <b>hand framing</b>: you see on the material exactly where the job will go. Every move starts its 60 s again; <b>Beam off</b> (it glows while the beam is on) switches it off. <b>Frame</b> homes first if needed, then traces the outline of the chosen file (or the whole area) at 1 % power; the same button, now <b>Stop frame</b>, stops it.</li>
     <li><b>Calibrate</b>: for the printed alignment tray (see Image, Alignment tray). Only here the picture shows the tray; everywhere else it is on paper.</li>
   </ul>
-  <p>Until the engraver is homed nothing moves: the state says <b>Not homed</b>, Head and beam shows <b>Home first</b>, and only Beam on lights the laser where the head stands, for focusing.</p>
+  <p>Until the engraver is homed nothing moves: the state says <b>Not homed</b>, Home says <b>Home first</b>, and only Beam on lights the laser where the head stands, for focusing.</p>
 </section>
 
 <section>
@@ -341,7 +340,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
   <h3>Alignment tray</h3>
   <p>In Control, <b>Calibrate</b>, the picture shows the platform of the printed alignment tray: lines every 5 mm and holes for pins every 10 mm, counted from the front left corner, with the numbers beside the field as on the platform. Everywhere else the picture is on paper, so the tray does not hide the job.</p>
   <p>Drag the picture to its place - with the mouse by any place of it, on a phone by the round handle in its middle. It stays where you let it go, inside the field. Exact numbers are in step 4, Size and place.</p>
-  <p>If the holes in the picture are not where the beam is, fit them once in Control, <b>Calibrate</b>: Home, tap a hole in the picture - the head drives there and the beam comes on - bring the beam exactly into the same hole of the real tray with the arrows (step 0.1), then press <b>Save</b>. The engraver keeps it for every phone and computer; <b>Reset</b> brings our place back.</p>
+  <p>If the holes in the picture are not where the beam is, fit them once in Control, <b>Calibrate</b>: Home, tap a hole in the picture - the head drives there - press <b>Beam on</b> (another hole: just tap it), bring the beam exactly into the same hole of the real tray with the arrows (step 0.1), then press <b>Save</b>. The engraver keeps it for every phone and computer; <b>Reset</b> brings our place back.</p>
 </section>
 
 <section>
@@ -433,9 +432,9 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
 <section>
   <h2 class="sec" id="faq"><span class="num">17</span>Troubleshooting &amp; FAQ</h2>
   <h3>"The engraver waits for homing"</h3>
-  <p>Press <b>Home now ›</b> on the banner, or <b>Home</b> in Control. After power-on, an alarm or Clear alarm the position is unknown, so no job, Frame or move starts before it.</p>
+  <p>Press <b>Home now ›</b> on the banner, or <b>Home</b> in Control. After power-on or an alarm the position is unknown, so no job, Frame or move starts before it.</p>
   <h3>It stopped and says it tilted</h3>
-  <p>The tilt protection stopped it and switched the laser off. Stand it level, press <b>Clear alarm</b>, then <b>Home</b>.</p>
+  <p>The tilt protection stopped it and switched the laser off. Stand it level and press <b>Home</b>.</p>
   <h3>Every command says "Invalid $ statement" and Statistics is empty</h3>
   <p>The engraver started in its safe mode after a crash and did not load its settings. Restart it (power off and on). If it keeps happening, send feedback - with the reports on, the crash is already reported. Right after an update the same message can also come from the old page still open in the browser: reload it (Ctrl+F5).</p>
   <h3>Does it work on Android, iPhone, a tablet?</h3>

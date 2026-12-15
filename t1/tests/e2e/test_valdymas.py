@@ -36,9 +36,7 @@ def test_judesys_neparuostas(pultas, g):
     p.wait(600)
     assert g.gauta('$X') == [] and g.gauta('$J') == []
     assert 'Home first' in p.text('#mSay')
-    for m in ('move', 'beam', 'cal'):                 # Home first in every mode
-        rezimas(p, m)
-        assert p.visible('#bHome2'), m
+    assert 'Home first' in p.text('#bHome') and p.visible('#bHome')
 
 
 @neparuostas
@@ -68,7 +66,7 @@ def test_atrakino_kitas_puslapis(pultas, g):
 def test_test_fire_be_home(pultas, g):
     """Test fire veikia ir be Home: dega vietoje 1 % galia, po jo lazeris išjungtas."""
     p = pultas
-    rezimas(p, 'beam')
+    rezimas(p, 'move')
     p.click('#bFire')
     p.until('S.fs[1]>0')
     p.wait(1500)
@@ -112,16 +110,17 @@ def test_galva_tempiant(pultas, g):
 
 
 def test_beam_rezimas(pultas, g):
-    """Move režime lazerio mygtukų nėra; Beam režime Beam on ir Frame; pakeitus režimą spindulys užgęsta."""
+    """Move režime rodyklės, Beam on, Frame ir Home; pakeitus režimą spindulys užgęsta."""
     p = pultas
-    assert not p.visible('#bFrame') and not p.visible('#bFire')
-    rezimas(p, 'beam')
-    assert p.enabled('#bFrame') and p.enabled('#bFire')
+    assert p.enabled('#bFrame') and p.enabled('#bFire') and p.enabled('#bHome')
+    assert p.js("document.querySelectorAll('#modes button').length") == 2
+    rezimas(p, 'move')
     assert not p.js("document.querySelector('#cJob').open"), 'dirbant su galvute darbo blokas susiskleidžia'
     p.click('#bFire')
     p.until('S.fs[1]>0')
     assert p.js("document.querySelector('#bFire').classList.contains('lit')&&document.querySelector('#cMode').classList.contains('lit')")
-    rezimas(p, 'move')
+    assert not p.enabled('#bHome'), 'kol šviečia, Home neveikia'
+    rezimas(p, 'cal')
     p.until('!firing')
     p.wait(500)
     assert not g.on and 'M5' in g.komandos
@@ -134,7 +133,7 @@ def test_frame_apeina_darba(pultas, g):
     p = pultas
     p.choose('kvadratas.nc')
     g.komandos.clear()
-    rezimas(p, 'beam')
+    rezimas(p, 'move')
     p.click('#bFrame')
     p.until('!framing', timeout=30000)
     k = [c for c in g.komandos if c[0] in 'GM']
@@ -147,7 +146,7 @@ def test_frame_apeina_darba(pultas, g):
 def test_frame_nutrauktas_stop(pultas, g):
     """Stop per Frame: graveris iškart gauna Ctrl-X, lazeris išjungtas."""
     p = pultas
-    rezimas(p, 'beam')
+    rezimas(p, 'move')
     p.click('#bFrame')
     p.until('S.fs[1]>0')
     p.click('#bStop')
@@ -155,7 +154,7 @@ def test_frame_nutrauktas_stop(pultas, g):
     p.yes()
     p.wait(500)
     assert '\x18' in g.realtime and not g.on
-    # po Stop niekas nelieka užrakinta: Clear alarm ir Home veikia iš karto (2026-12-12 graveryje buvo užstrigę 30 s)
+    # po Stop niekas nelieka užrakinta: Home veikia iš karto (2026-12-12 graveryje buvo užstrigę 30 s)
     p.until("S.state.startsWith('Alarm')&&!framing", timeout=3000)
     assert p.enabled('#bHome')
     g.komandos.clear()
@@ -182,7 +181,7 @@ def test_frame_ilgesnis_nei_30s(pultas, g):
     p = pultas
     sena, g.greitis = g.greitis, 0.24
     try:
-        rezimas(p, 'beam')
+        rezimas(p, 'move')
         p.click('#bFrame')
         p.until('framing')
         p.wait(32000)
@@ -197,7 +196,7 @@ def test_frame_ilgesnis_nei_30s(pultas, g):
 def test_frame_pirma_home(pultas, g):
     """Nepadarius Home, Frame pirma grįžta į namus, tik tada įjungia lazerį."""
     p = pultas
-    rezimas(p, 'beam')
+    rezimas(p, 'move')
     p.click('#bFrame')
     p.until('!framing&&!homing&&S.state==="Idle"', timeout=40000)
     k = [c for c in g.komandos if c[0] in 'GM' or c == '$H']
@@ -207,7 +206,7 @@ def test_frame_pirma_home(pultas, g):
 def test_test_fire(pultas, g):
     """Test fire degina 1 % galia vietoje, antras paspaudimas išjungia."""
     p = pultas
-    rezimas(p, 'beam')
+    rezimas(p, 'move')
     p.click('#bFire')
     p.until('firing')
     p.until('S.fs[1]>0')
@@ -227,7 +226,7 @@ def test_test_fire_nemirga(pultas, g):
     p.start('kvadratas.nc')                     # the last job is known: the line with its count stands above the buttons
     p.until('S.sd', timeout=20000)
     p.until("!S.sd&&S.state==='Idle'", timeout=40000)
-    rezimas(p, 'beam')
+    rezimas(p, 'move')
     p.click('#bFire')
     p.until('S.fs[1]>0')
     p.js("""window.matyta={b:new Set(),v:new Set()};window.seka=setInterval(()=>{const q=s=>document.querySelector(s);
@@ -252,7 +251,7 @@ def test_test_fire_nemirga(pultas, g):
 
 def i_taska(p, x, y):
     """Home, Laser aim, Test fire, and the head marker dragged to a place on the field."""
-    rezimas(p, 'beam')
+    rezimas(p, 'move')
     p.click('#bFire')
     p.until('S.fs[1]>0')
     a, b = p.mm('#jCv', 1, 1), p.mm('#jCv', x, y)
@@ -285,7 +284,7 @@ def test_rodykles_per_test_fire(pultas, g):
 def test_rodykles_be_home(pultas, g):
     """Beam on be Home: galvos vieta nežinoma, rodyklės užrakintos, užrašas sako kodėl."""
     p = pultas
-    rezimas(p, 'beam')
+    rezimas(p, 'move')
     p.click('#bFire')
     p.until('S.fs[1]>0')
     p.wait(600)
@@ -295,27 +294,37 @@ def test_rodykles_be_home(pultas, g):
 
 
 def test_padeklo_kalibravimas(pultas, g):
-    """Calibrate: skylutę pasirenki paveiksle, galva ten nuvažiuoja ir įsijungia spindulys; rodyklėmis įvedus į tikrą skylutę
-    „Save“ perstumia piešinį; lieka graveryje; Reset grąžina. Cancel nieko nekeičia. Padėklas rodomas tik šiame režime."""
+    """Calibrate: skylutę pasirenki paveiksle, galva ten nuvažiuoja, spindulio pati nejungia - jį įjungi „Beam on“; rodyklėmis įvedus į tikrą skylutę
+    „Save“ perstumia piešinį; lieka graveryje; Reset grąžina. Kitą skylutę renkiesi tiesiog paspaudęs. Padėklas rodomas tik šiame režime."""
     p = pultas
     rezimas(p, 'cal')
     assert p.js('trayOn()')
-    assert 'Tap a hole' in p.text('#calS') and not p.enabled('#bCal0')
+    assert 'Tap a hole' in p.text('#calS') and not p.visible('#bCal0')
     x, y = p.mm('#jCv', 30, 30)
     p.page.mouse.click(x, y)
-    p.until('!!firing&&S.fs[1]>0&&CAL.h&&CAL.h[0]===30&&CAL.h[1]===30', timeout=20000)
+    p.until("CAL.h&&CAL.h[0]===30&&CAL.h[1]===30&&S.state==='Idle'&&S.x>29.5", timeout=20000)
+    p.wait(800)
     assert arti(g.x, 30, .3) and arti(g.y, 30, .01)
-    p.click('#bCalX')
-    p.until('!firing&&!CAL.h')
-    assert p.js('!UI.tray'), 'Cancel nieko nekeičia'
+    assert not g.on and not p.js('!!firing'), 'pasirinkus skylutę spindulys pats neįsijungia'
+    assert 'Press Beam on' in p.text('#mSay') and p.enabled('#bFire')
+    p.click('#bFire')
+    p.until('!!firing&&S.fs[1]>0')
+    y2 = p.mm('#jCv', 20, 20)                  # another hole: just tap it, the beam goes out
+    p.page.mouse.click(*y2)
+    p.until("CAL.h&&CAL.h[0]===20&&!firing&&S.state==='Idle'&&S.x<20.5", timeout=20000)
+    assert p.js('!UI.tray') and not p.visible('#bCalX')
     p.page.mouse.click(x, y)
-    p.until('!!firing&&S.fs[1]>0&&CAL.h', timeout=20000)
+    p.until("CAL.h&&CAL.h[0]===30&&S.state==='Idle'&&S.x>29.5", timeout=20000)
+    p.click('#bFire')
+    p.until('!!firing&&S.fs[1]>0')
     p.click("#steps button[data-s='1']")       # our place: the beam is in the hole 30 / 30 at 33 / 27
     for j in ('X1', 'X1', 'X1', 'Y-1', 'Y-1', 'Y-1'):
         p.click(JOG % j)
     p.until('!handGoing&&S.x>32.5&&S.y<27.5', timeout=20000)
-    assert 'beam is in 30 / 30' in p.text('#bCal')
+    assert 'beam is in hole 30 / 30' in p.text('#calS')
     p.click('#bCal')
+    assert 'Save hole 30 / 30' in p.text('#askT')
+    p.click('#askYes')
     p.until('!firing&&UI.tray')
     p.wait(500)
     assert not g.on
@@ -328,7 +337,7 @@ def test_padeklo_kalibravimas(pultas, g):
     p.click('#bCal0')
     p.until('!UI.tray')
     p.wait(500)
-    assert 'tray' not in json.loads(g.flash['tinylaser-ui.json']) and not p.enabled('#bCal0')
+    assert 'tray' not in json.loads(g.flash['tinylaser-ui.json']) and not p.visible('#bCal0')
     rezimas(p, 'move')
     assert not p.js('trayOn()')
 
@@ -336,7 +345,7 @@ def test_padeklo_kalibravimas(pultas, g):
 def test_kitas_skirtukas_isjungia(pultas, g):
     """Išėjus iš Control į kitą skirtuką spindulys užgęsta, režimas grįžta į Move, padėklas pasislepia."""
     p = pultas
-    rezimas(p, 'beam')
+    rezimas(p, 'move')
     p.click('#bFire')
     p.until('S.fs[1]>0')
     p.tab('img')
@@ -353,7 +362,7 @@ def test_kitas_skirtukas_isjungia(pultas, g):
 def test_stop_per_test_fire(pultas, g):
     """Stop degant Test fire: lazeris išjungiamas, galva nebejuda, Home iškart spaudžiamas ir po jo brūkšniai netęsiami."""
     p = pultas
-    rezimas(p, 'beam')
+    rezimas(p, 'move')
     p.click('#bFire')
     p.until('S.fs[1]>0')
     p.js("resetNow()&&0")
@@ -370,7 +379,7 @@ def test_stop_per_test_fire(pultas, g):
 def test_test_fire_tempiant(pultas, g):
     """Degant Test fire galvą galima patempti su įjungtu lazeriu (rankinis rėminimas)."""
     p = pultas
-    rezimas(p, 'beam')
+    rezimas(p, 'move')
     p.click('#bFire')
     p.until('S.fs[1]>0')
     x, y = p.mm('#jCv', 1, 1)
