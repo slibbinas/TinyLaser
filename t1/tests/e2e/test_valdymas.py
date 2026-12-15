@@ -1,4 +1,4 @@
-"""Control: homing, moves, Laser aim with Frame and Test fire, alarms. What counts is what the engraver got."""
+"""Control: homing, moves, the modes Move / Beam / Calibrate, Frame, alarms. What counts is what the engraver got."""
 import json
 
 import pytest
@@ -11,10 +11,8 @@ def arti(a, b, d=0.06):
     return abs(a - b) <= d
 
 
-def atverti_judesius(p):
-    if not p.js("document.querySelector('#cMove').open"):
-        p.click('#cMove > summary')
-        p.wait(400)
+def rezimas(p, m):
+    p.click("#modes button[data-m='%s']" % m)
 
 
 @neparuostas
@@ -31,12 +29,13 @@ def test_juosta_home(pultas, g):
 
 @neparuostas
 def test_judesys_neparuostas(pultas, g):
-    """Nepadarius Home, žingsnio rodyklė pirma atrakina graverį ($X) ir pajuda 1 mm."""
+    """Nepadarius Home niekas nejuda aklai: rodyklės ir centras neaktyvūs, būsena „Not homed“, graveris nieko negauna."""
     p = pultas
-    atverti_judesius(p)
-    p.click(JOG % 'X1')
-    p.until("S.state==='Idle'")
-    assert g.gauta('$X') and g.gauta('$J') == ['$J=G91 G21 X1 F1000']
+    assert not p.enabled(JOG % 'X1') and not p.enabled('#bCenter')
+    p.js("document.querySelector(\"%s\").click()" % (JOG % 'X1'))
+    p.wait(600)
+    assert g.gauta('$X') == [] and g.gauta('$J') == []
+    assert 'Home first' in p.text('#mSay')
 
 
 @neparuostas
@@ -66,12 +65,12 @@ def test_atrakino_kitas_puslapis(pultas, g):
 def test_test_fire_be_home(pultas, g):
     """Test fire veikia ir be Home: dega vietoje 1 % galia, po jo lazeris išjungtas."""
     p = pultas
-    p.click('#swLaser')
+    rezimas(p, 'beam')
     p.click('#bFire')
     p.until('S.fs[1]>0')
     p.wait(1500)
     p.click('#bFire')
-    p.until('!firing&&!armed')
+    p.until('!firing')
     p.wait(500)
     assert g.state == 'Idle' and not g.on and g.gauta('$H') == []
     assert g.degimai and {d[4] for d in g.degimai} == {10}
@@ -82,7 +81,6 @@ def test_test_fire_be_home(pultas, g):
 def test_zingsniai(pultas, g, zingsnis, laukta):
     """Rodyklė X+ pajudina lygiai pasirinktą žingsnį."""
     p = pultas
-    atverti_judesius(p)
     p.click("#steps button[data-s='%s']" % zingsnis)
     p.click(JOG % 'X1')
     p.wait(1200)
@@ -92,7 +90,6 @@ def test_zingsniai(pultas, g, zingsnis, laukta):
 def test_krastas_ir_centras(pultas, g):
     """„Edge“ nuveda į lauko kraštą (55 mm), ⌖ - į vidurį (27,5 / 27,5)."""
     p = pultas
-    atverti_judesius(p)
     p.click("#steps button[data-s='edge']")
     p.click(JOG % 'Y1')
     p.until("S.state==='Idle'&&S.y>54.9", timeout=20000)
@@ -111,15 +108,22 @@ def test_galva_tempiant(pultas, g):
     assert not g.gauta('M3') and g.degimai == []
 
 
-def test_laser_aim_uzraktas(pultas, g):
-    """Kol Laser aim išjungtas, Frame ir Test fire nespaudžiami; po vieno Frame jis išsijungia pats."""
+def test_beam_rezimas(pultas, g):
+    """Move režime lazerio mygtukų nėra; Beam režime Beam on ir Frame; pakeitus režimą spindulys užgęsta."""
     p = pultas
-    assert not p.enabled('#bFrame') and not p.enabled('#bFire')
-    p.click('#swLaser')
+    assert not p.visible('#bFrame') and not p.visible('#bFire')
+    rezimas(p, 'beam')
     assert p.enabled('#bFrame') and p.enabled('#bFire')
-    p.click('#bFrame')
-    p.until('!framing&&!armed', timeout=30000)
-    assert not p.enabled('#bFrame')
+    assert not p.js("document.querySelector('#cJob').open"), 'dirbant su galvute darbo blokas susiskleidžia'
+    p.click('#bFire')
+    p.until('S.fs[1]>0')
+    assert p.js("document.querySelector('#bFire').classList.contains('lit')&&document.querySelector('#cMode').classList.contains('lit')")
+    rezimas(p, 'move')
+    p.until('!firing')
+    p.wait(500)
+    assert not g.on and 'M5' in g.komandos
+    p.choose('kvadratas.nc')
+    assert p.js("document.querySelector('#cJob').open"), 'pasirinkus failą darbo blokas vėl atsiveria'
 
 
 def test_frame_apeina_darba(pultas, g):
@@ -127,7 +131,7 @@ def test_frame_apeina_darba(pultas, g):
     p = pultas
     p.choose('kvadratas.nc')
     g.komandos.clear()
-    p.click('#swLaser')
+    rezimas(p, 'beam')
     p.click('#bFrame')
     p.until('!framing', timeout=30000)
     k = [c for c in g.komandos if c[0] in 'GM']
@@ -140,7 +144,7 @@ def test_frame_apeina_darba(pultas, g):
 def test_frame_nutrauktas_stop(pultas, g):
     """Stop per Frame: graveris iškart gauna Ctrl-X, lazeris išjungtas."""
     p = pultas
-    p.click('#swLaser')
+    rezimas(p, 'beam')
     p.click('#bFrame')
     p.until('S.fs[1]>0')
     p.click('#bStop')
@@ -175,7 +179,7 @@ def test_frame_ilgesnis_nei_30s(pultas, g):
     p = pultas
     sena, g.greitis = g.greitis, 0.24
     try:
-        p.click('#swLaser')
+        rezimas(p, 'beam')
         p.click('#bFrame')
         p.until('framing')
         p.wait(32000)
@@ -190,7 +194,7 @@ def test_frame_ilgesnis_nei_30s(pultas, g):
 def test_frame_pirma_home(pultas, g):
     """Nepadarius Home, Frame pirma grįžta į namus, tik tada įjungia lazerį."""
     p = pultas
-    p.click('#swLaser')
+    rezimas(p, 'beam')
     p.click('#bFrame')
     p.until('!framing&&!homing&&S.state==="Idle"', timeout=40000)
     k = [c for c in g.komandos if c[0] in 'GM' or c == '$H']
@@ -200,13 +204,13 @@ def test_frame_pirma_home(pultas, g):
 def test_test_fire(pultas, g):
     """Test fire degina 1 % galia vietoje, antras paspaudimas išjungia."""
     p = pultas
-    p.click('#swLaser')
+    rezimas(p, 'beam')
     p.click('#bFire')
     p.until('firing')
     p.until('S.fs[1]>0')
-    assert 'Stop fire' in p.text('#bFire')
+    assert 'Beam off' in p.text('#bFire')
     p.click('#bFire')
-    p.until('!firing&&!armed')
+    p.until('!firing')
     p.wait(1500)
     assert not g.on and g.komandos[-1] != 'M3 S10'
     assert 'M5' in g.komandos
@@ -220,7 +224,7 @@ def test_test_fire_nemirga(pultas, g):
     p.start('kvadratas.nc')                     # the last job is known: the line with its count stands above the buttons
     p.until('S.sd', timeout=20000)
     p.until("!S.sd&&S.state==='Idle'", timeout=40000)
-    p.click('#swLaser')
+    rezimas(p, 'beam')
     p.click('#bFire')
     p.until('S.fs[1]>0')
     p.js("""window.matyta={b:new Set(),v:new Set()};window.seka=setInterval(()=>{const q=s=>document.querySelector(s);
@@ -232,7 +236,7 @@ def test_test_fire_nemirga(pultas, g):
     assert set(p.js("clearInterval(seka),[...matyta.b]")) == {'Idle', 'Jog'}
     v = p.js("[...matyta.v]")
     assert len(v) == 1, v
-    assert p.text('#sState') == 'Test fire'
+    assert p.text('#sState') == 'Beam on'
     # the end: Start and Home come back once, when the laser is off, not for a moment between the last strokes
     p.js("""window.eiga=[];window.seka=setInterval(()=>{const v=['#bRun','#bStop','#bHome'].map(s=>document.querySelector(s).disabled).join();
         if(eiga[eiga.length-1]!==v)eiga.push(v)},5)&&0""")
@@ -245,7 +249,7 @@ def test_test_fire_nemirga(pultas, g):
 
 def i_taska(p, x, y):
     """Home, Laser aim, Test fire, and the head marker dragged to a place on the field."""
-    p.click('#swLaser')
+    rezimas(p, 'beam')
     p.click('#bFire')
     p.until('S.fs[1]>0')
     a, b = p.mm('#jCv', 1, 1), p.mm('#jCv', x, y)
@@ -257,7 +261,6 @@ def test_rodykles_per_test_fire(pultas, g):
     """Per Test fire galvą galima pastumti „Move head“ rodyklėmis su įjungtu spinduliu; greiti paspaudimai susideda."""
     p = pultas
     i_taska(p, 20, 20)
-    atverti_judesius(p)
     x, y = p.js('[S.x,S.y]')
     p.click("#steps button[data-s='1']")
     for _ in range(3):
@@ -267,12 +270,9 @@ def test_rodykles_per_test_fire(pultas, g):
     p.until('!handGoing&&S.x>%f' % (x + 2.5))
     assert p.js('!!firing') and g.on
     assert abs(g.x - x - 3) <= 0.3 and abs(g.y - y + 0.1) <= 0.02
-    assert p.enabled('#bStop')                  # Move head folds Before start away, so Stop stops it
-    p.js("document.querySelector('#cPrep').open=true")
-    p.until("document.querySelector('#bStop').disabled&&!document.querySelector('#bFire').disabled")    # one button: Stop fire
-    p.js("document.querySelector('#cPrep').open=false")
-    p.until("!document.querySelector('#bStop').disabled")
-    p.click('#bStop')
+    assert p.js('Date.now()-fireT<3000'), 'judesys 60 s skaičiuoja iš naujo'
+    assert not p.enabled('#bStop') and p.enabled('#bFire')   # one stop button: Beam off
+    p.click('#bFire')
     p.until('!firing')
     p.wait(500)
     assert not g.on and {d[4] for d in g.degimai} == {10}
@@ -280,36 +280,41 @@ def test_rodykles_per_test_fire(pultas, g):
 
 @neparuostas
 def test_rodykles_be_home(pultas, g):
-    """Test fire be Home: galvos vieta nežinoma, rodyklės ir kalibravimas tuo metu užrakinti."""
+    """Beam on be Home: galvos vieta nežinoma, rodyklės užrakintos, užrašas sako kodėl."""
     p = pultas
-    p.click('#swLaser')
+    rezimas(p, 'beam')
     p.click('#bFire')
     p.until('S.fs[1]>0')
     p.wait(600)
-    assert not p.enabled(JOG % 'X1')
-    assert not p.enabled('#bCal')
+    assert not p.enabled(JOG % 'X1') and 'Home first' in p.text('#mSay')
     p.click('#bFire')
     p.until('!firing')
 
 
 def test_padeklo_kalibravimas(pultas, g):
-    """„Beam is in the hole“: piešinys pasislenka taip, kad artimiausia skylutė būtų ten, kur spindulys; lieka graveryje; Reset grąžina."""
+    """Calibrate: skylutę pasirenki paveiksle, galva ten nuvažiuoja ir įsijungia spindulys; rodyklėmis įvedus į tikrą skylutę
+    „Save“ perstumia piešinį; lieka graveryje; Reset grąžina. Cancel nieko nekeičia. Padėklo fonas rodomas tik šiame
+    režime, naudotojo pasirinktas popierius lieka."""
     p = pultas
-    atverti_judesius(p)
-    assert not p.enabled('#bCal') and not p.visible('#bCal0')
-    # the help is not cut off by the card it opens in
-    assert p.js("getComputedStyle(document.querySelector('#cMove'),'::details-content').overflowY") == 'visible'
-    p.js("document.querySelector('#cPrep').open=true")
-    p.wait(400)
-    i_taska(p, 33, 27)                          # our place: the hole 30 / 30 is at 31.8 / 25.6
-    atverti_judesius(p)
+    p.js("localStorage.setItem('tlBg','paper')")
+    rezimas(p, 'cal')
+    assert p.js('trayOn()')
+    assert 'Tap a hole' in p.text('#calS') and not p.enabled('#bCal0')
+    x, y = p.mm('#jCv', 30, 30)
+    p.page.mouse.click(x, y)
+    p.until('!!firing&&S.fs[1]>0&&CAL.h&&CAL.h[0]===30&&CAL.h[1]===30', timeout=20000)
+    assert arti(g.x, 30, .3) and arti(g.y, 30, .01)
+    p.click('#bCalX')
+    p.until('!firing&&!CAL.h')
+    assert p.js('!UI.tray'), 'Cancel nieko nekeičia'
+    p.page.mouse.click(x, y)
+    p.until('!!firing&&S.fs[1]>0&&CAL.h', timeout=20000)
+    p.click("#steps button[data-s='1']")       # our place: the beam is in the hole 30 / 30 at 33 / 27
+    for j in ('X1', 'X1', 'X1', 'Y-1', 'Y-1', 'Y-1'):
+        p.click(JOG % j)
+    p.until('!handGoing&&S.x>32.5&&S.y<27.5', timeout=20000)
+    assert 'beam is in 30 / 30' in p.text('#bCal')
     p.click('#bCal')
-    p.question('hole 30 / 30')
-    p.no()
-    assert p.js('!!firing&&!UI.tray'), 'atsisakius niekas nesikeičia'
-    p.click('#bCal')
-    p.question('hole 30 / 30')
-    p.yes()
     p.until('!firing&&UI.tray')
     p.wait(500)
     assert not g.on
@@ -318,17 +323,19 @@ def test_padeklo_kalibravimas(pultas, g):
     p.page.reload()
     p.ready()
     assert p.js('[tray().x,tray().y]') == [t['x'], t['y']]
-    atverti_judesius(p)
+    rezimas(p, 'cal')
     p.click('#bCal0')
     p.until('!UI.tray')
     p.wait(500)
-    assert 'tray' not in json.loads(g.flash['tinylaser-ui.json']) and not p.visible('#bCal0')
+    assert 'tray' not in json.loads(g.flash['tinylaser-ui.json']) and not p.enabled('#bCal0')
+    rezimas(p, 'move')
+    assert not p.js('trayOn()') and p.js("localStorage.getItem('tlBg')") == 'paper'
 
 
 def test_stop_per_test_fire(pultas, g):
     """Stop degant Test fire: lazeris išjungiamas, galva nebejuda, Home iškart spaudžiamas ir po jo brūkšniai netęsiami."""
     p = pultas
-    p.click('#swLaser')
+    rezimas(p, 'beam')
     p.click('#bFire')
     p.until('S.fs[1]>0')
     p.js("resetNow()&&0")
@@ -345,7 +352,7 @@ def test_stop_per_test_fire(pultas, g):
 def test_test_fire_tempiant(pultas, g):
     """Degant Test fire galvą galima patempti su įjungtu lazeriu (rankinis rėminimas)."""
     p = pultas
-    p.click('#swLaser')
+    rezimas(p, 'beam')
     p.click('#bFire')
     p.until('S.fs[1]>0')
     x, y = p.mm('#jCv', 1, 1)

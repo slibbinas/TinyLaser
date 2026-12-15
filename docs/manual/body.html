@@ -42,7 +42,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
   <ul>
     <li><b>Material + "what to make"</b>: pick the material and whether you want a photo with tones, black and white, fill and text, an outline or a cut - power, speed, dot size and passes follow.</li>
     <li><b>Calibration</b>: test patterns burnt on a scrap (power x speed grid, line spacing, grey ramp).</li>
-    <li><b>Framing</b>: Frame traces the outline of the job at 1 % power; with Test fire you move the beam by hand to the exact spot.</li>
+    <li><b>Framing</b>: Frame traces the outline of the job at 1 % power; with Beam on you move the beam by hand to the exact spot.</li>
     <li><b>Image to job in the browser</b>: photo, camera or SVG, nine modes, brightness and contrast, drawing tools, a mm ruler.</li>
     <li><b>Repeat</b>: the last job again on the next piece with one button, with a piece counter.</li>
     <li><b>Cutting with passes</b>: any file from the TF card runs several times in a row; the engraver runs the passes itself.</li>
@@ -71,7 +71,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
     <li>Settings → Wi-Fi → <b>Change network</b>: pick your home network and type its password. The engraver restarts, joins it with two beeps and is then at <b><code>http://tinylaser.local</code></b>.</li>
     <li><b>Home</b> (Control): the head drives to its corner. No job, Frame or move starts before it.</li>
     <li><b>Image</b>: choose a picture, pick the material and what to make, then <b>Save and choose</b>.</li>
-    <li><b>Control</b>: switch on Laser aim, press <b>Frame</b> to see where it burns, then <b>Start</b>.</li>
+    <li><b>Control</b>: choose <b>Beam</b>, press <b>Frame</b> to see where it burns, then <b>Start</b>.</li>
   </ol>
 </section>
 
@@ -135,19 +135,13 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
 
 <section>
   <h2 class="sec" id="framing"><span class="num">7</span>Framing and moving the head</h2>
-  <h3>Before start</h3>
+  <p>On the right the state, the position and the tilt always stay on top. Below them two parts open one at a time, as the steps of Image: <b>1 Head and beam</b> and <b>2 Job</b> (the file, its progress, material and passes, with Start, Stop and Home). Choosing a file or starting a job opens Job; choosing a mode opens Head and beam. Head and beam has three modes; changing the mode switches the beam off.</p>
   <ul>
-    <li><b>Laser aim</b> arms one Frame, Test fire or hand move and turns itself off after it.</li>
-    <li><b>Frame</b> homes first if needed, then traces the outline of the chosen file (or the whole area) at 1 % power.</li>
-    <li><b>Test fire</b> burns at 1 % for up to 60 s where the head stands - no homing needed. The same button, now Stop fire, stops it; with Before start folded away Stop does.</li>
+    <li><b>Move</b>: the laser stays off. Drag the head marker on the picture (a pulsing target shows the place; let go and the head drives there) or use the arrows, steps, centre and edge buttons.</li>
+    <li><b>Beam</b>: <b>Beam on</b> lights the laser at 1 % where the head stands. Drag the head or use the arrows and the beam stays on while it moves - <b>hand framing</b>: you see on the material exactly where the job will go. Every move starts its 60 s again; <b>Beam off</b> (it glows while the beam is on) switches it off. <b>Frame</b> homes first if needed, then traces the outline of the chosen file (or the whole area) at 1 % power; the same button, now <b>Stop frame</b>, stops it.</li>
+    <li><b>Calibrate</b>: for the printed alignment tray (see Image, Alignment tray). It shows the tray in the picture even if you chose paper, and gives your choice back when you leave it.</li>
   </ul>
-  <h3>Moving the head by hand</h3>
-  <ul>
-    <li><b>Laser aim off</b>: drag the head marker on the picture. A pulsing target shows the place; let go and the head drives there, without the beam.</li>
-    <li><b>Laser aim on</b>: the head waits for Frame or Test fire.</li>
-    <li><b>During Test fire</b>: drag it the same way, or use the arrows of Move head, and the beam stays on while it moves - <b>hand framing</b>: you see on the material exactly where the job will go.</li>
-  </ul>
-  <p><b>Move head</b> also has arrows, steps, centre and edge buttons for exact moves.</p>
+  <p>Until the engraver is homed nothing moves: the state says <b>Not homed</b>, Head and beam shows <b>Home first</b>, and only Beam on lights the laser where the head stands, for focusing.</p>
 </section>
 
 <section>
@@ -180,7 +174,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
   <h3>Alignment tray</h3>
   <p>The picture stands on the platform of the printed alignment tray: lines every 5 mm and holes for pins every 10 mm, counted from the front left corner, with the numbers beside the field as on the platform. The button with nine dots takes it away (paper) and brings it back; this browser remembers it.</p>
   <p>Drag the picture to its place - with the mouse by any place of it, on a phone by the round handle in its middle. On the tray its edges and its middle snap to the lines; on paper it stays where you let it go. Exact numbers are in step 4, Size and place.</p>
-  <p>If the holes in the picture are not where the beam is, fit them once in Control: Home, <b>Laser aim</b>, <b>Test fire</b>, drag the head marker to a hole, bring the beam exactly into that hole of the tray with the arrows of <b>Move head</b> (step 0.1), then press <b>Beam is in the hole</b> (Move head, Tray calibration). The engraver keeps it for every phone and computer; <b>Reset</b> brings our place back.</p>
+  <p>If the holes in the picture are not where the beam is, fit them once in Control, <b>Calibrate</b>: Home, tap a hole in the picture - the head drives there and the beam comes on - bring the beam exactly into the same hole of the real tray with the arrows (step 0.1), then press <b>Save</b>. The engraver keeps it for every phone and computer; <b>Reset</b> brings our place back.</p>
 </section>
 
 <section>

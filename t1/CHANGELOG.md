@@ -16,12 +16,21 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
   looked for only after Settings was opened. In the engraver's own network the page does not look for updates and says
   that they need the home Wi-Fi.
 - Control and Image show the platform of the printed alignment tray: holes for pins every 10 mm from the front left corner,
-  the numbers beside the field. A button brings the paper back. Beam is in the hole (Move head) fits the holes to your engraver and tray.
+  the numbers beside the field. A button brings the paper back. Calibrate fits the holes to your engraver and tray.
 - Image: the picture can be dragged to its place, and on the tray it snaps to the lines.
-- During Test fire only Stop fire stops it; the red Stop did the same next to it.
-- During Test fire the arrows of Move head move the head with the beam on, also by 0.1 mm.
+- Control: the state, position and tilt stay on top; below them 1 Head and beam and 2 Job open one at a time, as the
+  steps of Image, and Start / Stop / Home are in Job. Head and beam has three modes - Move (the laser off), Beam (Beam on,
+  Frame) and Calibrate. The Laser aim switch is gone: with it on the head could not be dragged, and Before start and Move
+  head folded each other. Changing the mode switches the beam off. Frame stops by its own button (Stop frame).
+- Beam on (was Test fire): the arrows and dragging move the head with the beam on, also by 0.1 mm; every move starts its
+  60 s again, and the page says when it went out. Beam off glows while the beam is on, and only it stops the beam.
+- Calibrate: you tap the hole in the picture, the head drives there and the beam comes on; Save fits the picture to it.
+  It shows the tray also when paper was chosen, and gives the choice back after.
+  Before, Beam is in the hole took the nearest hole, which could be the wrong one.
+- Until Home nothing moves: the arrows are off and the state says Not homed. Before, an arrow unlocked the engraver and
+  moved the head blind, and the state showed a green Idle.
 - Files with ! ~ % or letters outside English in their names (Kalėdos.nc) can be started.
-- During Test fire the buttons and the state in Control stand still; they jumped twice a second. After Stop fire they come
+- During Beam on the buttons and the state in Control stand still; they jumped twice a second. After Beam off they come
   back once, when the laser is off.
 - The page learns from the engraver that it is not homed, also when another page or program cleared the alarm.
 - On a phone: the delete button of a file is taller.

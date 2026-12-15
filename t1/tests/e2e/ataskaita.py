@@ -15,7 +15,7 @@ from pultas import changed
 OUT = Path(__file__).resolve().parent / 'ataskaita'
 GROUPS = {
     'test_rysys': 'Ryšys: keli langai, nutrūkęs ryšys, tylintis graveris',
-    'test_valdymas': 'Control: Home, judesiai, Laser aim, Frame, Test fire, aliarmai',
+    'test_valdymas': 'Control: Home, judesiai, režimai Move / Beam / Calibrate, Frame, aliarmai',
     'test_darbai': 'Darbai: Start, Pause, Stop, ėjimai, medžiaga, istorija',
     'test_failai': 'Files: TF kortelė, įkėlimas, trynimas',
     'test_vaizdas': 'Image: nuotrauka, SVG, piešimas, G-kodas',

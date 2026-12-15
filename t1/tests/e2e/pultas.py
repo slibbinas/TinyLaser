@@ -86,7 +86,9 @@ class Pultas:
 
     # ---------- doing ----------
     def click(self, sel):
-        """Real click or tap where the element is drawn. Fails if something else covers it."""
+        """Real click or tap where the element is drawn. Fails if something else covers it. A button in a folded part
+        of Control (Head and beam, Job) opens that part first, as a person does."""
+        self.js("(s=>{let e=null;try{e=document.querySelector(s)}catch(x){}const d=e&&e.closest('details.cs:not([open])');if(d)d.open=true})(%s)" % json.dumps(sel))
         loc = self.page.locator(sel).first
         if self.remote:
             b = self.box(sel)

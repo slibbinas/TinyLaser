@@ -40,7 +40,7 @@ button.b:disabled{background:var(--btnsec);color:var(--btnsec-t);box-shadow:none
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .jog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
 .jog button{height:50px;border-radius:10px;background:var(--tile);border:1px solid var(--line);color:var(--text);font:700 15px inherit;cursor:pointer}
-.jog .blank{visibility:hidden}
+.jog .blank{visibility:hidden}.jog button:disabled,.seg button:disabled{opacity:.4;cursor:default}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
 .seg button{padding:7px 0;border-radius:8px;background:var(--tile);border:1px solid var(--line);color:var(--text);font:600 13px inherit;cursor:pointer}
 .seg button.on{border-color:var(--accent);color:var(--accent)}
@@ -98,11 +98,22 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 /* both columns one height: the job card grows and keeps Start / Stop / Home at its bottom */
 /* the picture field: the same width in Control and Image (both side columns 360 px), centred in its card */
 @media(min-width:760px){.ctl{grid-template-columns:1fr 360px;align-items:stretch}#cPic{display:flex;align-items:center;justify-content:center}#cPic>.pvw{width:100%}
- #cSt{flex:1;display:flex;flex-direction:column}#cSt>.grid3{margin-top:auto;padding-top:6px}
+ #cSt{flex:1}
  /* Move head as low as Before start: the arrows on the left, the steps in a column on the right */
- .mvGrid{display:grid;grid-template-columns:1fr 74px;gap:10px;align-items:start;margin-top:6px}#cMove .jog{margin:0;gap:4px}#cMove .jog button{height:28px;font-size:13px}#cMove summary{min-height:22px}
- #cMove #steps{grid-template-columns:1fr 1fr}#cMove .seg button{padding:5px 0}.mvNote{display:none}}
-@media(max-width:759px){.side{display:contents}#cSt{order:1}#cPic{order:2}#cPrep{order:3}#cMove{order:4}}
+ .mvGrid{display:grid;grid-template-columns:1fr 74px;gap:10px;align-items:start;margin-top:6px}#cMode .jog{margin:0;gap:4px}#cMode .jog button{height:28px;font-size:13px}
+ #cMode #steps{grid-template-columns:1fr 1fr}#cMode #steps button{padding:5px 0}}
+@media(max-width:759px){.side{display:contents}#cSt{order:1}#cPic{order:2}}
+/* Move / Beam / Calibrate: one card; while the beam is on the card and Beam off glow, steadily (V 2026-12-15) */
+#cMode .mSeg{grid-template-columns:repeat(3,1fr) auto;align-items:center;margin:0}#cMode .mSeg .q{margin-left:4px}
+#cMode .mSeg button.on{background:var(--card);box-shadow:0 1px 4px #0002}
+.mSay{margin:8px 0;padding:7px 9px;border-radius:9px;background:var(--tile)}#cMode.lit .mSay{background:#f1eafe;color:#4c1d95}
+#bFire.lit{background:#7c3aed;color:#fff;box-shadow:0 0 0 3px var(--card),0 0 0 5px #8b5cf6;animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 3px var(--card),0 0 0 6px #8b5cf6,0 0 20px 6px #8b5cf6aa}}
+.calS{list-style:none;margin:6px 0 8px;padding:0}.calS li{display:flex;gap:8px;align-items:center;padding:3px 0;color:var(--muted);font-size:13px}
+.calS li i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--btnsec);font:700 11px/20px system-ui;text-align:center;font-style:normal}
+.calS li.on{color:var(--text);font-weight:600}.calS li.on i{background:var(--accent);color:#fff}.calS li.ok i{background:var(--ok);color:#fff}
+#cMode #calBtns{margin-top:8px}
+#cSt details.cs{margin:0}#cSt details.cs:first-of-type{padding-top:9px}#cSt .sep{margin-bottom:0}#cJob .jrow{margin-top:4px}#bHome2{margin:0 0 8px}
 details.card summary,details.sub summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
 details.card summary::before,details.sub summary::before{content:"▸";color:var(--muted);transition:transform .15s}
 details[open]>summary::before{transform:rotate(90deg)}
@@ -150,8 +161,8 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
 <div class="tabs"><button data-p="ctl" class="on">Control</button><button data-p="img">Image</button><button data-p="files">Files</button><button data-p="set">Settings</button><button data-p="stats">Statistics</button></div>
 <div class="bnr" id="bnr"></div>
 
-<!-- Control: the picture on the left; on the right the job (state, file, Start / Stop / Home), the steps before
-     a start (Laser aim, Frame, Test fire) and Move, folded, as it is needed only to place the head -->
+<!-- Control: the picture on the left; on the right the job (state, file, Start / Stop / Home; while the head is worked with
+     the job folds), and one card Move / Beam / Calibrate for the head and the beam -->
 <div class="page on" id="p-ctl"><div class="ctl">
   <div class="card" id="cPic"><canvas class="pv" id="jCv" width="560" height="560"></canvas></div>
   <div class="side">
@@ -160,7 +171,27 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
     <div><span class="k">State</span><b id="sState">-</b></div><div><span class="k">TF card</span><b id="sCard">-</b></div>
     <div><span class="k">Position X / Y</span><b id="sPos">-</b></div><div><span class="k">Tilt</span><b id="sTilt">-</b></div>
    </div>
+   <button class="b amber" id="bUnlock" style="display:none">⚠ Clear alarm</button>
    <div class="sep"></div>
+   <details class="step cs" id="cMode" open><summary><span class="stN">1</span>Head and beam<span class="stV" id="svMode"></span></summary>
+   <div class="seg mSeg" id="modes"><button data-m="move" class="on">Move</button><button data-m="beam">Beam</button><button data-m="cal">Calibrate</button><span class="q" tabindex="0" data-tip="Move: the head goes where you send it, the laser stays off - arrows, centre, edge, or drag the head in the picture. Beam: Beam on lights the laser at 1 % where the head stands; the arrows and dragging move the bright dot. It goes out by itself after 60 s without a move. Frame traces the chosen file (or the whole area) at 1 %. Calibrate: for the printed alignment tray - tap a hole in the picture, bring the beam into that hole of the real tray, Save. Changing the mode switches the beam off. Until the engraver is homed nothing moves: Beam on lights it where the head stands.">?</span></div>
+   <div class="note mSay" id="mSay"></div>
+   <button class="b" id="bHome2" style="display:none"></button>
+   <ol class="calS" id="calS"><li id="calS1"><i>1</i><span></span></li><li id="calS2"><i>2</i><span></span></li><li id="calS3"><i>3</i><span>Save</span></li></ol>
+   <div class="two" id="beamRow"><button class="b" id="bFire" disabled></button><button class="b sec" id="bFrame" disabled></button></div>
+   <div class="mvGrid" id="pad">
+    <div class="jog">
+     <button class="blank"></button><button data-j="Y1">▲ Y+</button><button class="blank"></button>
+     <button data-j="X-1">◀ X-</button><button id="bCenter" title="Go to centre">⌖</button><button data-j="X1">X+ ▶</button>
+     <button class="blank"></button><button data-j="Y-1">▼ Y-</button><button class="blank"></button>
+    </div>
+    <div><div class="note">Step, mm</div>
+    <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="edge" title="Go to the edge of the work area">Edge</button></div></div>
+   </div>
+   <div class="two" id="calBtns"><button class="b sec" id="bCalX">Cancel</button><button class="b" id="bCal" disabled></button></div>
+   <div id="calRow" class="calRow note"><i id="calNow"></i><button class="b sec" id="bCal0">Reset</button></div>
+   </details>
+   <details class="step cs" id="cJob"><summary><span class="stN">2</span>Job<span class="stV" id="svJob"></span></summary>
    <div class="jrow"><b id="jName" class="jn none">No file chosen</b><span class="q" tabindex="0" data-tip="Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops. A file made in Image shows what it was made with; Edit picture takes you back to change it. For other files a material other than &quot;As in the file&quot; runs the job with feed and laser overrides. Passes runs the file that many times one after another - the engraver does it itself, so it goes on with this page closed; Stop ends all passes. A Cut material fills it in.">?</span></div>
    <div class="kv" style="margin-top:8px">
     <div><span class="k">Done</span><b id="jPct">-</b></div><div><span class="k">Elapsed / left</span><b id="jTime">-</b></div>
@@ -172,25 +203,8 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
    <div class="note" id="mInfo" style="margin-top:4px"></div></div>
    <div class="grid3" style="grid-template-columns:1.4fr 1fr 1fr"><button class="b" id="bRun" disabled></button><button class="b red" id="bStop" disabled></button><button class="b" id="bHome"></button></div>
    <div class="repN note" id="jRep" style="display:none"><b id="repC"></b><button id="bRep1" title="Start counting the pieces again">Reset count</button></div>
-   <button class="b amber" id="bUnlock" style="display:none">⚠ Clear alarm</button>
+   </details>
   </div>
-  <details class="card" id="cPrep" open><summary><b>Before start</b><span class="note"> - Laser aim, Frame, Test fire</span><span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 60 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser aim switch arms one of them and turns itself off after it. Hand move (homed): with Laser aim off, drag the head on the picture - a pulsing target shows the place, let go and the head goes there, without the beam. With Laser aim on it waits for Frame or Test fire; during Test fire drag it the same way and the beam stays on while it moves - hand framing.">?</span></summary>
-   <div class="row" style="margin-top:8px"><span><b>Laser aim</b> <span class="note">- for one Frame, Test fire or hand move</span></span><button class="sw" id="swLaser" aria-label="Laser aim"></button></div>
-   <div class="two"><button class="b sec" id="bFrame" disabled></button><button class="b sec" id="bFire" disabled></button></div>
-  </details>
-  <details class="card" id="cMove"><summary><b>Move head</b><span class="note"> - arrows, centre, edge</span></summary>
-   <div class="mvGrid">
-    <div class="jog">
-     <button class="blank"></button><button data-j="Y1">▲ Y+</button><button class="blank"></button>
-     <button data-j="X-1">◀ X-</button><button id="bCenter" title="Go to centre">⌖</button><button data-j="X1">X+ ▶</button>
-     <button class="blank"></button><button data-j="Y-1">▼ Y-</button><button class="blank"></button>
-    </div>
-    <div><div class="note">Step, mm</div>
-    <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="edge" title="Go to the edge of the work area">Edge</button></div></div>
-   </div>
-   <div class="note mvNote" style="margin-top:6px">Moves home first if the engraver is not homed.</div>
-   <div id="calRow" class="calRow note" style="display:none"><b>Tray calibration</b><span class="q" tabindex="0" data-tip="For the 3D printed alignment tray, the platform with holes drawn in the picture. Use it when the beam hits a hole of the tray but the picture shows it beside: Home, Laser aim, Test fire, drag the head to a hole, bring the beam exactly into that hole of the tray with the arrows (step 0.1), then press Beam is in the hole. The engraver keeps it; Reset brings our place back.">?</span><i></i><button class="b sec" id="bCal">Beam is in the hole</button><button class="b sec" id="bCal0">Reset</button></div>
-  </details>
   </div>
 </div></div>
 
@@ -377,8 +391,10 @@ const NAMES={alarm:{},error:{}};
 const CRIT={1:1,2:1,13:1,99:1};
 const S={pass:(()=>{try{return JSON.parse(localStorage.getItem('tlPass'))}catch(e){return null}})(),passGap:false,lastAlarm:+(localStorage.getItem('tlAlarm')||0),state:'',x:0,y:0,sd:null,fs:[0,0],tilt:null,mode:'',ssid:'',ip:'',fw:'',jobStart:0,jobName:'',cfg:{},step:1};
 let ws=null,rx='',queue=[],cur=null,files=[],sel=null,selPath=null;
-// Laser aim: one Frame, Test fire or hand move; firing = Test fire start time, until the laser is off; fireEnd = it was told to stop
-let armed=false,firing=0,fireEnd=false,framing=false;
+// firing = Beam on start time, until the laser is off; fireT = the last move (60 s count from it); fireEnd = told to stop
+// MODE: the card under the job - 'move' (laser off), 'beam' (Beam on, Frame), 'cal' (tray calibration)
+// CAL.h: the hole of the tray chosen in the picture for Calibrate
+let MODE='move',CAL={h:null},firing=0,fireT=0,fireEnd=false,framing=false;
 // Frame, Test fire and homing send several commands; the state flips Run / Idle between them, so the buttons
 // follow these flags, not the state, until the action ends
 const acting=()=>homing||framing||!!firing;
@@ -485,7 +501,8 @@ function render(){
   if(S.state&&!alarm&&S.lastAlarm)setAlarm(0);
   const crit=alarm&&!!CRIT[S.lastAlarm];
   // Test fire is many short jogs: the engraver says Jog, Idle, Jog… twice a second, the page shows one steady state
-  const fireOn=!!firing&&!alarm;$('#sState').textContent=alarm?'Alarm - home first':fireOn?'Test fire':st;$('#sState').style.color=alarm?'var(--warn)':st==='Idle'&&!fireOn?'var(--ok)':'';
+  // homed or not is said by the state itself: "Not homed" until Home, not a green Idle
+  const fireOn=!!firing&&!alarm,nh=!alarm&&!fireOn&&needHome()&&!busy();$('#sState').textContent=alarm?'Alarm - home first':fireOn?'Beam on':nh?'Not homed':st;$('#sState').style.color=alarm||nh?'var(--warn)':st==='Idle'&&!fireOn?'var(--ok)':fireOn?'#7c3aed':'';
   fx('#sPos',[[S.x.toFixed(2),5],' / ',[S.y.toFixed(2),5],' mm']);
   const tt=S.tilt?S.tilt[0].toFixed(1)+'° (limit '+S.tilt[1].toFixed(0)+'°)':'-';
   $('#sTilt').textContent=tt;
@@ -496,19 +513,14 @@ function render(){
       if(act){b.innerHTML='<svg viewBox="0 0 16 16">'+IC.home+'</svg><span></span><span class="go">Home now ›</span>';b.children[1].textContent=txt;b.title='Home the engraver and open Control'}else{b.textContent=txt;b.title=''}}}
   else{b.className='bnr';b.dataset.k=''}
   $('#bUnlock').style.display=alarm?'block':'none';$('#bUnlock').textContent=crit?'⚠ Reset':'⚠ Clear alarm';
-  // not homed (Alarm): Start, Frame and moves home first; Test fire unlocks and burns where the head stands
+  // not homed (Alarm): Start and Frame home first, nothing else moves; Beam on unlocks and burns where the head stands
   const homeable=alarm&&!busy(),free=!acting()&&(idle()||homeable);
   $('#bHome').disabled=acting()||busy();
-  $('#bCenter').disabled=!free;
-  $$('.jog button[data-j]').forEach(e=>e.disabled=!(free||(S.state==='Jog'&&!acting())||fireMove()));
-  $('#bCal').disabled=!fireMove();$('#bCal0').style.display=UI.tray?'':'none';$('#bCal0').disabled=busy()||acting();
-  $('#bFrame').disabled=!armed||!free;
-  $('#bFire').disabled=firing?fireEnd:!armed||!free;
-  btnSet('#bFire',firing?'stop':'fire',fireEnd?'Stopping…':firing?'Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'Test fire · up to '+FIRE_S+' s');
+  modePaint(free);
   // the chosen file, or the running job
   const run=!!S.sd;
   if(run){if(!S.jobStart){let js=null;try{js=JSON.parse(localStorage.getItem('tlJob'))}catch(e){}
-      S.jobStart=js&&js.f===S.sd.file&&Date.now()-js.t<864e5&&js.p<=S.sd.pct+1?js.t:Date.now();trail=[];S.jobName=S.sd.file;S.lastJob='';showTab('ctl')}
+      S.jobStart=js&&js.f===S.sd.file&&Date.now()-js.t<864e5&&js.p<=S.sd.pct+1?js.t:Date.now();trail=[];S.jobName=S.sd.file;S.lastJob='';showTab('ctl');$('#cJob').open=true}
     localStorage.setItem('tlJob',JSON.stringify({f:S.sd.file,t:S.jobStart,p:S.sd.pct}));  // a reload goes on from here
     const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').classList.remove('none');$('#jName').textContent=S.sd.file.replace(/^\//,'')+(S.pass&&S.pass.f===S.sd.file?' · pass '+S.pass.k+' / '+S.pass.n:'');$('#jBar').style.width=pc+'%';fx('#jPct',[[pc.toFixed(1),5],' %']);
     const lf=timeLeft(el,pc);fx('#jTime',[[fmtT(el),5],' / ',lf!=null?'~'+fmtT(lf):'-']);fx('#jFs',[[Math.round(S.fs[1]/10),3],' % · ',[Math.round(S.fs[0]),4],' mm/min'+(S.ov&&(S.ov[0]!==100||S.ov[2]!==100)?' · material: F '+S.ov[0]+' %, laser '+S.ov[2]+' %':'')])}
@@ -523,8 +535,8 @@ function render(){
   // nothing is written to the TF card while a job reads from it: Save in Image, Upload, removing a file (backup has its own check)
   const sdw=busy()||acting();imCanSave();$('#bUpload').disabled=sdw;$$('#fList .x').forEach(b=>b.disabled=sdw);
   $('#imSave').title=$('#bUpload').title=sdw?'The TF card is in use while a job runs - save after it ends':'';
-  // Test fire has its own Stop fire; Stop does the same only while that card is folded away
-  $('#bStop').disabled=!(busy()||acting())||(!!firing&&$('#cPrep').open);$('#mSel').disabled=run;
+  // the beam has its own stop, Beam off: Stop is for Home, Frame and the job (one stop button at a time)
+  $('#bStop').disabled=!(busy()||acting())||!!firing;$('#mSel').disabled=run;
   // Not homed: Home is filled orange - the step the engraver waits for (V 2026-12-11), also when Start would home
   // first. Pause is grey so that the red Stop stands out while something runs.
   const homeNext=!$('#bHome').disabled&&(needHome()||(idle()&&!S.sd&&Math.hypot(S.x,S.y)>0.5));
@@ -561,28 +573,24 @@ setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden&&!cur&&!queue.length
 /* ---------- control ---------- */
 // in a hard limit, soft limit or tilt alarm Home resets the engraver first, so one press is enough
 async function homeNow(){if(homing||queue.some(c=>c.cmd==='$H')||(cur&&cur.cmd==='$H')){toast('Homing is already on its way');return false}homing=true;render();try{if((S.state||'').startsWith('Alarm')&&CRIT[S.lastAlarm]){toast('Resetting the engraver, then homing');await resetNow()}await send('$H');toast('Homed');return true}catch(e){toast(e.message);return false}finally{homing=false;render()}}
-$('#bHome').onclick=homeNow;
+$('#bHome').onclick=$('#bHome2').onclick=homeNow;
 $('#bnr').onclick=()=>{if(!$('#bnr').classList.contains('act'))return;showTab('ctl');homeNow()};
 // after a hard limit, soft limit or tilt FluidNC takes no commands until a reset; other alarms clear with $X
 $('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm])resetNow();else send('$X').then(()=>{localStorage.setItem('tlNoHome','1');}).then(()=>setTimeout(()=>{if(S.state.startsWith('Alarm')&&!CRIT[S.lastAlarm]&&S.lastAlarm!==14){setAlarm(99);render()}},1000)).catch(e=>toast(e.message))};
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
 $$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];
   if(firing){if(fireMove())fireNudge(ax,S.step!=='edge'?+sg*S.step:ax==='X'?(+sg>0?W:0)-S.x:(+sg>0?H:0)-S.y);return}
-  if(S.step==='edge'){if(!await ensureHome())return}
-  else if(needHome()&&(S.state||'').startsWith('Alarm')){try{if(CRIT[S.lastAlarm])await resetNow();await send('$X');localStorage.setItem('tlNoHome','1')}catch(e){toast(e.message);return}}
+  if(needHome()){toast('Home first: the engraver does not know where the head is');return}  // nothing moves blind
   send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
-$('#bCenter').onclick=async()=>{if(!await ensureHome())return;send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message))};
-// Frame and Test fire start without a question: the Laser aim switch above them is the one-shot safety catch
-function setArm(v){armed=v;$('#swLaser').classList.toggle('on',v);if(v)armFx();render()}
+$('#bCenter').onclick=async()=>{if(needHome())return;send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message))};
 /* Hand move (homed): drag the head marker - a pulsing target follows the pointer while the head stays; let go and the head
    goes there (the real marker shows where it is on the way), the pointer is not taken until it has arrived.
-   Laser aim off: free moves, no beam. Laser aim on: the marker fills and a light wave pulses, the head waits for Frame or
-   Test fire. Test fire: arrows show and the head can be dragged with the beam on - hand framing. */
+   Beam off: free moves, no beam. Beam on: arrows show and the head can be dragged with the beam on - hand framing. */
 let handTgt=null,handGoing=false,fxT0=0,fxRaf=0;
 function armFx(){fxT0=performance.now();if(!fxRaf)fxRaf=requestAnimationFrame(fxDraw)}
 function fxWave(c,x,y,t,r0,col){for(const d of [0,.5]){const q=((t%1300)/1300+d)%1;c.beginPath();c.arc(x,y,r0+q*24,0,7);c.strokeStyle='rgba('+col+','+(.55*(1-q)).toFixed(2)+')';c.lineWidth=3;c.stroke()}}
 function fxDraw(t){const o=$('#jFx');if(!o){fxRaf=0;return}const c=o.getContext('2d'),k=o.width/W;c.clearRect(0,0,o.width,o.height);
-  if((!armed&&!firing&&!handTgt)||needHome()||!$('#p-ctl').classList.contains('on')){fxRaf=0;return}
+  if((!firing&&!handTgt)||needHome()||!$('#p-ctl').classList.contains('on')){fxRaf=0;return}
   const cl=(v,m)=>Math.min(Math.max(v,9),m-9),hx=cl(S.x*k,o.width),hy=cl((H-S.y)*k,o.height);
   if(handTgt){const tx=cl(handTgt[0]*k,o.width),ty=cl((H-handTgt[1])*k,o.height);
     c.save();c.setLineDash([5,5]);c.strokeStyle='rgba(124,58,237,.6)';c.lineWidth=1.5;c.beginPath();c.moveTo(hx,hy);c.lineTo(tx,ty);c.stroke();c.restore();
@@ -599,8 +607,6 @@ function handInit(h){const cv=$('#jCv');let drag=false,hinted=false;
   const pt=e=>{const r=cv.getBoundingClientRect(),k=cv.width/W,px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
     return[Math.min(W,Math.max(0,px/k)),Math.min(H,Math.max(0,H-py/k))]};
   h.addEventListener('pointerdown',e=>{if(handGoing||!handCan())return;e.preventDefault();
-    // Laser aim on, no Test fire yet: the head waits for Frame or Test fire - say so
-    if(armed&&!firing){toast('Laser aim is on: press Test fire to move the head with the beam, or switch Laser aim off to move it freely',5000);return}
     h.setPointerCapture(e.pointerId);drag=true;handTgt=pt(e);h.style.cursor='grabbing';armFx()});
   h.addEventListener('pointermove',e=>{if(drag)handTgt=pt(e)});
   const end=async()=>{if(!drag)return;drag=false;h.style.cursor='';const t=handTgt;
@@ -611,15 +617,14 @@ function handInit(h){const cv=$('#jCv');let drag=false,hinted=false;
       await new Promise(r=>setTimeout(r,400));  // the jog starts; then wait until the head is there and stands
       for(let i=0;i<300&&!S.state.startsWith('Alarm')&&!(S.state==='Idle'&&Math.hypot(t[0]-S.x,t[1]-S.y)<.1);i++)await new Promise(r=>setTimeout(r,100))}
     catch(e){toast(e.message)}
-    handTgt=null;handGoing=false;render()};  // Laser aim stays on: move again and again
+    if(firing)fireT=Date.now();handTgt=null;handGoing=false;render()};  // a move starts the 60 s of the beam again
   h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
-// The head moves by hand when it is homed and free (not while Measure is on): with Laser aim off freely, without the
-// beam; during Test fire with the beam on - hand framing. With Laser aim on and no Test fire it waits (pointerdown says so).
-const handCan=()=>!handGoing&&!needHome()&&!homing&&!framing&&!S.sd&&(idle()||!!firing)&&!fireEnd&&!$('#cPic .mb.on');
+// The head moves by hand when it is homed and free (not while Measure is on): without the beam, or with Beam on - hand
+// framing. In Calibrate it waits until the hole is chosen.
+const handCan=()=>!handGoing&&!needHome()&&!homing&&!framing&&!S.sd&&(idle()||!!firing)&&!fireEnd&&!$('#cPic .mb.on')&&(MODE!=='cal'||!!CAL.h);
 function handPlace(){const h=$('#jHandle'),cv=$('#jCv');if(!h)return;const k=cv.width/W;
   h.style.display=handGoing||handTgt||handCan()?'':'none';
   h.style.left=Math.min(Math.max(S.x*k,9),cv.width-9)/cv.width*100+'%';h.style.top=Math.min(Math.max((H-S.y)*k,9),cv.height-9)/cv.height*100+'%'}
-$('#swLaser').onclick=()=>{if(!firing)setArm(!armed)};
 async function frame(){
   const b=sel&&sel.seg.length&&!sel.out?sel.bb:{x0:0,y0:0,x1:W,y1:H};
   framing=true;render();
@@ -627,14 +632,14 @@ async function frame(){
     const lap=['G1 X'+b.x1+' Y'+b.y0+' F1500','G1 Y'+b.y1,'G1 X'+b.x0,'G1 Y'+b.y0];
     for(const l of ['G90 G21','G0 X'+b.x0+' Y'+b.y0+' F3000','M3 S10'].concat(...Array(UI.laps).fill(lap),['M5']))await send(l)}
   catch(e){if(e.message!==STOPPED)raw('M5\n');toast(e.message)}  // a reset has switched the laser off already
-  finally{framing=false;setArm(false)}
+  finally{framing=false;render()}
 }
-$('#bFrame').onclick=frame;
-// Test fire: 0.25 mm strokes at F30, 0.5 s each. FluidNC cannot step slower than about F18 on this
+$('#bFrame').onclick=()=>{if(framing)resetNow();else frame()};  // Frame stops by its own button, as the beam
+// Beam on (Test fire): 0.25 mm strokes at F30, 0.5 s each. FluidNC cannot step slower than about F18 on this
 // machine (one slow 0.1 mm stroke at F2.4 took 0.4 s, measured 2026-12-10). The strokes are jogs: the engraver takes
 // no other move before Home. Each is waited for, so a second press stops the laser within half a second.
 const FIRE_S=60;let stroke=false,fireD=.25,fireHalf=false;  // fireHalf: the head stands at the far end of a pair of strokes
-// Homed, the head can be moved during Test fire with the beam on: dragged, or with the arrows of Move head. Taps while it
+// Homed, the head can be moved with the beam on: dragged, or with the arrows. Each move starts the 60 s again. Taps while it
 // moves add up. The strokes wait meanwhile (handGoing).
 let nudge=null;
 const fireMove=()=>!!firing&&!fireEnd&&!needHome()&&(!handGoing||!!nudge);
@@ -643,19 +648,28 @@ async function fireNudge(ax,v){
   nudge={X:0,Y:0};nudge[ax]=v;handGoing=true;render();
   try{while(stroke)await new Promise(r=>setTimeout(r,50));
     while(firing&&(nudge.X||nudge.Y)){const n=nudge;nudge={X:0,Y:0};
-      await send('$J=G91 G21 X'+n.X.toFixed(2)+' Y'+n.Y.toFixed(2)+' F1000');await new Promise(r=>setTimeout(r,100));
+      fireT=Date.now();await send('$J=G91 G21 X'+n.X.toFixed(2)+' Y'+n.Y.toFixed(2)+' F1000');await new Promise(r=>setTimeout(r,100));
       S.state='Jog';for(let i=0;i<120&&S.state==='Jog'&&firing;i++){raw('?');await new Promise(r=>setTimeout(r,50))}}}
   catch(e){toast(e.message)}
   nudge=null;handGoing=false;render()}
-// The tray's picture is moved so that the hole nearest to the beam is where the beam is. The engraver writes nothing
-// while it moves: Test fire ends first.
-$('#bCal').onclick=async()=>{if(!fireMove()||nudge)return;
+// Calibrate: the hole is chosen in the picture (not guessed), the head goes there and the beam comes on; the arrows bring
+// it into the same hole of the real tray; Save moves the picture so that this hole is where the beam is.
+const calHole=(px,py)=>{const T=tray(),h=v=>Math.round(v/10)*10,hx=h(px+T.x),hy=h(py+T.y),x=hx-T.x,y=hy-T.y;
+  return hx>=0&&hx<=60&&hy>=0&&hy<=60&&x>=0&&x<=W&&y>=0&&y<=H?[hx,hy]:null};
+async function calPick(px,py){if(MODE!=='cal'||CAL.h||firing||!trayOn()||needHome()||busy()||acting())return;
+  const h=calHole(px,py),T=tray();if(!h){toast('That hole is outside the work area');return}
+  CAL.h=h;render();
+  try{await send('$J=G90 G21 X'+(h[0]-T.x).toFixed(2)+' Y'+(h[1]-T.y).toFixed(2)+' F1500');await new Promise(r=>setTimeout(r,400));
+    for(let i=0;i<300&&!S.state.startsWith('Alarm')&&S.state!=='Idle';i++)await new Promise(r=>setTimeout(r,100))}
+  catch(e){toast(e.message);CAL.h=null;render();return}
+  if(MODE==='cal'&&CAL.h)testFire()}
+$('#bCal').onclick=async()=>{if(!fireMove()||nudge||!CAL.h)return;
   handGoing=true;while(stroke)await new Promise(r=>setTimeout(r,50));raw('?');await new Promise(r=>setTimeout(r,250));
-  const T=tray(),x=S.x+(fireHalf?-fireD:fireD)/2,y=S.y,near=v=>Math.min(60,Math.max(0,Math.round(v/10)*10)),hx=near(x+T.x),hy=near(y+T.y);handGoing=false;render();
-  if(!await ask('Is the beam in the hole '+hx+' / '+hy+' of the tray?','The picture of the tray moves by '+(T.x-hx+x).toFixed(1)+' / '+(T.y-hy+y).toFixed(1)+' mm (X / Y), so that this hole is where the beam is. Test fire ends.','Yes, save'))return;
-  if(firing){fireEnd=true;render()}
+  const x=S.x+(fireHalf?-fireD:fireD)/2,y=S.y,[hx,hy]=CAL.h;handGoing=false;fireEnd=true;render();
   while(firing)await new Promise(r=>setTimeout(r,100));
-  UI.tray={x:+(hx-x).toFixed(2),y:+(hy-y).toFixed(2)};await saveUi();trayRim();render();imRun()};
+  UI.tray={x:+(hx-x).toFixed(2),y:+(hy-y).toFixed(2)};await saveUi();CAL.h=null;trayRim();render();imRun();
+  toast('Saved: hole '+hx+' / '+hy+' is where the beam was',5000)};
+$('#bCalX').onclick=()=>{if(firing)fireEnd=true;CAL.h=null;render()};
 $('#bCal0').onclick=async()=>{if(busy()||acting())return;delete UI.tray;await saveUi();trayRim();render();imRun()};
 // cut(): why the strokes must end - a reset (Stop, also between two strokes) or a lost connection; '' = go on
 async function fireStroke(d,cut){
@@ -664,20 +678,48 @@ async function fireStroke(d,cut){
   stroke=false}
 async function testFire(){
   if(firing){fireEnd=true;render();return}  // the last strokes end first: the buttons wait until the laser is off
-  firing=Date.now();armFx();render();
+  firing=fireT=Date.now();armFx();render();
   try{if((S.state||'').startsWith('Alarm')){if(CRIT[S.lastAlarm])await resetNow();await send('$X');localStorage.setItem('tlNoHome','1')}
     await send('M3 S10');
     // strokes in pairs (back where they started); while the head is dragged (handGoing) they wait and the beam stays on
     // A jog is refused while a stroke moves and a stroke while the head jogs: one ends before the other starts.
     // Strokes in pairs: after a stop the second one still brings the head back
     const d=fireD=S.x>W-1?-.25:.25,link=ws,was=wipes,cut=()=>wipes!==was?STOPPED:ws!==link?'connection lost':'';
-    for(let back=false;(!fireEnd&&Date.now()-firing<FIRE_S*1000)||back||handGoing;){if(cut())throw new Error(cut());if(handGoing){await new Promise(r=>setTimeout(r,100));continue}
+    for(let back=false;(!fireEnd&&Date.now()-fireT<FIRE_S*1000)||back||handGoing;){if(cut())throw new Error(cut());if(handGoing){await new Promise(r=>setTimeout(r,100));continue}
       await fireStroke(back?-d:d,cut);fireHalf=back=!back}
+    if(!fireEnd)toast('The beam went out after '+FIRE_S+' s without a move',5000);
     await send('M5')}
   catch(e){if(e.message!==STOPPED)raw('M5\n');toast(e.message)}  // a reset has switched the laser off already
-  finally{firing=0;fireEnd=false;stroke=false;fireHalf=false;setArm(false)}
+  finally{firing=0;fireEnd=false;stroke=false;fireHalf=false;render()}
 }
-$('#bFire').onclick=testFire;$('#cPrep').addEventListener('toggle',()=>{if(firing)render()});
+$('#bFire').onclick=testFire;
+// Changing the mode switches the beam off. Head and beam / Job: an accordion as the steps of Image - a chosen file or a
+// started job opens Job, a mode opens Head and beam
+function setMode(m){if(firing)fireEnd=true;const t=trayOn();MODE=m;CAL.h=null;$('#cMode').open=true;if(trayOn()!==t){bgPaint();imRun()}render()}
+$$('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function modePaint(free){const nh=needHome(),cal=MODE==='cal',fm=fireMove(),b=!!firing;
+  $$('#modes button').forEach(e=>e.classList.toggle('on',e.dataset.m===MODE));
+  $('#cMode').classList.toggle('lit',b);$('#svMode').textContent={move:'Move',beam:'Beam',cal:'Calibrate'}[MODE]+(b?' · beam on':'');
+  $('#svJob').textContent=$('#cJob').open?'':$('#jName').textContent+($('#jInfo').textContent.length>1?' · '+$('#jInfo').textContent:'');
+  $('#bHome2').style.display=nh&&MODE!=='cal'&&!b?'':'none';$('#bHome2').disabled=$('#bHome').disabled;$('#bFire').classList.toggle('lit',b&&!fireEnd);
+  const pad=MODE!=='cal'||!!CAL.h,step2=cal&&!!CAL.h;
+  $('#pad').style.display=pad?'':'none';$('#beamRow').style.display=MODE==='beam'||step2?'':'none';$('#bFrame').style.display=MODE==='beam'?'':'none';
+  $('#calS').style.display=cal&&!nh?'':'none';$('#calBtns').style.display=step2?'':'none';$('#calRow').style.display=cal&&!CAL.h?'':'none';
+  $$('.jog button[data-j]').forEach(e=>e.disabled=b?!fm:nh||!(free||(S.state==='Jog'&&!acting())));
+  $('#bCenter').disabled=b||nh||!free;$$('#steps button').forEach(e=>e.disabled=nh&&!b);
+  $('#bFrame').disabled=framing?false:!free;btnSet('#bFrame',framing?'stop':'frame',framing?'Stop frame':'Frame');
+  $('#bFire').disabled=b?fireEnd:!free||(cal&&!CAL.h);
+  btnSet('#bFire',b?'stop':'fire',fireEnd?'Stopping…':b?'Beam off · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-fireT)/1000))+' s':'Beam on');
+  $('#bCal').disabled=!fm||!CAL.h||!!nudge;btnSet('#bCal','play',CAL.h?'Save: beam is in '+CAL.h.join(' / '):'Save');
+  $('#bCal0').disabled=busy()||acting()||!UI.tray;$('#calNow').textContent=UI.tray?'Calibrated: the picture moved '+UI.tray.x.toFixed(1)+' / '+UI.tray.y.toFixed(1)+' mm':'Not calibrated: the picture as drawn';
+  const H1=CAL.h?CAL.h.join(' / '):'';
+  $('#calS1').className=CAL.h?'ok':'on';$('#calS1').lastChild.textContent=CAL.h?'Hole '+H1:'Tap a hole in the picture';
+  $('#calS2').className=CAL.h?'on':'';$('#calS2').lastChild.textContent=CAL.h?'Bring the beam into hole '+H1+' of the real tray':'Bring the beam into that hole of the real tray';
+  const say=MODE==='move'?(nh?'Press Home first: the engraver does not know where the head is.':'The laser stays off. Move the head with the arrows or drag it in the picture.')
+    :MODE==='beam'?(b?(nh?'The beam is on at 1 % where the head stands. Home first to move it.':'The beam is on at 1 %. The arrows and dragging move the bright dot; it goes out after '+FIRE_S+' s without a move.')
+      :nh?'Beam on lights the laser at 1 % where the head stands. Home first to move it.':'Beam on lights the laser at 1 % (it shows where it burns), Frame traces the job.')
+    :nh?'Press Home first: the head goes to the hole you choose.':CAL.h?(b?'The beam is on. Every move starts the '+FIRE_S+' s again.':'The beam went out: press Beam on.'):'Choose the hole you will aim at.';
+  $('#mSay').textContent=say}
 
 /* ---------- files ---------- */
 async function loadFiles(){
@@ -732,7 +774,8 @@ function ruler(c,k){const f=Math.max(11,Math.round(c.canvas.width/46)),T=i=>i%10
 const TRAY={x:0,y:0};
 // the place set with the beam on this engraver (Beam is in the hole), kept in its tinylaser-ui.json
 const tray=()=>UI.tray&&isFinite(UI.tray.x)&&isFinite(UI.tray.y)?UI.tray:TRAY;
-const trayOn=()=>localStorage.getItem('tlBg')!=='paper';
+// Calibrate shows the tray whatever was chosen, without changing the choice: back to it when the mode changes
+const trayOn=()=>MODE==='cal'||localStorage.getItem('tlBg')!=='paper';
 function field(c,k){if(!trayOn()){c.strokeStyle='#c9bfae';c.lineWidth=1;c.globalAlpha=.25;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,H*k);c.moveTo(0,i*k);c.lineTo(W*k,i*k);c.stroke()}c.globalAlpha=1;ruler(c,k);return}
   trayDraw(c,k)}
 // as the printed platform: lines every 5 mm, holes of 2.1 mm every 10 mm from 0 to 50
@@ -755,7 +798,7 @@ function measure(cv){const w=document.createElement('div');w.className='pvw';cv.
   b.innerHTML='<svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>';w.appendChild(b);
   const g=document.createElement('button');g.className='bgB';g.title='Background: paper or the printed alignment tray';g.setAttribute('aria-label','Alignment tray background');
   g.innerHTML='<svg viewBox="0 0 24 24">'+[6,12,18].flatMap(y=>[6,12,18].map(x=>'<circle cx="'+x+'" cy="'+y+'" r="2"/>')).join('')+'</svg>';w.appendChild(g);
-  g.onclick=()=>{if(trayOn())localStorage.setItem('tlBg','paper');else localStorage.removeItem('tlBg');bgPaint();render();imRun()};
+  g.onclick=()=>{if(localStorage.getItem('tlBg')!=='paper')localStorage.setItem('tlBg','paper');else localStorage.removeItem('tlBg');bgPaint();render();imRun()};
   const oc=o.getContext('2d'),k=cv.width/W;let on=false,a=null;
   const pt=e=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width;return[(e.clientX-r.left)*s,(e.clientY-r.top)*s]};
   const paint=(p,q)=>{oc.clearRect(0,0,o.width,o.height);if(!p)return;
@@ -790,7 +833,7 @@ function thumbPut(f,p){if(!p||!p.seg.length)return;const c=document.createElemen
 async function chooseFile(f){
   sel=null;selPath='/'+f.name;jobPv=null;trail=[];S.lastJob='';S.jobName='';$('#mSel').value='';$('#mPass').value=1;madeShow(null);
   $('#jInfo').textContent='reading…';for(const id of ['#jPct','#jTime','#jFs'])$(id).textContent='-';$('#jBar').style.width='0';
-  showTab('ctl');
+  showTab('ctl');$('#cJob').open=true;
   try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);madeShow(txt,f.name);thumbPut(f,sel);
     const past=(b,e)=>b.x0<-e||b.y0<-e||b.x1>W+e||b.y1>H+e,burnOut=past(sel.bb,0);sel.out=sel.seg.length&&(burnOut||past(sel.all,.005));
     sel.long=txt.split('\n').findIndex(l=>l.replace(/\r$/,'').length>GC_MAXLINE)+1;  // 0: none
@@ -920,7 +963,7 @@ async function drawHead(){
   else if(pv){p=pv;done=pv.end||null}
   else if(trail.length){p=tp();done=null}
   else{p=sel;done=sel?{i:0}:null}
-  const cv=$('#jCv');draw(cv,p,done);
+  const cv=$('#jCv');draw(cv,p,done);calRings(cv);
   const c=cv.getContext('2d'),k=cv.width/W;
   // while it homes the head is drawn too (it runs to 0 / 0); before that the position is not known
   if(needHome()&&!S.state.startsWith('Home')){c.fillStyle='#9a8f7d';c.font='600 '+Math.round(cv.width/28)+'px system-ui,sans-serif';c.textAlign='center';c.fillText('Not homed - the head position is not known',cv.width/2,cv.height-14);c.textAlign='start';return}
@@ -930,8 +973,13 @@ async function drawHead(){
   c.save();c.strokeStyle='rgba(124,58,237,.5)';c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(hx,0);c.lineTo(hx,cv.height);c.moveTo(0,hy);c.lineTo(cv.width,hy);c.stroke();c.restore();
   c.beginPath();c.arc(hx,hy,7,0,7);
   if(S.fs[1]>0){c.fillStyle='#7c3aed';c.fill();c.strokeStyle='rgba(124,58,237,.35)';c.lineWidth=6;c.stroke()}
-  else{if(armed){c.fillStyle='rgba(124,58,237,.35)';c.fill()}c.strokeStyle='#7c3aed';c.lineWidth=2.5;c.stroke()}  // armed: filled lightly, it can be dragged
+  else{c.strokeStyle='#7c3aed';c.lineWidth=2.5;c.stroke()}
 }
+function calRings(cv){if(MODE!=='cal'||!trayOn()||needHome())return;const c=cv.getContext('2d'),k=cv.width/W,T=tray();
+  c.save();c.strokeStyle='#e8730c';for(let x=0;x<=60;x+=10)for(let y=0;y<=60;y+=10){const on=CAL.h&&CAL.h[0]===x&&CAL.h[1]===y;
+    if((CAL.h&&!on)||!calHole(x-T.x,y-T.y))continue;c.lineWidth=on?3:1.5;c.beginPath();c.arc((x-T.x)*k,(H-y+T.y)*k,2.3*k,0,7);c.stroke()}c.restore()}
+$('#cPic').addEventListener('click',e=>{if(MODE!=='cal'||CAL.h||$('#cPic .mb.on')||e.target.closest('button'))return;const cv=$('#jCv'),r=cv.getBoundingClientRect();
+  calPick((e.clientX-r.left)/r.width*W,H-(e.clientY-r.top)/r.height*H)});
 $('#bStop').onclick=async()=>{if(firing){fireEnd=true;render();return}if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))resetNow()};
 
 /* ---------- settings ---------- */
@@ -1398,17 +1446,18 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a.f
 // Start / Pause / Stop / Home icons: one size (font glyphs ▶ ■ ⌂ each drew at their own size)
 const IC={repeat:'<path d="M8 2.5a5.5 5.5 0 1 0 5.2 3.7l-1.9.6A3.5 3.5 0 1 1 8 4.5V7l4.2-3.5L8 0z"/>',play:'<path d="M4 2.5v11l9.5-5.5z"/>',pause:'<path d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"/>',stop:'<path d="M3 3h10v10H3z"/>',frame:'<path d="M1.5 3.5h13v9h-13zM3 5v6h10V5z" fill-rule="evenodd"/>',fire:'<path d="M8 .8l1.5 4.6 4.7-1.4-2.9 3.9 2.9 3.9-4.7-1.4L8 15.2l-1.5-4.8-4.7 1.4 2.9-3.9-2.9-3.9 4.7 1.4z"/>',home:'<path d="M8 1.8 1.5 7.6h2v6.6h3.8v-4.3h1.4v4.3h3.8V7.6h2z"/>'};
 function btnSet(sel,ic,label){const b=$(sel),h='<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">'+IC[ic]+'</svg>'+label;if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
-btnSet('#bStop','stop','Stop');btnSet('#bHome','home','Home');btnSet('#bFrame','frame','Frame');
+btnSet('#bStop','stop','Stop');btnSet('#bHome','home','Home');btnSet('#bHome2','home','Home first');btnSet('#bFrame','frame','Frame');
 // Image steps: an accordion - opening one closes the others, so the settings fit without scrolling;
 // each closed step shows what is set in it
-$$('details.step').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)$$('details.step').forEach(o=>{if(o!==d)o.open=false});stepSums()}));
+$$('details.step:not(.cs)').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)$$('details.step:not(.cs)').forEach(o=>{if(o!==d)o.open=false});stepSums()}));
+$$('details.cs').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)$$('details.cs').forEach(o=>{if(o!==d)o.open=false});render()}));
 function stepSums(){const s=(id,v)=>{const e=$(id);if(e)e.textContent=v||''};
   s('#sv1',(imSvg||imPic)?($('#imName').value||'').replace(/\.nc$/,'')||'chosen':'');
   const m=$('#imMatSel').value,w=$('#imRecipe').selectedOptions[0];s('#sv2',m?m+(w?' · '+w.textContent:''):'');
   const md=$('#imMode').selectedOptions[0];s('#sv3',md?md.textContent:'');
   s('#sv4',$('#imW').value?(+$('#imW').value).toFixed(1)+' x '+(+$('#imH').value||0).toFixed(1)+' mm':'');
   s('#sv5',$('#imPow').value?$('#imPow').value+' % · F'+$('#imFeed').value+($('#imPass').value>1?' · '+$('#imPass').value+' passes':''):'')}
-function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(armed)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
+function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(firing)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
 // Anonymous install count and crash reports (firmware Telemetry module, $TE), and the count of engravers on TinyLaser
 async function teleShow(){try{for(const l of await send('$TE')){const m=l.match(/Telemetry: (on|off)/);if(m)$('#swTele').classList.toggle('on',m[1]==='on')}}catch(e){}}
 $('#swTele').onclick=async()=>{const v=!$('#swTele').classList.contains('on');try{const r=await send('$TE='+(v?1:0));if(r.some(l=>/error=busy/.test(l)))toast('Not while the engraver works');teleShow()}catch(e){toast(e.message)}};
@@ -1419,13 +1468,6 @@ function comShow(){if(comDone)return;comDone=true;
     $('#stCom').textContent=s.lasers+(top?' · most on '+top:'');$('#stComBox').style.display=''})
   .catch(()=>{comDone=false})}  // offline (its own network): try again next time
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
-// Computer: Before start and Move head share the space below the job - one open, the other folded, so the column
-// keeps the picture's height. Phone: one long column anyway, so both stay open.
-const wide=matchMedia('(min-width:760px)');
-const accordion=()=>{if(!wide.matches){$('#cPrep').open=true;$('#cMove').open=true}else if($('#cPrep').open&&$('#cMove').open)$('#cMove').open=false};
-$('#cMove').addEventListener('toggle',()=>{if(wide.matches)$('#cPrep').open=!$('#cMove').open});
-$('#cPrep').addEventListener('toggle',()=>{if(!wide.matches)return;if($('#cPrep').open)$('#cMove').open=false;else if(!$('#cMove').open)$('#cMove').open=true});
-wide.addEventListener('change',accordion);accordion();
 measure($('#jCv'));measure($('#imCv'));bgPaint();
 {const fx=document.createElement('canvas');fx.id='jFx';fx.className='mz';fx.width=fx.height=$('#jCv').width;$('#jCv').parentNode.appendChild(fx);
  const h=document.createElement('div');h.id='jHandle';h.title='Drag to move the head';$('#jCv').parentNode.appendChild(h);handInit(h)}  // hand move: effects and the handle

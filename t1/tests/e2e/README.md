@@ -7,7 +7,7 @@ Skirtumas nuo TinyMaker: netikras graveris yra atskiras serveris ([graveris.py](
 | Failas | Sritis |
 |---|---|
 | `test_rysys` | Keli langai, nutrūkęs ryšys per Home, Test fire ar tempimą, tylintis graveris, perkrovimas darbo viduryje |
-| `test_valdymas` | Home, žingsniai, galvos tempimas, Laser aim, Frame, Test fire, aliarmai |
+| `test_valdymas` | Home, žingsniai, galvos tempimas, režimai Move / Beam / Calibrate, Frame, aliarmai |
 | `test_darbai` | Start, Pause, Stop, ėjimai, medžiagos, netinkami failai, užraktai, istorija |
 | `test_failai` | TF kortelės sąrašas, įkėlimas, trynimas |
 | `test_vaizdas` | Visi vaizdo režimai, tvarka, SVG, piešimas, bandymo raštai; kiekvieno G-kodas tikrinamas |

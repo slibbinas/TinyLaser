@@ -105,7 +105,7 @@ def test_demo(browser, tmp_path):
     pg.on('pageerror', lambda e: err.append(str(e)))
     pg.goto(f.as_uri())
     pg.wait_for_function("S.state&&files.length")
-    pg.click('#bHome')
+    pg.click('#bHome2')                         # not homed: Head and beam has its own Home
     pg.wait_for_function("S.state==='Idle'")
     pg.click(".tabs button[data-p='files']")
     pg.click('#fList .file')

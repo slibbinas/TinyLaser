@@ -74,7 +74,7 @@ def test_nutruko_tempiant(pultas, g):
 def test_nutruko_per_test_fire(pultas, g):
     """Ryšys nutrūksta degant Test fire: vėl prisijungęs puslapis pirmiausia išjungia lazerį."""
     p = pultas
-    p.click('#swLaser')
+    p.click("#modes button[data-m='beam']")
     p.click('#bFire')
     p.wait(700)
     assert g.on, 'lazeris neįsijungė'
