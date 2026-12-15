@@ -302,8 +302,8 @@ def test_ilgas_medziagos_vardas(pultas, g, png):
     assert len(l) <= 127 and json.loads(l.replace('; TinyLaser image ', ''))['p'] == 50
 
 
-def test_paveikslas_kimba_prie_tinklelio(pultas, png):
-    """Tempiamas paveikslas kimba prie padėklo linijų ir neišeina už lauko; ant popieriaus padedamas ten, kur paleistas."""
+def test_paveikslas_tempiamas(pultas, png):
+    """Tempiamas paveikslas padedamas ten, kur paleistas, ir neišeina už lauko."""
     p = pultas
     p.picture(png)
     p.step(4)
@@ -316,10 +316,8 @@ def test_paveikslas_kimba_prie_tinklelio(pultas, png):
         p.drag(a[0], a[1], b[0] - a[0], b[1] - a[1])
         p.wait(600)
         return p.js("[+document.querySelector('#imCx').value,+document.querySelector('#imCy').value]")
-    assert tempti(20.6, 18.1) == [20, 17.5]     # the left edge at 10, the lower edge at 10
-    x0, y0, x1, y1 = ribos(tikrinti(p.gcode()))
-    assert 9.9 <= x0 and x1 <= 30.1 and 9.9 <= y0 and y1 <= 25.1
-    assert tempti(54, 54) == [45, 47.5]         # the field's edge
-    p.click('#p-img .bgB')
     x, y = tempti(21.2, 20.8)
-    assert abs(x - 21.2) < 0.3 and abs(y - 20.8) < 0.3 and [x, y] != [20, 17.5]
+    assert abs(x - 21.2) < 0.3 and abs(y - 20.8) < 0.3
+    x0, y0, x1, y1 = ribos(tikrinti(p.gcode()))
+    assert 10.9 <= x0 and x1 <= 31.5 and 12.9 <= y0 and y1 <= 28.5
+    assert tempti(54, 54) == [45, 47.5]         # the field's edge

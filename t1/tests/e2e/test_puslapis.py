@@ -118,23 +118,19 @@ def test_demo(browser, tmp_path):
 
 
 def test_padeklo_fonas(pultas):
-    """Iš karto matomas padėklas: skylutės kas 10 mm nuo apatinio kairiojo kampo; mygtukas grąžina popierių, tai lieka perkrovus."""
+    """Padėklas rodomas tik Calibrate režime: skylutės kas 10 mm nuo apatinio kairiojo kampo; kitur - popierius, mygtuko nėra."""
     p = pultas
     spalva = "(s=>{const c=document.querySelector(s),k=c.width/55,d=c.getContext('2d').getImageData((%s)*k,(55-(%s))*k,1,1).data;return d[0]})('%s')"
-    assert p.on('#cPic .bgB') and p.on('#p-img .bgB')
-    for cv in ('#jCv', '#imCv'):
-        for x, y in ((10, 10), (50, 10), (10, 50), (40, 30)):
-            assert p.js(spalva % (x, y, cv)) < 90 < p.js(spalva % (x - 2.5, y + 2.5, cv)), (cv, x, y)
+    assert p.js(spalva % (40, 30, '#jCv')) > 150 and not p.visible('#cPic .trayBg') and not p.visible('.bgB')
+    p.click("#modes button[data-m='cal']")
+    for x, y in ((10, 10), (50, 10), (10, 50), (40, 30)):
+        assert p.js(spalva % (x, y, '#jCv')) < 90 < p.js(spalva % (x - 2.5, y + 2.5, '#jCv')), (x, y)
     # the corner 0 / 0 is whole: its hole goes on beyond the field, and the numbers stand out there
-    krastas = "(()=>{const c=document.querySelector('.trayBg'),k=c.width/59.2,d=c.getContext('2d').getImageData(3.1*k,56.6*k,1,1).data;return d[0]})()"
+    krastas = "(()=>{const c=document.querySelector('#cPic .trayBg'),k=c.width/59.2,d=c.getContext('2d').getImageData(3.1*k,56.6*k,1,1).data;return d[0]})()"
     assert p.js(krastas) < 90
-    assert p.box('#jCv')['width'] < p.box('.trayBg')['width'] * .94
+    assert p.box('#jCv')['width'] < p.box('#cPic .trayBg')['width'] * .94
     p.shot('Padėklo fonas')
-    p.click('#cPic .bgB')
-    assert not p.on('#cPic .bgB') and not p.on('#p-img .bgB') and not p.visible('#cPic .trayBg')
-    assert p.js(spalva % (40, 30, '#jCv')) > 150 and p.js(spalva % (40, 30, '#imCv')) > 150
-    p.page.reload()
-    p.ready()
-    assert not p.on('#cPic .bgB')
-    p.click('#cPic .bgB')
-    assert p.js(spalva % (40, 30, '#jCv')) < 90
+    p.click("#modes button[data-m='move']")
+    assert p.js(spalva % (40, 30, '#jCv')) > 150 and not p.visible('#cPic .trayBg')
+    p.tab('img')
+    assert p.js(spalva % (40, 30, '#imCv')) > 150 and not p.visible('#p-img .trayBg')

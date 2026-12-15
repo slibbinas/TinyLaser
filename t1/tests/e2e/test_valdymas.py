@@ -296,10 +296,8 @@ def test_rodykles_be_home(pultas, g):
 
 def test_padeklo_kalibravimas(pultas, g):
     """Calibrate: skylutę pasirenki paveiksle, galva ten nuvažiuoja ir įsijungia spindulys; rodyklėmis įvedus į tikrą skylutę
-    „Save“ perstumia piešinį; lieka graveryje; Reset grąžina. Cancel nieko nekeičia. Padėklo fonas rodomas tik šiame
-    režime, naudotojo pasirinktas popierius lieka."""
+    „Save“ perstumia piešinį; lieka graveryje; Reset grąžina. Cancel nieko nekeičia. Padėklas rodomas tik šiame režime."""
     p = pultas
-    p.js("localStorage.setItem('tlBg','paper')")
     rezimas(p, 'cal')
     assert p.js('trayOn()')
     assert 'Tap a hole' in p.text('#calS') and not p.enabled('#bCal0')
@@ -332,7 +330,24 @@ def test_padeklo_kalibravimas(pultas, g):
     p.wait(500)
     assert 'tray' not in json.loads(g.flash['tinylaser-ui.json']) and not p.enabled('#bCal0')
     rezimas(p, 'move')
-    assert not p.js('trayOn()') and p.js("localStorage.getItem('tlBg')") == 'paper'
+    assert not p.js('trayOn()')
+
+
+def test_kitas_skirtukas_isjungia(pultas, g):
+    """Išėjus iš Control į kitą skirtuką spindulys užgęsta, režimas grįžta į Move, padėklas pasislepia."""
+    p = pultas
+    rezimas(p, 'beam')
+    p.click('#bFire')
+    p.until('S.fs[1]>0')
+    p.tab('img')
+    p.until('!firing')
+    p.wait(500)
+    assert not g.on and p.js("MODE") == 'move'
+    p.tab('ctl')
+    rezimas(p, 'cal')
+    assert p.js('trayOn()')
+    p.tab('img')
+    assert not p.js('trayOn()') and p.js("MODE") == 'move'
 
 
 def test_stop_per_test_fire(pultas, g):
