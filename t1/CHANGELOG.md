@@ -49,6 +49,13 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
 - One action at a time: while the beam is on, Frame or Home runs or a job runs, what would mix with it is folded or
   locked and says what to finish first. Settings and the TF card list wait during a job, Frame or Home (before, the
   tilt switches could write the engraver's settings in the middle of a job); Image can prepare a picture, Save waits.
+- Image tools on the picture: Size, Snap, Draw and Ruler stand in a column in its top right corner; each opens its
+  panel beside it. Drag the picture to move it and its corners to resize it; Size and place left the steps. A new
+  picture takes half the field, in the middle (Fit field makes it fill the field). The picture may stand past the
+  edge: only the part inside the field burns, the edge it crosses turns red, 1 mm of it stays in.
+- Control: the same Snap for the head - Grid to the 5 mm lines, Pins to the middle of a tray hole; with Pins the
+  holes show on the picture.
+- The ? tips open upwards and no longer push the page sideways.
 
 ## 0.1.17
 

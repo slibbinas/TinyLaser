@@ -60,10 +60,20 @@ details[open]::details-content{height:auto;overflow:visible}
 canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
 .imAdj{grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;margin-top:6px}.imAdj input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:6px 0 4px}
 .imInv{display:flex!important;align-items:center;gap:6px;height:28px;margin:0 0 1px!important;white-space:nowrap}.imInv input{accent-color:var(--accent);width:18px;height:18px;margin:0}
-.snapRow{display:flex;align-items:center;gap:8px;margin-top:8px}.snapRow .seg{flex:1;grid-template-columns:repeat(3,1fr);margin:0}#imPins{min-height:1.3em;margin-top:4px}#imPins:empty{display:none}.pvw{position:relative}.trayw{position:relative;width:100%;border-radius:10px;overflow:hidden}.trayBg{display:none;position:absolute;inset:0;width:100%;height:100%}.trayw.on{padding:1.69% .85% 5.4% 6.25%}.trayw.on .trayBg{display:block}.trayw.on canvas.pv{border-radius:0}#jHandle{position:absolute;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:2}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tools{position:absolute;right:8px;top:28px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.pvw .tools>button{position:static;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae99;background:#f3efe6a6;color:#6f6453;line-height:0;cursor:pointer;font-size:17px}
+.pvw .tools>button:hover{background:#f3efe6ee}.pvw .tools>button.set{border-color:var(--accent);color:var(--accent)}.pvw .tools>button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pvw .tools>button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+.tpop{position:absolute;right:50px;top:28px;z-index:4;width:min(290px,calc(100% - 70px));background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:10px 12px}
+.tpH{display:block;margin-bottom:6px;font-size:13px}.snapOpts{display:flex;flex-direction:column;gap:4px}
+.snapOpts button{display:flex;gap:8px;align-items:flex-start;text-align:left;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--tile);color:var(--text);font:13px/1.35 inherit;cursor:pointer}
+.snapOpts button b{min-width:38px}.snapOpts button span{color:var(--muted,#8a8f98)}.snapOpts button.on{border-color:var(--accent)}.snapOpts button.on b{color:var(--accent)}
+.imK{position:absolute;z-index:2;width:14px;height:14px;margin:-7px 0 0 -7px;background:#fff;border:2px solid var(--accent);border-radius:3px;touch-action:none;display:none}
+@media(pointer:coarse){.imK{width:22px;height:22px;margin:-11px 0 0 -11px}}
+#imPins{min-height:1.3em;margin-top:4px}#imPins:empty{display:none}.pvw{position:relative}.trayw{position:relative;width:100%;border-radius:10px;overflow:hidden}.trayBg{display:none;position:absolute;inset:0;width:100%;height:100%}.trayw.on{padding:1.69% .85% 5.4% 6.25%}.trayw.on .trayBg{display:block}.trayw.on canvas.pv{border-radius:0}#jHandle{position:absolute;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:2}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pvw .mb{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;line-height:0}
 #imMove{position:absolute;z-index:1;touch-action:none;cursor:move}#imMove.on{outline:2px dashed var(--accent)}#imMove i{position:absolute;inset:0;display:none;border-radius:50%;background:#f3efe6cc;border:1px solid #c9bfae;color:#6f6453;font:600 22px/38px system-ui,sans-serif;text-align:center}
-@media(pointer:coarse){#imMove i{display:block}#imMove.on i{display:none}}.pvw .mb{z-index:2}.pvw .mb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}.pvw .mb.on{background:var(--accent);border-color:var(--accent);color:#fff}
+@media(pointer:coarse){#imMove i{display:block}#imMove.on i{display:none}}.pvw .mb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:30}
 .ov.show{display:flex}
 .sheet{background:var(--card);border-radius:18px 18px 0 0;padding:14px;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-top:1px solid var(--line)}
@@ -90,7 +100,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 .card h3,.jrow{display:flex;align-items:center;gap:6px}.jn.none{font-weight:400;font-size:13px;color:var(--muted)}
 .q{margin-left:auto;flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font:700 12px/18px system-ui,sans-serif;text-align:center;cursor:help;position:relative;user-select:none}
 .q:hover,.q:focus{color:var(--accent);border-color:var(--accent);outline:none}
-.q:hover::after,.q:focus::after{content:attr(data-tip);position:absolute;right:-4px;top:26px;width:min(300px,80vw);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:400 13px/1.4 system-ui,sans-serif;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:20;white-space:normal}
+.q:hover::after,.q:focus::after{content:attr(data-tip);position:absolute;right:-4px;bottom:calc(100% + 6px);width:min(300px,80vw);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:400 13px/1.4 system-ui,sans-serif;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:20;white-space:normal}
 /* Settings: Console beside Backup and About, as tall as both */
 @media(min-width:760px){#cCon{grid-row:span 2;display:flex;flex-direction:column;margin-bottom:10px;contain:size}#cCon pre.log{flex:1;max-height:none;min-height:0;height:0}}  /* as tall as Backup + About; contain:size - the log never makes it taller, it scrolls inside */
 /* Control: the picture | the job, Before start, Move (folded). Phone: the job first, then the picture. */
@@ -168,7 +178,8 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
 <!-- Control: the picture on the left; on the right the job (state, file, Start / Stop / Home; while the head is worked with
      the job folds), and one card Move / Beam / Calibrate for the head and the beam -->
 <div class="page on" id="p-ctl"><div class="ctl">
-  <div class="card" id="cPic"><canvas class="pv" id="jCv" width="560" height="560"></canvas></div>
+  <div class="card" id="cPic"><canvas class="pv" id="jCv" width="560" height="560"></canvas>
+   <div class="tpop" id="pSnapC" hidden><b class="tpH">Snap</b><div class="snapOpts"><button data-s="off"><b>Off</b><span>The head goes where you drop it.</span></button><button data-s="grid"><b>Grid</b><span>The head snaps to the 5 mm lines.</span></button><button data-s="pins"><b>Pins</b><span>The head goes to the middle of a tray hole.</span></button></div></div></div>
   <div class="side">
   <div class="card" id="cSt">
    <div class="kv">
@@ -223,7 +234,16 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
    <label class="note dFill"><input type="checkbox" id="dFill"> Fill</label>
    <button id="dBlank" title="An empty white field to draw on">Blank</button>
   </div>
-  <div class="snapRow"><span class="k">Snap</span><div class="seg" id="imSnapSeg"><button data-s="off">Off</button><button data-s="grid">Grid</button><button data-s="pins">Pins</button></div><span class="q" tabindex="0" data-tip="Off: the picture goes where you drop it. Grid: its edges or its middle snap to the 5 mm lines of the paper. Pins: for the printed alignment tray - the picture always touches filament pins (1.75 mm) in the tray holes, and the orange dots show which holes to put them in. Control shows the same pins for the job.">?</span></div>
+  <div class="tpop" id="pSnapI" hidden><b class="tpH">Snap</b><div class="snapOpts" id="imSnapSeg"><button data-s="off"><b>Off</b><span>Goes where you drop it.</span></button><button data-s="grid"><b>Grid</b><span>Edges or middle snap to the 5 mm lines.</span></button><button data-s="pins"><b>Pins</b><span>For the printed tray: touches filament pins in the holes; orange dots show which holes.</span></button></div></div>
+  <div class="tpop" id="pSize" hidden><b class="tpH">Size and place</b>
+   <div class="grid4">
+    <label class="note">Width<input type="number" id="imW" class="inp" step="0.5"></label>
+    <label class="note">Height<input type="number" id="imH" class="inp" disabled></label>
+    <label class="note">Centre X<input type="number" id="imCx" class="inp" step="0.5"></label>
+    <label class="note">Centre Y<input type="number" id="imCy" class="inp" step="0.5"></label>
+   </div>
+   <div class="two" style="margin-top:6px"><button class="b sec" id="imFitB">Fit field</button><button class="b sec" id="imCtrB">Center</button></div>
+   <div class="note" style="margin-top:4px">Or drag the picture, and its corners for the size.</div></div>
   <div class="note" id="imPins"></div>
  </div></div>
  <div class="card imSet">
@@ -258,15 +278,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
   </div>
   <div class="note" data-m="cut">Cut follows the lines of an SVG drawing, pass after pass. Choose an .svg file in 1.</div>
   </details>
-  <details class="step" id="st4"><summary><span class="stN">4</span>Size and place<span class="stV" id="sv4"></span></summary>
-  <div class="grid4">
-   <label class="note">Width<input type="number" id="imW" class="inp" step="0.5"></label>
-   <label class="note">Height<input type="number" id="imH" class="inp" disabled></label>
-   <label class="note">Centre X<input type="number" id="imCx" class="inp" step="0.5"></label>
-   <label class="note">Centre Y<input type="number" id="imCy" class="inp" step="0.5"></label>
-  </div>
-  </details>
-  <details class="step" id="st5"><summary><span class="stN">5</span>Power, feed, dot, passes<span class="stV" id="sv5"></span></summary>
+  <details class="step" id="st5"><summary><span class="stN">4</span>Power, feed, dot, passes<span class="stV" id="sv5"></span></summary>
    <div class="grid3">
     <label class="note">Power, %<input type="number" id="imPow" class="inp" step="5" min="1" max="100"></label>
     <label class="note">Feed, mm/min<input type="number" id="imFeed" class="inp" step="10"></label>
@@ -605,9 +617,12 @@ function fxDraw(t){const o=$('#jFx');if(!o){fxRaf=0;return}const c=o.getContext(
 // The head is dragged by an invisible handle over its marker (#jHandle, touch-action:none): a finger there drags,
 // a finger anywhere else on the picture still scrolls the page (on the canvas itself the browser took the touch
 // for a scroll and cut the drag short).
+// Snap for the head (the same setting as Image): Grid - to the 5 mm lines within 1 mm; Pins - the middle of a tray hole
+function snapHead(x,y){if(SNAP==='pins'){const T=tray(),g=(v,o)=>Math.min(W,Math.max(0,Math.round((v+o)/10)*10-o));return[g(x,T.x),g(y,T.y)]}
+  if(SNAP==='grid'){const g=v=>{const r=Math.round(v/5)*5;return Math.abs(r-v)<1?r:v};return[g(x),g(y)]}return[x,y]}
 function handInit(h){const cv=$('#jCv');let drag=false,hinted=false;
   const pt=e=>{const r=cv.getBoundingClientRect(),k=cv.width/W,px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
-    return[Math.min(W,Math.max(0,px/k)),Math.min(H,Math.max(0,H-py/k))]};
+    return snapHead(Math.min(W,Math.max(0,px/k)),Math.min(H,Math.max(0,H-py/k)))};
   h.addEventListener('pointerdown',e=>{if(handGoing||!handCan())return;e.preventDefault();
     h.setPointerCapture(e.pointerId);drag=true;handTgt=pt(e);h.style.cursor='grabbing';armFx()});
   h.addEventListener('pointermove',e=>{if(drag)handTgt=pt(e)});
@@ -799,7 +814,7 @@ let SNAP=['off','grid','pins'].includes(localStorage.getItem('tlSnap'))?localSto
 const tray=()=>UI.tray&&isFinite(UI.tray.x)&&isFinite(UI.tray.y)?UI.tray:TRAY;
 // The printed tray shows only in Calibrate; elsewhere the picture is on paper, where it does not hide the job (V 2026-12-15)
 const trayOn=()=>MODE==='cal';
-function field(c,k){if(c.canvas.id==='imCv'&&SNAP==='pins'){const T=tray();c.fillStyle='#b9b4aa';
+function field(c,k){if(SNAP==='pins'&&!trayOn()){const T=tray();c.fillStyle='#b9b4aa';
     for(let x=0;x<=60;x+=10)for(let y=0;y<=60;y+=10){const X=x-T.x,Y=y-T.y;if(X>-1.1&&X<W+1.1&&Y>-1.1&&Y<H+1.1){c.beginPath();c.arc(X*k,(H-Y)*k,1.05*k,0,7);c.fill()}}ruler(c,k);return}
   if(!trayOn()){c.strokeStyle='#c9bfae';c.lineWidth=1;c.globalAlpha=.25;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,H*k);c.moveTo(0,i*k);c.lineTo(W*k,i*k);c.stroke()}c.globalAlpha=1;ruler(c,k);return}
   trayDraw(c,k)}
@@ -821,11 +836,23 @@ function trayRim(){$$('.trayBg').forEach(o=>{const c=o.getContext('2d'),k=o.widt
   c.translate(3.7*k,k);trayDraw(c,k);c.font='700 '+f+'px system-ui,sans-serif';c.fillStyle='#55585d';c.textAlign='center';c.textBaseline='middle';
   for(let i=0;i<=60;i+=10){const x=i-T.x,y=i-T.y;if(x>-1&&x<W+1)c.fillText(i,x*k,(H+2.15)*k);if(y>-1&&y<H+1)c.fillText(i,-2.4*k,(H-y)*k)}})}
 // Measure: after the ruler button, drag across a picture (mouse or finger); off, a finger scrolls and a click does nothing
+// one panel open at a time on a picture; a second press or Escape shuts it
+function tPop(w,btn,pop){const open=pop.hidden;w.querySelectorAll('.tpop').forEach(o=>o.hidden=true);w.querySelectorAll('.tools>button[id^=t]').forEach(x=>x.classList.remove('on'));
+  if(open){pop.hidden=false;btn.classList.add('on')}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$$('.tpop').forEach(o=>o.hidden=true);$$('.tools>button[id^=t]').forEach(x=>x.classList.remove('on'))}});
 function measure(cv){const w=document.createElement('div');w.className='pvw';cv.parentNode.insertBefore(w,cv);w.appendChild(cv);
-  const tw=document.createElement('div'),tb=document.createElement('canvas');tw.className='trayw';tb.className='trayBg';tb.width=tb.height=Math.round(cv.width*59.2/55);w.parentNode.insertBefore(tw,w);tw.append(tb,w);if(cv.id==='imCv')w.appendChild($('#dOpen'));  // Drawing tools: over the tray and the ruler buttons
+  const tw=document.createElement('div'),tb=document.createElement('canvas');tw.className='trayw';tb.className='trayBg';tb.width=tb.height=Math.round(cv.width*59.2/55);w.parentNode.insertBefore(tw,w);tw.append(tb,w);
   const o=document.createElement('canvas');o.className='mz';o.width=cv.width;o.height=cv.height;w.appendChild(o);
   const b=document.createElement('button');b.className='mb';b.title='Measure: drag across the picture';b.setAttribute('aria-label','Measure');
-  b.innerHTML='<svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>';w.appendChild(b);
+  b.innerHTML='<svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>';
+  // the tools stand in a column in the top right corner of the picture; each panel opens beside its button (V 2026-12-15)
+  const tl=document.createElement('div');tl.className='tools';w.appendChild(tl);
+  const tb2=(id,title,svg,pop)=>{const x=document.createElement('button');x.id=id;x.title=title;x.setAttribute('aria-label',title);x.innerHTML='<svg viewBox="0 0 24 24">'+svg+'</svg>';tl.appendChild(x);
+    if(pop){w.appendChild($(pop));x.onclick=()=>tPop(w,x,$(pop))}return x};
+  const SNAPI='<path d="M4 4h16v16H4zM4 12h16M12 4v16"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/>';
+  if(cv.id==='imCv'){tb2('tSize','Size and place','<path d="M4 9V4h5M20 15v5h-5M4 4l7 7M20 20l-7-7"/>','#pSize');tb2('tSnapI','Snap',SNAPI,'#pSnapI');tl.appendChild($('#dOpen'))}
+  else tb2('tSnapC','Snap',SNAPI,'#pSnapC');
+  tl.appendChild(b);
   const oc=o.getContext('2d'),k=cv.width/W;let on=false,a=null;
   const pt=e=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width;return[(e.clientX-r.left)*s,(e.clientY-r.top)*s]};
   const paint=(p,q)=>{oc.clearRect(0,0,o.width,o.height);if(!p)return;
@@ -1245,24 +1272,29 @@ function imRun(){stepSums();imArea=null;imPlace();$('#imPins').textContent='';
   if(p.mode==='cut'){
     if(!imSvg){$('#imInfo').textContent='Cut needs an SVG drawing: choose an .svg file';imOut=null;imCanSave();return}
     const sc=p.w/imSvg.w,x0=p.cx-p.w/2,yT=p.cy+p.h/2,polys=imSvg.polys.map(pl=>pl.map(([x,y])=>[x0+x*sc,yT-y*sc]));
-    const lines=[imMeta(p)].concat(TLImg.cutGcode(polys,p));
+    const inside=clipPolys(polys),lines=[imMeta(p)].concat(TLImg.cutGcode(inside,p)),clip=x0<0||yT-p.h<0||x0+p.w>W||yT>H;
     c.strokeStyle='#3a2a1a';c.lineWidth=1.6;c.beginPath();for(const pl of polys){c.moveTo(pl[0][0]*k,(H-pl[0][1])*k);for(const q of pl)c.lineTo(q[0]*k,(H-q[1])*k)}c.stroke();
-    const out=x0<0||yT-p.h<0||x0+p.w>W||yT>H;c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-yT)*k,p.w*k,p.h*k);c.setLineDash([]);
+    const out=!inside.length;c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-yT)*k,p.w*k,p.h*k);c.setLineDash([]);edgeMarks(c,k,x0,yT-p.h,x0+p.w,yT);
     imArea={x:p.cx,y:p.cy,w:p.w,h:p.h};if(imSnapApply())return;imPlace();imPinsShow(c,k,lines);
-    imResult(lines,TLImg.minutes(lines,p.feed),p.w,p.h,out,' · '+p.passes+(p.passes>1?' passes':' pass'));return}
+    imResult(lines,TLImg.minutes(lines,p.feed),p.w,p.h,out,' · '+p.passes+(p.passes>1?' passes':' pass')+(clip&&!out?' · burns only the part inside the field':''));return}
   if(!imPic){$('#imInfo').textContent='Choose an image';imOut=null;imCanSave();return}
   const g=TLImg.prepare(imPic,p),nx=g.w;let L=TLImg.levels(g,p);
   const txt=$('#imText').value.trim();
   if(txt){const th=Math.round(5.5/p.step),gap=Math.round(0.8/p.step);for(let i=0;i<gap;i++)L.push(new Array(nx).fill(0));L=L.concat(TLImg.textRows(txt,'sans-serif',nx,th,p.power))}
-  const gen=o=>o==='rows'?TLImg.gcode(L,nx,p):TLImg.gcodeObjects(L,nx,Object.assign({},p,{outline:o==='outline'}));
+  // past the edge: only the rows and columns inside the 55 mm field go into the file (V 2026-12-15)
+  const fx0=p.cx-p.w/2,fy1=p.cy+L.length*p.step/2,c0=Math.max(0,Math.ceil(-fx0/p.step-1e-6)),c1=Math.min(nx,Math.floor((W-fx0)/p.step+1e-6)),
+    r0=Math.max(0,Math.ceil((fy1-H)/p.step-1e-6)),r1=Math.min(L.length,Math.floor(fy1/p.step+1e-6)),clip=c0>0||c1<nx||r0>0||r1<L.length,
+    Lb=clip?L.slice(r0,r1).map(r=>r.slice(c0,c1)):L,nb=clip?Math.max(0,c1-c0):nx,
+    pb=clip?Object.assign({},p,{w:nb*p.step,cx:fx0+(c0+nb/2)*p.step,cy:fy1-(r0+(r1-r0)/2)*p.step}):p;
+  const gen=o=>o==='rows'?TLImg.gcode(Lb,nb,pb):TLImg.gcodeObjects(Lb,nb,Object.assign({},pb,{outline:o==='outline'}));
   const one=gen(p.order),lines=[imMeta(p)].concat(TLImg.repeat(one,p.passes)),hh=L.length*p.step;
-  const x0=p.cx-p.w/2,x1=p.cx+p.w/2,y0=p.cy-hh/2,y1=p.cy+hh/2,out=x0<0||y0<0||x1>W||y1>H;
+  const x0=p.cx-p.w/2,x1=p.cx+p.w/2,y0=p.cy-hh/2,y1=p.cy+hh/2,out=!nb||r1<=r0;
   // preview: burnt dots on the 55 x 55 mm field
   const lo=p.mode==='gray'?p.pmin:0;
   L.forEach((row,r)=>row.forEach((s,cc)=>{if(!s)return;const t=.25+.75*Math.max(0,(s-lo)/Math.max(1,p.power-lo));c.fillStyle='rgba(58,42,26,'+t.toFixed(2)+')';c.fillRect((x0+cc*p.step)*k,(H-(y1-r*p.step))*k,p.step*k+.5,p.step*k+.5)}));
-  c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-y1)*k,p.w*k,hh*k);c.setLineDash([]);
+  c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-y1)*k,p.w*k,hh*k);c.setLineDash([]);edgeMarks(c,k,x0,y0,x1,y1);
   imArea={x:p.cx,y:p.cy,w:p.w,h:hh};if(imSnapApply())return;imPlace();imPinsShow(c,k,lines);
-  imResult(lines,TLImg.minutes(one,p.feed)*p.passes,p.w,hh,out,p.passes>1?' · '+p.passes+' passes':'');
+  imResult(lines,TLImg.minutes(one,p.feed)*p.passes,p.w,hh,out,(p.passes>1?' · '+p.passes+' passes':'')+(clip&&!out?' · burns only the part inside the field: '+(nb*p.step).toFixed(1)+' x '+((r1-r0)*p.step).toFixed(1)+' mm':''));
   if(imPulse){imPulse=false;const b=$('#imInfo');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}
   const run=++imOrdRun;setTimeout(()=>{if(run!==imOrdRun)return;
     for(const o of $('#imOrder').options){o.hidden=o.value==='outline'&&p.mode!=='threshold';if(o.hidden)continue;
@@ -1292,24 +1324,46 @@ function pinsDraw(c,k,pins){if(!pins||!pins.length)return;const T=tray();c.save(
   if(q){c.setLineDash([6,4]);c.strokeStyle='#e8720c';c.lineWidth=1.5;c.strokeRect(q[0]*k,(H-q[3])*k,(q[2]-q[0])*k,(q[3]-q[1])*k);c.setLineDash([])}c.fillStyle='#e8720c';c.strokeStyle='#fff';c.lineWidth=1.5;
   for(const [x,y] of pins){c.beginPath();c.arc((x-T.x)*k,(H-y+T.y)*k,PIN*k,0,7);c.fill();c.stroke()}c.restore()}
 const pinsText=p=>p.map(q=>q[0]+' / '+q[1]).join(', ');
-function snapPaint(){$$('#imSnapSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===SNAP))}
-$$('#imSnapSeg button').forEach(b=>b.onclick=()=>{SNAP=b.dataset.s;try{localStorage.setItem('tlSnap',SNAP)}catch(e){}snapPaint();imSnapDue=SNAP!=='off';imRun()});
+function snapPaint(){$$('.snapOpts button').forEach(b=>b.classList.toggle('on',b.dataset.s===SNAP));$$('#tSnapI, #tSnapC').forEach(b=>{b.classList.toggle('set',SNAP!=='off');b.title='Snap: '+SNAP})}
+$$('.snapOpts button').forEach(b=>b.onclick=()=>{SNAP=b.dataset.s;try{localStorage.setItem('tlSnap',SNAP)}catch(e){}snapPaint();imSnapDue=SNAP!=='off';imRun();render()});
 snapPaint();
 let imArea=null;
-function imPlace(a){const h=$('#imMove');if(!h)return;a=a||imArea;
-  if(!a||dTool||$('#p-img .mb.on')){h.style.display='none';return}
+function imPlace(a){const h=$('#imMove');if(!h)return;a=a||imArea;const K=$$('.imK');
+  if(!a||dTool||$('#p-img .mb.on')){h.style.display='none';K.forEach(e=>e.style.display='none');return}
+  // a corner past the edge of the field is hidden (it would stand over the settings card); the others still resize
+  K.forEach((e,i)=>{const x=a.x+(i%2?1:-1)*a.w/2,y=a.y+(i<2?1:-1)*a.h/2;e.style.display=x>=0&&x<=W&&y>=0&&y<=H?'block':'none';e.style.left=x/W*100+'%';e.style.top=(H-y)/H*100+'%'})
   const coarse=matchMedia('(pointer:coarse)').matches&&!h.classList.contains('on'),px=v=>v/W*100+'%';h.style.display='';
   if(coarse)Object.assign(h.style,{left:'calc('+px(a.x)+' - 20px)',top:'calc('+px(H-a.y)+' - 20px)',width:'40px',height:'40px'});
   else Object.assign(h.style,{left:px(a.x-a.w/2),top:px(H-a.y-a.h/2),width:px(a.w),height:px(a.h)})}
-function imSnap(c,size,max){return size<=max?Math.min(max-size/2,Math.max(size/2,c)):c}
+// the picture may stand past the edge of the field (only the part inside burns); 1 mm of it stays in, so it is found
+function imSnap(c,size,max){return Math.min(max+size/2-1,Math.max(1-size/2,c))}
 (function(){const cv=$('#imCv'),h=document.createElement('div');h.id='imMove';h.title='Drag the picture to its place';h.innerHTML='<i>✥</i>';cv.parentNode.appendChild(h);
   let s=null,to=null;
   h.addEventListener('pointerdown',e=>{if(!imArea)return;e.preventDefault();h.setPointerCapture(e.pointerId);s={x:e.clientX,y:e.clientY,a:imArea,k:cv.getBoundingClientRect().width/W};to=null});
   h.addEventListener('pointermove',e=>{if(!s)return;const dx=(e.clientX-s.x)/s.k,dy=(s.y-e.clientY)/s.k;if(!to&&Math.hypot(dx,dy)<.5)return;
     h.classList.add('on');to=Object.assign(snapTo({x:s.a.x+dx,y:s.a.y+dy,w:s.a.w,h:s.a.h},false),{w:s.a.w,h:s.a.h});imPlace(to)});
   const end=ok=>{if(!s)return;s=null;h.classList.remove('on');h.dataset.moved=to?'1':'';if(ok&&to){$('#imCx').value=+to.x.toFixed(2);$('#imCy').value=+to.y.toFixed(2);imRun()}else imPlace()};
-  h.addEventListener('pointerup',()=>end(true));h.addEventListener('pointercancel',()=>end(false))})();
+  h.addEventListener('pointerup',()=>end(true));h.addEventListener('pointercancel',()=>end(false));
+  for(let i=0;i<4;i++){const q=document.createElement('div');q.className='imK';q.title='Drag for the size';cv.parentNode.appendChild(q);let z=null,nw=null;
+    const mm=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,H-(e.clientY-r.top)/r.height*H]};
+    q.addEventListener('pointerdown',e=>{if(!imArea)return;e.preventDefault();q.setPointerCapture(e.pointerId);const a=imArea;
+      z={ax:a.x-(i%2?1:-1)*a.w/2,ay:a.y-(i<2?1:-1)*a.h/2,r:a.h/a.w,sx:i%2?1:-1,sy:i<2?1:-1};nw=null});
+    q.addEventListener('pointermove',e=>{if(!z)return;const [x]=mm(e),w=Math.max(2,(x-z.ax)*z.sx),hh=w*z.r;
+      nw={x:z.ax+z.sx*w/2,y:z.ay+z.sy*hh/2,w,h:hh};imPlace(nw)});
+    const done=ok=>{if(!z)return;z=null;if(ok&&nw){$('#imW').value=+nw.w.toFixed(1);$('#imCx').value=+nw.x.toFixed(2);$('#imCy').value=+nw.y.toFixed(2);imSnapDue=true;imRun()}else imPlace()};
+    q.addEventListener('pointerup',()=>done(true));q.addEventListener('pointercancel',()=>done(false))}})();
 // Grid once when chosen or when a picture comes; Pins every time (the size can change): moved - draw again
+// the edges of the field the picture crosses, in red
+function edgeMarks(c,k,x0,y0,x1,y1){c.save();c.strokeStyle='#e5484d';c.lineWidth=5;c.beginPath();const t=v=>Math.min(Math.max(v,0),W);
+  if(x0<0){c.moveTo(1,(H-t(y1))*k);c.lineTo(1,(H-t(y0))*k)}if(x1>W){c.moveTo(W*k-1,(H-t(y1))*k);c.lineTo(W*k-1,(H-t(y0))*k)}
+  if(y0<0){c.moveTo(t(x0)*k,H*k-1);c.lineTo(t(x1)*k,H*k-1)}if(y1>H){c.moveTo(t(x0)*k,1);c.lineTo(t(x1)*k,1)}c.stroke();c.restore()}
+// lines of a cut cut at the edges of the field (Liang-Barsky), each piece a line of its own
+function clipPolys(polys){const out=[];for(const pl of polys){let cur=null;
+    for(let i=1;i<pl.length;i++){let [ax,ay]=pl[i-1],[bx,by]=pl[i],t0=0,t1=1;const dx=bx-ax,dy=by-ay;let ok=true;
+      for(const [pp,q] of [[-dx,ax],[dx,W-ax],[-dy,ay],[dy,H-ay]]){if(pp===0){if(q<0){ok=false;break}continue}const r=q/pp;if(pp<0){if(r>t1){ok=false;break}if(r>t0)t0=r}else{if(r<t0){ok=false;break}if(r<t1)t1=r}}
+      if(!ok){cur=null;continue}const s=[ax+t0*dx,ay+t0*dy],e=[ax+t1*dx,ay+t1*dy];
+      if(cur&&t0===0)cur.push(e);else{cur=[s,e];out.push(cur)}if(t1<1)cur=null}}
+  return out}
 function imSnapApply(){const due=imSnapDue;imSnapDue=false;if(SNAP==='off'||(SNAP==='grid'&&!due))return false;
   const s=snapTo(imArea,true);if(Math.abs(s.x-imArea.x)<.005&&Math.abs(s.y-imArea.y)<.005)return false;
   $('#imCx').value=+s.x.toFixed(3);$('#imCy').value=+s.y.toFixed(3);imRun();return true}
@@ -1381,7 +1435,10 @@ $('#imFile').onchange=$('#imCam').onchange=e=>{const f=e.target.files[0];e.targe
 let imBase=null,dObjs=[],dRedo=[],dTool='',dDrag=null;
 function imSetBase(c){imRamp=null;if($('#st1').open)$('#st2').open=true;imBase=c;dObjs=[];dRedo=[];imCompose()}
 // A picture just chosen: as large as fits the work area (a 42.5 x 55 mm half card comes out 42.5 x 55), centred
-function imFit(c){if(!c)return;imSnapDue=true;const a=c.width/c.height;$('#imW').value=(Math.min(W,H*a)).toFixed(1);$('#imCx').value=W/2;$('#imCy').value=H/2}
+// a new picture takes half the field, in the middle, so that it shows it can be moved (V 2026-12-15)
+function imFit(c,full){if(!c)return;imSnapDue=true;const a=c.width/c.height,k=full?1:.5;$('#imW').value=(Math.min(W,H*a)*k).toFixed(1);$('#imCx').value=W/2;$('#imCy').value=H/2}
+$('#imFitB').onclick=()=>{imFit(imPic||(imSvg&&{width:imSvg.w,height:imSvg.h}),true);imRun()};
+$('#imCtrB').onclick=()=>{$('#imCx').value=W/2;$('#imCy').value=H/2;imSnapDue=true;imRun()};
 function dPaint(x,o){x.save();x.lineCap=x.lineJoin='round';x.lineWidth=o.lw;x.strokeStyle=x.fillStyle=o.t==='erase'?'#fff':'#000';x.beginPath();
   if(o.t==='pen'||o.t==='erase'){o.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(o.pts.length===1)x.lineTo(o.pts[0][0]+.1,o.pts[0][1]);x.stroke()}
   else if(o.t==='line'){x.moveTo(o.a[0],o.a[1]);x.lineTo(o.b[0],o.b[1]);x.stroke()}
@@ -1550,7 +1607,6 @@ function stepSums(){const s=(id,v)=>{const e=$(id);if(e)e.textContent=v||''};
   s('#sv1',(imSvg||imPic)?($('#imName').value||'').replace(/\.nc$/,'')||'chosen':'');
   const m=$('#imMatSel').value,w=$('#imRecipe').selectedOptions[0];s('#sv2',m?m+(w?' · '+w.textContent:''):'');
   const md=$('#imMode').selectedOptions[0];s('#sv3',md?md.textContent:'');
-  s('#sv4',$('#imW').value?(+$('#imW').value).toFixed(1)+' x '+(+$('#imH').value||0).toFixed(1)+' mm':'');
   s('#sv5',$('#imPow').value?$('#imPow').value+' % · F'+$('#imFeed').value+($('#imPass').value>1?' · '+$('#imPass').value+' passes':''):'')}
 // Leaving Control switches the beam off and goes back to Move: no beam, calibration or forced tray in another tab
 function showTab(p){if(p!=='ctl'&&(firing||MODE!=='move'))setMode('move');$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(firing)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}

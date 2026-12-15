@@ -53,7 +53,7 @@ def test_rezimai(pultas, png, rezimas):
     p.picture(png)
     p.step(3)
     p.select('#imMode', rezimas)
-    p.step(4)
+    p.size()
     p.type_into('#imW', 30)
     p.wait(1200)
     st = tikrinti(p.gcode())
@@ -67,7 +67,7 @@ def test_tvarka(pultas, png, tvarka):
     """„Order“ eilėmis, objektais ir su kontūru: piešinys toje pačioje vietoje, prie pasirinkimo rodoma trukmė."""
     p = pultas
     p.picture(png)
-    p.step(4)
+    p.size()
     p.type_into('#imW', 30)
     p.step(5)
     p.until("document.querySelector('#imOrder').options[0].textContent.includes('·')")
@@ -100,6 +100,8 @@ def test_per_visa_lauka(pultas, g, tmp_path, tvarka):
     f = tmp_path / 'pilnas.png'
     Image.new('RGB', (400, 40), 'black').save(f)
     p.picture(f)
+    p.size()
+    p.click('#imFitB')
     p.step(5)
     p.select('#imOrder', tvarka)
     p.wait(1200)
@@ -111,11 +113,17 @@ def test_per_visa_lauka(pultas, g, tmp_path, tvarka):
 
 
 def test_uz_lauko_neissaugoma(pultas, png):
-    """Vaizdą pastūmus už lauko, parašoma „OUTSIDE“ ir išsaugoti negalima."""
+    """Iš dalies už lauko: deginama tik lauko dalis, G-kodas lieka lauke. Visas už lauko - „OUTSIDE“, išsaugoti negalima."""
     p = pultas
     p.picture(png)
-    p.step(4)
+    p.size()
+    p.type_into('#imW', 30)
     p.type_into('#imCx', 5)
+    p.wait(800)
+    assert 'burns only the part inside the field' in p.text('#imInfo') and p.enabled('#imSave')
+    x0, y0, x1, y1 = ribos(tikrinti(p.gcode()))
+    assert x0 >= -0.01 and x1 <= 20.01 + 0.2, (x0, x1)
+    p.type_into('#imCx', -40)
     p.wait(800)
     assert 'OUTSIDE' in p.text('#imInfo') and not p.enabled('#imSave')
 
@@ -142,7 +150,7 @@ def test_nuo_svg_iki_degimo(pultas, g, svg):
     p.until('imSvg')
     p.step(3)
     p.select('#imMode', 'cut')
-    p.step(4)
+    p.size()
     p.type_into('#imW', 20)
     p.step(5)
     p.type_into('#imFeed', 900)
@@ -165,7 +173,7 @@ def test_svg_cut(pultas, svg):
     assert p.js('imSvg.polys.length') == 2
     p.step(3)
     p.select('#imMode', 'cut')
-    p.step(4)
+    p.size()
     p.type_into('#imW', 40)
     p.wait(800)
     x0, y0, x1, y1 = ribos(tikrinti(p.gcode()))
@@ -176,7 +184,7 @@ def test_edit_picture(pultas, g, png):
     """„Edit picture“ grąžina paveikslą ir nustatymus, kuriais failas padarytas, net perkrovus puslapį."""
     p = pultas
     p.picture(png)
-    p.step(4)
+    p.size()
     p.type_into('#imW', 31)
     p.step(5)
     p.type_into('#imPow', 45)
@@ -255,7 +263,7 @@ def test_tekstas_po_paveikslu(pultas, png):
     """Tekstas po paveikslu prideda eilučių apačioje."""
     p = pultas
     p.picture(png)
-    p.step(4)
+    p.size()
     p.type_into('#imW', 30)
     p.wait(700)
     a = ribos(tikrinti(p.gcode()))
@@ -303,10 +311,10 @@ def test_ilgas_medziagos_vardas(pultas, g, png):
 
 
 def test_paveikslas_tempiamas(pultas, png):
-    """Tempiamas paveikslas padedamas ten, kur paleistas, ir neišeina už lauko."""
+    """Tempiamas paveikslas padedamas ten, kur paleistas; už krašto gali išeiti, bet bent 1 mm lieka lauke."""
     p = pultas
     p.picture(png)
-    p.step(4)
+    p.size()
     p.type_into('#imW', 20)                     # 20 x 15 mm
     p.until('imArea&&imArea.w===20')
     p.wait(400)
@@ -320,7 +328,7 @@ def test_paveikslas_tempiamas(pultas, png):
     assert abs(x - 21.2) < 0.3 and abs(y - 20.8) < 0.3
     x0, y0, x1, y1 = ribos(tikrinti(p.gcode()))
     assert 10.9 <= x0 and x1 <= 31.5 and 12.9 <= y0 and y1 <= 28.5
-    assert tempti(54, 54) == [45, 47.5]         # the field's edge
+    assert tempti(70, 70) == [64, 61.5]         # 1 mm of it stays in the field (55 + 10 - 1, 55 + 7.5 - 1)
 
 
 def test_snap(pultas, g, png):
@@ -328,18 +336,18 @@ def test_snap(pultas, g, png):
     (kraštas 0,875 mm nuo skylės centro), pagaliukai įrašomi į failą ir rodomi Control; Off palieka vietoje."""
     p = pultas
     p.picture(png)
-    p.step(4)
+    p.size()
     p.type_into('#imW', 18)
     p.type_into('#imCx', 23.3)
     p.type_into('#imCy', 21.7)
     p.wait(800)
-    p.click('#imSnapSeg button[data-s="grid"]')
+    p.snap('grid')
     p.wait(800)
     a = p.js("imArea")
     on = lambda v: min(abs(v - round(v / 5) * 5), 1) < .01
     assert on(a['x'] - a['w'] / 2) or on(a['x']) or on(a['x'] + a['w'] / 2), a
     assert on(a['y'] - a['h'] / 2) or on(a['y']) or on(a['y'] + a['h'] / 2), a
-    p.click('#imSnapSeg button[data-s="pins"]')
+    p.snap('pins')
     p.wait(800)
     a = p.js("imArea")
     pin = lambda v: min(abs((v - .875) - round((v - .875) / 10) * 10), abs((v + .875) - round((v + .875) / 10) * 10)) < .01
@@ -353,7 +361,7 @@ def test_snap(pultas, g, png):
     assert 'Pins in holes ' in p.text('#jMadeT') and 'part' not in p.text('#jMadeT')
     p.until("sel&&sel.pins&&sel.pins.length>0")
     p.tab('img')
-    p.click('#imSnapSeg button[data-s="off"]')
+    p.snap('off')
     p.wait(800)
     assert p.text('#imPins') == '' and not p.gcode()[1].startswith('; TinyLaser pins ')
 
@@ -416,3 +424,51 @@ def test_savo_vietoj_numatytos(pultas, g, png):
     p.toast('Back to the built-in values')
     assert json.loads(g.flash['materials.json']) == []
     assert p.value('#imPow') == '65' and not p.visible('#imRevert')
+
+
+def test_irankiai_ant_paveikslo(pultas, png):
+    """Įrankiai stulpeliu paveikslo kampe; vienu metu atviras vienas langelis; naujas paveikslas per pusę lauko centre;
+    tempiant kampą keičiasi dydis, priešingas kampas lieka vietoje; Fit field - per visą lauką."""
+    p = pultas
+    p.picture(png)
+    p.until('imArea')
+    a = p.js('imArea')
+    assert abs(max(a['w'], a['h']) - 27.5) < 0.2 and abs(a['x'] - 27.5) < 0.01 and abs(a['y'] - 27.5) < 0.01, a
+    assert p.js("[...document.querySelectorAll('#imCv').values()][0].parentNode.querySelectorAll('.tools>button').length") == 4
+    p.click('#tSize')
+    assert not p.js("$('#pSize').hidden") and p.on('#tSize')
+    p.click('#tSnapI')
+    assert p.js("$('#pSize').hidden") and not p.js("$('#pSnapI').hidden")
+    p.page.keyboard.press('Escape')
+    assert p.js("$('#pSnapI').hidden&&$('#pSize').hidden")
+    x0, y1 = a['x'] - a['w'] / 2, a['y'] + a['h'] / 2
+    sx, sy = p.mm('#imCv', a['x'] + a['w'] / 2, y1)
+    p.page.mouse.move(sx, sy)
+    p.page.mouse.down()
+    ex, ey = p.mm('#imCv', a['x'] + a['w'] / 2 + 5, y1)
+    p.page.mouse.move(ex, ey, steps=6)
+    p.page.mouse.up()
+    p.wait(700)
+    b = p.js('imArea')
+    assert abs(b['w'] - (a['w'] + 5)) < 0.3 and abs((b['x'] - b['w'] / 2) - x0) < 0.3 and abs((b['y'] - b['h'] / 2) - (a['y'] - a['h'] / 2)) < 0.3, (a, b)
+    p.size()
+    p.click('#imFitB')
+    p.wait(600)
+    c = p.js('imArea')
+    assert abs(max(c['w'], c['h']) - 55) < 0.2, c
+
+
+def test_snap_galvutei(pultas, g):
+    """Control: Snap Pins nuveda galvutę į artimiausios padėklo skylės centrą, Grid - prie 5 mm linijos, Off - kur paleista."""
+    p = pultas
+    p.click('#bHome')
+    p.toast('Homed')
+    p.snap('pins', 'C')
+    assert p.on('#tSnapC') or p.js("$('#tSnapC').classList.contains('set')")
+    T = p.js('tray()')
+    tx, ty = p.js("snapHead(31.2,22.4)")
+    assert abs((tx + T['x']) % 10) < 1e-6 or abs((tx + T['x']) % 10 - 10) < 1e-6, (tx, T)
+    p.snap('grid', 'C')
+    assert p.js("snapHead(30.6,22.4)") == [30, 22.4]
+    p.snap('off', 'C')
+    assert p.js("snapHead(31.2,22.4)") == [31.2, 22.4]

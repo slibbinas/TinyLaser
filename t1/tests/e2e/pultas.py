@@ -114,6 +114,21 @@ class Pultas:
             self.click('#st%d > summary' % n)
             self.wait(350)
 
+    def size(self):
+        """Open the Size and place panel on the Image picture (its tool in the top right corner)."""
+        if self.js("$('#pSize').hidden"):
+            self.click('#tSize')
+            self.wait(200)
+
+    def snap(self, s, where='I'):
+        """Choose Snap (off / grid / pins) in the panel on the Image (I) or Control (C) picture, then shut it."""
+        if self.js("$('#pSnap%s').hidden" % where):
+            self.click('#tSnap' + where)
+            self.wait(200)
+        self.click('#pSnap%s button[data-s="%s"]' % (where, s))
+        self.page.keyboard.press('Escape')
+        self.wait(300)
+
     def select(self, sel, value):
         self.page.locator(sel).first.select_option(value)
         self.wait(400)
