@@ -44,8 +44,8 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
 - Test patterns always start in the middle of the field (after Snap one could land outside it). Once burnt, a tap on
   the square you like takes its values: Power x speed sets power and feed, Line spacing the dot. On the grey ramp two
   taps - the darkest patch still different from black, then the lightest one still seen - set Brightness and Contrast.
-- Materials: saving under the name of a built-in one asks first and takes its place in the list, marked "yours";
-  Revert to default brings the built-in one back. Undo changes returns the recipe's values.
+- Materials: the built-in ones stay as they are - a changed recipe is saved under a name of your own, and Undo changes
+  returns the recipe's values. Your own material has Delete beside it in Image.
 - One action at a time: while the beam is on, Frame or Home runs or a job runs, what would mix with it is folded or
   locked and says what to finish first. Settings and the TF card list wait during a job, Frame or Home (before, the
   tilt switches could write the engraver's settings in the middle of a job); Image can prepare a picture, Save waits.
@@ -56,6 +56,15 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
 - Control: the same Snap for the head - Grid to the 5 mm lines, Pins to the middle of a tray hole; with Pins the
   holes show on the picture.
 - The ? tips open upwards and no longer push the page sideways.
+- The panels on the picture shut when a choice is made, on a tap beside them (the picture does not move then) and when
+  you go to another tab. Snap Pins takes hold within 2 mm of a hole, as Grid within 1 mm of a line.
+- Size has a width slider; Text under the picture has its own height slider (2-10 mm). Numbers with decimals always
+  show them ("23.0", "22.5"), also while stepping, so the caret no longer jumps.
+- Drawing: the bar stands at the top of the picture; Undo brings back what Blank replaced.
+- While a job, Frame or Home runs, Job stays open, Edit picture waits, and Image, Files (with Recent jobs) and
+  Settings are locked whole, under a yellow note with a lock. A locked section has a grey number and no text beside it;
+  section titles stay on one line.
+- Move: bigger arrows and step buttons - 0.1 and 1 beside X- / X+, 10 and Edge beside Y-; more room under Beam on.
 
 ## 0.1.17
 

@@ -122,7 +122,7 @@ def test_beam_rezimas(pultas, g):
     assert p.js("document.querySelector('#bFire').classList.contains('lit')&&document.querySelector('#cMode').classList.contains('lit')")
     assert not p.enabled('#bHome'), 'kol šviečia, Home neveikia'
     assert not p.enabled("#modes button[data-m='cal']") and p.js("$('#cJob').inert"), 'kol šviečia, kitas režimas ir Job užrakinti'
-    assert 'Beam off first' in p.text('#svJob')
+    assert p.js("$('#cJob .stN').matches('details.locked .stN')"), 'užrakintos dalies numeris pilkas'
     p.click('#bFire')
     p.until('!firing')
     p.wait(500)
@@ -154,7 +154,7 @@ def test_frame_nutrauktas_stop(pultas, g):
     rezimas(p, 'move')
     p.click('#bFrame')
     p.until('S.fs[1]>0')
-    assert p.js("$('#cJob').inert") and 'Stop frame first' in p.text('#svJob')
+    assert p.js("$('#cJob').inert")
     p.click('#bFrame')
     p.wait(500)
     assert '\x18' in g.realtime and not g.on
@@ -444,17 +444,36 @@ def test_uzraktai_darbo_metu(pultas, g):
     p.until("S.state==='Run'", timeout=20000)
     p.wait(800)
     assert p.js("$('#cMode').inert&&!$('#cMode').open&&$('#cJob').open")
-    assert 'A job is running' in p.text('#svMode')
-    assert not p.enabled("#modes button[data-m='cal']")
-    assert p.js("[...document.querySelectorAll('#p-set .card')].filter(c=>c.id!=='cCon').every(c=>c.inert)")
-    assert not p.js("$('#cCon').inert"), 'konsolę skaityti galima'
+    assert 'running' not in p.text('#svMode'), 'prie užrakintos dalies teksto nėra'
+    assert not p.enabled("#modes button[data-m='cal']") and not p.enabled('#bEdit')
+    p.click('#cJob > summary')
+    p.wait(300)
+    assert p.js("$('#cJob').open"), 'Job darbo metu nesuskleidžiamas'
+    assert p.js("[...document.querySelectorAll('#p-set .card')].every(c=>c.inert)")
     assert 'Settings are locked while a job runs' in p.js("$('#setLock').textContent")
-    assert p.js("$('#fList').closest('.card').inert") and 'TF card is in use' in p.js("$('#filesLock').textContent")
-    assert 'Save after the job' in p.js("$('#imLock').textContent")
+    assert p.js("[...document.querySelectorAll('#p-files .card')].every(c=>c.inert)") and 'Recent jobs' in p.js("$('#filesLock').textContent")
+    assert p.js("$('#p-img .imSet').inert&&$('#p-img .imPv').inert") and 'Image is locked' in p.js("$('#imgLock').textContent")
     p.click('#bStop')
     p.question('Stop the job?')
     p.yes()
     p.until("!S.sd&&!$('#cMode').inert", timeout=10000)
     assert not p.js("[...document.querySelectorAll('#p-set .card')].some(c=>c.inert)")
-    assert p.js("$('#setLock').textContent+$('#filesLock').textContent+$('#imLock').textContent") == ''
-    assert not p.js("$('#fList').closest('.card').inert")
+    assert p.js("$('#setLock').textContent+$('#filesLock').textContent+$('#imgLock').textContent") == ''
+    assert not p.js("$('#fList').closest('.card').inert||$('#p-img .imSet').inert||$('#cJob').classList.contains('pinned')")
+
+
+def test_move_isdestymas_antrastes(pultas):
+    """Move: rodyklės ir žingsnio mygtukai 50 px; kompiuteryje žingsniai 2 x 2 - 0.1 ir 1 lygiai su X- / X+, 10 ir Edge
+    lygiai su Y-. Akordeono antraštės nesilaužo į dvi eilutes (V 2026-12-16)."""
+    p = pultas
+    rezimas(p, 'move')
+    box = lambda s: p.page.locator(s).bounding_box()
+    assert abs(box("#cMode .jog button[data-j='X1']")['height'] - 50) < 1
+    s01, s1, s10, se = (box('#steps button[data-s="%s"]' % s) for s in ('0.1', '1', '10', 'edge'))
+    xm, ym = box("#cMode .jog button[data-j='X-1']"), box("#cMode .jog button[data-j='Y-1']")
+    assert abs(s01['y'] - xm['y']) < 2 and abs(s1['y'] - xm['y']) < 2, (s01, xm)
+    assert abs(s10['y'] - ym['y']) < 2 and abs(se['y'] - ym['y']) < 2, (s10, ym)
+    assert abs(s01['height'] - 50) < 1
+    for d in ('#cMode', '#cJob'):
+        h = box(d + ' > summary')['height']
+        assert h < 34, (d, h)

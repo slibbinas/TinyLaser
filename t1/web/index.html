@@ -60,6 +60,8 @@ details[open]::details-content{height:auto;overflow:visible}
 canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
 .imAdj{grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;margin-top:6px}.imAdj input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:6px 0 4px}
 .imInv{display:flex!important;align-items:center;gap:6px;height:28px;margin:0 0 1px!important;white-space:nowrap}.imInv input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+.rng{display:block;margin-top:6px}.rng input{width:100%;accent-color:var(--accent)}.rng b{float:right;font-weight:600;color:var(--text)}
+.txtRow{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;align-items:end;margin-top:6px}.txtRow .rng{margin:0}
 .tools{position:absolute;right:8px;top:28px;display:flex;flex-direction:column;gap:6px;z-index:3}
 .pvw .tools>button{position:static;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae99;background:#f3efe6a6;color:#6f6453;line-height:0;cursor:pointer;font-size:17px}
 .pvw .tools>button:hover{background:#f3efe6ee}.pvw .tools>button.set{border-color:var(--accent);color:var(--accent)}.pvw .tools>button.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -109,10 +111,13 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 /* the picture field: the same width in Control and Image (both side columns 360 px), centred in its card */
 @media(min-width:760px){.ctl{grid-template-columns:1fr 360px;align-items:stretch}#cPic{display:flex;align-items:center;justify-content:center}#cPic>.pvw{width:100%}
  #cSt{flex:1}
- /* Move head as low as Before start: the arrows on the left, the steps in a column on the right */
- .mvGrid{display:grid;grid-template-columns:1fr 74px;gap:10px;align-items:start;margin-top:6px}#cMode .jog{margin:0;gap:4px}#cMode .jog button{height:40px;font-size:14px}
- #cMode #steps{grid-template-columns:1fr 1fr}
-#cMode .mvGrid{grid-template-columns:1fr 112px}#cMode #steps button{padding:5px 0}}
+ /* Move: the arrows on the left; the steps 2 x 2 on the right, 0.1 and 1 beside X- / X+, 10 and Edge beside Y- (V 2026-12-16) */
+ .mvGrid{display:grid;grid-template-columns:1fr 132px;gap:12px;align-items:start}
+ .mvGrid>div:last-child{display:grid;grid-template-rows:50px 50px 50px;row-gap:6px}.mvGrid>div:last-child>.note{align-self:end;margin:0}
+ #cMode #steps{grid-row:2/4;grid-template-columns:1fr 1fr;grid-template-rows:50px 50px;margin:0}}
+/* Move: big arrows and steps, room under Beam on / Frame */
+.mvGrid{margin-top:16px}#cMode .jog{margin:0;gap:6px}#cMode .jog button{height:50px;font-size:15px}
+#cMode #steps{gap:6px}#cMode #steps button{height:50px;padding:0;font:700 15px inherit;border-radius:10px}
 @media(max-width:759px){.side{display:contents}#cSt{order:1}#cPic{order:2}}
 /* Move / Beam / Calibrate: one card; while the beam is on the card and Beam off glow, steadily (V 2026-12-15) */
 #cMode .mSeg{grid-template-columns:1fr 1fr auto;align-items:end;gap:0;margin:0 0 8px;border-bottom:1px solid var(--line)}
@@ -125,8 +130,10 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 .calS li i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--btnsec);font:700 11px/20px system-ui;text-align:center;font-style:normal}
 .calS li.on{color:var(--text);font-weight:600}.calS li.on i{background:var(--accent);color:#fff}.calS li.ok i{background:var(--ok);color:#fff}
 
-.lockNote{display:none;margin:0 0 10px;padding:9px 12px;border-radius:10px;background:var(--tile);border:1px solid var(--line);color:var(--muted,#8a8f98);font-size:13px}.lockNote.on{display:block}
-.card.locked{opacity:.5}details.locked>summary{cursor:not-allowed}details.locked .stV{color:var(--warn)}#imLock{margin-top:4px}#imLock:empty{display:none}
+.lockNote{display:none;margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#e0a8001f;border:2px solid #e0a800;color:var(--text);font-size:13.5px;font-weight:600}.lockNote.on{display:flex;gap:8px;align-items:center}.lockNote::before{content:"";flex:none;width:18px;height:18px;background:#e0a800;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat}
+.card.locked,.imPv.locked{opacity:.5}details.locked>summary{cursor:not-allowed}details.locked .stN{background:var(--btnsec);color:var(--muted)}
+#cJob.pinned>summary{cursor:default}#cJob.pinned>summary::after{visibility:hidden}
+details.step>summary{white-space:nowrap}details.step>summary .stV{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cSt details.cs{margin:0}#cSt details.cs:first-of-type{padding-top:9px}#cSt .sep{margin-bottom:0}#cJob .jrow{margin-top:4px}#cSt>#bHome{margin-top:8px;width:100%}
 details.card summary,details.sub summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
 details.card summary::before,details.sub summary::before{content:"▸";color:var(--muted);transition:transform .15s}
@@ -147,12 +154,12 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 /* drawing tools: a bar over the bottom of the picture, opened with the pen button in its corner */
 .dOpen{position:absolute;right:8px;bottom:92px;width:34px;height:34px;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;font-size:17px;cursor:pointer;z-index:3}
 .dOpen.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.dBar{position:absolute;left:20px;right:62px;bottom:20px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px;border-radius:10px;background:#f3efe6e6;border:1px solid #c9bfae}
+.dBar{position:absolute;left:30px;right:50px;top:28px;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;padding:4px;border-radius:10px;background:#f3efe6e6;border:1px solid #c9bfae}
 .dBar[hidden]{display:none}.dBar .dFill{color:#6f6453}
 .dBar button{min-width:32px;height:30px;padding:0 7px;border-radius:7px;border:1px solid #c9bfae;background:#fffaf0;color:#3a2a1a;font:600 15px inherit;cursor:pointer}
 .dBar button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.dBar button:disabled{opacity:.35;cursor:default}
 .dBar select.inp{width:auto;padding:4px 5px;margin:0;font-size:13px;background:#fffaf0;color:#3a2a1a;border-color:#c9bfae}.dSep{width:1px;height:22px;background:#c9bfae;margin:0 2px}
-.dFill{display:flex;align-items:center;gap:4px}.dFill input{accent-color:var(--accent);margin:0}#dBlank{margin-left:auto;font-size:13px}
+.dFill{display:flex;align-items:center;gap:4px}.dFill input{accent-color:var(--accent);margin:0}#dBlank{font-size:13px}
 .fwNotes{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}.fwNotes a{text-decoration:none}
 .lbl{display:flex;align-items:center;gap:6px;margin-top:4px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .imSet .inp{padding:7px 8px;font-size:14px}.q.warn{color:var(--warn);border-color:var(--warn)}
@@ -223,7 +230,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
 
 <!-- Image: settings on the left in the order of the work, the picture on the right (on a phone: the picture on
      top, the settings below it, Save and choose at the bottom of the screen) -->
-<div class="page" id="p-img"><div class="img">
+<div class="page" id="p-img"><div class="lockNote" id="imgLock"></div><div class="img">
  <div class="imPv"><div class="card">
   <canvas class="pv" id="imCv" width="560" height="560"></canvas>
   <button class="dOpen" id="dOpen" title="Drawing tools" aria-label="Drawing tools">✎</button>
@@ -242,6 +249,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
     <label class="note">Centre X<input type="number" id="imCx" class="inp" step="0.5"></label>
     <label class="note">Centre Y<input type="number" id="imCy" class="inp" step="0.5"></label>
    </div>
+   <label class="note rng">Width<input type="range" id="imWr" min="2" max="55" step="0.5"></label>
    <div class="two" style="margin-top:6px"><button class="b sec" id="imFitB">Fit field</button><button class="b sec" id="imCtrB">Center</button></div>
    <div class="note" style="margin-top:4px">Or drag the picture, and its corners for the size.</div></div>
   <div class="note" id="imPins"></div>
@@ -257,7 +265,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
   <details class="step" id="st2"><summary><span class="stN">2</span>Material<span class="stV" id="sv2"></span></summary>
   <label class="note">Material<select id="imMatSel" class="inp"></select></label>
   <div class="lbl note">What to make<span class="q" id="imMatQ" tabindex="0" data-tip="">?</span></div><select id="imRecipe" class="inp"></select>
-  <div class="matAct"><button class="lnk" id="imUndo">Undo changes</button><button class="lnk" id="imRevert">Revert to default</button></div>
+  <div class="matAct"><button class="lnk" id="imUndo">Undo changes</button><button class="lnk" id="imDel">Delete</button></div>
   </details>
   <details class="step" id="st3"><summary><span class="stN">3</span>Look<span class="stV" id="sv3"></span></summary>
   <label class="note">Mode<select id="imMode" class="inp">
@@ -287,13 +295,13 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
    <label class="note" style="grid-column:span 2" title="Rows: every row across the whole picture. Objects: each object (a logo, a line of text) filled on its own - less travel over empty space. Outline + fill: as Objects, then each edge traced once more - sharp edges, takes longer (black and white only).">Order<select id="imOrder" class="inp">
     <option value="rows">Rows</option><option value="objects" selected>Objects</option><option value="outline">Outline + fill</option></select></label>
    </div>
-   <label class="note" style="margin-top:6px">Text under the picture (optional)<input type="text" id="imText" class="inp" maxlength="40"></label>
+   <div class="txtRow"><label class="note">Text under the picture (optional)<input type="text" id="imText" class="inp" maxlength="40"></label><label class="note rng">Text height <b id="imTxtHV">5.5 mm</b><input type="range" id="imTxtH" min="2" max="10" step="0.5" value="5.5"></label></div>
    <button class="b sec" id="imMat">Save as a material…</button>
   </details>
   <div class="imSaveBar">
    <div class="row"><span class="k">Result</span><b id="imInfo">Choose an image</b></div>
    <div class="imSaveRow"><label class="note">File name<input type="text" id="imName" class="inp"></label>
-   <div class="note" id="imLock"></div><button class="b" id="imSave" disabled>Save and choose<svg class="ic icR" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h9.2L7.6 3.4 9 2l6 6-6 6-1.4-1.4L11.2 9H2z"/></svg></button></div>
+   <button class="b" id="imSave" disabled>Save and choose<svg class="ic icR" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h9.2L7.6 3.4 9 2l6 6-6 6-1.4-1.4L11.2 9H2z"/></svg></button></div>
   </div>
  </div>
 </div></div>
@@ -617,8 +625,8 @@ function fxDraw(t){const o=$('#jFx');if(!o){fxRaf=0;return}const c=o.getContext(
 // The head is dragged by an invisible handle over its marker (#jHandle, touch-action:none): a finger there drags,
 // a finger anywhere else on the picture still scrolls the page (on the canvas itself the browser took the touch
 // for a scroll and cut the drag short).
-// Snap for the head (the same setting as Image): Grid - to the 5 mm lines within 1 mm; Pins - the middle of a tray hole
-function snapHead(x,y){if(SNAP==='pins'){const T=tray(),g=(v,o)=>Math.min(W,Math.max(0,Math.round((v+o)/10)*10-o));return[g(x,T.x),g(y,T.y)]}
+// Snap for the head (the same setting as Image): Grid - to the 5 mm lines within 1 mm; Pins - to the middle of a tray hole within 2 mm
+function snapHead(x,y){if(SNAP==='pins'){const T=tray(),g=(v,o)=>Math.min(W,Math.max(0,Math.round((v+o)/10)*10-o)),hx=g(x,T.x),hy=g(y,T.y);return Math.hypot(hx-x,hy-y)<2?[hx,hy]:[x,y]}
   if(SNAP==='grid'){const g=v=>{const r=Math.round(v/5)*5;return Math.abs(r-v)<1?r:v};return[g(x),g(y)]}return[x,y]}
 function handInit(h){const cv=$('#jCv');let drag=false,hinted=false;
   const pt=e=>{const r=cv.getBoundingClientRect(),k=cv.width/W,px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
@@ -720,19 +728,22 @@ $$('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 /* One action at a time (V 2026-12-15, as TinyMaker Wi-Fi): while the beam is on, Frame or Home runs or a job runs,
    what would mix with it is folded or locked, each saying what to finish first. Tabs stay open to look; Settings, the
    TF card list and Save in Image wait, as they write to the engraver or the card. The table: tinylaser-image-irankiai-planas */
-function locks(){const job=!!S.sd,hm=homing||(S.state||'').startsWith('Home'),fr=framing,fire=!!firing&&!job;
-  const why=job?'A job is running - Pause and Stop are in Job':hm?'Homing - Stop is in Job':fr?'Frame runs - Stop frame first':fire?'The beam is on - Beam off first':'';
-  lockCard('#cMode','#cJob',job||hm,why);lockCard('#cJob','#cMode',fire||fr,why);
-  $$('#modes button').forEach(b=>b.disabled=!!why);
-  const w=job||hm||fr,what=job?'a job runs':hm?'it homes':'Frame runs';
-  $('#setLock').textContent=w?'Settings are locked while '+what+' - they come back when it ends.':'';$('#setLock').classList.toggle('on',w);
-  $$('#p-set .card').forEach(c=>{const k=w&&c.id!=='cCon';c.inert=k;c.classList.toggle('locked',k)});
-  $('#filesLock').textContent=w?'Choosing, uploading and removing files wait while '+what+' - the TF card is in use.':'';$('#filesLock').classList.toggle('on',w);
-  const fc=$('#fList').closest('.card');fc.inert=w;fc.classList.toggle('locked',w);
-  $('#imLock').textContent=w?'Save after '+(job?'the job':hm?'Home':'Frame')+' - the TF card is in use.':''}
-// a folded, locked section says why; the other one opens in its place
-function lockCard(sel,other,on,why){const d=$(sel);d.inert=on;d.classList.toggle('locked',on);
-  if(on){if(d.open){d.open=false;$(other).open=true}d.querySelector('.stV').textContent=why}}
+function locks(){const job=!!S.sd,hm=homing||(S.state||'').startsWith('Home'),fr=framing,fire=!!firing&&!job,w=job||hm||fr;
+  // a locked section is folded, its number grey and it cannot open; Job stays open while it runs (V 2026-12-16)
+  lockCard('#cMode',job||hm);lockCard('#cJob',fire||fr);
+  const jp=w&&!fr;$('#cJob').classList.toggle('pinned',jp);if(jp&&!$('#cJob').open)$('#cJob').open=true;
+  $$('#modes button').forEach(b=>b.disabled=fire||w);$('#bEdit').disabled=w;
+  const what=job?'a job runs':hm?'it homes':'Frame runs';
+  note('#setLock',w&&'Settings are locked while '+what+' - they come back when it ends.');
+  $$('#p-set .card').forEach(c=>{c.inert=w;c.classList.toggle('locked',w)});
+  note('#filesLock',w&&'Files and Recent jobs are locked while '+what+' - the TF card is in use.');
+  $$('#p-files .card').forEach(c=>{c.inert=w;c.classList.toggle('locked',w)});
+  note('#imgLock',w&&'Image is locked while '+what+' - it comes back when it ends.');
+  [$('#p-img .imSet'),$('#p-img .imPv')].forEach(c=>{c.inert=w;c.classList.toggle('locked',w)})}
+function note(sel,txt){const e=$(sel);e.textContent=txt||'';e.classList.toggle('on',!!txt)}
+// a locked section folds; the other one opens in its place
+function lockCard(sel,on){const d=$(sel);d.inert=on;d.classList.toggle('locked',on);if(on&&d.open){d.open=false;$(sel==='#cJob'?'#cMode':'#cJob').open=true}}
+$('#cJob>summary').addEventListener('click',e=>{if($('#cJob').classList.contains('pinned'))e.preventDefault()});
 function modePaint(free){const nh=needHome(),cal=MODE==='cal',fm=fireMove(),b=!!firing;
   $$('#modes button').forEach(e=>e.classList.toggle('on',e.dataset.m===MODE));
   $('#cMode').classList.toggle('lit',b);$('#svMode').textContent={move:'Move',cal:'Calibrate'}[MODE]+(b?' · beam on':'');
@@ -837,9 +848,13 @@ function trayRim(){$$('.trayBg').forEach(o=>{const c=o.getContext('2d'),k=o.widt
   for(let i=0;i<=60;i+=10){const x=i-T.x,y=i-T.y;if(x>-1&&x<W+1)c.fillText(i,x*k,(H+2.15)*k);if(y>-1&&y<H+1)c.fillText(i,-2.4*k,(H-y)*k)}})}
 // Measure: after the ruler button, drag across a picture (mouse or finger); off, a finger scrolls and a click does nothing
 // one panel open at a time on a picture; a second press or Escape shuts it
-function tPop(w,btn,pop){const open=pop.hidden;w.querySelectorAll('.tpop').forEach(o=>o.hidden=true);w.querySelectorAll('.tools>button[id^=t]').forEach(x=>x.classList.remove('on'));
-  if(open){pop.hidden=false;btn.classList.add('on')}}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$$('.tpop').forEach(o=>o.hidden=true);$$('.tools>button[id^=t]').forEach(x=>x.classList.remove('on'))}});
+function tPop(w,btn,pop){const open=pop.hidden;tClose();if(open){pop.hidden=false;btn.classList.add('on')}}
+function tClose(){const was=$$('.tpop').some(o=>!o.hidden);$$('.tpop').forEach(o=>o.hidden=true);$$('.tools>button[id^=t]').forEach(x=>x.classList.remove('on'));return was}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tClose()});
+// a tap beside an open panel only shuts it: the picture under it does not move and takes no tap (V 2026-12-16)
+let tSwallow=false;
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.tpop,.tools'))return;if(tClose()&&e.target.closest('.pvw')){e.preventDefault();e.stopPropagation();tSwallow=true}},true);
+document.addEventListener('click',e=>{if(tSwallow){tSwallow=false;e.preventDefault();e.stopPropagation()}},true);
 function measure(cv){const w=document.createElement('div');w.className='pvw';cv.parentNode.insertBefore(w,cv);w.appendChild(cv);
   const tw=document.createElement('div'),tb=document.createElement('canvas');tw.className='trayw';tb.className='trayBg';tb.width=tb.height=Math.round(cv.width*59.2/55);w.parentNode.insertBefore(tw,w);tw.append(tb,w);
   const o=document.createElement('canvas');o.className='mz';o.width=cv.width;o.height=cv.height;w.appendChild(o);
@@ -850,7 +865,7 @@ function measure(cv){const w=document.createElement('div');w.className='pvw';cv.
   const tb2=(id,title,svg,pop)=>{const x=document.createElement('button');x.id=id;x.title=title;x.setAttribute('aria-label',title);x.innerHTML='<svg viewBox="0 0 24 24">'+svg+'</svg>';tl.appendChild(x);
     if(pop){w.appendChild($(pop));x.onclick=()=>tPop(w,x,$(pop))}return x};
   const SNAPI='<path d="M4 4h16v16H4zM4 12h16M12 4v16"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/>';
-  if(cv.id==='imCv'){tb2('tSize','Size and place','<path d="M4 9V4h5M20 15v5h-5M4 4l7 7M20 20l-7-7"/>','#pSize');tb2('tSnapI','Snap',SNAPI,'#pSnapI');tl.appendChild($('#dOpen'))}
+  if(cv.id==='imCv'){w.appendChild($('#dBar'));tb2('tSize','Size and place','<path d="M4 9V4h5M20 15v5h-5M4 4l7 7M20 20l-7-7"/>','#pSize');tb2('tSnapI','Snap',SNAPI,'#pSnapI');tl.appendChild($('#dOpen'))}
   else tb2('tSnapC','Snap',SNAPI,'#pSnapC');
   tl.appendChild(b);
   const oc=o.getContext('2d'),k=cv.width/W;let on=false,a=null;
@@ -1187,12 +1202,10 @@ let MATS=[];               // user materials from the engraver
 // materials saved before "what to make" existed had only a name: the name becomes the material, the mode tells the purpose
 const purposeOf=m=>m.purpose||(m.mode==='cut'?'cut':m.mode==='sketch'?'outline':m.mode==='threshold'?'fill':'tones');
 const allMats=()=>FIXED.map(m=>Object.assign({passes:1},m)).concat(MATS.map(m=>Object.assign({passes:1},m,{src:'user',mat:m.mat||m.name,purpose:purposeOf(m)})));
-const whatLabel=m=>PURP[m.purpose]+(m.variant?' - '+m.variant:'')+(m.src==='user'&&overOf(m)>=0?' (yours)':'');
-// a recipe of the user with the name, purpose and variant of a built-in one takes its place (V 2026-12-15);
-// Revert to default removes it and the built-in one is back
+const whatLabel=m=>PURP[m.purpose]+(m.variant?' - '+m.variant:'')+(m.src==='user'&&builtIn(m.mat)?' (yours)':'');
+// one recipe: a material, what to make on it and a variant; a second save of the same one replaces it
 const sameRec=(a,b)=>a.mat===b.mat&&a.purpose===b.purpose&&(a.variant||'')===(b.variant||'');
-const overOf=m=>FIXED.findIndex(f=>sameRec(f,m));
-const overridden=i=>i<FIXED.length&&allMats().slice(FIXED.length).some(u=>sameRec(u,FIXED[i]));
+const builtIn=n=>FIXED.some(f=>f.mat.toLowerCase()===String(n||'').trim().toLowerCase());
 const matLabel=m=>m.mat+' · '+whatLabel(m);
 // Engraver-wide page settings (Settings card): Auto home and Frame laps, in /flash/tinylaser-ui.json
 let UI={autoHome:true,laps:1};
@@ -1228,13 +1241,13 @@ const MATF=['step','feed','power','passes','thresh','blur','pmin','cell','sparse
 function imSet(o){for(const k in imF)if(o[k]!=null)$(imF[k]).value=o[k];else if(MATF.includes(k)&&IMDEF[k]!=null)$(imF[k]).value=IMDEF[k];if(o.mode)$('#imMode').value=o.mode;imModeVis()}
 function imModeVis(){const m=$('#imMode').value;$$('#p-img [data-m]').forEach(e=>e.style.display=e.dataset.m.split(' ').includes(m)?'':'none')}
 function imRecipes(){const r=$('#imRecipe'),v=r.value,mat=$('#imMatSel').value;r.innerHTML='';
-  allMats().forEach((m,i)=>{if(m.mat!==mat||overridden(i))return;const o=document.createElement('option');o.value=i;o.textContent=whatLabel(m);r.appendChild(o)});
+  allMats().forEach((m,i)=>{if(m.mat!==mat)return;const o=document.createElement('option');o.value=i;o.textContent=whatLabel(m);r.appendChild(o)});
   if(v&&[...r.options].some(x=>x.value===v))r.value=v;imMatNote()}
 // where the values come from sits behind the ? next to What, amber when they still need a test or were changed here
 function imMatNote(){const m=allMats()[+$('#imRecipe').value],Q=$('#imMatQ');if(!m){Q.dataset.tip='';return}
   Q.dataset.tip=SRC[m.src].charAt(0).toUpperCase()+SRC[m.src].slice(1)+'. '+(m.note?m.note+' ':'')+'Mode '+m.mode+', '+m.power+' %, F'+m.feed+(m.passes>1?', '+m.passes+' passes':'')+'.'+(imChanged?' Changed here - Save as a material (under More) to keep it.':'');
   Q.classList.toggle('warn',m.src==='start'||imChanged);Q.textContent=m.src==='start'||imChanged?'!':'?';
-  $('#imUndo').style.display=imChanged?'':'none';$('#imRevert').style.display=m.src==='user'&&overOf(m)>=0?'':'none'}
+  $('#imUndo').style.display=imChanged?'':'none';$('#imDel').style.display=m.src==='user'?'':'none'}
 function imApply(){const m=allMats()[+$('#imRecipe').value];if(!m)return;imChanged=false;imSet(m);imMatNote();imLater()}
 function imPickMat(name){$('#imMatSel').value=name;imRecipes();$('#imRecipe').selectedIndex=0;imApply()}
 function imParams(){
@@ -1261,7 +1274,16 @@ function imResult(lines,min,w,h,out,extra){
   imOut={lines,bad:out||lines.length<5};const s=document.createElement('span');$('#imInfo').innerHTML='';
   s.textContent=w.toFixed(1)+' x '+h.toFixed(1)+' mm · ~'+fmtT(min*60)+' · '+lines.length+' lines'+(extra||'')+(out?' · OUTSIDE the 55 mm field':'');if(out)s.className='warnt';$('#imInfo').appendChild(s);
   imCanSave()}
-function imRun(){stepSums();imArea=null;imPlace();$('#imPins').textContent='';
+// numbers with a fractional step always show its decimals ("23.0", "22.5"), so the caret does not jump (V 2026-12-16)
+function fmtNum(i){const s=i.getAttribute('step')||'',d=s.includes('.')?s.split('.')[1].length:0;if(!d||i.value===''||isNaN(+i.value))return;const v=(+i.value).toFixed(Math.max(d,(i.value.split('.')[1]||'').length));  // pads, never rounds
+  if(i.value!==v)i.value=v}
+function fmtNums(){$$('input[type=number]').forEach(i=>{if(i!==document.activeElement)fmtNum(i)})}
+document.addEventListener('input',e=>{if(e.target.type==='number'&&!e.inputType)fmtNum(e.target)},true);  // arrows and the spinner
+document.addEventListener('change',e=>{if(e.target.type==='number')fmtNum(e.target)},true);
+$('#imWr').addEventListener('input',()=>{$('#imW').value=(+$('#imWr').value).toFixed(1);imSnapDue=true;imLater()});
+$('#imW').addEventListener('change',()=>{imSnapDue=true;imRun()});
+$('#imTxtH').addEventListener('input',()=>{$('#imTxtHV').textContent=(+$('#imTxtH').value).toFixed(1)+' mm';imLater()});
+function imRun(){fmtNums();$('#imWr').value=$('#imW').value;stepSums();imArea=null;imPlace();$('#imPins').textContent='';
   const cv=$('#imCv'),c=cv.getContext('2d'),k=cv.width/W;imGrid(c,k);
   if(imTest){const t=parse(imTest.lines.join('\n'));c.strokeStyle='rgba(58,42,26,.9)';c.lineWidth=Math.max(1,.1*k);c.beginPath();
     for(const s of t.seg){c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)}c.stroke();
@@ -1280,7 +1302,7 @@ function imRun(){stepSums();imArea=null;imPlace();$('#imPins').textContent='';
   if(!imPic){$('#imInfo').textContent='Choose an image';imOut=null;imCanSave();return}
   const g=TLImg.prepare(imPic,p),nx=g.w;let L=TLImg.levels(g,p);
   const txt=$('#imText').value.trim();
-  if(txt){const th=Math.round(5.5/p.step),gap=Math.round(0.8/p.step);for(let i=0;i<gap;i++)L.push(new Array(nx).fill(0));L=L.concat(TLImg.textRows(txt,'sans-serif',nx,th,p.power))}
+  if(txt){const th=Math.round(+$('#imTxtH').value/p.step),gap=Math.round(0.8/p.step);for(let i=0;i<gap;i++)L.push(new Array(nx).fill(0));L=L.concat(TLImg.textRows(txt,'sans-serif',nx,th,p.power))}
   // past the edge: only the rows and columns inside the 55 mm field go into the file (V 2026-12-15)
   const fx0=p.cx-p.w/2,fy1=p.cy+L.length*p.step/2,c0=Math.max(0,Math.ceil(-fx0/p.step-1e-6)),c1=Math.min(nx,Math.floor((W-fx0)/p.step+1e-6)),
     r0=Math.max(0,Math.ceil((fy1-H)/p.step-1e-6)),r1=Math.min(L.length,Math.floor(fy1/p.step+1e-6)),clip=c0>0||c1<nx||r0>0||r1<L.length,
@@ -1309,10 +1331,10 @@ let imPulse=false,imOrdRun=0;
    pins (1.75 mm) in the tray holes every 10 mm, counted with the tray calibration: an edge 0.875 mm from a hole centre. */
 const PIN=1.75/2;
 function snapGrid(c,s,all){let best=all?1e9:1,to=c;for(const e of [-s/2,0,s/2])for(let g=0;g<=W;g+=5){const d=g-(c+e);if(Math.abs(d)<Math.abs(best)){best=d;to=c+d}}return to}
-function snapPin(c,s,off){let best=1e9,to=c;for(let g=0;g<=60;g+=10)for(const v of [g-off+PIN+s/2,g-off-PIN-s/2]){if(v-s/2<-1e-6||v+s/2>W+1e-6)continue;if(Math.abs(v-c)<Math.abs(best)){best=v-c;to=v}}return to}
+function snapPin(c,s,off,all){let best=all?1e9:2,to=c;for(let g=0;g<=60;g+=10)for(const v of [g-off+PIN+s/2,g-off-PIN-s/2]){if(v-s/2<-1e-6||v+s/2>W+1e-6)continue;if(Math.abs(v-c)<Math.abs(best)){best=v-c;to=v}}return to}
 function snapTo(a,all){const T=tray(),x=imSnap(a.x,a.w,W),y=imSnap(a.y,a.h,H);
   if(SNAP==='grid')return{x:imSnap(snapGrid(x,a.w,all),a.w,W),y:imSnap(snapGrid(y,a.h,all),a.h,H)};
-  if(SNAP==='pins')return{x:snapPin(x,a.w,T.x),y:snapPin(y,a.h,T.y)};return{x,y}}
+  if(SNAP==='pins')return{x:snapPin(x,a.w,T.x,all),y:snapPin(y,a.h,T.y,all)};return{x,y}}
 // the holes (tray numbers) whose pins the picture touches: two along its longer side, one along the other
 function imPinsOf(a){if(!a)return[];const T=tray(),L=a.x-a.w/2,R=a.x+a.w/2,B=a.y-a.h/2,U=a.y+a.h/2,eq=(p,q)=>Math.abs(p-q)<.01,out=[];let col=null,row=null;
   for(let g=0;g<=60;g+=10){if(eq(L,g-T.x+PIN)||eq(R,g-T.x-PIN))col=g;if(eq(B,g-T.y+PIN)||eq(U,g-T.y-PIN))row=g}
@@ -1325,7 +1347,7 @@ function pinsDraw(c,k,pins){if(!pins||!pins.length)return;const T=tray();c.save(
   for(const [x,y] of pins){c.beginPath();c.arc((x-T.x)*k,(H-y+T.y)*k,PIN*k,0,7);c.fill();c.stroke()}c.restore()}
 const pinsText=p=>p.map(q=>q[0]+' / '+q[1]).join(', ');
 function snapPaint(){$$('.snapOpts button').forEach(b=>b.classList.toggle('on',b.dataset.s===SNAP));$$('#tSnapI, #tSnapC').forEach(b=>{b.classList.toggle('set',SNAP!=='off');b.title='Snap: '+SNAP})}
-$$('.snapOpts button').forEach(b=>b.onclick=()=>{SNAP=b.dataset.s;try{localStorage.setItem('tlSnap',SNAP)}catch(e){}snapPaint();imSnapDue=SNAP!=='off';imRun();render()});
+$$('.snapOpts button').forEach(b=>b.onclick=()=>{SNAP=b.dataset.s;try{localStorage.setItem('tlSnap',SNAP)}catch(e){}snapPaint();imSnapDue=SNAP!=='off';tClose();imRun();render()});
 snapPaint();
 let imArea=null;
 function imPlace(a){const h=$('#imMove');if(!h)return;a=a||imArea;const K=$$('.imK');
@@ -1352,7 +1374,7 @@ function imSnap(c,size,max){return Math.min(max+size/2-1,Math.max(1-size/2,c))}
       nw={x:z.ax+z.sx*w/2,y:z.ay+z.sy*hh/2,w,h:hh};imPlace(nw)});
     const done=ok=>{if(!z)return;z=null;if(ok&&nw){$('#imW').value=+nw.w.toFixed(1);$('#imCx').value=+nw.x.toFixed(2);$('#imCy').value=+nw.y.toFixed(2);imSnapDue=true;imRun()}else imPlace()};
     q.addEventListener('pointerup',()=>done(true));q.addEventListener('pointercancel',()=>done(false))}})();
-// Grid once when chosen or when a picture comes; Pins every time (the size can change): moved - draw again
+// Grid and Pins once when chosen, for a new picture or a new size: moved - draw again
 // the edges of the field the picture crosses, in red
 function edgeMarks(c,k,x0,y0,x1,y1){c.save();c.strokeStyle='#e5484d';c.lineWidth=5;c.beginPath();const t=v=>Math.min(Math.max(v,0),W);
   if(x0<0){c.moveTo(1,(H-t(y1))*k);c.lineTo(1,(H-t(y0))*k)}if(x1>W){c.moveTo(W*k-1,(H-t(y1))*k);c.lineTo(W*k-1,(H-t(y0))*k)}
@@ -1364,7 +1386,7 @@ function clipPolys(polys){const out=[];for(const pl of polys){let cur=null;
       if(!ok){cur=null;continue}const s=[ax+t0*dx,ay+t0*dy],e=[ax+t1*dx,ay+t1*dy];
       if(cur&&t0===0)cur.push(e);else{cur=[s,e];out.push(cur)}if(t1<1)cur=null}}
   return out}
-function imSnapApply(){const due=imSnapDue;imSnapDue=false;if(SNAP==='off'||(SNAP==='grid'&&!due))return false;
+function imSnapApply(){const due=imSnapDue;imSnapDue=false;if(SNAP==='off'||!due)return false;
   const s=snapTo(imArea,true);if(Math.abs(s.x-imArea.x)<.005&&Math.abs(s.y-imArea.y)<.005)return false;
   $('#imCx').value=+s.x.toFixed(3);$('#imCy').value=+s.y.toFixed(3);imRun();return true}
 // the line goes into the file after its first line, so Control shows the same pins
@@ -1375,9 +1397,9 @@ function imLater(){clearTimeout(imTimer);imTimer=setTimeout(imRun,250)}
 $('#imMatSel').onchange=()=>imPickMat($('#imMatSel').value);
 $('#imRecipe').onchange=imApply;
 $('#imUndo').onclick=imApply;
-$('#imRevert').onclick=async()=>{const i=+$('#imRecipe').value,m=allMats()[i];if(!m||m.src!=='user')return;const f=overOf(m);if(f<0)return;
-  if(!await ask('Revert '+matLabel(FIXED[f])+' to default?','Your values for it are deleted and the built-in ones come back.','Revert'))return;
-  MATS.splice(i-FIXED.length,1);try{await saveMats();showMats();imRecipes();$('#imRecipe').value=String(f);imApply();toast('Back to the built-in values')}catch(e){toast('Save failed: '+e.message)}};
+$('#imDel').onclick=async()=>{const i=+$('#imRecipe').value,m=allMats()[i];if(!m||m.src!=='user')return;
+  if(!await ask('Delete '+matLabel(m)+'?','The material is removed from the engraver.','Delete'))return;
+  MATS.splice(i-FIXED.length,1);try{await saveMats();showMats();imPickMat(allMats().some(x=>x.mat===m.mat)?m.mat:allMats()[0].mat);toast('Deleted')}catch(e){toast('Save failed: '+e.message)}};
 $('#imMode').onchange=()=>{imChanged=true;imMatNote();imModeVis();imLater()};
 // Brightness, Contrast and Invert belong to the picture, not to the material
 $('#imOrder').addEventListener('change',()=>{imPulse=true;imLater()});
@@ -1386,10 +1408,10 @@ $$('#p-img input.inp, #imText').forEach(e=>e.addEventListener('input',()=>{if(Ob
 $('#imMat').onclick=async()=>{const cur=allMats()[+$('#imRecipe').value]||{},n=prompt('Material name, e.g. "Oak 4 mm":',cur.mat||'');if(!n||!n.trim())return;
   const v=k=>parseFloat($(imF[k]).value),mode=$('#imMode').value,purpose=mode==='cut'?'cut':cur.purpose||purposeOf({mode});
   const m={name:n.trim(),mat:n.trim(),purpose,mode};for(const k of MATF)if(!isNaN(v(k)))m[k]=v(k);m.feed=Math.round(m.feed);m.power=Math.round(m.power);
+  if(builtIn(m.mat)){toast(m.mat+' is built in and stays as it is - choose another name',6000);return}
   if(cur.variant&&cur.mat===m.mat&&cur.purpose===purpose)m.variant=cur.variant;
-  const old=MATS.findIndex(x=>sameRec({mat:x.mat||x.name,purpose:purposeOf(x),variant:x.variant},m)),fx=overOf(m);
+  const old=MATS.findIndex(x=>sameRec({mat:x.mat||x.name,purpose:purposeOf(x),variant:x.variant},m));
   if(old>=0){if(!await ask('Replace your '+matLabel(m)+'?','You saved it before; the new values take its place.','Replace'))return;MATS[old]=m}
-  else if(fx>=0){if(!await ask('Save your own '+matLabel(m)+'?','It takes the place of the built-in one. Revert to default brings the built-in one back.','Save'))return;MATS.push(m)}
   else MATS.push(m);
   try{await saveMats();showMats();$('#imMatSel').value=m.mat;imRecipes();$('#imRecipe').value=String(FIXED.length+MATS.indexOf(m));imChanged=false;imMatNote();toast('Material saved')}catch(e){toast('Save failed: '+e.message)}};
 // Take photo: phones open the camera (capture), computers fall back to choosing a file.
@@ -1432,9 +1454,8 @@ $('#imFile').onchange=$('#imCam').onchange=e=>{const f=e.target.files[0];e.targe
 /* ---------- drawing on the picture (Pen, Line, Rectangle, Circle, Text, Eraser, Undo / Redo), as in THXYLaser ----------
    The objects are kept in the picture's own pixels on top of the loaded picture (imBase) and drawn into it in black
    (the eraser in white), so they go through the same mode, sliders and material as the picture. Blank = a white field. */
-let imBase=null,dObjs=[],dRedo=[],dTool='',dDrag=null;
-function imSetBase(c){imRamp=null;if($('#st1').open)$('#st2').open=true;imBase=c;dObjs=[];dRedo=[];imCompose()}
-// A picture just chosen: as large as fits the work area (a 42.5 x 55 mm half card comes out 42.5 x 55), centred
+let imBase=null,dObjs=[],dRedo=[],dTool='',dDrag=null,dPrev=null;  // dPrev: what Blank replaced, for Undo
+function imSetBase(c){imRamp=null;if($('#st1').open)$('#st2').open=true;imBase=c;dObjs=[];dRedo=[];dPrev=null;imCompose()}
 // a new picture takes half the field, in the middle, so that it shows it can be moved (V 2026-12-15)
 function imFit(c,full){if(!c)return;imSnapDue=true;const a=c.width/c.height,k=full?1:.5;$('#imW').value=(Math.min(W,H*a)*k).toFixed(1);$('#imCx').value=W/2;$('#imCy').value=H/2}
 $('#imFitB').onclick=()=>{imFit(imPic||(imSvg&&{width:imSvg.w,height:imSvg.h}),true);imRun()};
@@ -1447,7 +1468,7 @@ function dPaint(x,o){x.save();x.lineCap=x.lineJoin='round';x.lineWidth=o.lw;x.st
   else if(o.t==='text'){x.font='bold '+o.size+'px sans-serif';x.textBaseline='middle';x.fillText(o.str,o.a[0],o.a[1])}
   x.restore()}
 function imCompose(){if(!imBase){imPic=null}else{const c=document.createElement('canvas');c.width=imBase.width;c.height=imBase.height;const x=c.getContext('2d');x.drawImage(imBase,0,0);dObjs.forEach(o=>dPaint(x,o));imPic=c}
-  $('#dUndo').disabled=!dObjs.length;$('#dRedo').disabled=!dRedo.length}
+  $('#dUndo').disabled=!dObjs.length&&!dPrev;$('#dRedo').disabled=!dRedo.length}
 // field mm <-> the picture's pixels, by where the picture stands now (width, centre)
 function dMap(){const p=imParams(),k=$('#imCv').width/W;return{p,k,s:imBase.width/p.w,x0:p.cx-p.w/2,yT:p.cy+p.h/2}}
 function dPt(e){const cv=$('#imCv'),r=cv.getBoundingClientRect(),m=dMap(),px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
@@ -1457,10 +1478,12 @@ $$('#dBar button[data-t]').forEach(b=>b.onclick=()=>{if($('#imMode').value==='cu
   if(!imBase){imSetBase(dBlankCanvas());imRun()}dTools(b.dataset.t)});
 const dBlankCanvas=()=>{const c=document.createElement('canvas');c.width=c.height=1200;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,1200);return c};
 $('#dBlank').onclick=async()=>{if((imBase||dObjs.length)&&!await ask('Start on an empty field?','The picture and the drawing go away.','Empty field'))return;
-  imTest=null;imSvg=null;imSetBase(dBlankCanvas());if($('#imMode').value==='cut')$('#imMode').value='threshold';imModeVis();$('#imName').value='drawing.nc';imRun();if(!dTool)dTools('pen')};
+  const prev={base:imBase,objs:dObjs,svg:imSvg,mode:$('#imMode').value,name:$('#imName').value};
+  imTest=null;imSvg=null;imSetBase(dBlankCanvas());dPrev=prev;$('#dUndo').disabled=false;if($('#imMode').value==='cut')$('#imMode').value='threshold';imModeVis();$('#imName').value='drawing.nc';imRun();if(!dTool)dTools('pen')};
 // the pen button in the picture's corner shows the tools over the picture; closing them ends drawing
 $('#dOpen').onclick=()=>{const b=$('#dBar');b.hidden=!b.hidden;$('#dOpen').classList.toggle('on',!b.hidden);if(b.hidden&&dTool)dTools(dTool)};
-$('#dUndo').onclick=()=>{if(dObjs.length){dRedo.push(dObjs.pop());imCompose();imRun()}};
+$('#dUndo').onclick=()=>{if(dObjs.length){dRedo.push(dObjs.pop());imCompose();imRun()}
+  else if(dPrev){const q=dPrev;dPrev=null;imBase=q.base;dObjs=q.objs;dRedo=[];imSvg=q.svg;$('#imMode').value=q.mode;$('#imName').value=q.name;imModeVis();imCompose();imRun()}};
 $('#dRedo').onclick=()=>{if(dRedo.length){dObjs.push(dRedo.pop());imCompose();imRun()}};
 (function(){const cv=$('#imCv');let snap=null;
   cv.addEventListener('pointerdown',e=>{if(!dTool||!imBase)return;e.preventDefault();cv.setPointerCapture(e.pointerId);imTest=null;
@@ -1609,7 +1632,7 @@ function stepSums(){const s=(id,v)=>{const e=$(id);if(e)e.textContent=v||''};
   const md=$('#imMode').selectedOptions[0];s('#sv3',md?md.textContent:'');
   s('#sv5',$('#imPow').value?$('#imPow').value+' % · F'+$('#imFeed').value+($('#imPass').value>1?' · '+$('#imPass').value+' passes':''):'')}
 // Leaving Control switches the beam off and goes back to Move: no beam, calibration or forced tray in another tab
-function showTab(p){if(p!=='ctl'&&(firing||MODE!=='move'))setMode('move');$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(firing)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
+function showTab(p){tClose();if(!$('#dBar').hidden)$('#dOpen').click();if(p!=='ctl'&&(firing||MODE!=='move'))setMode('move');$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(firing)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
 // Anonymous install count and crash reports (firmware Telemetry module, $TE), and the count of engravers on TinyLaser
 async function teleShow(){try{for(const l of await send('$TE')){const m=l.match(/Telemetry: (on|off)/);if(m)$('#swTele').classList.toggle('on',m[1]==='on')}}catch(e){}}
 $('#swTele').onclick=async()=>{const v=!$('#swTele').classList.contains('on');try{const r=await send('$TE='+(v?1:0));if(r.some(l=>/error=busy/.test(l)))toast('Not while the engraver works');teleShow()}catch(e){toast(e.message)}};

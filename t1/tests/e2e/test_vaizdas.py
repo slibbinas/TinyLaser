@@ -198,7 +198,7 @@ def test_edit_picture(pultas, g, png):
     p.click('#bEdit')
     p.until("document.querySelector('#p-img').classList.contains('on')&&imOut")
     p.wait(800)
-    assert (p.value('#imW'), p.value('#imPow')) == ('31', '45')
+    assert (p.value('#imW'), p.value('#imPow')) == ('31.0', '45')
     # the picture is kept as a JPEG, so a few dots may differ
     assert abs(len(p.gcode()) - len(k)) < 0.02 * len(k)
 
@@ -390,7 +390,7 @@ def test_testo_rastai(pultas, g, png):
     c = p.js("imTest.cells[3]")
     p.page.mouse.click(*p.mm('#imCv', (c['x0'] + c['x1']) / 2, (c['y0'] + c['y1']) / 2))
     p.wait(400)
-    assert p.value('#imStep') == '0.15'
+    assert p.value('#imStep') == '0.150'
     p.js("$('#tRamp').click()")
     p.until("imRamp&&imArea&&imOut")
     p.wait(600)
@@ -401,29 +401,77 @@ def test_testo_rastai(pultas, g, png):
     assert (p.value('#imBr'), p.value('#imCo')) != ('0', '0'), (p.value('#imBr'), p.value('#imCo'))
 
 
-def test_savo_vietoj_numatytos(pultas, g, png):
-    """Išsaugojus pastovios medžiagos vardu klausia, sąraše lieka vienas receptas „(yours)“; „Revert to default“ grąžina."""
+def test_pastovi_nekeiciama_sava_trinama(pultas, g, png):
+    """Pastovios medžiagos vardu išsaugoti neleidžiama; sava medžiaga turi „Delete“, kuris ją ištrina."""
     p = pultas
     p.picture(png)
     p.step(2)
-    p.js("imPickMat('Birch plywood 3 mm');$('#imRecipe').value=String(allMats().findIndex(m=>m.mat==='Birch plywood 3 mm'&&m.purpose==='tones'));imApply()")
+    p.js("imPickMat('Birch plywood 3 mm')")
+    assert not p.visible('#imDel'), 'pastovi medžiaga neištrinama'
     p.step(5)
     p.type_into('#imPow', 55)
-    p.page.once('dialog', lambda d: d.accept('Birch plywood 3 mm'))
+    p.page.once('dialog', lambda d: d.accept('birch plywood 3 mm'))
     p.click('#imMat')
-    p.question('Save your own Birch plywood 3 mm · Photo with tones')
-    p.yes()
+    p.toast('is built in and stays as it is')
+    assert 'materials.json' not in g.flash or json.loads(g.flash['materials.json']) == []
+    p.page.once('dialog', lambda d: d.accept('Oak 4 mm'))
+    p.click('#imMat')
     p.toast('Material saved')
-    opts = p.js("[...$('#imRecipe').options].map(o=>o.textContent)")
-    assert opts.count('Photo with tones (yours)') == 1 and 'Photo with tones' not in opts, opts
     p.step(2)
-    assert p.visible('#imRevert')
-    p.click('#imRevert')
-    p.question('Revert Birch plywood 3 mm · Photo with tones to default')
+    assert p.value('#imMatSel') == 'Oak 4 mm' and p.visible('#imDel')
+    p.click('#imDel')
+    p.question('Delete Oak 4 mm')
     p.yes()
-    p.toast('Back to the built-in values')
+    p.toast('Deleted')
     assert json.loads(g.flash['materials.json']) == []
-    assert p.value('#imPow') == '65' and not p.visible('#imRevert')
+    assert 'Oak 4 mm' not in p.js("[...$('#imMatSel').options].map(o=>o.value)")
+
+
+def test_langeliai_uzsidaro(pultas, png):
+    """Snap langelis užsidaro pasirinkus; Size - paspaudus šalia, paveikslas tada nepajuda; keičiant skirtuką užsidaro viskas."""
+    p = pultas
+    p.picture(png)
+    p.until('imArea')
+    p.click('#tSnapI')
+    p.click('#pSnapI button[data-s="grid"]')
+    p.wait(300)
+    assert p.js("$('#pSnapI').hidden"), 'pasirinkus Snap langelis užsidaro'
+    p.click('#tSize')
+    a = p.js('imArea')
+    x, y = p.mm('#imCv', a['x'], a['y'])
+    p.page.mouse.click(x, y)
+    p.wait(400)
+    assert p.js("$('#pSize').hidden") and p.js('imArea') == a, 'paspaudus šalia - tik užsidaro'
+    p.click('#tSize')
+    p.click('#dOpen')
+    p.tab('ctl')
+    p.tab('img')
+    assert p.js("$('#pSize').hidden&&$('#dBar').hidden")
+
+
+def test_blank_atsaukiamas_teksto_dydis(pultas, png):
+    """Undo grąžina paveikslą, kurį pakeitė Blank; teksto po paveikslu aukštis keičiamas slankikliu."""
+    p = pultas
+    p.picture(png)
+    p.until('imArea')
+    base = p.js('imBase.width')
+    p.click('#dOpen')
+    p.click('#dBlank')
+    p.question('Start on an empty field')
+    p.yes()
+    p.wait(400)
+    assert p.js('imBase.width') == 1200 and p.enabled('#dUndo')
+    p.click('#dUndo')
+    p.wait(400)
+    assert p.js('imBase.width') == base and not p.enabled('#dUndo')
+    p.click('#dOpen')
+    p.step(5)
+    p.type_into('#imText', 'TEST')
+    p.wait(700)
+    h1 = p.js('imArea.h')
+    p.js("$('#imTxtH').value=3;$('#imTxtH').dispatchEvent(new Event('input'))")
+    p.wait(700)
+    assert p.js('imArea.h') < h1 and p.text('#imTxtHV') == '3.0 mm'
 
 
 def test_irankiai_ant_paveikslo(pultas, png):
@@ -466,9 +514,42 @@ def test_snap_galvutei(pultas, g):
     p.snap('pins', 'C')
     assert p.on('#tSnapC') or p.js("$('#tSnapC').classList.contains('set')")
     T = p.js('tray()')
-    tx, ty = p.js("snapHead(31.2,22.4)")
-    assert abs((tx + T['x']) % 10) < 1e-6 or abs((tx + T['x']) % 10 - 10) < 1e-6, (tx, T)
+    hx, hy = 30 - T['x'], 20 - T['y']
+    assert p.js("snapHead(%f,%f)" % (hx + 1.1, hy + 1.2)) == [hx, hy], 'arčiau nei 2 mm - į skylės centrą'
+    assert p.js("snapHead(%f,%f)" % (hx + 3, hy + 3)) == [hx + 3, hy + 3], 'toliau - lieka, kur paleista' 
     p.snap('grid', 'C')
     assert p.js("snapHead(30.6,22.4)") == [30, 22.4]
     p.snap('off', 'C')
     assert p.js("snapHead(31.2,22.4)") == [31.2, 22.4]
+
+
+def test_plotis_slankikliu_skaiciu_formatas(pultas, png):
+    """Pločio slankiklis keičia plotį ir rodo tą patį skaičių; nesveiki skaičiai visada su dalimi po kablelio,
+    ir keičiant rodyklėmis („23.0“, ne „23“) - kursorius nešokinėja (V 2026-12-16)."""
+    p = pultas
+    p.picture(png)
+    p.until('imArea')
+    p.size()
+    p.js("$('#imWr').value=20;$('#imWr').dispatchEvent(new Event('input'))")
+    p.until("imArea&&Math.abs(imArea.w-20)<.01")
+    assert p.value('#imW') == '20.0'
+    p.click('#imW')
+    p.page.keyboard.press('ArrowUp')
+    p.page.keyboard.press('ArrowUp')
+    assert p.value('#imW') == '21.0'
+    p.page.keyboard.press('ArrowDown')
+    assert p.value('#imW') == '20.5'
+    p.page.keyboard.press('Escape')
+    p.wait(500)
+    assert p.value('#imWr') == '20.5'
+
+
+def test_draw_juosta_virsuje(pultas, png):
+    """Draw juosta stovi paveikslo viršuje, ant jo, ir neišlenda už paveikslo krašto (V 2026-12-16)."""
+    p = pultas
+    p.picture(png)
+    p.click('#dOpen')
+    b = p.page.locator('#dBar').bounding_box()
+    c = p.page.locator('#imCv').bounding_box()
+    assert c['y'] <= b['y'] < c['y'] + c['height'] / 3 and b['y'] + b['height'] <= c['y'] + c['height'], (b, c)
+    assert c['x'] <= b['x'] and b['x'] + b['width'] <= c['x'] + c['width'], (b, c)
