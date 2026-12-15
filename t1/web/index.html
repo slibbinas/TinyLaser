@@ -715,7 +715,7 @@ $('#bFire').classList.toggle('lit',b&&!fireEnd);
   $('#bCal').disabled=!CAL.h||!!nudge||!(fm||free);btnSet('#bCal','play','Save');
   $('#bCal0').disabled=busy()||acting();$('#bCal0').style.display=UI.tray?'':'none';$('#calNow').textContent=UI.tray?'Calibrated: the picture moved '+UI.tray.x.toFixed(1)+' / '+UI.tray.y.toFixed(1)+' mm':'Not calibrated: the picture as drawn';
   const H1=CAL.h?CAL.h.join(' / '):'';
-  $('#calS1').className=CAL.h?'ok':'on';$('#calS1').lastChild.textContent=CAL.h?'Hole '+H1:'Tap a hole in the picture';
+  $('#calS1').className=CAL.h?'ok':'on';$('#calS1').lastChild.textContent=CAL.h?'Hole '+H1:'Tap a hole in the picture: best '+CALHOLE.join(' / ')+' with the arrow, the beam shines through it';
   $('#calS3').lastChild.textContent=CAL.h?'Save: the beam is in hole '+H1:'Save';$('#calS2').className=CAL.h?'on':'';$('#calS2').lastChild.textContent=CAL.h?'Beam on, then bring the beam into hole '+H1+' of the real tray':'Bring the beam into that hole of the real tray';
   const say=!cal?(b?(nh?'The beam is on at 1 % where the head stands. Home first to move it.':'The beam is on at 1 %. The arrows and dragging move the bright dot; it goes out after '+FIRE_S+' s without a move.')
       :nh?'Press Home first: the engraver does not know where the head is. Beam on lights the laser at 1 % where the head stands, for focusing.':'Move the head with the arrows or drag it in the picture. Beam on lights the laser at 1 % (it shows where it burns), Frame traces the job.')
@@ -790,7 +790,12 @@ function trayDraw(c,k){const T=tray(),X=v=>(v-T.x)*k,Y=v=>(H-v+T.y)*k,near=v=>v>
   for(let i=0;i<=60;i+=5){c.globalAlpha=i%10?.35:.8;c.lineWidth=(i%10?.18:.3)*k;c.beginPath();if(near(i-T.x)){c.moveTo(X(i),0);c.lineTo(X(i),H*k)}if(near(i-T.y)){c.moveTo(0,Y(i));c.lineTo(W*k,Y(i))}c.stroke()}
   c.globalAlpha=1;const dot=(x,y,r,s)=>{c.fillStyle=s;c.beginPath();c.arc(X(x),Y(y),r*k,0,7);c.fill()};
   for(let x=0;x<=60;x+=10)for(let y=0;y<=60;y+=10)if(near(x-T.x)&&near(y-T.y)){dot(x,y,1.8,'#e9e9e7');dot(x,y,1.05,'#3b3d41')}
+  // the calibration hole (1 mm through, the beam shows through it): a small arrow up and to the right of it, its tip
+  // 2 mm from the centre, its tail 4.3 mm, 2.2 mm wide - as printed on the tray (C has it at 40 / 10, not drawn)
+  const [hx,hy]=CALHOLE,u=Math.SQRT1_2,P=(d,s)=>[X(hx+u*d-u*s),Y(hy+u*d+u*s)];
+  c.fillStyle='#3b3d41';c.beginPath();for(const q of [P(2,0),P(3.1,1.1),P(3.1,.4),P(4.3,.4),P(4.3,-.4),P(3.1,-.4),P(3.1,-1.1)])c.lineTo(q[0],q[1]);c.closePath();c.fill();
   c.restore()}
+const CALHOLE=[30,0];
 // the platform around the field: the corner 0 / 0 in full, the numbers beside the field as on the platform (.trayw.on
 // leaves 3.7 mm on the left, 3.2 below, 1 above and 0.5 on the right: 59.2 mm in all)
 function trayRim(){$$('.trayBg').forEach(o=>{const c=o.getContext('2d'),k=o.width/59.2,T=tray(),f=Math.round(1.75*k);c.setTransform(1,0,0,1,0,0);c.fillStyle='#e9e9e7';c.fillRect(0,0,o.width,o.height);
