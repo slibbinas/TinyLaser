@@ -115,6 +115,8 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 .calS li i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--btnsec);font:700 11px/20px system-ui;text-align:center;font-style:normal}
 .calS li.on{color:var(--text);font-weight:600}.calS li.on i{background:var(--accent);color:#fff}.calS li.ok i{background:var(--ok);color:#fff}
 
+.lockNote{display:none;margin:0 0 10px;padding:9px 12px;border-radius:10px;background:var(--tile);border:1px solid var(--line);color:var(--muted,#8a8f98);font-size:13px}.lockNote.on{display:block}
+.card.locked{opacity:.5}details.locked>summary{cursor:not-allowed}details.locked .stV{color:var(--warn)}#imLock{margin-top:4px}#imLock:empty{display:none}
 #cSt details.cs{margin:0}#cSt details.cs:first-of-type{padding-top:9px}#cSt .sep{margin-bottom:0}#cJob .jrow{margin-top:4px}#cSt>#bHome{margin-top:8px;width:100%}
 details.card summary,details.sub summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
 details.card summary::before,details.sub summary::before{content:"▸";color:var(--muted);transition:transform .15s}
@@ -279,13 +281,13 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
   <div class="imSaveBar">
    <div class="row"><span class="k">Result</span><b id="imInfo">Choose an image</b></div>
    <div class="imSaveRow"><label class="note">File name<input type="text" id="imName" class="inp"></label>
-   <button class="b" id="imSave" disabled>Save and choose<svg class="ic icR" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h9.2L7.6 3.4 9 2l6 6-6 6-1.4-1.4L11.2 9H2z"/></svg></button></div>
+   <div class="note" id="imLock"></div><button class="b" id="imSave" disabled>Save and choose<svg class="ic icR" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h9.2L7.6 3.4 9 2l6 6-6 6-1.4-1.4L11.2 9H2z"/></svg></button></div>
   </div>
  </div>
 </div></div>
 
 <!-- Files: the TF card (a chosen file opens in Control) and the jobs run from this browser -->
-<div class="page" id="p-files"><div class="cols">
+<div class="page" id="p-files"><div class="lockNote" id="filesLock"></div><div class="cols">
  <div class="card"><h3>TF card <span class="note" id="fFree"></span><span class="q" tabindex="0" data-tip="Tap a file to choose it: it opens in Control, where you frame and start it. New files from a picture are made in Image.">?</span></h3>
   <div id="fList" class="note">-</div>
   <div class="two"><button class="b sec" id="bReload">↻ Refresh</button><button class="b sec" id="bUpload">⇪ Upload</button></div>
@@ -297,7 +299,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
 </div></div>
 
 <!-- Settings -->
-<div class="page" id="p-set"><div class="cols">
+<div class="page" id="p-set"><div class="lockNote" id="setLock"></div><div class="cols">
  <div class="card"><h3>Wi-Fi<span class="q" tabindex="0" data-tip="First start: with no home network saved the engraver opens its own network TinyLaser-XXXX (password 12345678) and gives one long beep. Join it with the phone; if no page opens by itself, open http://192.168.0.1. In &quot;Change network&quot; pick your home network and type its password: the engraver restarts, joins it with two beeps and is then at http://tinylaser.local. If the home network cannot be reached it comes back as its own network (one long beep). Switching later (At power-on: Pick Wi-Fi by tilting on): power it on tilted towards the AP side for its own network - long, pause, long; tilted the other way for the home network - two, pause, two. Powered on standing level it keeps the last choice: one long - own network, two - home network.">?</span></h3>
   <div class="row"><span class="k">Mode</span><b id="wMode">-</b></div>
   <div class="row"><span class="k">Network</span><b id="wSsid">-</b></div>
@@ -547,7 +549,7 @@ function render(){
   if(cnt){$('#repC').textContent=nextPiece()-1+' done';$('#bRep1').style.display=nextPiece()>1?'':'none';$('#bRep1').disabled=busy()||acting()}
   $('#bHome').classList.toggle('sec',!homeNext);
   if($('#p-ctl').classList.contains('on'))drawHead();
-  handPlace();
+  handPlace();locks();
   if($('#p-set').classList.contains('on'))fwPaint();
   if(S.mode){setChip('',S.mode==='STA'?'ok':'al')}
 }
@@ -700,6 +702,22 @@ $('#bFire').onclick=testFire;
 // started job opens Job, a mode opens Head and beam
 function setMode(m){if(firing)fireEnd=true;const t=trayOn();MODE=m;CAL.h=null;$('#cMode').open=true;if(trayOn()!==t){bgPaint();imRun()}render()}
 $$('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+/* One action at a time (V 2026-12-15, as TinyMaker Wi-Fi): while the beam is on, Frame or Home runs or a job runs,
+   what would mix with it is folded or locked, each saying what to finish first. Tabs stay open to look; Settings, the
+   TF card list and Save in Image wait, as they write to the engraver or the card. The table: tinylaser-image-irankiai-planas */
+function locks(){const job=!!S.sd,hm=homing||(S.state||'').startsWith('Home'),fr=framing,fire=!!firing&&!job;
+  const why=job?'A job is running - Pause and Stop are in Job':hm?'Homing - Stop is in Job':fr?'Frame runs - Stop frame first':fire?'The beam is on - Beam off first':'';
+  lockCard('#cMode','#cJob',job||hm,why);lockCard('#cJob','#cMode',fire||fr,why);
+  $$('#modes button').forEach(b=>b.disabled=!!why);
+  const w=job||hm||fr,what=job?'a job runs':hm?'it homes':'Frame runs';
+  $('#setLock').textContent=w?'Settings are locked while '+what+' - they come back when it ends.':'';$('#setLock').classList.toggle('on',w);
+  $$('#p-set .card').forEach(c=>{const k=w&&c.id!=='cCon';c.inert=k;c.classList.toggle('locked',k)});
+  $('#filesLock').textContent=w?'Choosing, uploading and removing files wait while '+what+' - the TF card is in use.':'';$('#filesLock').classList.toggle('on',w);
+  const fc=$('#fList').closest('.card');fc.inert=w;fc.classList.toggle('locked',w);
+  $('#imLock').textContent=w?'Save after '+(job?'the job':hm?'Home':'Frame')+' - the TF card is in use.':''}
+// a folded, locked section says why; the other one opens in its place
+function lockCard(sel,other,on,why){const d=$(sel);d.inert=on;d.classList.toggle('locked',on);
+  if(on){if(d.open){d.open=false;$(other).open=true}d.querySelector('.stV').textContent=why}}
 function modePaint(free){const nh=needHome(),cal=MODE==='cal',fm=fireMove(),b=!!firing;
   $$('#modes button').forEach(e=>e.classList.toggle('on',e.dataset.m===MODE));
   $('#cMode').classList.toggle('lit',b);$('#svMode').textContent={move:'Move',cal:'Calibrate'}[MODE]+(b?' · beam on':'');

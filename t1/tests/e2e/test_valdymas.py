@@ -110,7 +110,8 @@ def test_galva_tempiant(pultas, g):
 
 
 def test_beam_rezimas(pultas, g):
-    """Move režime rodyklės, Beam on, Frame ir Home; pakeitus režimą spindulys užgęsta."""
+    """Move režime rodyklės, Beam on, Frame ir Home; kol šviečia, kitas režimas ir Job užrakinti (vienu metu vienas
+    veiksmas, V 2026-12-15); Beam off - viskas vėl atsirakina."""
     p = pultas
     assert p.enabled('#bFrame') and p.enabled('#bFire') and p.enabled('#bHome')
     assert p.js("document.querySelectorAll('#modes button').length") == 2
@@ -120,10 +121,14 @@ def test_beam_rezimas(pultas, g):
     p.until('S.fs[1]>0')
     assert p.js("document.querySelector('#bFire').classList.contains('lit')&&document.querySelector('#cMode').classList.contains('lit')")
     assert not p.enabled('#bHome'), 'kol šviečia, Home neveikia'
-    rezimas(p, 'cal')
+    assert not p.enabled("#modes button[data-m='cal']") and p.js("$('#cJob').inert"), 'kol šviečia, kitas režimas ir Job užrakinti'
+    assert 'Beam off first' in p.text('#svJob')
+    p.click('#bFire')
     p.until('!firing')
     p.wait(500)
     assert not g.on and 'M5' in g.komandos
+    assert p.enabled("#modes button[data-m='cal']") and not p.js("$('#cJob').inert")
+    rezimas(p, 'cal')
     p.choose('kvadratas.nc')
     assert p.js("document.querySelector('#cJob').open"), 'pasirinkus failą darbo blokas vėl atsiveria'
 
@@ -144,14 +149,13 @@ def test_frame_apeina_darba(pultas, g):
 
 
 def test_frame_nutrauktas_stop(pultas, g):
-    """Stop per Frame: graveris iškart gauna Ctrl-X, lazeris išjungtas."""
+    """Stop frame per Frame: graveris iškart gauna Ctrl-X, lazeris išjungtas. Job tuo metu užrakintas."""
     p = pultas
     rezimas(p, 'move')
     p.click('#bFrame')
     p.until('S.fs[1]>0')
-    p.click('#bStop')
-    p.question('Stop the job?')
-    p.yes()
+    assert p.js("$('#cJob').inert") and 'Stop frame first' in p.text('#svJob')
+    p.click('#bFrame')
     p.wait(500)
     assert '\x18' in g.realtime and not g.on
     # po Stop niekas nelieka užrakinta: Home veikia iš karto (2026-12-12 graveryje buvo užstrigę 30 s)
@@ -430,3 +434,27 @@ def test_auto_home_isjungtas(pultas, g):
     p.toast('press Home first')
     p.wait(500)
     assert g.darbai == [] and g.gauta('$H') == []
+
+
+def test_uzraktai_darbo_metu(pultas, g):
+    """Vienu metu vienas veiksmas: kol vyksta darbas, Head and beam suskleistas ir užrakintas, Settings, TF kortelės
+    sąrašas ir Image Save laukia, prie kiekvieno parašyta kodėl; sustabdžius viskas atsirakina."""
+    p = pultas
+    p.start('ilgas.nc')
+    p.until("S.state==='Run'", timeout=20000)
+    p.wait(800)
+    assert p.js("$('#cMode').inert&&!$('#cMode').open&&$('#cJob').open")
+    assert 'A job is running' in p.text('#svMode')
+    assert not p.enabled("#modes button[data-m='cal']")
+    assert p.js("[...document.querySelectorAll('#p-set .card')].filter(c=>c.id!=='cCon').every(c=>c.inert)")
+    assert not p.js("$('#cCon').inert"), 'konsolę skaityti galima'
+    assert 'Settings are locked while a job runs' in p.js("$('#setLock').textContent")
+    assert p.js("$('#fList').closest('.card').inert") and 'TF card is in use' in p.js("$('#filesLock').textContent")
+    assert 'Save after the job' in p.js("$('#imLock').textContent")
+    p.click('#bStop')
+    p.question('Stop the job?')
+    p.yes()
+    p.until("!S.sd&&!$('#cMode').inert", timeout=10000)
+    assert not p.js("[...document.querySelectorAll('#p-set .card')].some(c=>c.inert)")
+    assert p.js("$('#setLock').textContent+$('#filesLock').textContent+$('#imLock').textContent") == ''
+    assert not p.js("$('#fList').closest('.card').inert")

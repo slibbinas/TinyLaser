@@ -46,6 +46,9 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
   taps - the darkest patch still different from black, then the lightest one still seen - set Brightness and Contrast.
 - Materials: saving under the name of a built-in one asks first and takes its place in the list, marked "yours";
   Revert to default brings the built-in one back. Undo changes returns the recipe's values.
+- One action at a time: while the beam is on, Frame or Home runs or a job runs, what would mix with it is folded or
+  locked and says what to finish first. Settings and the TF card list wait during a job, Frame or Home (before, the
+  tilt switches could write the engraver's settings in the middle of a job); Image can prepare a picture, Save waits.
 
 ## 0.1.17
 
