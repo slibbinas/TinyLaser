@@ -134,3 +134,12 @@ def test_padeklo_fonas(pultas):
     assert p.js(spalva % (40, 30, '#jCv')) > 150 and not p.visible('#cPic .trayBg')
     p.tab('img')
     assert p.js(spalva % (40, 30, '#imCv')) > 150 and not p.visible('#p-img .trayBg')
+
+
+def test_quick_start_nuoroda(pultas):
+    """Viršuje šalia Manual ir Feedback - nuoroda Quick Start į gidą (V 2026-12-16)."""
+    p = pultas
+    a = p.page.locator('.links a.qsLink')
+    assert a.inner_text() == 'Quick Start'
+    assert a.get_attribute('href') == 'https://slibbinas.github.io/TinyLaser/quickstart/'
+    assert a.get_attribute('target') == '_blank'
