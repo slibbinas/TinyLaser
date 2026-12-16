@@ -279,12 +279,19 @@ class Graveris:
         if ch == '?':
             return await self._say(ws, self.statusas())
         self.realtime.append(ch)
-        if ch == '!':
-            self.hold = self.state in ('Run', 'Jog')
+        if ch in '!\x85' and self.state == 'Jog':
+            # FluidNC: a hold or a jog cancel ends a jog at once, the position stays
+            self.epoch_move = getattr(self, 'epoch_move', 0) + 1
+            self.state = 'Idle'
+        elif ch == '!':
+            self.hold = self.state == 'Run'
         elif ch == '~':
             self.hold = False
         elif ch == '\x18':
-            moving = self.state in ('Run', 'Jog', 'Home')
+            # a reset once held (Hold:0) keeps the position: FluidNC goes Idle without an alarm
+            moving = self.state in ('Run', 'Jog', 'Home') and not self.hold
+            if self.hold:
+                self.state = 'Idle'
             self.epoch_move = getattr(self, 'epoch_move', 0) + 1
             self.on, self.s, self.hold, self.darbas, self.rel = False, 0, False, None, False
             if moving:

@@ -69,6 +69,9 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
   started). The calibration hole 30 / 10 has an orange arrow and a pulsing orange ring until a hole is chosen.
 - Quick Start beside Manual and Feedback at the top: the first steps, drawn.
 - Tilted during Frame: Frame ends at once and Home first is ready (before, the buttons stayed grey for up to 30 s).
+- Stop keeps the position: Stop frame, the job Stop and a stopped drive no longer ask for Home - the head is held first and stopped where it stands.
+- Driving to a calibration hole: Home turns into a red Stop. The job Stop is active only while a job runs or is paused.
+- During Frame the step buttons (0.1 / 1 / 10 / Edge) are grey together with the arrows.
 - Calibrate: the hole the head drives to is orange on the way; once there only the arrow stays and the violet head.
 - The tilt message no longer points to Clear alarm, which is gone; "Stopped" no longer covers the reason of an alarm.
 

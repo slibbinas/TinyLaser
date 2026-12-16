@@ -149,31 +149,30 @@ def test_frame_apeina_darba(pultas, g):
 
 
 def test_frame_nutrauktas_stop(pultas, g):
-    """Stop frame per Frame: graveris iškart gauna Ctrl-X, lazeris išjungtas. Job tuo metu užrakintas."""
+    """Stop frame per Frame: pirma pristabdo (!), sustojus Ctrl-X - lazeris išjungtas, vieta lieka, Home nereikia
+    (K2, V 2026-12-17). Job tuo metu užrakintas."""
     p = pultas
     rezimas(p, 'move')
     p.click('#bFrame')
     p.until('S.fs[1]>0')
     assert p.js("$('#cJob').inert")
     p.click('#bFrame')
-    p.wait(500)
-    assert '\x18' in g.realtime and not g.on
-    # po Stop niekas nelieka užrakinta: Home veikia iš karto (2026-12-12 graveryje buvo užstrigę 30 s)
-    p.until("S.state.startsWith('Alarm')&&!framing", timeout=3000)
-    assert p.enabled('#bHome')
-    g.komandos.clear()
-    p.click('#bHome')
-    p.toast('Homed')
-    assert g.gauta('$H') == ['$H'] and not g.gauta('M5') and g.state == 'Idle'
+    p.until("S.state==='Idle'&&!framing", timeout=3000)
+    rt = ''.join(g.realtime)
+    assert '!' in rt and '\x18' in rt and rt.index('!') < rt.rindex('\x18') and not g.on
+    assert g.namai and not p.js('needHome()')
+    # po Stop niekas nelieka užrakinta: Frame ir Home veikia iš karto (2026-12-12 graveryje buvo užstrigę 30 s)
+    assert p.enabled('#bFrame') and p.enabled('#bHome') and p.js("$('#bHome').classList.contains('sec')")
 
 
 def test_home_nutrauktas_stop(pultas, g):
-    """Stop per Home: Home vėl spaudžiamas iš karto."""
+    """Stop per Home - pats Home mygtukas (raudonas Stop); Job Stop tuo metu pilkas (S3, V 2026-12-17).
+    Home vėl spaudžiamas iš karto."""
     p = pultas
     p.click('#bHome')
     p.until("S.state.startsWith('Home')")
-    p.click('#bStop')
-    p.yes()
+    assert not p.enabled('#bStop')
+    p.click('#bHome')
     p.until("S.state.startsWith('Alarm')&&!homing", timeout=3000)
     p.click('#bHome')
     p.toast('Homed')
@@ -544,3 +543,34 @@ def test_pakrypus_per_frame(pultas, g):
     assert 'Clear alarm' not in p.text('#toast') and 'press Home' in p.text('#toast')
     assert p.enabled('#bHome') and not p.js("$('#bHome').classList.contains('sec')")
     assert 'Stop frame' not in p.text('#bFrame')
+
+
+def test_kelias_i_skyle_stop(pultas, g):
+    """Važiuojant į kalibravimo skylę Home tampa raudonu Stop (S2); Stop nutraukia važiavimą be aliarmo, vieta lieka,
+    skylė renkama iš naujo (K2, V 2026-12-17)."""
+    p = pultas
+    sena, g.greitis = g.greitis, 0.3
+    try:
+        rezimas(p, 'cal')
+        assert not p.js('needHome()')
+        T = p.js('tray()')
+        p.page.mouse.click(*p.mm('#jCv', 50 - T['x'], 50 - T['y']))
+        p.until("S.state==='Jog'")
+        assert p.js("$('#bHome').classList.contains('stopping')") and not p.enabled('#bStop')
+        p.click('#bHome')
+        p.until("S.state==='Idle'&&!handGoing", timeout=3000)
+        assert g.namai and not p.js('needHome()') and p.js('!CAL.h') and '\x85' in ''.join(g.realtime)
+    finally:
+        g.greitis = sena
+
+
+def test_frame_zingsniai_pilki(pultas, g):
+    """Frame metu žingsnių mygtukai pilki kartu su rodyklėmis (S1, V 2026-12-17)."""
+    p = pultas
+    rezimas(p, 'move')
+    assert p.js("[...document.querySelectorAll('#steps button')].every(b=>!b.disabled)")
+    p.click('#bFrame')
+    p.until('framing&&S.fs[1]>0')
+    assert p.js("[...document.querySelectorAll('#steps button')].every(b=>b.disabled)")
+    p.click('#bFrame')
+    p.until("!framing", timeout=3000)

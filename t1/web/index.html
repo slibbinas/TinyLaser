@@ -479,6 +479,12 @@ function dropQueue(why){const q=queue;queue=[];for(const c of q)c.rej(new Error(
 function setAlarm(n){S.lastAlarm=n;if(n)localStorage.setItem('tlAlarm',n);else localStorage.removeItem('tlAlarm')}
 // Ctrl-X: the engraver drops everything and prints its start line; resolves on that line or after 3 s
 function resetNow(){wiped();setAlarm(0);render();return new Promise(r=>{const t=setTimeout(()=>{afterReset=null;r()},3000);afterReset=()=>{clearTimeout(t);afterReset=null;r()};raw('')})}
+// Stop that keeps the position (V 2026-12-17): a jog is cancelled (0x85); other motion is held first and reset once it
+// stands (Hold:0) - a reset in motion loses the position and asks for Home. Homing still stops by a reset.
+async function softStop(){wiped();render();
+  if(S.state==='Jog'){raw('\x85');for(let i=0;i<20&&S.state==='Jog';i++){raw('?');await new Promise(r=>setTimeout(r,100))}return}
+  raw('!');for(let i=0;i<20&&!/^(Hold:0|Idle|Alarm)/.test(S.state);i++){raw('?');await new Promise(r=>setTimeout(r,100))}
+  await resetNow()}
 function line(l){
   if(l[0]==='<'){status(l);return}
   if(afterReset&&l.startsWith('Grbl '))afterReset();
@@ -542,8 +548,9 @@ function render(){
   else{b.className='bnr';b.dataset.k=''}
   // not homed (Alarm): Start and Frame home first, nothing else moves; Beam on unlocks and burns where the head stands
   const homeable=alarm&&!busy(),free=!acting()&&(idle()||homeable);
-  const hm=homing||(S.state||'').startsWith('Home');$('#bHome').disabled=!hm&&(acting()||busy()||!!firing);
-  btnSet('#bHome',hm?'stop':'home',hm?'Stop':needHome()?'Home first':'Home');$('#bHome').classList.toggle('stopping',hm);
+  const hm=homing||(S.state||'').startsWith('Home'),drv=handGoing&&!firing,sp=hm||drv;  // driving to a hole or a dragged spot: Home is its Stop (V 2026-12-17)
+  $('#bHome').disabled=!sp&&(acting()||busy()||!!firing);
+  btnSet('#bHome',sp?'stop':'home',sp?'Stop':needHome()?'Home first':'Home');$('#bHome').classList.toggle('stopping',sp);
   modePaint(free);
   // the chosen file, or the running job
   const run=!!S.sd;
@@ -563,8 +570,8 @@ function render(){
   // nothing is written to the TF card while a job reads from it: Save in Image, Upload, removing a file (backup has its own check)
   const sdw=busy()||acting();imCanSave();$('#bUpload').disabled=sdw;$$('#fList .x').forEach(b=>b.disabled=sdw);
   $('#imSave').title=$('#bUpload').title=sdw?'The TF card is in use while a job runs - save after it ends':'';
-  // the beam has its own stop, Beam off: Stop is for Home, Frame and the job (one stop button at a time)
-  $('#bStop').disabled=!(busy()||acting())||!!firing;$('#mSel').disabled=run;
+  // Stop here is the job's only (running or paused); Home, Frame, the beam and a drive stop by their own button (V 2026-12-17)
+  $('#bStop').disabled=!run;$('#mSel').disabled=run;
   // Not homed: Home is filled orange - the step the engraver waits for (V 2026-12-11), also when Start would home
   // first. Pause is grey so that the red Stop stands out while something runs.
   const homeNext=!$('#bHome').disabled&&needHome()&&!$('#bHome').classList.contains('stopping');  // orange only while the position is not known (V 2026-12-15)
@@ -601,7 +608,7 @@ setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden&&!cur&&!queue.length
 /* ---------- control ---------- */
 // in a hard limit, soft limit or tilt alarm Home resets the engraver first, so one press is enough
 async function homeNow(){if(homing||queue.some(c=>c.cmd==='$H')||(cur&&cur.cmd==='$H')){toast('Homing is already on its way');return false}homing=true;render();try{if((S.state||'').startsWith('Alarm')&&CRIT[S.lastAlarm]){toast('Resetting the engraver, then homing');await resetNow()}await send('$H');toast('Homed');return true}catch(e){toast(e.message);return false}finally{homing=false;render()}}
-$('#bHome').onclick=()=>{if($('#bHome').classList.contains('stopping'))resetNow();else homeNow()};
+$('#bHome').onclick=()=>{if(!$('#bHome').classList.contains('stopping'))homeNow();else if(homing||(S.state||'').startsWith('Home'))resetNow();else softStop()};
 $('#bnr').onclick=()=>{if(!$('#bnr').classList.contains('act'))return;showTab('ctl');homeNow()};
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
 $$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];
@@ -666,7 +673,7 @@ async function frame(){
   catch(e){if(e.message!==STOPPED){raw('M5\n');toast(e.message)}}  // a reset or an alarm switched the laser off; its reason is up already
   finally{framing=false;render()}
 }
-$('#bFrame').onclick=()=>{if(framing)resetNow();else frame()};  // Frame stops by its own button, as the beam
+$('#bFrame').onclick=()=>{if(framing)softStop();else frame()};  // Frame stops by its own button, as the beam
 // Beam on (Test fire): 0.25 mm strokes at F30, 0.5 s each. FluidNC cannot step slower than about F18 on this
 // machine (one slow 0.1 mm stroke at F2.4 took 0.4 s, measured 2026-12-10). The strokes are jogs: the engraver takes
 // no other move before Home. Each is waited for, so a second press stops the laser within half a second.
@@ -692,11 +699,12 @@ async function calPick(px,py){if(MODE!=='cal'||!trayOn()||needHome()||busy()||(a
   const h=calHole(px,py),T=tray();if(!h){toast('That hole is outside the work area');return}
   if(CAL.h&&h[0]===CAL.h[0]&&h[1]===CAL.h[1])return;
   if(firing){fireEnd=true;for(let i=0;i<50&&firing;i++)await new Promise(r=>setTimeout(r,100))}
-  CAL.h=h;render();
+  CAL.h=h;handGoing=true;render();const w0=wipes;  // handGoing: Home is the Stop of this drive
   try{await send('$J=G90 G21 X'+(h[0]-T.x).toFixed(2)+' Y'+(h[1]-T.y).toFixed(2)+' F1500');await new Promise(r=>setTimeout(r,400));
     for(let i=0;i<300&&!S.state.startsWith('Alarm')&&S.state!=='Idle';i++)await new Promise(r=>setTimeout(r,100))}
   catch(e){if(e.message!==STOPPED)toast(e.message);CAL.h=null}
-  render()}
+  if(wipes!==w0)CAL.h=null;  // stopped on the way: the hole is chosen again
+  handGoing=false;render()}
 $('#bCal').onclick=async()=>{if(nudge||!CAL.h)return;const [hx,hy]=CAL.h;
   if(!await ask('Save hole '+hx+' / '+hy+'?','The picture moves so that this hole is where the beam is now. Every phone and computer gets it.','Save'))return;
   let x=S.x,y=S.y;
@@ -759,8 +767,8 @@ $('#bFire').classList.toggle('lit',b&&!fireEnd);
   const pad=MODE!=='cal'||!!CAL.h,step2=cal&&!!CAL.h;
   $('#pad').style.display=pad?'':'none';$('#beamRow').style.display=!cal||step2?'':'none';$('#bFrame').style.display=cal?'none':'';$('#bCal').style.display=step2?'':'none';
   $('#calS').style.display=cal&&!nh?'':'none';$('#calRow').style.display=cal&&!CAL.h?'':'none';
-  $$('.jog button[data-j]').forEach(e=>e.disabled=b?!fm:nh||!(free||(S.state==='Jog'&&!acting())));
-  $('#bCenter').disabled=b||nh||!free;$$('#steps button').forEach(e=>e.disabled=nh&&!b);
+  const jo=b?!fm:nh||!(free||(S.state==='Jog'&&!acting()));$$('.jog button[data-j]').forEach(e=>e.disabled=jo);
+  $('#bCenter').disabled=b||nh||!free;$$('#steps button').forEach(e=>e.disabled=jo);  // the steps go grey with the arrows (V 2026-12-17)
   $('#bFrame').disabled=framing?false:!free;btnSet('#bFrame',framing?'stop':'frame',framing?'Stop frame':'Frame');
   $('#bFire').disabled=b?fireEnd:!free||(cal&&!CAL.h);
   btnSet('#bFire',b?'stop':'fire',fireEnd?'Stopping…':b?'Beam off · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-fireT)/1000))+' s':'Beam on');
@@ -1059,7 +1067,7 @@ function calRings(cv){if(MODE!=='cal'||!trayOn()||needHome())return;const c=cv.g
     if((CAL.h&&!on)||!calHole(x-T.x,y-T.y)||(on&&calThere()))continue;c.lineWidth=on?3:1.5;c.beginPath();c.arc((x-T.x)*k,(H-y+T.y)*k,2.3*k,0,7);c.stroke()}c.restore()}
 $('#cPic').addEventListener('click',e=>{if(MODE!=='cal'||$('#cPic .mb.on')||e.target.closest('button'))return;const cv=$('#jCv'),r=cv.getBoundingClientRect();
   calPick((e.clientX-r.left)/r.width*W,H-(e.clientY-r.top)/r.height*H)});
-$('#bStop').onclick=async()=>{if(firing){fireEnd=true;render();return}if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))resetNow()};
+$('#bStop').onclick=async()=>{if(await ask('Stop the job?','The laser goes off and the head stops where it is. The job cannot be resumed.','Stop'))softStop()};
 
 /* ---------- settings ---------- */
 $$('.sw[data-k]').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('on');
