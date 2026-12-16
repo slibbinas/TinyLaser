@@ -59,6 +59,8 @@ class Stop(Exception):
 class Graveris:
     def __init__(self, greitis=12):
         self.greitis = greitis      # moves run this many times faster than on the T1
+        self.greitis0 = greitis
+        self.namu_laikas = 0.5      # how long Home takes, s
         self.port = 0
         self.loop = asyncio.new_event_loop()
         self._ready = threading.Event()
@@ -75,6 +77,7 @@ class Graveris:
 
     async def _reset_all(self, kortele, paruostas):
         self.epoch = getattr(self, 'epoch', 0) + 1
+        self.greitis, self.namu_laikas = self.greitis0, 0.5   # a case that slowed it down does not slow the next
         for ws in list(getattr(self, 'conns', {}).values()):
             await ws.close()
         self.conns = {}             # session -> its newest socket
@@ -411,7 +414,7 @@ class Graveris:
     async def _home(self):
         ep = self._ep()
         self.state, self.hold = 'Home', False
-        await self._pause(0.5, ep)
+        await self._pause(self.namu_laikas, ep)
         self.x = self.y = 0.0
         self.state, self.aliarmas, self.namai = 'Idle', 0, True
 

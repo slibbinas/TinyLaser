@@ -470,7 +470,7 @@ function pump(){if(cur||!queue.length||!ws||ws.readyState!==1)return;cur=queue.s
 // 30 s without an answer = it will not come; while the engraver moves it may (M5 after a long Frame answers when the moves are done)
 function waitAnswer(c){c.t=setTimeout(()=>{if(cur!==c)return;if(busy()){waitAnswer(c);return}cur=null;c.rej(new Error('timeout'));dropQueue('engraver did not answer')},30000)}
 // a command that got no answer leaves the engraver busy: the queued ones are dropped, not sent one by one later
-// a reset (Stop, Clear alarm) wipes the command being carried out: no answer comes, it fails now. Without this Frame and
+// a reset (Stop) wipes the command being carried out: no answer comes, it fails now. Without this Frame and
 // Home stayed disabled after Stop
 const STOPPED='Stopped';
 let wipes=0;
@@ -483,7 +483,9 @@ function line(l){
   if(l[0]==='<'){status(l);return}
   if(afterReset&&l.startsWith('Grbl '))afterReset();
   if(l.startsWith('[MSG:Homed'))localStorage.removeItem('tlNoHome');
-  const al=l.match(/^ALARM:(\d+)/);if(al){setAlarm(+al[1]);if(+al[1]===3)wiped();alarmNote()}
+  // an alarm that stops motion (limit, tilt, abort) answers nothing more: what was being sent fails now, not after
+  // 30 s (V 2026-12-16: tilted during Frame, all buttons stayed grey)
+  const al=l.match(/^ALARM:(\d+)/);if(al){setAlarm(+al[1]);if(+al[1]===3||CRIT[+al[1]])wiped();alarmNote()}
   if(l.includes('Reset to continue')&&!CRIT[S.lastAlarm]){setAlarm(1);render()}
   if(l.startsWith('[MSG:Tilt:')){tilt(l)}
   const fwm=l.match(/^\[MSG:(?:INFO: )?FW: (.*)\]$/);if(fwm)fwLine(fwm[1]);
@@ -510,7 +512,7 @@ function tilt(l){const m=l.match(/angle=([\d.]+)\s+threshold=([\d.]+)/);if(m)S.t
 function errText(l,c){const n=+(l.split(':')[1]||0),why=c.out.filter(x=>/^\[MSG:(ERR|WARN)/.test(x)).map(x=>x.replace(/^\[MSG:\w+:?\s*/,'').replace(/\]$/,'')).join(' ');
   return(NAMES.error[n]||l)+(why?' - '+why:'')}
 function alarmNote(){const n=S.lastAlarm;
-  if(n===13)toast('Stopped: the engraver tilted (or the tilt sensor failed). Press Clear alarm, then Home.',8000);
+  if(n===13)toast('Stopped: the engraver tilted (or the tilt sensor failed). Stand it level, then press Home.',8000);
   else if(n&&n!==14)toast('Alarm: '+(NAMES.alarm[n]||n),8000)}
 async function loadNames(){for(const [cmd,k] of [['$A','alarm'],['$E','error']]){try{for(const l of await send(cmd)){const m=l.match(/(\d+): ([^\]]+)/);if(m)NAMES[k][+m[1]]=m[2].trim()}}catch(e){}}}
 // Wi-Fi bars in the header (as TinyMaker): green bars by signal on the home network, orange on its own network,
@@ -617,8 +619,9 @@ function fxDraw(t){const o=$('#jFx');if(!o){fxRaf=0;return}const c=o.getContext(
   if((!firing&&!handTgt)||needHome()||!$('#p-ctl').classList.contains('on')){fxRaf=0;return}
   const cl=(v,m)=>Math.min(Math.max(v,9),m-9),hx=cl(S.x*k,o.width),hy=cl((H-S.y)*k,o.height);
   if(handTgt){const tx=cl(handTgt[0]*k,o.width),ty=cl((H-handTgt[1])*k,o.height);
-    c.save();c.setLineDash([5,5]);c.strokeStyle='rgba(124,58,237,.6)';c.lineWidth=1.5;c.beginPath();c.moveTo(hx,hy);c.lineTo(tx,ty);c.stroke();c.restore();
-    fxWave(c,tx,ty,t-fxT0,6,'124,58,237');c.beginPath();c.arc(tx,ty,6,0,7);c.strokeStyle='#7c3aed';c.lineWidth=2;c.stroke();
+    // on the way: the target in orange, where the head goes; the violet waves are the head's, once it is there (V 2026-12-16)
+    c.save();c.setLineDash([5,5]);c.strokeStyle='rgba(232,114,12,.7)';c.lineWidth=1.5;c.beginPath();c.moveTo(hx,hy);c.lineTo(tx,ty);c.stroke();c.restore();
+    fxWave(c,tx,ty,t-fxT0,6,'232,114,12');c.beginPath();c.arc(tx,ty,6,0,7);c.strokeStyle='#e8720c';c.lineWidth=2;c.stroke();
     c.beginPath();c.moveTo(tx-11,ty);c.lineTo(tx-4,ty);c.moveTo(tx+4,ty);c.lineTo(tx+11,ty);c.moveTo(tx,ty-11);c.lineTo(tx,ty-4);c.moveTo(tx,ty+4);c.lineTo(tx,ty+11);c.stroke()}
   else{fxWave(c,hx,hy,t-fxT0,9,'124,58,237');
     const a=firing?1-Math.max(0,(t-fxT0-1800)/700):0;  // arrows (Test fire: it can be dragged): 1.8 s, then they fade
@@ -641,9 +644,9 @@ function handInit(h){const cv=$('#jCv');let drag=false,hinted=false;
     handGoing=true;render();  // during Test fire its strokes wait (handGoing) and the beam stays on while the head travels
     while(stroke)await new Promise(r=>setTimeout(r,50));
     try{await send('$J=G90 G21 X'+t[0].toFixed(2)+' Y'+t[1].toFixed(2)+' F1500');
-      await new Promise(r=>setTimeout(r,400));  // the jog starts; then wait until the head is there and stands
-      for(let i=0;i<300&&!S.state.startsWith('Alarm')&&!(S.state==='Idle'&&Math.hypot(t[0]-S.x,t[1]-S.y)<.1);i++)await new Promise(r=>setTimeout(r,100))}
-    catch(e){toast(e.message)}
+      await new Promise(r=>setTimeout(r,400));  // the jog starts; it is there when the engraver stands again (twice in a row)
+      for(let i=0,still=0;i<300&&still<2&&!S.state.startsWith('Alarm');i++){await new Promise(r=>setTimeout(r,100));still=S.state==='Idle'?still+1:0}}
+    catch(e){if(e.message!==STOPPED)toast(e.message)}
     if(firing)fireT=Date.now();handTgt=null;handGoing=false;render()};  // a move starts the 60 s of the beam again
   h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
 // The head moves by hand when it is homed and free (not while Measure is on): without the beam, or with Beam on - hand
@@ -660,7 +663,7 @@ async function frame(){
   try{if(!await ensureHome())return;
     const lap=['G1 X'+b.x1+' Y'+b.y0+' F1500','G1 Y'+b.y1,'G1 X'+b.x0,'G1 Y'+b.y0];
     for(const l of ['G90 G21','G0 X'+b.x0+' Y'+b.y0+' F3000','M3 S10'].concat(...Array(UI.laps).fill(lap),['M5']))await send(l)}
-  catch(e){if(e.message!==STOPPED)raw('M5\n');toast(e.message)}  // a reset has switched the laser off already
+  catch(e){if(e.message!==STOPPED){raw('M5\n');toast(e.message)}}  // a reset or an alarm switched the laser off; its reason is up already
   finally{framing=false;render()}
 }
 $('#bFrame').onclick=()=>{if(framing)resetNow();else frame()};  // Frame stops by its own button, as the beam
@@ -679,7 +682,7 @@ async function fireNudge(ax,v){
     while(firing&&(nudge.X||nudge.Y)){const n=nudge;nudge={X:0,Y:0};
       fireT=Date.now();await send('$J=G91 G21 X'+n.X.toFixed(2)+' Y'+n.Y.toFixed(2)+' F1000');await new Promise(r=>setTimeout(r,100));
       S.state='Jog';for(let i=0;i<120&&S.state==='Jog'&&firing;i++){raw('?');await new Promise(r=>setTimeout(r,50))}}}
-  catch(e){toast(e.message)}
+  catch(e){if(e.message!==STOPPED)toast(e.message)}
   nudge=null;handGoing=false;render()}
 // Calibrate: the hole is chosen in the picture (not guessed), the head goes there and the beam comes on; the arrows bring
 // it into the same hole of the real tray; Save moves the picture so that this hole is where the beam is.
@@ -692,7 +695,7 @@ async function calPick(px,py){if(MODE!=='cal'||!trayOn()||needHome()||busy()||(a
   CAL.h=h;render();
   try{await send('$J=G90 G21 X'+(h[0]-T.x).toFixed(2)+' Y'+(h[1]-T.y).toFixed(2)+' F1500');await new Promise(r=>setTimeout(r,400));
     for(let i=0;i<300&&!S.state.startsWith('Alarm')&&S.state!=='Idle';i++)await new Promise(r=>setTimeout(r,100))}
-  catch(e){toast(e.message);CAL.h=null}
+  catch(e){if(e.message!==STOPPED)toast(e.message);CAL.h=null}
   render()}
 $('#bCal').onclick=async()=>{if(nudge||!CAL.h)return;const [hx,hy]=CAL.h;
   if(!await ask('Save hole '+hx+' / '+hy+'?','The picture moves so that this hole is where the beam is now. Every phone and computer gets it.','Save'))return;
@@ -721,7 +724,7 @@ async function testFire(){
       await fireStroke(back?-d:d,cut);fireHalf=back=!back}
     if(!fireEnd)toast('The beam went out after '+FIRE_S+' s without a move',5000);
     await send('M5')}
-  catch(e){if(e.message!==STOPPED)raw('M5\n');toast(e.message)}  // a reset has switched the laser off already
+  catch(e){if(e.message!==STOPPED){raw('M5\n');toast(e.message)}}  // a reset or an alarm switched the laser off; its reason is up already
   finally{firing=0;fireEnd=false;stroke=false;fireHalf=false;render()}
 }
 $('#bFire').onclick=testFire;
@@ -1050,9 +1053,10 @@ async function drawHead(){
   if(S.fs[1]>0){c.fillStyle='#7c3aed';c.fill();c.strokeStyle='rgba(124,58,237,.35)';c.lineWidth=6;c.stroke()}
   else{c.strokeStyle='#7c3aed';c.lineWidth=2.5;c.stroke()}
 }
+const calThere=()=>!!CAL.h&&!handTgt&&!handGoing&&Math.hypot(CAL.h[0]-tray().x-S.x,CAL.h[1]-tray().y-S.y)<1;
 function calRings(cv){if(MODE!=='cal'||!trayOn()||needHome())return;const c=cv.getContext('2d'),k=cv.width/W,T=tray();
   c.save();c.strokeStyle='#e8730c';for(let x=0;x<=60;x+=10)for(let y=0;y<=60;y+=10){const on=CAL.h&&CAL.h[0]===x&&CAL.h[1]===y;
-    if((CAL.h&&!on)||!calHole(x-T.x,y-T.y))continue;c.lineWidth=on?3:1.5;c.beginPath();c.arc((x-T.x)*k,(H-y+T.y)*k,2.3*k,0,7);c.stroke()}c.restore()}
+    if((CAL.h&&!on)||!calHole(x-T.x,y-T.y)||(on&&calThere()))continue;c.lineWidth=on?3:1.5;c.beginPath();c.arc((x-T.x)*k,(H-y+T.y)*k,2.3*k,0,7);c.stroke()}c.restore()}
 $('#cPic').addEventListener('click',e=>{if(MODE!=='cal'||$('#cPic .mb.on')||e.target.closest('button'))return;const cv=$('#jCv'),r=cv.getBoundingClientRect();
   calPick((e.clientX-r.left)/r.width*W,H-(e.clientY-r.top)/r.height*H)});
 $('#bStop').onclick=async()=>{if(firing){fireEnd=true;render();return}if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))resetNow()};

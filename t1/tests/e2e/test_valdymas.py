@@ -388,7 +388,10 @@ def test_test_fire_tempiant(pultas, g):
     p.until('S.fs[1]>0')
     x, y = p.mm('#jCv', 1, 1)
     p.drag(x, y, 150, -150)
-    p.until('!handGoing&&S.x>5', timeout=20000)
+    p.until('S.x>5', timeout=20000)
+    # nuvažiavus tikslo žiedas dingsta per kelias sekundes, nors galvutė šviečiant juda po 0,25 mm (V 2026-12-16:
+    # antras violetinis apskritimas šalia galvutės laikėsi iki 30 s)
+    p.until('!handGoing&&!handTgt', timeout=5000)
     assert p.js('!!firing')
     p.click('#bFire')
     p.until('!firing')
@@ -510,3 +513,34 @@ def test_kalibravimo_skyle_pulsuoja(pultas):
     p.until('CAL.h')
     p.wait(300)
     assert not p.visible('#calPulse')
+
+
+def test_kalibravimo_skyles_zymeklis(pultas, g):
+    """Calibrate: pasirinkta skylė oranžinė, kol galvutė važiuoja; galvutei atvažiavus oranžinis žymėjimas dingsta
+    (lieka rodyklytė ir violetinė galvutė) (V 2026-12-16)."""
+    p = pultas
+    rezimas(p, 'cal')
+    T = p.js('tray()')
+    p.page.mouse.click(*p.mm('#jCv', 40 - T['x'], 10 - T['y']))
+    p.until('CAL.h&&CAL.h[0]===40')
+    assert not p.js('calThere()'), 'kol važiuoja - oranžinis tikslas'
+    p.until('calThere()', timeout=15000)
+
+
+def test_pakrypus_per_frame(pultas, g):
+    """Pakrypus per Frame: Frame baigiasi iš karto, Home first oranžinis ir aktyvus (V 2026-12-16: mygtukai liko pilki
+    ir „Stop frame“, kol praėjo 30 s laukimas atsakymo)."""
+    p = pultas
+    g.greitis = 1
+    p.choose('kvadratas.nc')
+    rezimas(p, 'move')
+    p.click('#bFrame')
+    p.until('S.fs[1]>0')
+    g.sukelti(13)
+    p.until("S.state.startsWith('Alarm')")
+    p.until('!framing', timeout=3000)
+    p.wait(300)
+    # pranešimas nesiunčia prie mygtuko, kurio nebėra (Clear alarm išimtas 0.1.18)
+    assert 'Clear alarm' not in p.text('#toast') and 'press Home' in p.text('#toast')
+    assert p.enabled('#bHome') and not p.js("$('#bHome').classList.contains('sec')")
+    assert 'Stop frame' not in p.text('#bFrame')
