@@ -26,6 +26,11 @@ The engraver serves this page itself: open it in any browser on a phone, a table
 
 </details>
 
+> ⚠️ **Tested on one board only: THMG L1 MINI V1.3** (printed on the board; the stock firmware V1.0.6 also names it on start: `Board:THMG L1 MINI V1.3`).
+> Hanboost has also published a beta firmware for an earlier board, **V1.0**, where the laser sits on another pin (GPIO32 instead of GPIO22).
+> On a V1.0 board TinyLaser would move the head but not control the laser, and could keep it on at low power. If yours is not V1.3, do not install TinyLaser yet
+> and tell us at https://tinymakerwifi.com/feedback/?device=tinylaser.
+
 **The web flasher** backs up the original firmware first, then installs TinyLaser over USB from Chrome or Edge -
 [flash.tinyowllabs.com/tinylaser](https://flash.tinyowllabs.com/tinylaser). Connect both USB-C cables:
 lower = power, upper = data. Later updates come over Wi-Fi.
