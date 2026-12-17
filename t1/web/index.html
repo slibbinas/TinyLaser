@@ -125,13 +125,13 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 .mvGrid{margin-top:16px}#cMode .jog{margin:0;gap:6px}#cMode .jog button{height:50px;font-size:15px}
 #cMode #steps{gap:6px}#cMode #steps button{height:50px;padding:0;font:700 15px inherit;border-radius:10px}
 @media(max-width:759px){.side{display:contents}#cSt{order:1}#cPic{order:2}}
-/* Move / Beam / Calibrate: one card; while the beam is on the card and Beam off glow, steadily (V 2026-12-15) */
+/* Head and beam (Move / Calibrate): one card; while the beam is on the card and Beam off glow, steadily (V 2026-12-15) */
 #cMode .mSeg{grid-template-columns:1fr 1fr auto;align-items:end;gap:0;margin:0 0 8px;border-bottom:1px solid var(--line)}
 .mSeg button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 0 6px;color:var(--muted);font-size:14px}#cMode .mSeg .q{margin:0 0 6px 8px}
 #cMode .mSeg button.on{border-bottom-color:var(--accent);color:var(--accent);background:none}
 .mSay{margin:8px 0;padding:7px 9px;border-radius:9px;background:var(--tile)}/* the beam is on: the note follows the theme, with the violet of the beam as its frame (V 2026-12-18) */
 #cMode.lit .mSay{background:#7c3aed1f;border:2px solid #7c3aed;color:var(--text)}
-#bFire.lit{background:#7c3aed;color:#fff;box-shadow:0 0 0 3px var(--card),0 0 0 5px #8b5cf6;animation:glow 1.4s ease-in-out infinite}
+#bFire.lit,#bFrame.lit{background:#7c3aed;color:#fff;box-shadow:0 0 0 3px var(--card),0 0 0 5px #8b5cf6;animation:glow 1.4s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 3px var(--card),0 0 0 6px #8b5cf6,0 0 20px 6px #8b5cf6aa}}
 .calS{list-style:none;margin:6px 0 8px;padding:0}.calS li{display:flex;gap:8px;align-items:center;padding:3px 0;color:var(--muted);font-size:13px}
 .calS li i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--btnsec);font:700 11px/20px system-ui;text-align:center;font-style:normal}
@@ -190,7 +190,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
 <div class="bnr" id="bnr"></div>
 
 <!-- Control: the picture on the left; on the right the job (state, file, Start / Stop / Home; while the head is worked with
-     the job folds), and one card Move / Beam / Calibrate for the head and the beam -->
+     the job folds), and one card Head and beam (Move / Calibrate) -->
 <div class="page on" id="p-ctl"><div class="ctl">
   <div class="card" id="cPic"><canvas class="pv" id="jCv" width="560" height="560"></canvas>
    <div class="tpop" id="pSnapC" hidden><b class="tpH">Snap</b><div class="snapOpts"><button data-s="off"><b>Off</b><span>The head goes where you drop it.</span></button><button data-s="grid"><b>Grid</b><span>The head snaps to the 5 mm lines.</span></button><button data-s="pins"><b>Pins</b><span>The head goes to the middle of a tray hole.</span></button></div></div></div>
@@ -219,7 +219,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
    <div id="calRow" class="calRow note"><i id="calNow"></i><button class="lnk" id="bCal0">Reset</button></div>
    </details>
    <details class="step cs" id="cJob"><summary><span class="stN">2</span>Job<span class="stV" id="svJob"></span></summary>
-   <div class="jrow"><b id="jName" class="jn none">No file chosen</b><span class="q" tabindex="0" data-tip="Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops. A file made in Image shows what it was made with; Edit picture takes you back to change it. For other files a material other than &quot;As in the file&quot; runs the job with feed and laser overrides. Passes runs the file that many times one after another - the engraver does it itself, so it goes on with this page closed; Stop ends all passes. A Cut material fills it in.">?</span></div>
+   <div class="jrow"><b id="jName" class="jn none">No file chosen</b><span class="q" tabindex="0" data-tip="Stop switches the laser off and stops the head where it is; the position is kept, so no Home is needed. The job runs from the TF card, so it goes on if Wi-Fi drops. A file made in Image shows what it was made with; Edit picture takes you back to change it. For other files a material other than &quot;As in the file&quot; runs the job with feed and laser overrides. Passes runs the file that many times one after another - the engraver does it itself, so it goes on with this page closed; Stop ends all passes. A Cut material fills it in.">?</span></div>
    <div class="kv" style="margin-top:8px">
     <div><span class="k">Done</span><b id="jPct">-</b></div><div><span class="k">Elapsed / left</span><b id="jTime">-</b></div>
     <div><span class="k">Size · time</span><b id="jInfo">-</b></div><div><span class="k">Laser / feed</span><b id="jFs">-</b></div>
@@ -263,7 +263,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
  </div></div>
  <div class="card imSet">
   <details class="step" id="st1" open><summary><span class="stN">1</span>Picture<span class="stV" id="sv1"></span></summary>
-  <div class="two"><button class="b sec" id="imPick">Choose image</button><button class="b sec" id="imShot">Take photo</button></div>
+  <div class="two" style="grid-template-columns:1fr 1fr 1fr"><button class="b sec" id="imPick">Choose image</button><button class="b sec" id="imShot">Take photo</button><button class="b sec" id="imBlank" title="An empty white field to draw on">Blank</button></div>
   <input type="file" id="imFile" accept="image/*,.svg" style="display:none"><input type="file" id="imCam" accept="image/*" capture="environment" style="display:none">
   <details class="sub"><summary>Test patterns<span class="q" tabindex="0" data-tip="Burn these on a scrap of a new material before a real job. Power x speed: 25 squares, power down the rows, speed across - pick the square you like. Line spacing: the same power at 5 dot sizes - pick where lines just touch. Grey ramp: 10 grey patches put through the mode below - shows which greys of a picture come out different on this material. They use the material's power and feed.">?</span></summary>
    <div class="grid3"><button class="b sec" id="tGrid">Power x speed</button><button class="b sec" id="tLine">Line spacing</button><button class="b sec" id="tRamp">Grey ramp</button></div>
@@ -333,13 +333,13 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
   <div class="row"><span class="k">Address</span><b id="wIp">-</b></div>
   <button class="b sec" id="bWifi">Change network</button>
  </div>
- <div class="card"><h3>Settings<span class="q" tabindex="0" data-tip="Pick Wi-Fi by tilting, at power-on: tilt towards the AP side - own network, one long beep, and one more when it is up; the other side - home network, two beeps, and two more when connected; standing level - one long for its own network, two for home. Reset when lying on the front: powered on lying on its front it beeps 10 times, then erases all settings; stand it up to cancel. Auto home: Frame and the head moves home first when the engraver is not homed; Start asks first. Off: they wait for Home. Frame laps: how many times Frame traces the outline.">?</span></h3>
+ <div class="card"><h3>Settings<span class="q" tabindex="0" data-tip="Pick Wi-Fi by tilting, at power-on: tilt towards the AP side - own network, one long beep, and one more when it is up; the other side - home network, two beeps, and two more when connected; standing level - one long for its own network, two for home. Reset when lying on the front: powered on lying on its front it beeps 10 times, then erases all settings; stand it up to cancel. Auto home: Frame homes first when the engraver is not homed; Start asks first. The arrows and dragging always wait for Home. Off: Frame and Start wait for Home too. Frame laps: how many times Frame traces the outline.">?</span></h3>
   <div class="row"><span>Pick Wi-Fi by tilting (10°)</span><button class="sw" id="swPose" data-k="wifi_by_pose"></button></div>
   <div class="row"><span>Reset when lying on the front</span><button class="sw" id="swReset" data-k="reset_by_pose"></button></div>
-  <div class="row"><span>Auto home before Frame and moves</span><button class="sw" id="swAuto" aria-label="Auto home"></button></div>
+  <div class="row"><span>Auto home before Frame and Start</span><button class="sw" id="swAuto" aria-label="Auto home"></button></div>
   <div class="row"><span>Frame laps</span><select id="uiLaps" class="inp" style="width:auto;padding:5px 8px"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select></div>
  </div>
- <div class="card"><h3>Materials<span class="q" tabindex="0" data-tip="Each entry is a material and what to make on it (photo with tones, black and white, fill, outline, cut). Tested - burnt and checked on a T1 Pro. Start values - from other small diode lasers, burn the test patterns in Image first. Hanboost table - from the Hanboost app, not checked. Your own: tune a job in Image and save it under More → Save as a material.">?</span></h3>
+ <div class="card"><h3>Materials<span class="q" tabindex="0" data-tip="Each entry is a material and what to make on it (photo with tones, black and white, fill, outline, cut). Tested - burnt and checked on a T1 Pro. Start values - from other small diode lasers, burn the test patterns in Image first. Hanboost table - from the Hanboost app, not checked. Your own: tune a job in Image and save it with Save as a material… (step 4).">?</span></h3>
   <div id="matList" class="note"></div>
   <div class="two"><button class="b sec" id="matExp">Export</button><button class="b sec" id="matImp">Import</button></div>
   <input type="file" id="matFile" accept=".json" style="display:none">
@@ -547,7 +547,7 @@ function render(){
   const tt=S.tilt?S.tilt[0].toFixed(1)+'° (limit '+S.tilt[1].toFixed(0)+'°)':'-';
   $('#sTilt').textContent=tt;
   const b=$('#bnr');
-  if(alarm){const txt=S.lastAlarm===13?'Stopped because the engraver tilted. Stand it level, then press Home.':S.lastAlarm===1?'Stopped: the head hit a limit switch (Hard limit). Nothing moves until you press Home.':S.lastAlarm===99?'The engraver is stopped and needs a reset. Press Home.':crit?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Nothing moves until you press Home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Clear the alarm, then home.':'The engraver waits for homing - no job can start before it.';
+  if(alarm){const txt=S.lastAlarm===13?'Stopped because the engraver tilted. Stand it level, then press Home.':S.lastAlarm===1?'Stopped: the head hit a limit switch (Hard limit). Nothing moves until you press Home.':S.lastAlarm===99?'The engraver is stopped and needs a reset. Press Home.':crit?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Nothing moves until you press Home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Press Home.':'The engraver waits for homing - no job can start before it.';
     const act=!busy()&&!acting()&&(!S.lastAlarm||S.lastAlarm===14||S.lastAlarm===13||S.lastAlarm===1||S.lastAlarm===99||crit),key=txt+'|'+act;
     if(b.dataset.k!==key){b.dataset.k=key;b.className='bnr show'+(S.lastAlarm&&S.lastAlarm!==14?' warn':'')+(act?' act':'');  // rebuilt only when it changes
       if(act){b.innerHTML='<svg viewBox="0 0 16 16">'+IC.home+'</svg><span></span><span class="go">Home now ›</span>';b.children[1].textContent=txt;b.title='Home the engraver and open Control'}else{b.textContent=txt;b.title=''}}}
@@ -767,9 +767,9 @@ function lockCard(sel,on){const d=$(sel);d.inert=on;d.classList.toggle('locked',
 $('#cJob>summary').addEventListener('click',e=>{if($('#cJob').classList.contains('pinned'))e.preventDefault()});
 function modePaint(free){const nh=needHome(),cal=MODE==='cal',fm=fireMove(),b=!!firing;
   $$('#modes button').forEach(e=>e.classList.toggle('on',e.dataset.m===MODE));
-  $('#cMode').classList.toggle('lit',b);$('#svMode').textContent={move:'Move',cal:'Calibrate'}[MODE]+(b?' · beam on':'');
+  $('#cMode').classList.toggle('lit',b||framing);$('#svMode').textContent={move:'Move',cal:'Calibrate'}[MODE]+(b||framing?' · beam on':'');
   $('#svJob').textContent=$('#cJob').open?'':$('#jName').textContent+($('#jInfo').textContent.length>1?' · '+$('#jInfo').textContent:'');
-$('#bFire').classList.toggle('lit',b&&!fireEnd);
+$('#bFire').classList.toggle('lit',b&&!fireEnd);$('#bFrame').classList.toggle('lit',framing);  // Frame lights the beam too (V 2026-12-18)
   const pad=MODE!=='cal'||!!CAL.h,step2=cal&&!!CAL.h;
   $('#pad').style.display=pad?'':'none';$('#beamRow').style.display=!cal||step2?'':'none';$('#bFrame').style.display=cal?'none':'';$('#bCal').style.display=step2?'':'none';
   $('#calS').style.display=cal&&!nh?'':'none';$('#calRow').style.display=cal&&!CAL.h?'':'none';
@@ -783,7 +783,7 @@ $('#bFire').classList.toggle('lit',b&&!fireEnd);
   const H1=CAL.h?CAL.h.join(' / '):'';
   $('#calS1').className=CAL.h?'ok':'on';$('#calS1').lastChild.textContent=CAL.h?'Hole '+H1:'Tap a hole in the picture: best '+CALHOLE.join(' / ')+' with the arrow, the beam shines through it';
   $('#calS3').lastChild.textContent=CAL.h?'Save: the beam is in hole '+H1:'Save';$('#calS2').className=CAL.h?'on':'';$('#calS2').lastChild.textContent=CAL.h?'Beam on, then bring the beam into hole '+H1+' of the real tray':'Bring the beam into that hole of the real tray';
-  const say=!cal?(b?(nh?'The beam is on at 1 % where the head stands. Home first to move it.':'The beam is on at 1 %. The arrows and dragging move the bright dot; it goes out after '+FIRE_S+' s without a move.')
+  const say=!cal?(framing?'Frame traces the job with the beam at 1 %. Stop frame ends it; the head stays where it stops.':b?(nh?'The beam is on at 1 % where the head stands. Home first to move it.':'The beam is on at 1 %. The arrows and dragging move the bright dot; it goes out after '+FIRE_S+' s without a move.')
       :nh?'Press Home first: the engraver does not know where the head is. Beam on lights the laser at 1 % where the head stands, for focusing.':'Move the head with the arrows or drag it in the picture. Beam on lights the laser at 1 % (it shows where it burns), Frame traces the job.')
     :nh?'Press Home first: the head goes to the hole you choose.':CAL.h?(b?'The beam is on. Every move starts the '+FIRE_S+' s again.':'The head is at hole '+H1+'. Press Beam on to see where the beam falls.'):'Choose the hole you will aim at.';
   $('#mSay').textContent=say}
@@ -1320,7 +1320,8 @@ function imRun(){fmtNums();$('#imWr').value=$('#imW').value;stepSums();imArea=nu
     c.strokeStyle='#3a2a1a';c.lineWidth=1.6;c.beginPath();for(const pl of polys){c.moveTo(pl[0][0]*k,(H-pl[0][1])*k);for(const q of pl)c.lineTo(q[0]*k,(H-q[1])*k)}c.stroke();
     const out=!inside.length;c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-yT)*k,p.w*k,p.h*k);c.setLineDash([]);edgeMarks(c,k,x0,yT-p.h,x0+p.w,yT);
     imArea={x:p.cx,y:p.cy,w:p.w,h:p.h};if(imSnapApply())return;imPlace();imPinsShow(c,k,lines);
-    imResult(lines,TLImg.minutes(lines,p.feed),p.w,p.h,out,' · '+p.passes+(p.passes>1?' passes':' pass')+(clip&&!out?' · burns only the part inside the field':''));return}
+    fieldNote(c,out?'Outside the field - nothing burns':clip?'Burns only the part inside the field':'');
+    imResult(lines,TLImg.minutes(lines,p.feed),p.w,p.h,out,' · '+p.passes+(p.passes>1?' passes':' pass'));return}
   if(!imPic){$('#imInfo').textContent='Choose an image';imOut=null;imCanSave();return}
   const g=TLImg.prepare(imPic,p),nx=g.w;let L=TLImg.levels(g,p);
   const txt=$('#imText').value.trim();
@@ -1338,7 +1339,8 @@ function imRun(){fmtNums();$('#imWr').value=$('#imW').value;stepSums();imArea=nu
   L.forEach((row,r)=>row.forEach((s,cc)=>{if(!s)return;const t=.25+.75*Math.max(0,(s-lo)/Math.max(1,p.power-lo));c.fillStyle='rgba(58,42,26,'+t.toFixed(2)+')';c.fillRect((x0+cc*p.step)*k,(H-(y1-r*p.step))*k,p.step*k+.5,p.step*k+.5)}));
   c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-y1)*k,p.w*k,hh*k);c.setLineDash([]);edgeMarks(c,k,x0,y0,x1,y1);
   imArea={x:p.cx,y:p.cy,w:p.w,h:hh};if(imSnapApply())return;imPlace();imPinsShow(c,k,lines);
-  imResult(lines,TLImg.minutes(one,p.feed)*p.passes,p.w,hh,out,(p.passes>1?' · '+p.passes+' passes':'')+(clip&&!out?' · burns only the part inside the field: '+(nb*p.step).toFixed(1)+' x '+((r1-r0)*p.step).toFixed(1)+' mm':''));
+  fieldNote(c,out?'Outside the field - nothing burns':clip?'Burns only the part inside the field: '+(nb*p.step).toFixed(1)+' x '+((r1-r0)*p.step).toFixed(1)+' mm':'');
+  imResult(lines,TLImg.minutes(one,p.feed)*p.passes,p.w,hh,out,p.passes>1?' · '+p.passes+' passes':'');
   if(imPulse){imPulse=false;const b=$('#imInfo');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}
   const run=++imOrdRun;setTimeout(()=>{if(run!==imOrdRun)return;
     for(const o of $('#imOrder').options){o.hidden=o.value==='outline'&&p.mode!=='threshold';if(o.hidden)continue;
@@ -1398,6 +1400,11 @@ function imSnap(c,size,max){return Math.min(max+size/2-1,Math.max(1-size/2,c))}
     q.addEventListener('pointerup',()=>done(true));q.addEventListener('pointercancel',()=>done(false))}})();
 // Grid and Pins once when chosen, for a new picture or a new size: moved - draw again
 // the edges of the field the picture crosses, in red
+// a picture past the edge: the warning sits on the field, at its top, not in the Result line (V 2026-12-18)
+let imNote='';
+function fieldNote(c,s){imNote=s;if(!s)return;const f=Math.round(c.canvas.width/34),w=c.canvas.width;c.save();c.font='600 '+f+'px system-ui,sans-serif';
+  const tw=Math.min(c.measureText(s).width,w-6*f),bw=tw+1.6*f,bh=1.9*f,x=(w-bw)/2,y=f*.8;c.fillStyle='#d93636';c.beginPath();c.roundRect(x,y,bw,bh,bh/2);c.fill();
+  c.fillStyle='#fff';c.textBaseline='middle';c.textAlign='center';c.fillText(s,w/2,y+bh/2,tw);c.restore()}
 function edgeMarks(c,k,x0,y0,x1,y1){c.save();c.strokeStyle='#e5484d';c.lineWidth=5;c.beginPath();const t=v=>Math.min(Math.max(v,0),W);
   if(x0<0){c.moveTo(1,(H-t(y1))*k);c.lineTo(1,(H-t(y0))*k)}if(x1>W){c.moveTo(W*k-1,(H-t(y1))*k);c.lineTo(W*k-1,(H-t(y0))*k)}
   if(y0<0){c.moveTo(t(x0)*k,H*k-1);c.lineTo(t(x1)*k,H*k-1)}if(y1>H){c.moveTo(t(x0)*k,1);c.lineTo(t(x1)*k,1)}c.stroke();c.restore()}
@@ -1470,7 +1477,9 @@ async function imLoad(f){
       imSetBase(imCanvas(im,im.naturalWidth,im.naturalHeight));imFit(imBase);imSvg=null;if($('#imMode').value==='cut')toast('Cut needs an SVG drawing; pick another mode for a photo',5000)}}
   catch(e){toast('This file cannot be opened'+(e&&e.message?': '+e.message:''));return}
   imRun()}
-$('#imPick').onclick=()=>$('#imFile').click();$('#imShot').onclick=()=>$('#imCam').click();
+$('#imPick').onclick=()=>$('#imFile').click();
+// start from an empty field: the same as Blank in the drawing tools, with the tools opened (V 2026-12-18)
+$('#imBlank').onclick=()=>{if($('#dBar').hidden)$('#dOpen').click();$('#dBlank').click()};$('#imShot').onclick=()=>$('#imCam').click();
 $('#imFile').onchange=$('#imCam').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)imLoad(f)};
 
 /* ---------- drawing on the picture (Pen, Line, Rectangle, Circle, Text, Eraser, Undo / Redo), as in THXYLaser ----------

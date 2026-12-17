@@ -591,3 +591,21 @@ def test_spindulio_pranesimas_pagal_tema(pultas, g):
         fonas[th] = s[0]
     assert fonas['dark'] != fonas['light']
     p.click('#bFire')
+
+
+def test_frame_violetinis(pultas, g):
+    """Frame šviečia 1 %: „Stop frame“ violetinis, pranešimas su violetiniu rėmeliu ir sako apie spindulį (V 2026-12-18)."""
+    p = pultas
+    sena, g.greitis = g.greitis, 0.05
+    try:
+        rezimas(p, 'move')
+        p.click('#bFrame')
+        p.until('framing&&S.fs[1]>0')
+        assert p.js("$('#bFrame').classList.contains('lit')&&$('#cMode').classList.contains('lit')")
+        assert 'beam at 1 %' in p.text('#mSay') and 'beam on' in p.text('#svMode')
+        p.click('#bFrame')
+        p.until('!framing', timeout=3000)
+        p.wait(300)
+        assert not p.js("$('#bFrame').classList.contains('lit')||$('#cMode').classList.contains('lit')")
+    finally:
+        g.greitis = sena

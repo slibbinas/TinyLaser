@@ -305,7 +305,7 @@ STEPS = [
      "you like: its power and feed are taken.",
      "materials", "Materials and calibration"),
     (S10, "Picture &rarr; Frame &rarr; Start",
-     "Image: choose a picture, Material and What to make, drag it to size, <b>Save and choose</b>. "
+     "Image: choose a picture (or <b>Blank</b> to draw), Material and What to make, drag it into place, <b>Save and choose</b>. "
      "Control: <b>Frame</b>, then <b>Start</b>.",
      "image", "Image"),
 ]

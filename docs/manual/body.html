@@ -71,7 +71,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
     <li>The engraver opens its own network <b>TinyLaser-XXXX</b> (password <code>12345678</code>) and gives one long beep. Join it with your phone; open <code>http://192.168.0.1</code> if no page opens by itself.</li>
     <li>Settings → Wi-Fi → <b>Change network</b>: pick your home network and type its password. The engraver restarts, joins it with two beeps and is then at <b><code>http://tinylaser.local</code></b>.</li>
     <li><b>Home</b> (Control): the head drives to its corner. No job, Frame or move starts before it.</li>
-    <li><b>Image</b>: choose a picture, pick the material and what to make, then <b>Save and choose</b>.</li>
+    <li><b>Image</b>: choose a picture, pick the material and what to make, drag the picture to its place, then <b>Save and choose</b>.</li>
     <li><b>Control</b>: press <b>Frame</b> to see where it burns, then <b>Start</b>.</li>
   </ol>
 </section>
@@ -114,13 +114,14 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
   <img class="shot" src="images/control.png" alt="Control: the job on the work area, material, passes and Start, Stop, Home">
   <p>The picture shows the 55 x 55 mm work area with the chosen file, the head (a violet marker) and, during a job, what has been burnt so far.</p>
   <ul>
-    <li><b>Home</b> drives the head to its corner. It is orange while the engraver is not homed or the head stands away from home. With <b>Auto home</b> on (Settings), Frame homes by itself and Start asks before it homes and starts.</li>
-    <li><b>Material</b>: for a file made in Image it shows what it was made with. For any other file, a material other than <i>As in the file</i> runs the job with feed and laser overrides; the line under it shows the speed and power it will use.</li>
+    <li><b>Home</b> under the state drives the head to its corner, 0 / 0. While the position is not known (after power-on, an alarm or the tilt protection) it is orange and says <b>Home first</b>; once the engraver is homed it is grey. After a hard limit or the tilt protection it restarts the engraver first. While it homes, or while the head drives to a calibration hole or a dragged spot, it turns into a red <b>Stop</b>.</li>
+    <li><b>Material</b>: for a file made in Image it shows what it was made with; <b>Edit picture</b> takes you back to Image to change it. For any other file, a material other than <i>As in the file</i> runs the job with feed and laser overrides; the line under it shows the speed and power it will use.</li>
     <li><b>Passes</b>: runs the file that many times in a row - see <a href="#cut">Cutting with passes</a>.</li>
-    <li><b>Start / Pause / Stop</b>: Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops.</li>
-    <li><b>Home</b> under the state sends the head to 0 / 0; it says <b>Home first</b> while the position is not known. After a hard limit or the tilt protection it restarts the engraver first.</li>
+    <li><b>Start / Pause / Stop</b>: while the position is not known Start reads <b>Home + Start</b> - with <b>Auto home</b> on (Settings) it asks, then homes and starts; with it off, press Home first. Stop asks first, then holds the head and stops it where it stands, with the laser off: the position is kept, so no Home is needed, but the job cannot be resumed. Stop is active only while a job runs or is paused. The job runs from the TF card, so it goes on if Wi-Fi drops.</li>
+    <li>A file that would take the head past the 55 x 55 mm field, also between the burnt lines, gets a red note and does not start.</li>
     <li>The orange banner on top, "The engraver waits for homing", is a button too: <b>Home now ›</b> homes the engraver and opens Control from any tab.</li>
   </ul>
+  <p>A grey button with orange text works; a faint grey one cannot be used right now. While a job, Frame or Home runs, <b>Image</b>, <b>Files</b> and <b>Settings</b> are locked under a yellow note with a lock and come back when it ends.</p>
   <p>While a job runs the card shows done %, elapsed and remaining time, laser power and feed, and "pass 2 / 3" when it has passes. The time left comes from the file's own time estimate and is corrected by how fast the engraver really goes. Reloading the page, or opening it on another device, during a job shows the burnt part and the elapsed time again.</p>
   <h3 id="repeat">Repeat: the same job on the next piece</h3>
   <p>When a job ends, <b>Start</b> turns into <b>↻ Repeat</b>. Put the next piece in the same place, press it and confirm: the same file runs with the same passes, feed and power. Below it you see how many pieces are done.</p>
@@ -136,25 +137,29 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
 
 <section>
   <h2 class="sec" id="framing"><span class="num">7</span>Framing and moving the head</h2>
-  <p>On the right the state, the position and the tilt always stay on top. Below them two parts open one at a time, as the steps of Image: <b>1 Head and beam</b> and <b>2 Job</b> (the file, its progress, material and passes, with Start and Stop). Choosing a file or starting a job opens Job; choosing a mode opens Head and beam. Head and beam has two modes; changing the mode switches the beam off.</p>
+  <p>On the right the state, the position and the tilt always stay on top. Below them two parts open one at a time, as the steps of Image: <b>1 Head and beam</b> and <b>2 Job</b> (the file, its progress, material and passes, with Start and Stop). Choosing a file or starting a job opens Job; choosing a mode opens Head and beam. While a job runs or the engraver homes, Head and beam is folded and locked; while the beam is on or Frame runs, Job is. Head and beam has two modes, <b>Move</b> and <b>Calibrate</b>; changing the mode switches the beam off, and so does leaving Control (it goes back to Move).</p>
   <ul>
-    <li><b>Move</b>: drag the head marker on the picture (a pulsing target shows the place; let go and the head drives there) or use the arrows, steps, centre and edge buttons. <b>Beam on</b> lights the laser at 1 % where the head stands. Drag the head or use the arrows and the beam stays on while it moves - <b>hand framing</b>: you see on the material exactly where the job will go. Every move starts its 60 s again; <b>Beam off</b> (it glows while the beam is on) switches it off. <b>Frame</b> homes first if needed, then traces the outline of the chosen file (or the whole area) at 1 % power; the same button, now <b>Stop frame</b>, stops it.</li>
+    <li><b>Move</b>: drag the head marker on the picture (a pulsing target shows the place; let go and the head drives there) or use the arrows with the steps <b>0.1</b>, <b>1</b>, <b>10</b> and <b>Edge</b>, and the centre button. <b>Snap</b> in the picture's corner makes the dragged head go to the 5 mm lines (Grid) or to the middle of a tray hole (Pins). <b>Beam on</b> lights the laser at 1 % where the head stands. Drag the head or use the arrows and the beam stays on while it moves - <b>hand framing</b>: you see on the material exactly where the job will go. Every move starts its 60 s again; <b>Beam off</b> (violet and glowing while the beam is on) switches it off. <b>Frame</b> traces the outline of the chosen file (or the whole area) with the beam at 1 %; with <b>Auto home</b> on it homes first if needed. While it runs the button is a violet <b>Stop frame</b>, the note above it says the beam is on, and the arrows and steps are grey. Stop frame stops it; the head stays where it stops.</li>
     <li><b>Calibrate</b>: for the printed alignment tray (see Image, Alignment tray). Only here the picture shows the tray; everywhere else it is on paper.</li>
   </ul>
-  <p>Until the engraver is homed nothing moves: the state says <b>Not homed</b>, Home says <b>Home first</b>, and only Beam on lights the laser where the head stands, for focusing.</p>
+  <p>Until the engraver is homed nothing moves: the state says <b>Not homed</b>, Home says <b>Home first</b>, the arrows are grey, and only Beam on lights the laser where the head stands, for focusing.</p>
 </section>
 
 <section>
   <h2 class="sec" id="image"><span class="num">8</span>Image: a picture becomes a job</h2>
   <img class="shot" src="images/image.png" alt="Image: a photo turned into a job, with the drawing tools">
   <ol class="steps">
-    <li><b>Choose image</b> (a file) or <b>Take photo</b> (the phone camera). An <b>SVG</b> drawing is needed for cutting.</li>
-    <li>Pick the <b>Material</b> and <b>What</b> to make. Power, feed, dot size, mode and passes follow from them; the <b>?</b> next to What tells where the values come from.</li>
-    <li>Set the <b>size</b> (width or height, in mm) and the <b>position</b> on the 55 x 55 mm area.</li>
-    <li>Adjust <b>Brightness</b>, <b>Contrast</b> or <b>Invert</b> if the picture needs it.</li>
-    <li>Pick the <b>Order</b> (step 5): <b>Rows</b> - every row across the whole picture; <b>Objects</b> - each object (a logo, a line of text) filled on its own, less travel over empty space; <b>Outline + fill</b> - as Objects, then each edge traced once more for sharp edges on text and logos (black and white only, takes longer). Each choice shows its time, and the result line flashes when it changes.</li>
-    <li><b>Save and choose</b>: the job is saved to the TF card and opens in Control.</li>
+    <li><b>1 Picture</b>: <b>Choose image</b> (a file), <b>Take photo</b> (the phone camera) or <b>Blank</b> (an empty field with the drawing tools open). An <b>SVG</b> drawing is needed for cutting.</li>
+    <li><b>2 Material</b>: pick the <b>Material</b> and <b>What to make</b>. Power, feed, dot size, mode and passes follow from them; the <b>?</b> next to What to make tells where the values come from.</li>
+    <li>Place it: a new picture takes half the field, in the middle. Drag the picture to move it and its corners to resize it; exact numbers are in <b>Size and place</b> in the picture's corner.</li>
+    <li><b>3 Look</b>: the <b>Mode</b>, and <b>Brightness</b>, <b>Contrast</b> or <b>Invert</b> if the picture needs it.</li>
+    <li><b>4 Power, feed, dot, passes</b>: the values from the material, and the <b>Order</b>: <b>Rows</b> - every row across the whole picture; <b>Objects</b> - each object (a logo, a line of text) filled on its own, less travel over empty space; <b>Outline + fill</b> - as Objects, then each edge traced once more for sharp edges on text and logos (black and white only, takes longer). Each choice shows its time, and the result line flashes when it changes. Here too: <b>Text under the picture</b> with its own height (2-10 mm) and <b>Save as a material…</b>.</li>
+    <li><b>Save and choose</b>: the job is saved to the TF card under the file name and opens in Control.</li>
   </ol>
+  <h3>Tools on the picture</h3>
+  <p>In the top right corner of the picture stand its tools, each opening its panel beside it: <b>Size and place</b> (width, centre X / Y, a width slider, <b>Fit field</b> to fill the field, <b>Center</b>), <b>Snap</b>, <b>Drawing tools</b> (✎) and the ruler. A tap beside an open panel shuts it.</p>
+  <p><b>Snap</b>: <b>Off</b> - the picture goes where you drop it; <b>Grid</b> - its edges or middle snap to the 5 mm lines; <b>Pins</b> - for the printed tray, it touches filament pins in the holes, and orange dots show which holes. The pins are kept in the file, so Control shows them too.</p>
+  <p>The picture may stand past the edge of the field: only the part inside the field burns. The edge it crosses turns red and a red label <b>Burns only the part inside the field</b> shows on the field; 1 mm of the picture always stays in.</p>
   <h3>Modes</h3>
   <div class="table-scroll"><table>
     <tr><th>Mode</th><th>Good for</th></tr>
@@ -168,13 +173,13 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
   </table></div>
   <p>The laser has few power levels, so Brightness and Contrast work on the picture before the mode turns it into dots or lines.</p>
   <h3>Drawing tools</h3>
-  <p>The ✎ button opens a bar over the picture: <b>Pen</b>, <b>Line</b>, <b>Rectangle</b>, <b>Circle</b> (with <b>Fill</b>), <b>Text</b> (click, or drag for its height), <b>Eraser</b>, <b>Undo / Redo</b>, line widths and <b>Blank</b> to start from an empty area. What you draw goes through the same mode and material as the picture.</p>
+  <p>The ✎ button among the tools opens a bar at the top of the picture: <b>Pen</b>, <b>Line</b>, <b>Rectangle</b>, <b>Circle</b> (with <b>Fill</b>), <b>Text</b> (click, or drag for its height), <b>Eraser</b>, <b>Undo / Redo</b>, line widths and <b>Blank</b> to start from an empty area; Undo brings back what Blank replaced. What you draw goes through the same mode and material as the picture.</p>
   <h3>Ruler and measuring</h3>
-  <p>The picture has mm rulers along its sides. Switch on the ruler button and drag on the picture to measure a distance.</p>
+  <p>The picture has a mm ruler inside its top and left edges. Switch on the ruler button (the last of the tools) and drag on the picture to measure a distance.</p>
   <h3>Alignment tray</h3>
   <p>In Control, <b>Calibrate</b>, the picture shows the platform of the printed alignment tray: lines every 5 mm and holes for pins every 10 mm, counted from the front left corner, with the numbers beside the field as on the platform. Everywhere else the picture is on paper, so the tray does not hide the job.</p>
-  <p>Drag the picture to its place - with the mouse by any place of it, on a phone by the round handle in its middle. It stays where you let it go, inside the field. Exact numbers are in step 4, Size and place.</p>
-  <p>If the holes in the picture are not where the beam is, fit them once in Control, <b>Calibrate</b>: Home, tap a hole in the picture - the head drives there - press <b>Beam on</b> (another hole: just tap it), bring the beam exactly into the same hole of the real tray with the arrows (step 0.1), then press <b>Save</b>. The engraver keeps it for every phone and computer; <b>Reset</b> brings our place back.</p>
+  <p>Drag the picture to its place - with the mouse by any place of it, on a phone by the round handle in its middle. It stays where you let it go; it may stand past the edge, and only the part inside the field burns. Exact numbers are in <b>Size and place</b> in the picture's corner.</p>
+  <p>If the holes in the picture are not where the beam is, fit them once in Control, <b>Calibrate</b>: Home, tap a hole in the picture (best 30 / 10, marked with the tray's arrow) - the head drives there - press <b>Beam on</b> (another hole: just tap it), bring the beam exactly into the same hole of the real tray with the arrows (step 0.1), then press <b>Save</b>. The engraver keeps it for every phone and computer; <b>Reset</b> brings our place back.</p>
 </section>
 
 <section>
@@ -184,14 +189,14 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
     <li><b>Tested on a T1 Pro</b> - burnt and checked.</li>
     <li><b>Start values</b> - from other small diode lasers: burn the test patterns first.</li>
     <li><b>Hanboost table</b> - from the original app, not checked.</li>
-    <li><b>Your own</b> - tune a job in Image and keep it with More → <b>Save as a material</b>. Export and Import in Settings move them between browsers and engravers.</li>
+    <li><b>Your own</b> - tune a job in Image and keep it with <b>Save as a material…</b> (step 4). A built-in material is never changed: a changed recipe is saved under a name of your own, and <b>Undo changes</b> (step 2) returns the recipe's values. Your own material has <b>Delete</b> beside it. Export and Import in Settings move them between browsers and engravers.</li>
   </ul>
   <h3>Test patterns</h3>
-  <p>Burn these on a scrap of a new material before a real job (Image → Test patterns). They use the material's power and feed.</p>
+  <p>Burn these on a scrap of a new material before a real job (Image → 1 Picture → Test patterns). They use the material's power and feed and always start in the middle of the field. Once burnt, tap the part you like in the picture and its values are taken; Save as a material keeps them.</p>
   <ul>
-    <li><b>Power x speed</b>: 25 squares, power down the rows, speed across - pick the square you like.</li>
-    <li><b>Line spacing</b>: the same power at 5 dot sizes - pick where the lines just touch.</li>
-    <li><b>Grey ramp</b>: 10 grey patches through the chosen mode - shows which greys of a picture come out different on this material.</li>
+    <li><b>Power x speed</b>: 25 squares, power down the rows, speed across - tap the square you like: it sets power and feed.</li>
+    <li><b>Line spacing</b>: the same power at 5 dot sizes - tap where the lines just touch: it sets the dot.</li>
+    <li><b>Grey ramp</b>: 10 grey patches through the chosen mode - shows which greys of a picture come out different on this material. Two taps - the darkest patch still different from black, then the lightest one still seen - set Brightness and Contrast.</li>
   </ul>
   <img class="shot" style="max-width:min(100%,340px)" src="images/calibration-grid.jpg" alt="A power x speed test grid on 3 mm birch plywood">
 </section>
@@ -209,7 +214,7 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
 <section>
   <h2 class="sec" id="files"><span class="num">11</span>Files on the TF card</h2>
   <img class="shot" src="images/files.png" alt="Files: the TF card list">
-  <p>Tap a file to choose it: it opens in Control, where you frame and start it. <b>Upload</b> adds G-code files from your computer (for example from LightBurn or LaserGRBL); <b>✕</b> deletes a file. An uploaded file opens in Control at once. The newest files are first, eight to a page (‹ 1 / 3 ›); a small picture shows what is in each file this browser has opened or made. Nothing can be uploaded, saved or deleted while a job runs - the job reads its file from the card.</p>
+  <p>Tap a file to choose it: it opens in Control, where you frame and start it. <b>Upload</b> adds G-code files from your computer (for example from LightBurn or LaserGRBL); <b>✕</b> deletes a file. An uploaded file opens in Control at once. The newest files are first, eight to a page (‹ 1 / 3 ›); a small picture shows what is in each file this browser has opened or made. While a job, Frame or Home runs, Files and Recent jobs are locked under a yellow note, and nothing can be uploaded, saved or deleted - the job reads its file from the card.</p>
   <p><b>Recent jobs</b> keeps the last 50 jobs run from this browser, with their time and how they ended: <b>✕</b> removes one, <b>Clear the list</b> all of them (the files stay on the card).</p>
 </section>
 
@@ -219,12 +224,14 @@ addEventListener("scroll",function(){var t=document.getElementById("toc"),b=docu
   <div class="table-scroll"><table>
     <tr><th>Card</th><th>What it does</th></tr>
     <tr><td><b>Wi-Fi</b></td><td>The mode, network and address; <b>Change network</b>.</td></tr>
-    <tr><td><b>Settings</b></td><td><b>Pick Wi-Fi by tilting</b> (see <a href="#wifi">Wi-Fi</a>). <b>Reset when lying on the front</b>: powered on lying on its front it beeps 10 times, then erases all settings - stand it up to cancel. <b>Auto home</b>: Frame, Centre and Edge home first when the engraver is not homed, and Start asks "Not homed - home and start?"; a step move never homes, it moves from where the head stands. <b>Frame laps</b>: how many times Frame traces the outline.</td></tr>
+    <tr><td><b>Settings</b></td><td><b>Pick Wi-Fi by tilting</b> (see <a href="#wifi">Wi-Fi</a>). <b>Reset when lying on the front</b>: powered on lying on its front it beeps 10 times, then erases all settings - stand it up to cancel. <b>Auto home</b>: Frame homes first when the engraver is not homed, and Start asks "Not homed - home and start?". The arrows, centre, Edge and dragging never home: they wait for Home. Off: Frame and Start wait for Home too. <b>Frame laps</b>: how many times Frame traces the outline.</td></tr>
     <tr><td><b>Materials</b></td><td>All materials with their source; rename or delete your own; Export and Import.</td></tr>
     <tr><td><b>Firmware</b></td><td>Installed and latest version, Stable or Beta channel, <b>Install latest</b>, a specific version, <b>Update from file</b>, how many engravers run TinyLaser, and the switch for the anonymous reports.</td></tr>
     <tr><td><b>Backup</b></td><td>One file with the machine settings and your own materials (not the Wi-Fi or the statistics): <b>Download backup</b>, <b>Backup to SD</b>, <b>Restore from file</b> or <b>from SD</b>, <b>Reset to defaults</b> (Wi-Fi stays).</td></tr>
     <tr><td><b>Console</b></td><td>The engraver's own log since power-on (the main steps, warnings and errors, with seconds since start), then its warnings and errors as they come - for troubleshooting.</td></tr>
+    <tr><td><b>About</b></td><td>The firmware version, FluidNC it is built on, and links: GitHub, Changelog, Live demo, Manual, Feedback.</td></tr>
   </table></div>
+  <p>While a job, Frame or Home runs, Settings are locked under a yellow note and come back when it ends.</p>
 </section>
 
 <section>

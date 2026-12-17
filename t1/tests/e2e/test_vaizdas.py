@@ -120,7 +120,8 @@ def test_uz_lauko_neissaugoma(pultas, png):
     p.type_into('#imW', 30)
     p.type_into('#imCx', 5)
     p.wait(800)
-    assert 'burns only the part inside the field' in p.text('#imInfo') and p.enabled('#imSave')
+    assert p.js('imNote').startswith('Burns only the part inside the field') and p.enabled('#imSave')
+    assert 'burns only' not in p.text('#imInfo').lower(), 'įspėjimas ant lauko, ne prie Result (V 2026-12-18)'
     x0, y0, x1, y1 = ribos(tikrinti(p.gcode()))
     assert x0 >= -0.01 and x1 <= 20.01 + 0.2, (x0, x1)
     p.type_into('#imCx', -40)
@@ -553,3 +554,13 @@ def test_draw_juosta_virsuje(pultas, png):
     c = p.page.locator('#imCv').bounding_box()
     assert c['y'] <= b['y'] < c['y'] + c['height'] / 3 and b['y'] + b['height'] <= c['y'] + c['height'], (b, c)
     assert c['x'] <= b['x'] and b['x'] + b['width'] <= c['x'] + c['width'], (b, c)
+
+
+def test_blank_be_paveikslo(pultas):
+    """Be paveikslo: 1 „Picture“ → „Blank“ atveria tuščią lauką ir piešimo įrankius, klausimo nėra (V 2026-12-18)."""
+    p = pultas
+    p.tab('img')
+    assert not p.js('!!imBase')
+    p.click('#imBlank')
+    p.until("!!imBase&&!document.querySelector('#dBar').hidden")
+    assert p.js('imBase.width') == 1200 and p.js('dTool') == 'pen' and p.value('#imName') == 'drawing.nc'

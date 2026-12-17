@@ -74,6 +74,9 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
 - During Frame the step buttons (0.1 / 1 / 10 / Edge) are grey together with the arrows.
 - A grey button that works has orange text, so it no longer looks like a disabled one; while a job runs the Files buttons look disabled too.
 - With the beam on, the note above Beam off follows the theme (dark or light) with a violet frame, instead of a light violet box.
+- Frame lights the beam at 1 %, and now shows it: Stop frame is violet like Beam off, and the note says the beam is on.
+- A picture past the edge of the field: "Burns only the part inside the field" is a red label on the field itself, not in the Result line.
+- Image, 1 Picture: Blank starts on an empty field with the drawing tools open, without choosing a picture first.
 - Calibrate: the hole the head drives to is orange on the way; once there only the arrow stays and the violet head.
 - The tilt message no longer points to Clear alarm, which is gone; "Stopped" no longer covers the reason of an alarm.
 
