@@ -51,14 +51,17 @@ def test_pauze_ir_tesimas(pultas, g):
 
 
 def test_stop(pultas, g):
-    """Stop paklausia ir iškart sustabdo: Ctrl-X, lazeris išjungtas, istorijoje „stopped“."""
+    """Stop paklausia ir sustabdo: pirma pristabdo (!), sustojus Ctrl-X, lazeris išjungtas, vieta lieka (K2,
+    V 2026-12-17), istorijoje „stopped“."""
     p = pultas
     p.start('ilgas.nc')
     p.until('S.sd&&S.sd.pct>5', timeout=20000)
     p.click('#bStop')
     p.question('Stop the job?')
     p.yes()
-    p.until("S.state.startsWith('Alarm')&&!S.jobStart")
+    p.until("S.state==='Idle'&&!S.jobStart")
+    rt = ''.join(g.realtime)
+    assert rt.rindex('!') < rt.rindex('\x18') and g.namai and not p.js('needHome()')
     n = len(g.degimai)
     p.wait(800)
     assert not g.on and len(g.degimai) == n < 40
@@ -278,11 +281,11 @@ def test_repeat_po_stop(pultas, g):
     p.until('S.sd&&S.sd.pct>5', timeout=20000)
     p.click('#bStop')
     p.yes()
-    p.until("S.state.startsWith('Alarm')&&S.lastJob==='stopped'")
-    ar_repeat(p, 'Home + Repeat')
+    p.until("S.state==='Idle'&&S.lastJob==='stopped'")
+    ar_repeat(p, 'Repeat')
     assert p.text('#repC') == '0 done'
     p.click('#bRun')
-    assert 'Piece 1' in p.question('Not homed - home and repeat ilgas.nc?')
+    assert 'Piece 1' in p.question('Repeat ilgas.nc?')
     p.no()
     assert p.text('#repC') == '0 done'
 

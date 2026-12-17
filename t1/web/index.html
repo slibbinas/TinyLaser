@@ -420,7 +420,7 @@ let ws=null,rx='',queue=[],cur=null,files=[],sel=null,selPath=null;
 // firing = Beam on start time, until the laser is off; fireT = the last move (60 s count from it); fireEnd = told to stop
 // MODE: Head and beam - 'move' (arrows, Beam on, Frame, Home) or 'cal' (tray calibration)
 // CAL.h: the hole of the tray chosen in the picture for Calibrate
-let MODE='move',CAL={h:null},firing=0,fireT=0,fireEnd=false,framing=false;
+let MODE='move',CAL={h:null},firing=0,fireT=0,fireEnd=false,framing=false,jobStop=false;  // jobStop: the job Stop was pressed
 // Frame, Test fire and homing send several commands; the state flips Run / Idle between them, so the buttons
 // follow these flags, not the state, until the action ends
 const acting=()=>homing||framing||!!firing;
@@ -559,7 +559,7 @@ function render(){
     localStorage.setItem('tlJob',JSON.stringify({f:S.sd.file,t:S.jobStart,p:S.sd.pct}));  // a reload goes on from here
     const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').classList.remove('none');$('#jName').textContent=S.sd.file.replace(/^\//,'')+(S.pass&&S.pass.f===S.sd.file?' · pass '+S.pass.k+' / '+S.pass.n:'');$('#jBar').style.width=pc+'%';fx('#jPct',[[pc.toFixed(1),5],' %']);
     const lf=timeLeft(el,pc);fx('#jTime',[[fmtT(el),5],' / ',lf!=null?'~'+fmtT(lf):'-']);fx('#jFs',[[Math.round(S.fs[1]/10),3],' % · ',[Math.round(S.fs[0]),4],' mm/min'+(S.ov&&(S.ov[0]!==100||S.ov[2]!==100)?' · material: F '+S.ov[0]+' %, laser '+S.ov[2]+' %':'')])}
-  else{if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm');
+  else{if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm')&&!jobStop;jobStop=false;  // Stop leaves it Idle: the flag tells a stopped job
       addHistory({n:S.jobName.replace(/^\//,'')+(S.pass&&S.pass.n>1?' · '+S.pass.n+' passes':''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;localStorage.removeItem('tlJob');S.lastJob=ok?'finished':'stopped';lastEnd(ok);passSet(null);raw('');raw('');if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
       if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
     const nm=selPath?selPath.slice(1):S.jobName?S.jobName.replace(/^\//,''):isAgain()?LAST.f.slice(1):'';
@@ -1067,7 +1067,7 @@ function calRings(cv){if(MODE!=='cal'||!trayOn()||needHome())return;const c=cv.g
     if((CAL.h&&!on)||!calHole(x-T.x,y-T.y)||(on&&calThere()))continue;c.lineWidth=on?3:1.5;c.beginPath();c.arc((x-T.x)*k,(H-y+T.y)*k,2.3*k,0,7);c.stroke()}c.restore()}
 $('#cPic').addEventListener('click',e=>{if(MODE!=='cal'||$('#cPic .mb.on')||e.target.closest('button'))return;const cv=$('#jCv'),r=cv.getBoundingClientRect();
   calPick((e.clientX-r.left)/r.width*W,H-(e.clientY-r.top)/r.height*H)});
-$('#bStop').onclick=async()=>{if(await ask('Stop the job?','The laser goes off and the head stops where it is. The job cannot be resumed.','Stop'))softStop()};
+$('#bStop').onclick=async()=>{if(await ask('Stop the job?','The laser goes off and the head stops where it is. The job cannot be resumed.','Stop')){jobStop=true;softStop()}};
 
 /* ---------- settings ---------- */
 $$('.sw[data-k]').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('on');
