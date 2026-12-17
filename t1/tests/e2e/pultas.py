@@ -154,6 +154,13 @@ class Pultas:
         self.click('#askNo')
         self.wait(150)
 
+    def answer(self, text, part=''):
+        """The page's own sheet with a text field (a name, a text): type it and press the yes button."""
+        self.question(part)
+        assert self.visible('#askIn'), 'the sheet has no text field'
+        self.page.fill('#askIn', text)
+        self.yes()
+
     def drag(self, x, y, dx, dy, steps=8, release=True):
         m = self.page.mouse
         m.move(x, y)

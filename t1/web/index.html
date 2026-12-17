@@ -162,7 +162,10 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 .dOpen{position:absolute;right:8px;bottom:92px;width:34px;height:34px;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;font-size:17px;cursor:pointer;z-index:3}
 .dOpen.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .dBar{position:absolute;left:30px;right:50px;top:28px;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;padding:4px;border-radius:10px;background:#f3efe6e6;border:1px solid #c9bfae}
-.dBar[hidden]{display:none}.dBar .dFill{color:#6f6453}
+.dBar[hidden]{display:none}
+/* the warning on the field sits on top, the drawing bar moves under it (V 2026-12-18) */
+.fNote{position:absolute;top:30px;left:50%;transform:translateX(-50%);z-index:4;max-width:calc(100% - 110px);padding:5px 14px;border-radius:999px;background:#d93636;color:#fff;font:600 14px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.fNote[hidden]{display:none}.noted .dBar,.noted .tpop{top:66px}.dBar .dFill{color:#6f6453}
 .dBar button{min-width:32px;height:30px;padding:0 7px;border-radius:7px;border:1px solid #c9bfae;background:#fffaf0;color:#3a2a1a;font:600 15px inherit;cursor:pointer}
 .dBar button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.dBar button:disabled{opacity:.35;cursor:default}
 .dBar select.inp{width:auto;padding:4px 5px;margin:0;font-size:13px;background:#fffaf0;color:#3a2a1a;border-color:#c9bfae}.dSep{width:1px;height:22px;background:#c9bfae;margin:0 2px}
@@ -240,6 +243,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
 <div class="page" id="p-img"><div class="lockNote" id="imgLock"></div><div class="img">
  <div class="imPv"><div class="card">
   <canvas class="pv" id="imCv" width="560" height="560"></canvas>
+  <div class="fNote" id="fNote" hidden></div>
   <button class="dOpen" id="dOpen" title="Drawing tools" aria-label="Drawing tools">✎</button>
   <div class="dBar" id="dBar" hidden>
    <button data-t="pen" title="Pen: draw by hand">✎</button><button data-t="line" title="Line">╱</button><button data-t="rect" title="Rectangle">▭</button><button data-t="circle" title="Circle or ellipse">◯</button><button data-t="text" title="Text: click, or drag for its height">T</button><button data-t="erase" title="Eraser: paints white">⌫</button>
@@ -406,7 +410,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
 
 <!-- Confirm -->
 <div class="ov" id="ovAsk"><div class="sheet">
- <b id="askT" style="font-size:16px"></b><p class="note" id="askB"></p>
+ <b id="askT" style="font-size:16px"></b><p class="note" id="askB"></p><input type="text" class="inp" id="askIn" maxlength="40" hidden>
  <div class="two"><button class="b sec" id="askNo">Cancel</button><button class="b" id="askYes">OK</button></div>
 </div></div>
 
@@ -436,7 +440,10 @@ const acting=()=>homing||framing||!!firing;
 const fx=(id,a)=>{$(id).innerHTML=a.map(p=>Array.isArray(p)?'<span class="fx" style="min-width:'+p[1]+'ch">'+p[0]+'</span>':String(p).replace(/&/g,'&amp;').replace(/</g,'&lt;')).join('')};
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||2600)}
 function log(t){const e=$('#log');e.textContent=(e.textContent+t+'\n').slice(-6000);e.scrollTop=e.scrollHeight}
-function ask(title,body,yes){return new Promise(r=>{$('#askT').textContent=title;$('#askB').textContent=body;$('#askYes').textContent=yes||'OK';const o=$('#ovAsk');o.classList.add('show');$('#askYes').onclick=()=>{o.classList.remove('show');r(true)};$('#askNo').onclick=()=>{o.classList.remove('show');r(false)}})}
+function ask(title,body,yes){return new Promise(r=>{$('#askT').textContent=title;$('#askB').textContent=body;$('#askYes').textContent=yes||'OK';$('#askIn').hidden=true;const o=$('#ovAsk');o.classList.add('show');$('#askYes').onclick=()=>{o.classList.remove('show');r(true)};$('#askNo').onclick=()=>{o.classList.remove('show');r(false)}})}
+// a name or a text in the page's own sheet, not the browser's prompt (V 2026-12-18); null = Cancel
+function askText(title,body,val,yes){return new Promise(r=>{$('#askT').textContent=title;$('#askB').textContent=body||'';$('#askYes').textContent=yes||'OK';const i=$('#askIn'),o=$('#ovAsk');i.hidden=false;i.value=val||'';o.classList.add('show');setTimeout(()=>{i.focus();i.select()},50);
+  const end=v=>{o.classList.remove('show');i.hidden=true;i.onkeydown=null;r(v)};$('#askYes').onclick=()=>end(i.value);$('#askNo').onclick=()=>end(null);i.onkeydown=e=>{if(e.key==='Enter')end(i.value);else if(e.key==='Escape')end(null)}})}
 function fmtT(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
 function fmtB(n){return n>1048576?(n/1048576).toFixed(1)+' MB':n>1024?Math.round(n/1024)+' KB':n+' B'}
 const idle=()=>S.state==='Idle', busy=()=>/^(Run|Hold|Jog|Home|Door)/.test(S.state);
@@ -1246,7 +1253,7 @@ function showMats(){
     d.firstChild.firstChild.textContent=matLabel(m);d.firstChild.lastChild.textContent=SRC[m.src];
     d.lastChild.textContent=m.mode+' · F'+m.feed+' · '+m.power+' %'+(m.passes>1?' · '+m.passes+' passes':'');
     if(m.src==='user'){const k=i-FIXED.length,b=document.createElement('button');b.className='b sec';b.style.cssText='width:auto;padding:6px 10px;margin:0';b.textContent='…';
-      b.onclick=async()=>{const n=prompt('Rename, or leave empty to delete:',m.mat);if(n===null)return;
+      b.onclick=async()=>{const n=await askText('Rename '+m.mat,'Leave the name empty to delete the material.',m.mat,'Save');if(n===null)return;
         if(n.trim()){MATS[k].mat=n.trim();MATS[k].name=n.trim()}else if(await ask('Delete '+matLabel(m)+'?','The material is removed from the engraver.','Delete'))MATS.splice(k,1);else return;
         try{await saveMats();showMats();toast('Saved')}catch(e){toast('Save failed: '+e.message)}};d.appendChild(b)}
     return d});
@@ -1256,7 +1263,7 @@ function showMats(){
     if(v&&[...r.options].some(x=>x.value===v))r.value=v;imRecipes()}
 }
 const IMDEF={mode:'threshold',w:28,step:0.1,cx:W/2,cy:H/2,feed:800,power:100,passes:1,thresh:128,blur:0,pmin:40,cell:0.5,sparse:80,white:245,cmin:0.4,tones:[215,160,90],overscan:1,sketch:80};
-let imRamp=null,imPic=null,imSvg=null,imTest=null,imTimer=0,imChanged=false;var imOut=null;  // var: render() reads it before this line runs
+let imRamp=null,imPic=null,imSvg=null,imTest=null,imTimer=0,imChanged=false,imNote='';var imOut=null;  // var: render() reads it before this line runs
 const imF={w:'#imW',step:'#imStep',cx:'#imCx',cy:'#imCy',feed:'#imFeed',power:'#imPow',passes:'#imPass',thresh:'#imThr',blur:'#imBlur',pmin:'#imPmin',cell:'#imCell',sparse:'#imSparse',sketch:'#imSk'};
 // fields that belong to the material: changing one marks the material as changed
 const MATF=['step','feed','power','passes','thresh','blur','pmin','cell','sparse','sketch'];
@@ -1305,7 +1312,7 @@ document.addEventListener('change',e=>{if(e.target.type==='number')fmtNum(e.targ
 $('#imWr').addEventListener('input',()=>{$('#imW').value=(+$('#imWr').value).toFixed(1);imSnapDue=true;imLater()});
 $('#imW').addEventListener('change',()=>{imSnapDue=true;imRun()});
 $('#imTxtH').addEventListener('input',()=>{$('#imTxtHV').textContent=(+$('#imTxtH').value).toFixed(1)+' mm';imLater()});
-function imRun(){fmtNums();$('#imWr').value=$('#imW').value;stepSums();imArea=null;imPlace();$('#imPins').textContent='';
+function imRun(){fmtNums();$('#imWr').value=$('#imW').value;stepSums();imArea=null;fieldNote('');imPlace();$('#imPins').textContent='';
   const cv=$('#imCv'),c=cv.getContext('2d'),k=cv.width/W;imGrid(c,k);
   if(imTest){const t=parse(imTest.lines.join('\n'));c.strokeStyle='rgba(58,42,26,.9)';c.lineWidth=Math.max(1,.1*k);c.beginPath();
     for(const s of t.seg){c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)}c.stroke();
@@ -1320,7 +1327,7 @@ function imRun(){fmtNums();$('#imWr').value=$('#imW').value;stepSums();imArea=nu
     c.strokeStyle='#3a2a1a';c.lineWidth=1.6;c.beginPath();for(const pl of polys){c.moveTo(pl[0][0]*k,(H-pl[0][1])*k);for(const q of pl)c.lineTo(q[0]*k,(H-q[1])*k)}c.stroke();
     const out=!inside.length;c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-yT)*k,p.w*k,p.h*k);c.setLineDash([]);edgeMarks(c,k,x0,yT-p.h,x0+p.w,yT);
     imArea={x:p.cx,y:p.cy,w:p.w,h:p.h};if(imSnapApply())return;imPlace();imPinsShow(c,k,lines);
-    fieldNote(c,out?'Outside the field - nothing burns':clip?'Burns only the part inside the field':'');
+    fieldNote(out?'Outside the field - nothing burns':clip?'Burns only the part inside the field':'');
     imResult(lines,TLImg.minutes(lines,p.feed),p.w,p.h,out,' · '+p.passes+(p.passes>1?' passes':' pass'));return}
   if(!imPic){$('#imInfo').textContent='Choose an image';imOut=null;imCanSave();return}
   const g=TLImg.prepare(imPic,p),nx=g.w;let L=TLImg.levels(g,p);
@@ -1339,7 +1346,7 @@ function imRun(){fmtNums();$('#imWr').value=$('#imW').value;stepSums();imArea=nu
   L.forEach((row,r)=>row.forEach((s,cc)=>{if(!s)return;const t=.25+.75*Math.max(0,(s-lo)/Math.max(1,p.power-lo));c.fillStyle='rgba(58,42,26,'+t.toFixed(2)+')';c.fillRect((x0+cc*p.step)*k,(H-(y1-r*p.step))*k,p.step*k+.5,p.step*k+.5)}));
   c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-y1)*k,p.w*k,hh*k);c.setLineDash([]);edgeMarks(c,k,x0,y0,x1,y1);
   imArea={x:p.cx,y:p.cy,w:p.w,h:hh};if(imSnapApply())return;imPlace();imPinsShow(c,k,lines);
-  fieldNote(c,out?'Outside the field - nothing burns':clip?'Burns only the part inside the field: '+(nb*p.step).toFixed(1)+' x '+((r1-r0)*p.step).toFixed(1)+' mm':'');
+  fieldNote(out?'Outside the field - nothing burns':clip?'Burns only the part inside the field: '+(nb*p.step).toFixed(1)+' x '+((r1-r0)*p.step).toFixed(1)+' mm':'');
   imResult(lines,TLImg.minutes(one,p.feed)*p.passes,p.w,hh,out,p.passes>1?' · '+p.passes+' passes':'');
   if(imPulse){imPulse=false;const b=$('#imInfo');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}
   const run=++imOrdRun;setTimeout(()=>{if(run!==imOrdRun)return;
@@ -1401,10 +1408,7 @@ function imSnap(c,size,max){return Math.min(max+size/2-1,Math.max(1-size/2,c))}
 // Grid and Pins once when chosen, for a new picture or a new size: moved - draw again
 // the edges of the field the picture crosses, in red
 // a picture past the edge: the warning sits on the field, at its top, not in the Result line (V 2026-12-18)
-let imNote='';
-function fieldNote(c,s){imNote=s;if(!s)return;const f=Math.round(c.canvas.width/34),w=c.canvas.width;c.save();c.font='600 '+f+'px system-ui,sans-serif';
-  const tw=Math.min(c.measureText(s).width,w-6*f),bw=tw+1.6*f,bh=1.9*f,x=(w-bw)/2,y=f*.8;c.fillStyle='#d93636';c.beginPath();c.roundRect(x,y,bw,bh,bh/2);c.fill();
-  c.fillStyle='#fff';c.textBaseline='middle';c.textAlign='center';c.fillText(s,w/2,y+bh/2,tw);c.restore()}
+function fieldNote(s){imNote=s||'';const e=$('#fNote');e.hidden=!imNote;e.textContent=imNote;e.parentNode.classList.toggle('noted',!!imNote)}
 function edgeMarks(c,k,x0,y0,x1,y1){c.save();c.strokeStyle='#e5484d';c.lineWidth=5;c.beginPath();const t=v=>Math.min(Math.max(v,0),W);
   if(x0<0){c.moveTo(1,(H-t(y1))*k);c.lineTo(1,(H-t(y0))*k)}if(x1>W){c.moveTo(W*k-1,(H-t(y1))*k);c.lineTo(W*k-1,(H-t(y0))*k)}
   if(y0<0){c.moveTo(t(x0)*k,H*k-1);c.lineTo(t(x1)*k,H*k-1)}if(y1>H){c.moveTo(t(x0)*k,1);c.lineTo(t(x1)*k,1)}c.stroke();c.restore()}
@@ -1434,7 +1438,7 @@ $('#imMode').onchange=()=>{imChanged=true;imMatNote();imModeVis();imLater()};
 $('#imOrder').addEventListener('change',()=>{imPulse=true;imLater()});
 $$('#imBr, #imCo, #imInv').forEach(e=>e.addEventListener('input',()=>{$('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imLater()}));
 $$('#p-img input.inp, #imText').forEach(e=>e.addEventListener('input',()=>{if(Object.entries(imF).some(([k,s])=>MATF.includes(k)&&s==='#'+e.id)){imChanged=true;imMatNote()}if(e.id!=='imName'){imTest=null;imLater()}}));
-$('#imMat').onclick=async()=>{const cur=allMats()[+$('#imRecipe').value]||{},n=prompt('Material name, e.g. "Oak 4 mm":',cur.mat||'');if(!n||!n.trim())return;
+$('#imMat').onclick=async()=>{const cur=allMats()[+$('#imRecipe').value]||{},n=await askText('Save as a material','Name, e.g. "Oak 4 mm". A built-in name can not be used.',cur.mat||'','Save');if(!n||!n.trim())return;
   const v=k=>parseFloat($(imF[k]).value),mode=$('#imMode').value,purpose=mode==='cut'?'cut':cur.purpose||purposeOf({mode});
   const m={name:n.trim(),mat:n.trim(),purpose,mode};for(const k of MATF)if(!isNaN(v(k)))m[k]=v(k);m.feed=Math.round(m.feed);m.power=Math.round(m.power);
   if(builtIn(m.mat)){toast(m.mat+' is built in and stays as it is - choose another name',6000);return}
@@ -1525,7 +1529,7 @@ $('#dRedo').onclick=()=>{if(dRedo.length){dObjs.push(dRedo.pop());imCompose();im
     const c=cv.getContext('2d'),m=dMap();c.putImageData(snap,0,0);c.save();c.translate(m.x0*m.k,(H-m.yT)*m.k);c.scale(m.k/m.s,m.k/m.s);
     const o=Object.assign({},dDrag);if(o.t==='text')o.size=Math.max(Math.abs(o.b[1]-o.a[1]),5*m.s),o.str='Text';dPaint(c,o);c.restore()});
   const end=async()=>{if(!dDrag)return;const o=dDrag,m=dMap();dDrag=null;
-    if(o.t==='text'){const s=prompt('Text:');if(!s||!s.trim()){imRun();return}o.str=s.trim();const h=Math.abs(o.b[1]-o.a[1]);o.size=h>1*m.s?h:5*m.s;o.a=[Math.min(o.a[0],o.b[0]),(o.a[1]+o.b[1])/2]}
+    if(o.t==='text'){const s=await askText('Text','Burnt in the picture where you drew the box.','','Add');if(!s||!s.trim()){imRun();return}o.str=s.trim();const h=Math.abs(o.b[1]-o.a[1]);o.size=h>1*m.s?h:5*m.s;o.a=[Math.min(o.a[0],o.b[0]),(o.a[1]+o.b[1])/2]}
     dObjs.push(o);dRedo=[];imCompose();imRun()};
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{dDrag=null;imRun()})})();
 

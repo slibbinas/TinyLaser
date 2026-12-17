@@ -113,8 +113,8 @@ def test_sava_medziaga(pultas, g, png):
     p.picture(png)
     p.step(5)
     p.type_into('#imPow', 33)
-    p.page.once('dialog', lambda d: d.accept('Klevas 2 mm'))
     p.click('#imMat')
+    p.answer('Klevas 2 mm', 'Save as a material')
     p.toast('Material saved')
     m = json.loads(g.flash['materials.json'])[0]
     assert (m['mat'], m['power']) == ('Klevas 2 mm', 33)

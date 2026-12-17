@@ -411,12 +411,12 @@ def test_pastovi_nekeiciama_sava_trinama(pultas, g, png):
     assert not p.visible('#imDel'), 'pastovi medžiaga neištrinama'
     p.step(5)
     p.type_into('#imPow', 55)
-    p.page.once('dialog', lambda d: d.accept('birch plywood 3 mm'))
     p.click('#imMat')
+    p.answer('birch plywood 3 mm', 'Save as a material')
     p.toast('is built in and stays as it is')
     assert 'materials.json' not in g.flash or json.loads(g.flash['materials.json']) == []
-    p.page.once('dialog', lambda d: d.accept('Oak 4 mm'))
     p.click('#imMat')
+    p.answer('Oak 4 mm', 'Save as a material')
     p.toast('Material saved')
     p.step(2)
     assert p.value('#imMatSel') == 'Oak 4 mm' and p.visible('#imDel')
@@ -564,3 +564,34 @@ def test_blank_be_paveikslo(pultas):
     p.click('#imBlank')
     p.until("!!imBase&&!document.querySelector('#dBar').hidden")
     assert p.js('imBase.width') == 1200 and p.js('dTool') == 'pen' and p.value('#imName') == 'drawing.nc'
+
+
+def test_be_narsykles_langu(pultas):
+    """Vardą ar tekstą klausia pulto langas, ne naršyklės „says“ langelis; piešimo tekstas įvedamas jame (V 2026-12-18)."""
+    p = pultas
+    assert not re.search(r'[^.\w]prompt\(', p.page.content()), 'liko naršyklės prompt()'
+    p.tab('img')
+    p.click('#imBlank')
+    p.until("!!imBase&&!document.querySelector('#dBar').hidden")
+    p.click("#dBar button[data-t='text']")
+    x, y = p.mm('#imCv', 20, 30)
+    p.drag(x, y, 60, 30)
+    p.answer('AB', 'Text')
+    p.until("dObjs.some(o=>o.t==='text'&&o.str==='AB')")
+
+
+def test_ispejimas_virs_piesimo_juostos(pultas, png):
+    """Užrašas „Burns only the part…“ ant lauko matomas ir atidarius piešimo juostą: juosta nusileidžia po juo (V 2026-12-18)."""
+    p = pultas
+    p.picture(png)
+    p.size()
+    p.type_into('#imW', 30)
+    p.type_into('#imCx', 5)
+    p.wait(800)
+    assert p.visible('#fNote') and p.text('#fNote').startswith('Burns only the part inside the field')
+    p.click('#dOpen')
+    n, b = p.box('#fNote'), p.box('#dBar')
+    assert n['y'] + n['height'] <= b['y'], (n, b)
+    p.type_into('#imCx', 27.5)
+    p.wait(800)
+    assert not p.visible('#fNote')

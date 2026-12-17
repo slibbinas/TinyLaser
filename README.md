@@ -5,6 +5,8 @@ Open-source firmware for the Hanboost T1 and T1 Pro laser engraver, built on [Fl
 TinyLaser is an independent project by TinyOwl and is not affiliated with or endorsed by Hanboost.
 Hanboost and T1 are trademarks of their respective owners.
 
+![TinyLaser: the whole app lives inside the laser - features, the web page and the T1 Pro on the alignment tray](docs/img/tinylaser-card.png)
+
 🧪 **[Live demo](https://slibbinas.github.io/TinyLaser/demo/)** - the real TinyLaser web page driving a pretend engraver:
 home it, frame and run a job, turn a photo into a job, draw, move the head by hand. Nothing to install, no engraver needed.
 
@@ -53,6 +55,7 @@ a feature many people need can still get in. [Report a problem or an idea](https
 - Frame the job at 1 %, or move the head by hand on the picture - with Test fire the beam shows where the job goes.
 - Repeat the last job on the next piece with one button; the engraver remembers it and the pieces are counted.
 - Run a file several times in a row (passes) for cutting; the engraver runs them by itself.
+- Made for the alignment tray: a free 3D printed tray with pin holes every 10 mm, calibrated in Control - [MakerWorld](https://makerworld.com/en/models/3828163).
 - Turn a photo or an SVG into a job right in the browser.
 - Updates over Wi-Fi, with a stable and a beta channel.
 - Burn progress on the Chrome toolbar with the [TinyLaser status](https://chromewebstore.google.com/detail/tinylaser-status/cifbijephjfmnejcanchkceefndpejpf) extension.
@@ -61,6 +64,8 @@ a feature many people need can still get in. [Report a problem or an idea](https
 
 - Live demo: https://slibbinas.github.io/TinyLaser/demo/
 - Product page: https://tinyowllabs.com/tinylaser/
+- Alignment tray (free 3D print): https://makerworld.com/en/models/3828163
+- Magnetic platform for the tray (paid 3D model): https://www.printables.com/model/1961999
 - Firmware flasher (backup, install, restore the original): https://flash.tinyowllabs.com/tinylaser
 - User manual: https://slibbinas.github.io/TinyLaser/manual/
 - Quick start, one printable page with pictures: https://slibbinas.github.io/TinyLaser/quickstart/

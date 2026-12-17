@@ -77,6 +77,8 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
 - Frame lights the beam at 1 %, and now shows it: Stop frame is violet like Beam off, and the note says the beam is on.
 - A picture past the edge of the field: "Burns only the part inside the field" is a red label on the field itself, not in the Result line.
 - Image, 1 Picture: Blank starts on an empty field with the drawing tools open, without choosing a picture first.
+- A material name, its new name and the text of the drawing tool are asked in the page's own sheet, not the browser's box.
+- The "Burns only the part inside the field" label stays on top; the drawing bar and the Size and place box move under it.
 - Calibrate: the hole the head drives to is orange on the way; once there only the arrow stays and the violet head.
 - The tilt message no longer points to Clear alarm, which is gone; "Stopped" no longer covers the reason of an alarm.
 
