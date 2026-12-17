@@ -327,3 +327,20 @@ def test_failo_vardas_su_zenklais(pultas, g, vardas, ejimai):
     assert not {'!', '~', '?'} & set(g.realtime)
     baigesi(p, 60000)
     assert [d for d in g.darbai if d == vardas] == [vardas] * ejimai
+
+
+def test_mygtuku_spalva(pultas, g):
+    """Veikiantis pilkas mygtukas - oranžinis tekstas, išjungtas - pilkas; darbo metu užrakintos kortelės mygtukai
+    atrodo išjungti (V 2026-12-17)."""
+    p = pultas
+    spalva = "getComputedStyle(document.querySelector(%s)).color"
+    oranz = 'rgb(232, 114, 12)'
+    p.tab('ctl')
+    assert p.enabled('#bHome') and p.js(spalva % "'#bHome'") == oranz
+    assert p.js(spalva % "'[data-j=\"X1\"]'") == oranz
+    p.start('ilgas.nc')
+    p.until("S.state==='Run'")
+    assert not p.enabled('#bFrame') and p.js(spalva % "'#bFrame'") != oranz
+    p.tab('files')
+    assert p.js(spalva % "'#bReload'") != oranz
+    assert float(p.js("getComputedStyle(document.querySelector('#bReload')).opacity")) < 1

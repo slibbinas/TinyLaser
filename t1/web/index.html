@@ -37,6 +37,11 @@ button.b.red{background:var(--danger)}
 button.b.ring{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 button.b.amber{background:transparent;color:var(--warn);box-shadow:inset 0 0 0 2px var(--warn)}
 button.b:disabled{background:var(--btnsec);color:var(--btnsec-t);box-shadow:none;opacity:.4;cursor:default}
+/* A grey button that works has orange text; a disabled one stays faint and grey. A locked card (a job runs) shows its
+   buttons as disabled too, not only faint (V 2026-12-17). */
+button.b.sec:not(:disabled),.jog button:not(:disabled){color:var(--accent)}
+.locked button,.locked .file .go{opacity:.4;box-shadow:none;cursor:default}
+.locked button.b.sec,.locked .jog button,.locked .file .go{color:var(--btnsec-t)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .jog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
 .jog button{height:50px;border-radius:10px;background:var(--tile);border:1px solid var(--line);color:var(--text);font:700 15px inherit;cursor:pointer}
