@@ -574,3 +574,20 @@ def test_frame_zingsniai_pilki(pultas, g):
     assert p.js("[...document.querySelectorAll('#steps button')].every(b=>b.disabled)")
     p.click('#bFrame')
     p.until("!framing", timeout=3000)
+
+
+def test_spindulio_pranesimas_pagal_tema(pultas, g):
+    """Šviečiant spindulio pranešimas tamsioje temoje tamsus, šviesioje šviesus, su violetiniu rėmeliu (V 2026-12-18)."""
+    p = pultas
+    rezimas(p, 'move')
+    p.click('#bFire')
+    p.until("document.querySelector('#cMode').classList.contains('lit')")
+    fonas = {}
+    for th in ('dark', 'light'):
+        p.js("document.documentElement.setAttribute('data-theme','%s')" % th)
+        p.wait(100)
+        s = p.js("(()=>{const c=getComputedStyle(document.querySelector('#mSay'));return [c.color,c.borderTopColor]})()")
+        assert s[1] == 'rgb(124, 58, 237)', s
+        fonas[th] = s[0]
+    assert fonas['dark'] != fonas['light']
+    p.click('#bFire')
