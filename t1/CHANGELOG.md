@@ -79,6 +79,7 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
 - Image, 1 Picture: Blank starts on an empty field with the drawing tools open, without choosing a picture first.
 - A material name, its new name and the text of the drawing tool are asked in the page's own sheet, not the browser's box.
 - The "Burns only the part inside the field" label stays on top; the drawing bar and the Size and place box move under it.
+- Start, Repeat, Delete and the other questions no longer show an empty text field.
 - Calibrate: the hole the head drives to is orange on the way; once there only the arrow stays and the violet head.
 - The tilt message no longer points to Clear alarm, which is gone; "Stopped" no longer covers the reason of an alarm.
 

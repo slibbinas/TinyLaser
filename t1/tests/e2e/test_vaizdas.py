@@ -595,3 +595,15 @@ def test_ispejimas_virs_piesimo_juostos(pultas, png):
     p.type_into('#imCx', 27.5)
     p.wait(800)
     assert not p.visible('#fNote')
+
+
+def test_klausimas_be_laukelio(pultas, png):
+    """V 2026-12-18: po Save and choose klausime „Start / Repeat“ buvo tuščias teksto laukelis (.inp display:block nugalėjo [hidden])."""
+    p = pultas
+    p.picture(png)
+    p.click('#imSave')
+    p.until("document.querySelector('#p-ctl').classList.contains('on')&&sel", timeout=15000)
+    p.click('#bRun')
+    p.question('Start ')
+    assert not p.visible('#askIn'), 'the Start question shows a text field'
+    p.no()
