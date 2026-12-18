@@ -23,7 +23,7 @@ a{color:var(--link)}
 .links{font-size:13px;margin-bottom:10px}.links a{text-decoration:none}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
 .tabs button{padding:11px 0;border-radius:10px;border:0;background:var(--btnsec);color:var(--btnsec-t);font:600 14px inherit;cursor:pointer}
-.tabs button.on{background:var(--accent);color:#fff}
+.tabs button.on{background:var(--accent);color:#fff}.tabs button.upd::after{content:'';display:inline-block;width:7px;height:7px;margin-left:5px;border-radius:50%;background:var(--accent);vertical-align:2px}.tabs button.on.upd::after{background:#fff}
 .page{display:none}.page.on{display:block}
 .cols{display:grid;gap:10px}@media(min-width:760px){.cols{grid-template-columns:1fr 1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
@@ -37,10 +37,15 @@ button.b.red{background:var(--danger)}
 button.b.ring{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 button.b.amber{background:transparent;color:var(--warn);box-shadow:inset 0 0 0 2px var(--warn)}
 button.b:disabled{background:var(--btnsec);color:var(--btnsec-t);box-shadow:none;opacity:.4;cursor:default}
+/* A grey button that works has orange text; a disabled one stays faint and grey. A locked card (a job runs) shows its
+   buttons as disabled too, not only faint (V 2026-12-17). */
+button.b.sec:not(:disabled),.jog button:not(:disabled){color:var(--accent)}
+.locked button,.locked .file .go{opacity:.4;box-shadow:none;cursor:default}
+.locked button.b.sec,.locked .jog button,.locked .file .go{color:var(--btnsec-t)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .jog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
 .jog button{height:50px;border-radius:10px;background:var(--tile);border:1px solid var(--line);color:var(--text);font:700 15px inherit;cursor:pointer}
-.jog .blank{visibility:hidden}
+.jog .blank{visibility:hidden}.jog button:disabled,.seg button:disabled{opacity:.4;cursor:default}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
 .seg button{padding:7px 0;border-radius:8px;background:var(--tile);border:1px solid var(--line);color:var(--text);font:600 13px inherit;cursor:pointer}
 .seg button.on{border-color:var(--accent);color:var(--accent)}
@@ -49,8 +54,8 @@ button.b:disabled{background:var(--btnsec);color:var(--btnsec-t);box-shadow:none
 .bnr.show{display:block}.bnr.warn{background:#7b2f2f}.bnr.act{cursor:pointer;display:flex;align-items:center;gap:8px}.bnr.act:hover{filter:brightness(1.1)}.bnr svg{width:18px;height:18px;fill:currentColor;flex:none}.bnr .go{margin-left:auto;font-weight:700;white-space:nowrap}
 #p-files .card{display:flex;flex-direction:column}#fList,#jHist{flex:1;display:flex;flex-direction:column}#fList .pager,#jHist .pager{margin-top:auto;padding-top:8px}
 :root{interpolate-size:allow-keywords}
-details::details-content{height:0;overflow:clip;transition:height .28s ease,content-visibility .28s allow-discrete}
-details[open]::details-content{height:auto}
+details::details-content{height:0;overflow:clip;transition:height .28s ease,overflow .28s allow-discrete,content-visibility .28s allow-discrete}
+details[open]::details-content{height:auto;overflow:visible}
 .file{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .file:last-child{border-bottom:0}
 .file .n{font-weight:600;word-break:break-all}.file .m{font-size:12px;color:var(--muted)}
@@ -60,9 +65,23 @@ details[open]::details-content{height:auto}
 canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
 .imAdj{grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;margin-top:6px}.imAdj input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:6px 0 4px}
 .imInv{display:flex!important;align-items:center;gap:6px;height:28px;margin:0 0 1px!important;white-space:nowrap}.imInv input{accent-color:var(--accent);width:18px;height:18px;margin:0}
-.pvw{position:relative}#jHandle{position:absolute;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:2}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rng{display:block;margin-top:6px}.rng input{width:100%;accent-color:var(--accent)}.rng b{float:right;font-weight:600;color:var(--text)}
+.txtRow{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;align-items:end;margin-top:6px}.txtRow .rng{margin:0}
+.tools{position:absolute;right:8px;top:28px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.pvw .tools>button{position:static;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae99;background:#f3efe6a6;color:#6f6453;line-height:0;cursor:pointer;font-size:17px}
+.pvw .tools>button:hover{background:#f3efe6ee}.pvw .tools>button.set{border-color:var(--accent);color:var(--accent)}.pvw .tools>button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pvw .tools>button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+.tpop{position:absolute;right:50px;top:28px;z-index:4;width:min(290px,calc(100% - 70px));background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:10px 12px}
+.tpH{display:block;margin-bottom:6px;font-size:13px}.snapOpts{display:flex;flex-direction:column;gap:4px}
+.snapOpts button{display:flex;gap:8px;align-items:flex-start;text-align:left;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--tile);color:var(--text);font:13px/1.35 inherit;cursor:pointer}
+.snapOpts button b{min-width:38px}.snapOpts button span{color:var(--muted,#8a8f98)}.snapOpts button.on{border-color:var(--accent)}.snapOpts button.on b{color:var(--accent)}
+.imK{position:absolute;z-index:2;width:14px;height:14px;margin:-7px 0 0 -7px;background:#fff;border:2px solid var(--accent);border-radius:3px;touch-action:none;display:none}
+@media(pointer:coarse){.imK{width:22px;height:22px;margin:-11px 0 0 -11px}}
+#imPins{min-height:1.3em;margin-top:4px}#imPins:empty{display:none}.pvw{position:relative}.calPulse{position:absolute;z-index:1;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid #e8720c;border-radius:50%;pointer-events:none;display:none;animation:calP 1.2s ease-out infinite}@keyframes calP{0%{transform:scale(.45);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.trayw{position:relative;width:100%;border-radius:10px;overflow:hidden}.trayBg{display:none;position:absolute;inset:0;width:100%;height:100%}.trayw.on{padding:1.69% .85% 5.4% 6.25%}.trayw.on .trayBg{display:block}.trayw.on canvas.pv{border-radius:0}#jHandle{position:absolute;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:2}.pvw canvas.mz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pvw .mb{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;line-height:0}
-.pvw .mb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}.pvw .mb.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#imMove{position:absolute;z-index:1;touch-action:none;cursor:move}#imMove.on{outline:2px dashed var(--accent)}#imMove i{position:absolute;inset:0;display:none;border-radius:50%;background:#f3efe6cc;border:1px solid #c9bfae;color:#6f6453;font:600 22px/38px system-ui,sans-serif;text-align:center}
+@media(pointer:coarse){#imMove i{display:block}#imMove.on i{display:none}}.pvw .mb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:30}
 .ov.show{display:flex}
 .sheet{background:var(--card);border-radius:18px 18px 0 0;padding:14px;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-top:1px solid var(--line)}
@@ -89,7 +108,7 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 .card h3,.jrow{display:flex;align-items:center;gap:6px}.jn.none{font-weight:400;font-size:13px;color:var(--muted)}
 .q{margin-left:auto;flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font:700 12px/18px system-ui,sans-serif;text-align:center;cursor:help;position:relative;user-select:none}
 .q:hover,.q:focus{color:var(--accent);border-color:var(--accent);outline:none}
-.q:hover::after,.q:focus::after{content:attr(data-tip);position:absolute;right:-4px;top:26px;width:min(300px,80vw);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:400 13px/1.4 system-ui,sans-serif;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:20;white-space:normal}
+.q:hover::after,.q:focus::after{content:attr(data-tip);position:absolute;right:-4px;bottom:calc(100% + 6px);width:min(300px,80vw);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:400 13px/1.4 system-ui,sans-serif;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:20;white-space:normal}
 /* Settings: Console beside Backup and About, as tall as both */
 @media(min-width:760px){#cCon{grid-row:span 2;display:flex;flex-direction:column;margin-bottom:10px;contain:size}#cCon pre.log{flex:1;max-height:none;min-height:0;height:0}}  /* as tall as Backup + About; contain:size - the log never makes it taller, it scrolls inside */
 /* Control: the picture | the job, Before start, Move (folded). Phone: the job first, then the picture. */
@@ -97,17 +116,39 @@ pre.log{background:var(--tile);border:1px solid var(--line);border-radius:10px;p
 /* both columns one height: the job card grows and keeps Start / Stop / Home at its bottom */
 /* the picture field: the same width in Control and Image (both side columns 360 px), centred in its card */
 @media(min-width:760px){.ctl{grid-template-columns:1fr 360px;align-items:stretch}#cPic{display:flex;align-items:center;justify-content:center}#cPic>.pvw{width:100%}
- #cSt{flex:1;display:flex;flex-direction:column}#cSt>.grid3{margin-top:auto;padding-top:6px}
- /* Move head as low as Before start: the arrows on the left, the steps in a column on the right */
- .mvGrid{display:grid;grid-template-columns:1fr 74px;gap:10px;align-items:start;margin-top:6px}#cMove .jog{margin:0;gap:4px}#cMove .jog button{height:28px;font-size:13px}#cMove summary{min-height:22px}
- #cMove #steps{grid-template-columns:1fr 1fr}#cMove .seg button{padding:5px 0}.mvNote{display:none}}
-@media(max-width:759px){.side{display:contents}#cSt{order:1}#cPic{order:2}#cPrep{order:3}#cMove{order:4}}
+ #cSt{flex:1}
+ /* Move: the arrows on the left; the steps 2 x 2 on the right, 0.1 and 1 beside X- / X+, 10 and Edge beside Y- (V 2026-12-16) */
+ .mvGrid{display:grid;grid-template-columns:1fr 132px;gap:12px;align-items:start}
+ .mvGrid>div:last-child{display:grid;grid-template-rows:50px 50px 50px;row-gap:6px}.mvGrid>div:last-child>.note{align-self:end;margin:0}
+ #cMode #steps{grid-row:2/4;grid-template-columns:1fr 1fr;grid-template-rows:50px 50px;margin:0}}
+/* Move: big arrows and steps, room under Beam on / Frame */
+.mvGrid{margin-top:16px}#cMode .jog{margin:0;gap:6px}#cMode .jog button{height:50px;font-size:15px}
+#cMode #steps{gap:6px}#cMode #steps button{height:50px;padding:0;font:700 15px inherit;border-radius:10px}
+@media(max-width:759px){.side{display:contents}#cSt{order:1}#cPic{order:2}}
+/* Head and beam (Move / Calibrate): one card; while the beam is on the card and Beam off glow, steadily (V 2026-12-15) */
+#cMode .mSeg{grid-template-columns:1fr 1fr auto;align-items:end;gap:0;margin:0 0 8px;border-bottom:1px solid var(--line)}
+.mSeg button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 0 6px;color:var(--muted);font-size:14px}#cMode .mSeg .q{margin:0 0 6px 8px}
+#cMode .mSeg button.on{border-bottom-color:var(--accent);color:var(--accent);background:none}
+.mSay{margin:8px 0;padding:7px 9px;border-radius:9px;background:var(--tile)}/* the beam is on: the note follows the theme, with the violet of the beam as its frame (V 2026-12-18) */
+#cMode.lit .mSay{background:#7c3aed1f;border:2px solid #7c3aed;color:var(--text)}
+#bFire.lit,#bFrame.lit{background:#7c3aed;color:#fff;box-shadow:0 0 0 3px var(--card),0 0 0 5px #8b5cf6;animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 3px var(--card),0 0 0 6px #8b5cf6,0 0 20px 6px #8b5cf6aa}}
+.calS{list-style:none;margin:6px 0 8px;padding:0}.calS li{display:flex;gap:8px;align-items:center;padding:3px 0;color:var(--muted);font-size:13px}
+.calS li i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--btnsec);font:700 11px/20px system-ui;text-align:center;font-style:normal}
+.calS li.on{color:var(--text);font-weight:600}.calS li.on i{background:var(--accent);color:#fff}.calS li.ok i{background:var(--ok);color:#fff}
+
+.lockNote{display:none;margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#e0a8001f;border:2px solid #e0a800;color:var(--text);font-size:13.5px;font-weight:600}.lockNote.on{display:flex;gap:8px;align-items:center}.lockNote::before{content:"";flex:none;width:18px;height:18px;background:#e0a800;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat}
+.card.locked,.imPv.locked{opacity:.5}details.locked>summary{cursor:not-allowed}details.locked .stN{background:var(--btnsec);color:var(--muted)}
+#cJob.pinned>summary{cursor:default}#cJob.pinned>summary::after{visibility:hidden}
+details.step>summary{white-space:nowrap}details.step>summary .stV{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cSt details.cs{margin:0}#cSt details.cs:first-of-type{padding-top:9px}#cSt .sep{margin-bottom:0}#cJob .jrow{margin-top:4px}#cSt>#bHome{margin-top:8px;width:100%}#bHome.stopping{background:var(--bad,#e5484d);border-color:var(--bad,#e5484d);color:#fff}
 details.card summary,details.sub summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
 details.card summary::before,details.sub summary::before{content:"▸";color:var(--muted);transition:transform .15s}
 details[open]>summary::before{transform:rotate(90deg)}
 details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}details.sub summary{font-size:13px;color:var(--muted);font-weight:600}
 .made{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:var(--muted)}.made button.b{width:auto;padding:7px 12px;margin:0 0 0 auto;font-size:13px;flex:none}
 
+.calRow{position:relative;display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}.calRow b{color:var(--text)}.calRow i{flex:1}.calRow .q{position:static;margin:0}.calRow .q:hover::after,.calRow .q:focus::after{left:0;right:0;top:auto;bottom:calc(100% + 4px);width:auto}.matAct{display:flex;gap:14px;margin-top:4px}.matAct .lnk,.calRow .lnk{background:none;border:0;padding:0;margin:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;flex:none}
 .repN{display:flex;align-items:center;margin-top:4px;min-height:34px}.repN b{color:var(--text)}.repN button{margin-left:auto;background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;min-height:34px;padding:0 4px}
 /* Image: settings | picture; the settings card is as tall as the picture card and scrolls inside when it has more.
    Phone: the same picture (full width, pen and ruler buttons on its corners), the settings below it. */
@@ -118,14 +159,17 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
 .imSaveBar{position:sticky;bottom:-12px;background:var(--card);padding:6px 0 4px;border-top:1px solid var(--line);margin-top:10px}
 .imSaveRow{display:grid;grid-template-columns:1fr;gap:8px}.imSaveRow button.b{margin:0}button.b svg.icR{margin:0 0 0 4px}
 /* drawing tools: a bar over the bottom of the picture, opened with the pen button in its corner */
-.dOpen{position:absolute;left:20px;bottom:20px;width:34px;height:34px;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;font-size:17px;cursor:pointer;z-index:3}
+.dOpen{position:absolute;right:8px;bottom:92px;width:34px;height:34px;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;font-size:17px;cursor:pointer;z-index:3}
 .dOpen.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.dBar{position:absolute;left:60px;right:62px;bottom:20px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px;border-radius:10px;background:#f3efe6e6;border:1px solid #c9bfae}
-.dBar[hidden]{display:none}.dBar .dFill{color:#6f6453}
+.dBar{position:absolute;left:30px;right:50px;top:28px;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;padding:4px;border-radius:10px;background:#f3efe6e6;border:1px solid #c9bfae}
+.dBar[hidden]{display:none}
+/* the warning on the field sits on top, the drawing bar moves under it (V 2026-12-18) */
+.fNote{position:absolute;top:30px;left:50%;transform:translateX(-50%);z-index:4;max-width:calc(100% - 110px);padding:5px 14px;border-radius:999px;background:#d93636;color:#fff;font:600 14px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.fNote[hidden]{display:none}#askIn[hidden]{display:none}.noted .dBar,.noted .tpop{top:66px}.dBar .dFill{color:#6f6453}
 .dBar button{min-width:32px;height:30px;padding:0 7px;border-radius:7px;border:1px solid #c9bfae;background:#fffaf0;color:#3a2a1a;font:600 15px inherit;cursor:pointer}
 .dBar button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.dBar button:disabled{opacity:.35;cursor:default}
 .dBar select.inp{width:auto;padding:4px 5px;margin:0;font-size:13px;background:#fffaf0;color:#3a2a1a;border-color:#c9bfae}.dSep{width:1px;height:22px;background:#c9bfae;margin:0 2px}
-.dFill{display:flex;align-items:center;gap:4px}.dFill input{accent-color:var(--accent);margin:0}#dBlank{margin-left:auto;font-size:13px}
+.dFill{display:flex;align-items:center;gap:4px}.dFill input{accent-color:var(--accent);margin:0}#dBlank{font-size:13px}
 .fwNotes{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}.fwNotes a{text-decoration:none}
 .lbl{display:flex;align-items:center;gap:6px;margin-top:4px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .imSet .inp{padding:7px 8px;font-size:14px}.q.warn{color:var(--warn);border-color:var(--warn)}
@@ -144,7 +188,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
    scripts/dev/demo_shim.js). build_demo.py puts this before the page's own scripts. It answers the page's
    fetch() calls (TF card, materials) and its WebSocket commands (status, Home, moves, Frame, Test fire, jobs,
    update check) the way the T1 Pro does, slowed to be watchable. Nothing leaves the browser except the
-   release list read from GitHub. {"square-10mm.nc": "; Demo: a 10 mm square, filled\n; fill 10 x 10 mm at X5 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X5 Y40 F1000\nM3 S0\nG1 X5 Y40.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y50.0 S0 F1000\nG1 X15 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-a.nc": "; Demo: a 5 mm square, filled\n; fill 5 x 5 mm at X22 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X22 Y40 F1000\nM3 S0\nG1 X22 Y40.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y45.0 S0 F1000\nG1 X27 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-b.nc": "; Demo: another 5 mm square\n; fill 5 x 5 mm at X32 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X32 Y40 F1000\nM3 S0\nG1 X32 Y40.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y45.0 S0 F1000\nG1 X37 S800 F500\nM5\nG0 X0 Y0\n"} and 0.1.17 are filled in by build_demo.py. */
+   release list read from GitHub. {"square-10mm.nc": "; Demo: a 10 mm square, filled\n; fill 10 x 10 mm at X5 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X5 Y40 F1000\nM3 S0\nG1 X5 Y40.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y50.0 S0 F1000\nG1 X15 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-a.nc": "; Demo: a 5 mm square, filled\n; fill 5 x 5 mm at X22 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X22 Y40 F1000\nM3 S0\nG1 X22 Y40.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y45.0 S0 F1000\nG1 X27 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-b.nc": "; Demo: another 5 mm square\n; fill 5 x 5 mm at X32 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X32 Y40 F1000\nM3 S0\nG1 X32 Y40.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y45.0 S0 F1000\nG1 X37 S800 F500\nM5\nG0 X0 Y0\n"} and 0.1.18 are filled in by build_demo.py. */
 let LASTJOB = 'null';
 window.PFILES = {"square-10mm.nc": "; Demo: a 10 mm square, filled\n; fill 10 x 10 mm at X5 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X5 Y40 F1000\nM3 S0\nG1 X5 Y40.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y40.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y40.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y41.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y41.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y42.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y42.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y43.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y43.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y44.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y44.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y45.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y45.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y46.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y46.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y47.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y47.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y48.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y48.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.0 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.1 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.2 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.3 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.4 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.5 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.6 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.7 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y49.8 S0 F1000\nG1 X15 S800 F500\nG1 X15 Y49.9 S0 F1000\nG1 X5 S800 F500\nG1 X5 Y50.0 S0 F1000\nG1 X15 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-a.nc": "; Demo: a 5 mm square, filled\n; fill 5 x 5 mm at X22 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X22 Y40 F1000\nM3 S0\nG1 X22 Y40.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y40.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y40.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y41.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y41.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y42.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y42.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y43.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y43.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.0 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.1 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.2 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.3 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.4 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.5 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.6 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.7 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y44.8 S0 F1000\nG1 X27 S800 F500\nG1 X27 Y44.9 S0 F1000\nG1 X22 S800 F500\nG1 X22 Y45.0 S0 F1000\nG1 X27 S800 F500\nM5\nG0 X0 Y0\n", "square-5mm-b.nc": "; Demo: another 5 mm square\n; fill 5 x 5 mm at X32 Y40, step 0.1 mm, S800 (80 %), F500 - birch plywood \"fill, even\" (test 11)\nG21 G90\nM5\nG0 X32 Y40 F1000\nM3 S0\nG1 X32 Y40.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y40.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y40.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y41.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y41.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y42.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y42.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y43.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y43.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.0 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.1 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.2 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.3 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.4 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.5 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.6 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.7 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y44.8 S0 F1000\nG1 X37 S800 F500\nG1 X37 Y44.9 S0 F1000\nG1 X32 S800 F500\nG1 X32 Y45.0 S0 F1000\nG1 X37 S800 F500\nM5\nG0 X0 Y0\n"};
 window.FW = { state: 'Alarm', x: 0, y: 0, sd: '', s: 0, job: null, jog: null };
@@ -211,7 +255,7 @@ class FakeWS {
     if (c.startsWith('$ST')) { setTimeout(() => { for (const l of ['run_s=7380', 'laser_s=3120', 'jobs=12', 'jobs_s=6900', 'boots=41', 'uptime_s=3725', 'reset=power-on', 'rssi=-58', 'heap=82000', 'heap_min=46000', 'heap_block=73000']) this.emit('[MSG:Stats: ' + l + ']'); this.emit('ok'); }, 5); return; }
     if (c.startsWith('$TE')) { if (c[3] === '=') FW.tele = c[4] !== '0'; setTimeout(() => { this.emit('[MSG:Telemetry: ' + (FW.tele === false ? 'off' : 'on') + ']'); this.emit('ok'); }, 5); return; }
     if (c.startsWith('$FW/Expect=')) { ok(); setTimeout(() => this.emit('[MSG:INFO: FW: expect ok version=' + c.slice(11).split(',')[0] + ']'), 300); return; }
-    if (c.startsWith('$SD/Run=')) { const n = c.slice(9), runs = (PFILES[n] || '').split('\n').map(l => l.trim()).filter(l => l.startsWith('$SD/Run=')).map(l => l.slice(9));
+    if (c.startsWith('$SD/Run=')) { const n = decodeURIComponent(c.slice(9)), runs = (PFILES[n] || '').split('\n').map(l => l.trim()).filter(l => l.startsWith('$SD/Run=')).map(l => decodeURIComponent(l.slice(9)));
       if (runs.length) { FW.outer = n; FW.runs = runs; this.start(FW.runs.shift()); } else { FW.runs = null; this.start(n); } ok(); return; }
     let m = c.match(/^\$J=G9([01]) G21 (.*)/);
     if (m) { const g = { x: FW.x, y: FW.y, f: +((m[2].match(/F([\d.]+)/) || [0, 1000])[1]) }; for (const w of m[2].matchAll(/([XY])(-?[\d.]+)/g)) { const v = +w[2], k = w[1].toLowerCase(); g[k] = Math.max(0, Math.min(55, m[1] === '0' ? v : FW[k] + v)); } FW.jog = g; FW.state = 'Jog'; ok(); return; }
@@ -232,43 +276,32 @@ window.WebSocket = FakeWS;
 <div style="position:sticky;top:0;z-index:50;background:#7a3d00;color:#fff;font:600 13px system-ui,sans-serif;padding:7px 10px;text-align:center">LIVE DEMO - the real TinyLaser web page with a pretend engraver in your browser. Start with &#8962; Home. <a href="https://github.com/slibbinas/TinyLaser" target="_blank" rel="noopener" style="color:#ffd9b0">GitHub</a></div>
 <div class="wrap">
 <div class="hdr">
- <div class="logo"><svg width='26' height='26' viewBox='0 0 32 32'><path d='M12.2 7.9a5.6 5.6 0 0 1 7.6 0' fill='none' stroke='#4da3ff' stroke-width='1.8' stroke-linecap='round'/><rect x='10.8' y='10.3' width='10.4' height='4' rx='1' fill='#a3561c'/><rect x='14.9' y='14' width='2.2' height='2' fill='#a3561c'/><path d='M16 16v8' stroke='#3c78ff' stroke-width='2.4' stroke-linecap='round' opacity='.45'/><path d='M16 16v8' stroke='#7db2ff' stroke-width='1.2' stroke-linecap='round'/><path d='M7 24.3h18' stroke='#e8720c' stroke-width='1.9' stroke-linecap='round'/><circle cx='16' cy='24.3' r='1.4' fill='#ffd9b0'/></svg>TinyLaser</div><a href="#" id="fwBadge" class="fwBadge" title="Firmware version - tap for updates">0.1.17</a><span id="wifiBars" class="wbars" title="Wi-Fi: connecting…"><i></i><i></i><i></i></span>
+ <div class="logo"><svg width='26' height='26' viewBox='0 0 32 32'><path d='M12.2 7.9a5.6 5.6 0 0 1 7.6 0' fill='none' stroke='#4da3ff' stroke-width='1.8' stroke-linecap='round'/><rect x='10.8' y='10.3' width='10.4' height='4' rx='1' fill='#a3561c'/><rect x='14.9' y='14' width='2.2' height='2' fill='#a3561c'/><path d='M16 16v8' stroke='#3c78ff' stroke-width='2.4' stroke-linecap='round' opacity='.45'/><path d='M16 16v8' stroke='#7db2ff' stroke-width='1.2' stroke-linecap='round'/><path d='M7 24.3h18' stroke='#e8720c' stroke-width='1.9' stroke-linecap='round'/><circle cx='16' cy='24.3' r='1.4' fill='#ffd9b0'/></svg>TinyLaser</div><a href="#" id="fwBadge" class="fwBadge" title="Firmware version - tap for updates">0.1.18</a><span id="wifiBars" class="wbars" title="Wi-Fi: connecting…"><i></i><i></i><i></i></span>
  <div class="sp"></div>
 </div>
-<div class="links"><span><a class="mnLink" href="https://slibbinas.github.io/TinyLaser/manual/" target="_blank" rel="noopener" title="User manual - opens in a new tab">Manual</a> · <a class="fbLink" href="https://tinymakerwifi.com/feedback/?device=tinylaser&amp;fw=0.1.17" target="_blank" rel="noopener" title="Send feedback - the firmware version is attached">Feedback</a></span><span class="themeSw" role="group" aria-label="Theme"><button data-m="system" title="System" aria-label="System theme"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button><button data-m="light" title="Light" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></button><button data-m="dark" title="Dark" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg></button></span></div>
+<div class="links"><span><a class="qsLink" href="https://slibbinas.github.io/TinyLaser/quickstart/" target="_blank" rel="noopener" title="Quick Start: the first steps, drawn - opens in a new tab">Quick Start</a> · <a class="mnLink" href="https://slibbinas.github.io/TinyLaser/manual/" target="_blank" rel="noopener" title="User manual - opens in a new tab">Manual</a> · <a class="fbLink" href="https://tinymakerwifi.com/feedback/?device=tinylaser&amp;fw=0.1.18" target="_blank" rel="noopener" title="Send feedback - the firmware version is attached">Feedback</a></span><span class="themeSw" role="group" aria-label="Theme"><button data-m="system" title="System" aria-label="System theme"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button><button data-m="light" title="Light" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></button><button data-m="dark" title="Dark" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg></button></span></div>
 <div class="tabs"><button data-p="ctl" class="on">Control</button><button data-p="img">Image</button><button data-p="files">Files</button><button data-p="set">Settings</button><button data-p="stats">Statistics</button></div>
 <div class="bnr" id="bnr"></div>
 
-<!-- Control: the picture on the left; on the right the job (state, file, Start / Stop / Home), the steps before
-     a start (Laser aim, Frame, Test fire) and Move, folded, as it is needed only to place the head -->
+<!-- Control: the picture on the left; on the right the job (state, file, Start / Stop / Home; while the head is worked with
+     the job folds), and one card Head and beam (Move / Calibrate) -->
 <div class="page on" id="p-ctl"><div class="ctl">
-  <div class="card" id="cPic"><canvas class="pv" id="jCv" width="560" height="560"></canvas></div>
+  <div class="card" id="cPic"><canvas class="pv" id="jCv" width="560" height="560"></canvas>
+   <div class="tpop" id="pSnapC" hidden><b class="tpH">Snap</b><div class="snapOpts"><button data-s="off"><b>Off</b><span>The head goes where you drop it.</span></button><button data-s="grid"><b>Grid</b><span>The head snaps to the 5 mm lines.</span></button><button data-s="pins"><b>Pins</b><span>The head goes to the middle of a tray hole.</span></button></div></div></div>
   <div class="side">
   <div class="card" id="cSt">
    <div class="kv">
     <div><span class="k">State</span><b id="sState">-</b></div><div><span class="k">TF card</span><b id="sCard">-</b></div>
     <div><span class="k">Position X / Y</span><b id="sPos">-</b></div><div><span class="k">Tilt</span><b id="sTilt">-</b></div>
    </div>
+   <button class="b" id="bHome"></button>
    <div class="sep"></div>
-   <div class="jrow"><b id="jName" class="jn none">No file chosen</b><span class="q" tabindex="0" data-tip="Stop switches the laser off and stops motion at once. The job runs from the TF card, so it goes on if Wi-Fi drops. A file made in Image shows what it was made with; Edit picture takes you back to change it. For other files a material other than &quot;As in the file&quot; runs the job with feed and laser overrides. Passes runs the file that many times one after another - the engraver does it itself, so it goes on with this page closed; Stop ends all passes. A Cut material fills it in.">?</span></div>
-   <div class="kv" style="margin-top:8px">
-    <div><span class="k">Done</span><b id="jPct">-</b></div><div><span class="k">Elapsed / left</span><b id="jTime">-</b></div>
-    <div><span class="k">Size · time</span><b id="jInfo">-</b></div><div><span class="k">Laser / feed</span><b id="jFs">-</b></div>
-   </div>
-   <div class="bar"><i id="jBar"></i></div>
-   <div class="made" id="jMade" style="display:none"><span id="jMadeT"></span><button class="b ring" id="bEdit">✎ Edit picture</button></div>
-   <div id="mWrap"><div style="display:flex;gap:8px"><label class="note" style="flex:1;min-width:0">Material<select id="mSel" class="inp"></select></label><label class="note" style="width:72px">Passes<input id="mPass" class="inp" type="number" min="1" max="50" value="1"></label></div>
-   <div class="note" id="mInfo" style="margin-top:4px"></div></div>
-   <div class="grid3" style="grid-template-columns:1.4fr 1fr 1fr"><button class="b" id="bRun" disabled></button><button class="b red" id="bStop" disabled></button><button class="b" id="bHome"></button></div>
-   <div class="repN note" id="jRep" style="display:none"><b id="repC"></b><button id="bRep1" title="Start counting the pieces again">Reset count</button></div>
-   <button class="b amber" id="bUnlock" style="display:none">⚠ Clear alarm</button>
-  </div>
-  <details class="card" id="cPrep" open><summary><b>Before start</b><span class="note"> - Laser aim, Frame, Test fire</span><span class="q" tabindex="0" data-tip="Frame homes first if the engraver is not homed, then traces the chosen file (or the whole area) at 1 % power. Test fire burns at 1 % for up to 60 s where the head stands now - no homing needed; press it (or Stop) again to stop. The Laser aim switch arms one of them and turns itself off after it. Hand move (homed): with Laser aim off, drag the head on the picture - a pulsing target shows the place, let go and the head goes there, without the beam. With Laser aim on it waits for Frame or Test fire; during Test fire drag it the same way and the beam stays on while it moves - hand framing.">?</span></summary>
-   <div class="row" style="margin-top:8px"><span><b>Laser aim</b> <span class="note">- for one Frame, Test fire or hand move</span></span><button class="sw" id="swLaser" aria-label="Laser aim"></button></div>
-   <div class="two"><button class="b sec" id="bFrame" disabled></button><button class="b sec" id="bFire" disabled></button></div>
-  </details>
-  <details class="card" id="cMove"><summary><b>Move head</b><span class="note"> - arrows, centre, edge</span></summary>
-   <div class="mvGrid">
+   <details class="step cs" id="cMode" open><summary><span class="stN">1</span>Head and beam<span class="stV" id="svMode"></span></summary>
+   <div class="seg mSeg" id="modes"><button data-m="move" class="on">Move</button><button data-m="cal">Calibrate</button><span class="q" tabindex="0" data-tip="Move: the head goes where you send it - arrows, centre, edge, or drag the head in the picture. Beam on lights the laser at 1 % where the head stands; the arrows and dragging move the bright dot. It goes out by itself after 60 s without a move. Frame traces the chosen file (or the whole area) at 1 %. Calibrate: for the printed alignment tray - tap a hole in the picture, press Beam on, bring the beam into that hole of the real tray, Save. Changing the mode switches the beam off. Until the engraver is homed nothing moves: Beam on lights it where the head stands.">?</span></div>
+   <div class="note mSay" id="mSay"></div>
+   <ol class="calS" id="calS"><li id="calS1"><i>1</i><span></span></li><li id="calS2"><i>2</i><span></span></li><li id="calS3"><i>3</i><span>Save</span></li></ol>
+   <div class="two" id="beamRow"><button class="b" id="bFire" disabled></button><button class="b sec" id="bFrame" disabled></button><button class="b" id="bCal" disabled></button></div>
+   <div class="mvGrid" id="pad">
     <div class="jog">
      <button class="blank"></button><button data-j="Y1">▲ Y+</button><button class="blank"></button>
      <button data-j="X-1">◀ X-</button><button id="bCenter" title="Go to centre">⌖</button><button data-j="X1">X+ ▶</button>
@@ -277,16 +310,31 @@ window.WebSocket = FakeWS;
     <div><div class="note">Step, mm</div>
     <div class="seg" id="steps"><button data-s="0.1">0.1</button><button data-s="1" class="on">1</button><button data-s="10">10</button><button data-s="edge" title="Go to the edge of the work area">Edge</button></div></div>
    </div>
-   <div class="note mvNote" style="margin-top:6px">Moves home first if the engraver is not homed.</div>
-  </details>
+   <div id="calRow" class="calRow note"><i id="calNow"></i><button class="lnk" id="bCal0">Reset</button></div>
+   </details>
+   <details class="step cs" id="cJob"><summary><span class="stN">2</span>Job<span class="stV" id="svJob"></span></summary>
+   <div class="jrow"><b id="jName" class="jn none">No file chosen</b><span class="q" tabindex="0" data-tip="Stop switches the laser off and stops the head where it is; the position is kept, so no Home is needed. The job runs from the TF card, so it goes on if Wi-Fi drops. A file made in Image shows what it was made with; Edit picture takes you back to change it. For other files a material other than &quot;As in the file&quot; runs the job with feed and laser overrides. Passes runs the file that many times one after another - the engraver does it itself, so it goes on with this page closed; Stop ends all passes. A Cut material fills it in.">?</span></div>
+   <div class="kv" style="margin-top:8px">
+    <div><span class="k">Done</span><b id="jPct">-</b></div><div><span class="k">Elapsed / left</span><b id="jTime">-</b></div>
+    <div><span class="k">Size · time</span><b id="jInfo">-</b></div><div><span class="k">Laser / feed</span><b id="jFs">-</b></div>
+   </div>
+   <div class="bar"><i id="jBar"></i></div>
+   <div class="made" id="jMade" style="display:none"><span id="jMadeT"></span><button class="b ring" id="bEdit">✎ Edit picture</button></div>
+   <div id="mWrap"><div style="display:flex;gap:8px"><label class="note" style="flex:1;min-width:0">Material<select id="mSel" class="inp"></select></label><label class="note" style="width:72px">Passes<input id="mPass" class="inp" type="number" min="1" max="50" value="1"></label></div>
+   <div class="note" id="mInfo" style="margin-top:4px"></div></div>
+   <div class="grid3" style="grid-template-columns:1.4fr 1fr"><button class="b" id="bRun" disabled></button><button class="b red" id="bStop" disabled></button></div>
+   <div class="repN note" id="jRep" style="display:none"><b id="repC"></b><button id="bRep1" title="Start counting the pieces again">Reset count</button></div>
+   </details>
+  </div>
   </div>
 </div></div>
 
 <!-- Image: settings on the left in the order of the work, the picture on the right (on a phone: the picture on
      top, the settings below it, Save and choose at the bottom of the screen) -->
-<div class="page" id="p-img"><div class="img">
+<div class="page" id="p-img"><div class="lockNote" id="imgLock"></div><div class="img">
  <div class="imPv"><div class="card">
   <canvas class="pv" id="imCv" width="560" height="560"></canvas>
+  <div class="fNote" id="fNote" hidden></div>
   <button class="dOpen" id="dOpen" title="Drawing tools" aria-label="Drawing tools">✎</button>
   <div class="dBar" id="dBar" hidden>
    <button data-t="pen" title="Pen: draw by hand">✎</button><button data-t="line" title="Line">╱</button><button data-t="rect" title="Rectangle">▭</button><button data-t="circle" title="Circle or ellipse">◯</button><button data-t="text" title="Text: click, or drag for its height">T</button><button data-t="erase" title="Eraser: paints white">⌫</button>
@@ -295,10 +343,22 @@ window.WebSocket = FakeWS;
    <label class="note dFill"><input type="checkbox" id="dFill"> Fill</label>
    <button id="dBlank" title="An empty white field to draw on">Blank</button>
   </div>
+  <div class="tpop" id="pSnapI" hidden><b class="tpH">Snap</b><div class="snapOpts" id="imSnapSeg"><button data-s="off"><b>Off</b><span>Goes where you drop it.</span></button><button data-s="grid"><b>Grid</b><span>Edges or middle snap to the 5 mm lines.</span></button><button data-s="pins"><b>Pins</b><span>For the printed tray: touches filament pins in the holes; orange dots show which holes.</span></button></div></div>
+  <div class="tpop" id="pSize" hidden><b class="tpH">Size and place</b>
+   <div class="grid4">
+    <label class="note">Width<input type="number" id="imW" class="inp" step="0.5"></label>
+    <label class="note">Height<input type="number" id="imH" class="inp" disabled></label>
+    <label class="note">Centre X<input type="number" id="imCx" class="inp" step="0.5"></label>
+    <label class="note">Centre Y<input type="number" id="imCy" class="inp" step="0.5"></label>
+   </div>
+   <label class="note rng">Width<input type="range" id="imWr" min="2" max="55" step="0.5"></label>
+   <div class="two" style="margin-top:6px"><button class="b sec" id="imFitB">Fit field</button><button class="b sec" id="imCtrB">Center</button></div>
+   <div class="note" style="margin-top:4px">Or drag the picture, and its corners for the size.</div></div>
+  <div class="note" id="imPins"></div>
  </div></div>
  <div class="card imSet">
   <details class="step" id="st1" open><summary><span class="stN">1</span>Picture<span class="stV" id="sv1"></span></summary>
-  <div class="two"><button class="b sec" id="imPick">Choose image</button><button class="b sec" id="imShot">Take photo</button></div>
+  <div class="two" style="grid-template-columns:1fr 1fr 1fr"><button class="b sec" id="imPick">Choose image</button><button class="b sec" id="imShot">Take photo</button><button class="b sec" id="imBlank" title="An empty white field to draw on">Blank</button></div>
   <input type="file" id="imFile" accept="image/*,.svg" style="display:none"><input type="file" id="imCam" accept="image/*" capture="environment" style="display:none">
   <details class="sub"><summary>Test patterns<span class="q" tabindex="0" data-tip="Burn these on a scrap of a new material before a real job. Power x speed: 25 squares, power down the rows, speed across - pick the square you like. Line spacing: the same power at 5 dot sizes - pick where lines just touch. Grey ramp: 10 grey patches put through the mode below - shows which greys of a picture come out different on this material. They use the material's power and feed.">?</span></summary>
    <div class="grid3"><button class="b sec" id="tGrid">Power x speed</button><button class="b sec" id="tLine">Line spacing</button><button class="b sec" id="tRamp">Grey ramp</button></div>
@@ -307,6 +367,7 @@ window.WebSocket = FakeWS;
   <details class="step" id="st2"><summary><span class="stN">2</span>Material<span class="stV" id="sv2"></span></summary>
   <label class="note">Material<select id="imMatSel" class="inp"></select></label>
   <div class="lbl note">What to make<span class="q" id="imMatQ" tabindex="0" data-tip="">?</span></div><select id="imRecipe" class="inp"></select>
+  <div class="matAct"><button class="lnk" id="imUndo">Undo changes</button><button class="lnk" id="imDel">Delete</button></div>
   </details>
   <details class="step" id="st3"><summary><span class="stN">3</span>Look<span class="stV" id="sv3"></span></summary>
   <label class="note">Mode<select id="imMode" class="inp">
@@ -327,15 +388,7 @@ window.WebSocket = FakeWS;
   </div>
   <div class="note" data-m="cut">Cut follows the lines of an SVG drawing, pass after pass. Choose an .svg file in 1.</div>
   </details>
-  <details class="step" id="st4"><summary><span class="stN">4</span>Size and place<span class="stV" id="sv4"></span></summary>
-  <div class="grid4">
-   <label class="note">Width<input type="number" id="imW" class="inp" step="0.5"></label>
-   <label class="note">Height<input type="number" id="imH" class="inp" disabled></label>
-   <label class="note">Centre X<input type="number" id="imCx" class="inp" step="0.5"></label>
-   <label class="note">Centre Y<input type="number" id="imCy" class="inp" step="0.5"></label>
-  </div>
-  </details>
-  <details class="step" id="st5"><summary><span class="stN">5</span>Power, feed, dot, passes<span class="stV" id="sv5"></span></summary>
+  <details class="step" id="st5"><summary><span class="stN">4</span>Power, feed, dot, passes<span class="stV" id="sv5"></span></summary>
    <div class="grid3">
     <label class="note">Power, %<input type="number" id="imPow" class="inp" step="5" min="1" max="100"></label>
     <label class="note">Feed, mm/min<input type="number" id="imFeed" class="inp" step="10"></label>
@@ -344,7 +397,7 @@ window.WebSocket = FakeWS;
    <label class="note" style="grid-column:span 2" title="Rows: every row across the whole picture. Objects: each object (a logo, a line of text) filled on its own - less travel over empty space. Outline + fill: as Objects, then each edge traced once more - sharp edges, takes longer (black and white only).">Order<select id="imOrder" class="inp">
     <option value="rows">Rows</option><option value="objects" selected>Objects</option><option value="outline">Outline + fill</option></select></label>
    </div>
-   <label class="note" style="margin-top:6px">Text under the picture (optional)<input type="text" id="imText" class="inp" maxlength="40"></label>
+   <div class="txtRow"><label class="note">Text under the picture (optional)<input type="text" id="imText" class="inp" maxlength="40"></label><label class="note rng">Text height <b id="imTxtHV">5.5 mm</b><input type="range" id="imTxtH" min="2" max="10" step="0.5" value="5.5"></label></div>
    <button class="b sec" id="imMat">Save as a material…</button>
   </details>
   <div class="imSaveBar">
@@ -356,7 +409,7 @@ window.WebSocket = FakeWS;
 </div></div>
 
 <!-- Files: the TF card (a chosen file opens in Control) and the jobs run from this browser -->
-<div class="page" id="p-files"><div class="cols">
+<div class="page" id="p-files"><div class="lockNote" id="filesLock"></div><div class="cols">
  <div class="card"><h3>TF card <span class="note" id="fFree"></span><span class="q" tabindex="0" data-tip="Tap a file to choose it: it opens in Control, where you frame and start it. New files from a picture are made in Image.">?</span></h3>
   <div id="fList" class="note">-</div>
   <div class="two"><button class="b sec" id="bReload">↻ Refresh</button><button class="b sec" id="bUpload">⇪ Upload</button></div>
@@ -368,20 +421,20 @@ window.WebSocket = FakeWS;
 </div></div>
 
 <!-- Settings -->
-<div class="page" id="p-set"><div class="cols">
+<div class="page" id="p-set"><div class="lockNote" id="setLock"></div><div class="cols">
  <div class="card"><h3>Wi-Fi<span class="q" tabindex="0" data-tip="First start: with no home network saved the engraver opens its own network TinyLaser-XXXX (password 12345678) and gives one long beep. Join it with the phone; if no page opens by itself, open http://192.168.0.1. In &quot;Change network&quot; pick your home network and type its password: the engraver restarts, joins it with two beeps and is then at http://tinylaser.local. If the home network cannot be reached it comes back as its own network (one long beep). Switching later (At power-on: Pick Wi-Fi by tilting on): power it on tilted towards the AP side for its own network - long, pause, long; tilted the other way for the home network - two, pause, two. Powered on standing level it keeps the last choice: one long - own network, two - home network.">?</span></h3>
   <div class="row"><span class="k">Mode</span><b id="wMode">-</b></div>
   <div class="row"><span class="k">Network</span><b id="wSsid">-</b></div>
   <div class="row"><span class="k">Address</span><b id="wIp">-</b></div>
   <button class="b sec" id="bWifi">Change network</button>
  </div>
- <div class="card"><h3>Settings<span class="q" tabindex="0" data-tip="Pick Wi-Fi by tilting, at power-on: tilt towards the AP side - own network, one long beep, and one more when it is up; the other side - home network, two beeps, and two more when connected; standing level - one long for its own network, two for home. Reset when lying on the front: powered on lying on its front it beeps 10 times, then erases all settings; stand it up to cancel. Auto home: Frame and the head moves home first when the engraver is not homed; Start asks first. Off: they wait for Home. Frame laps: how many times Frame traces the outline.">?</span></h3>
+ <div class="card"><h3>Settings<span class="q" tabindex="0" data-tip="Pick Wi-Fi by tilting, at power-on: tilt towards the AP side - own network, one long beep, and one more when it is up; the other side - home network, two beeps, and two more when connected; standing level - one long for its own network, two for home. Reset when lying on the front: powered on lying on its front it beeps 10 times, then erases all settings; stand it up to cancel. Auto home: Frame homes first when the engraver is not homed; Start asks first. The arrows and dragging always wait for Home. Off: Frame and Start wait for Home too. Frame laps: how many times Frame traces the outline.">?</span></h3>
   <div class="row"><span>Pick Wi-Fi by tilting (10°)</span><button class="sw" id="swPose" data-k="wifi_by_pose"></button></div>
   <div class="row"><span>Reset when lying on the front</span><button class="sw" id="swReset" data-k="reset_by_pose"></button></div>
-  <div class="row"><span>Auto home before Frame and moves</span><button class="sw" id="swAuto" aria-label="Auto home"></button></div>
+  <div class="row"><span>Auto home before Frame and Start</span><button class="sw" id="swAuto" aria-label="Auto home"></button></div>
   <div class="row"><span>Frame laps</span><select id="uiLaps" class="inp" style="width:auto;padding:5px 8px"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select></div>
  </div>
- <div class="card"><h3>Materials<span class="q" tabindex="0" data-tip="Each entry is a material and what to make on it (photo with tones, black and white, fill, outline, cut). Tested - burnt and checked on a T1 Pro. Start values - from other small diode lasers, burn the test patterns in Image first. Hanboost table - from the Hanboost app, not checked. Your own: tune a job in Image and save it under More → Save as a material.">?</span></h3>
+ <div class="card"><h3>Materials<span class="q" tabindex="0" data-tip="Each entry is a material and what to make on it (photo with tones, black and white, fill, outline, cut). Tested - burnt and checked on a T1 Pro. Start values - from other small diode lasers, burn the test patterns in Image first. Hanboost table - from the Hanboost app, not checked. Your own: tune a job in Image and save it with Save as a material… (step 4).">?</span></h3>
   <div id="matList" class="note"></div>
   <div class="two"><button class="b sec" id="matExp">Export</button><button class="b sec" id="matImp">Import</button></div>
   <input type="file" id="matFile" accept=".json" style="display:none">
@@ -518,7 +571,7 @@ start:
  <div class="card"><h3>About</h3>
   <div class="kv"><div><span class="k">Firmware</span><b id="abVer">-</b></div><div><span class="k">Based on</span><b>FluidNC 4.1.1</b></div></div>
   <div class="note" style="margin-top:8px">Open-source firmware for the Hanboost T1 / T1 Pro laser engraver by Viktoras Sidlauskas, built on FluidNC.</div>
-  <div class="note" style="margin-top:6px"><a href="https://github.com/slibbinas/TinyLaser" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/slibbinas/TinyLaser/blob/main/t1/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> · <a href="https://slibbinas.github.io/TinyLaser/demo/" target="_blank" rel="noopener" title="The web page with a pretend engraver - opens in a new tab">Live demo</a> · <a class="mnLink" href="https://slibbinas.github.io/TinyLaser/manual/" target="_blank" rel="noopener" title="User manual - opens in a new tab">Manual</a> · <a class="fbLink" href="https://tinymakerwifi.com/feedback/?device=tinylaser&amp;fw=0.1.17" target="_blank" rel="noopener" title="Send feedback - the firmware version is attached">Feedback</a></div>
+  <div class="note" style="margin-top:6px"><a href="https://github.com/slibbinas/TinyLaser" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/slibbinas/TinyLaser/blob/main/t1/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> · <a href="https://slibbinas.github.io/TinyLaser/demo/" target="_blank" rel="noopener" title="The web page with a pretend engraver - opens in a new tab">Live demo</a> · <a class="mnLink" href="https://slibbinas.github.io/TinyLaser/manual/" target="_blank" rel="noopener" title="User manual - opens in a new tab">Manual</a> · <a class="fbLink" href="https://tinymakerwifi.com/feedback/?device=tinylaser&amp;fw=0.1.18" target="_blank" rel="noopener" title="Send feedback - the firmware version is attached">Feedback</a></div>
  </div>
 </div></div>
 
@@ -553,7 +606,7 @@ start:
 
 <!-- Confirm -->
 <div class="ov" id="ovAsk"><div class="sheet">
- <b id="askT" style="font-size:16px"></b><p class="note" id="askB"></p>
+ <b id="askT" style="font-size:16px"></b><p class="note" id="askB"></p><input type="text" class="inp" id="askIn" maxlength="40" hidden>
  <div class="two"><button class="b sec" id="askNo">Cancel</button><button class="b" id="askYes">OK</button></div>
 </div></div>
 
@@ -754,6 +807,9 @@ start:
   }
   T.f2 = f2;
 
+  // The run-up beside a line (overscan) ends at the edge of the work area: past it the engraver stops with a soft limit alarm
+  const FIELD = 55, inField = (x) => Math.min(FIELD, Math.max(0, x));
+
   // ---- G-code, the same as nuotrauka2gcode.py ----
   T.gcode = function (levels, nx, p) {
     const x0 = p.cx - p.w / 2, yTop = p.cy + levels.length * p.step / 2, lines = ['G21', 'G90', 'M3 S0'];
@@ -768,9 +824,9 @@ start:
       const fwd = r % 2 === 0;
       if (!fwd) segs = segs.slice().reverse().map(([st, e, s]) => [e, st, s]);
       const dd = fwd ? 1 : -1;
-      lines.push('G0 X' + f2(x0 + segs[0][0] * p.step - dd * p.overscan) + ' Y' + f2(y), 'G1 X' + f2(x0 + segs[0][0] * p.step) + ' F' + p.feed + ' S0');
+      lines.push('G0 X' + f2(inField(x0 + segs[0][0] * p.step - dd * p.overscan)) + ' Y' + f2(y), 'G1 X' + f2(x0 + segs[0][0] * p.step) + ' F' + p.feed + ' S0');
       for (const [, e, s] of segs) lines.push(s > 0 ? 'G1 X' + f2(x0 + e * p.step) + ' S' + s : 'G0 X' + f2(x0 + e * p.step));
-      lines.push('G0 X' + f2(x0 + segs[segs.length - 1][1] * p.step + dd * p.overscan));
+      lines.push('G0 X' + f2(inField(x0 + segs[segs.length - 1][1] * p.step + dd * p.overscan)));
     });
     lines.push('M5 S0', 'G0 X' + f2(p.cx) + ' Y' + f2(p.cy));
     return lines;
@@ -906,9 +962,9 @@ start:
         }
         if (!fwd) segs = segs.slice().reverse().map(([st, e, s]) => [e, st, s]);
         const dd = fwd ? 1 : -1, sx = fwd ? first : last;
-        lines.push('G0 X' + f2(X(sx) - dd * p.overscan) + ' Y' + f2(y), 'G1 X' + f2(X(sx)) + ' F' + p.feed + ' S0');
+        lines.push('G0 X' + f2(inField(X(sx) - dd * p.overscan)) + ' Y' + f2(y), 'G1 X' + f2(X(sx)) + ' F' + p.feed + ' S0');
         for (const [, e, s] of segs) lines.push(s > 0 ? 'G1 X' + f2(X(e)) + ' S' + s : 'G0 X' + f2(X(e)));
-        hx = X(segs[segs.length - 1][1]) + dd * p.overscan;
+        hx = inField(X(segs[segs.length - 1][1]) + dd * p.overscan);
         lines.push('G0 X' + f2(hx));
         fwd = !fwd;
       }
@@ -1013,7 +1069,10 @@ const NAMES={alarm:{},error:{}};
 const CRIT={1:1,2:1,13:1,99:1};
 const S={pass:(()=>{try{return JSON.parse(localStorage.getItem('tlPass'))}catch(e){return null}})(),passGap:false,lastAlarm:+(localStorage.getItem('tlAlarm')||0),state:'',x:0,y:0,sd:null,fs:[0,0],tilt:null,mode:'',ssid:'',ip:'',fw:'',jobStart:0,jobName:'',cfg:{},step:1};
 let ws=null,rx='',queue=[],cur=null,files=[],sel=null,selPath=null;
-let armed=false,firing=0,framing=false;  // Laser aim: one Frame, Test fire or hand move; firing = Test fire start time
+// firing = Beam on start time, until the laser is off; fireT = the last move (60 s count from it); fireEnd = told to stop
+// MODE: Head and beam - 'move' (arrows, Beam on, Frame, Home) or 'cal' (tray calibration)
+// CAL.h: the hole of the tray chosen in the picture for Calibrate
+let MODE='move',CAL={h:null},firing=0,fireT=0,fireEnd=false,framing=false,jobStop=false;  // jobStop: the job Stop was pressed
 // Frame, Test fire and homing send several commands; the state flips Run / Idle between them, so the buttons
 // follow these flags, not the state, until the action ends
 const acting=()=>homing||framing||!!firing;
@@ -1023,7 +1082,10 @@ const acting=()=>homing||framing||!!firing;
 const fx=(id,a)=>{$(id).innerHTML=a.map(p=>Array.isArray(p)?'<span class="fx" style="min-width:'+p[1]+'ch">'+p[0]+'</span>':String(p).replace(/&/g,'&amp;').replace(/</g,'&lt;')).join('')};
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||2600)}
 function log(t){const e=$('#log');e.textContent=(e.textContent+t+'\n').slice(-6000);e.scrollTop=e.scrollHeight}
-function ask(title,body,yes){return new Promise(r=>{$('#askT').textContent=title;$('#askB').textContent=body;$('#askYes').textContent=yes||'OK';const o=$('#ovAsk');o.classList.add('show');$('#askYes').onclick=()=>{o.classList.remove('show');r(true)};$('#askNo').onclick=()=>{o.classList.remove('show');r(false)}})}
+function ask(title,body,yes){return new Promise(r=>{$('#askT').textContent=title;$('#askB').textContent=body;$('#askYes').textContent=yes||'OK';$('#askIn').hidden=true;const o=$('#ovAsk');o.classList.add('show');$('#askYes').onclick=()=>{o.classList.remove('show');r(true)};$('#askNo').onclick=()=>{o.classList.remove('show');r(false)}})}
+// a name or a text in the page's own sheet, not the browser's prompt (V 2026-12-18); null = Cancel
+function askText(title,body,val,yes){return new Promise(r=>{$('#askT').textContent=title;$('#askB').textContent=body||'';$('#askYes').textContent=yes||'OK';const i=$('#askIn'),o=$('#ovAsk');i.hidden=false;i.value=val||'';o.classList.add('show');setTimeout(()=>{i.focus();i.select()},50);
+  const end=v=>{o.classList.remove('show');i.hidden=true;i.onkeydown=null;r(v)};$('#askYes').onclick=()=>end(i.value);$('#askNo').onclick=()=>end(null);i.onkeydown=e=>{if(e.key==='Enter')end(i.value);else if(e.key==='Escape')end(null)}})}
 function fmtT(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
 function fmtB(n){return n>1048576?(n/1048576).toFixed(1)+' MB':n>1024?Math.round(n/1024)+' KB':n+' B'}
 const idle=()=>S.state==='Idle', busy=()=>/^(Run|Hold|Jog|Home|Door)/.test(S.state);
@@ -1063,19 +1125,28 @@ function pump(){if(cur||!queue.length||!ws||ws.readyState!==1)return;cur=queue.s
 // 30 s without an answer = it will not come; while the engraver moves it may (M5 after a long Frame answers when the moves are done)
 function waitAnswer(c){c.t=setTimeout(()=>{if(cur!==c)return;if(busy()){waitAnswer(c);return}cur=null;c.rej(new Error('timeout'));dropQueue('engraver did not answer')},30000)}
 // a command that got no answer leaves the engraver busy: the queued ones are dropped, not sent one by one later
-// a reset (Stop, Clear alarm) wipes the command being carried out: no answer comes, it fails now. Without this Frame and
+// a reset (Stop) wipes the command being carried out: no answer comes, it fails now. Without this Frame and
 // Home stayed disabled after Stop
 const STOPPED='Stopped';
-function wiped(){if(cur){const c=cur;cur=null;clearTimeout(c.t);c.rej(new Error(STOPPED))}dropQueue(STOPPED)}
+let wipes=0;
+function wiped(){wipes++;if(cur){const c=cur;cur=null;clearTimeout(c.t);c.rej(new Error(STOPPED))}dropQueue(STOPPED)}
 function dropQueue(why){const q=queue;queue=[];for(const c of q)c.rej(new Error(why))}
 function setAlarm(n){S.lastAlarm=n;if(n)localStorage.setItem('tlAlarm',n);else localStorage.removeItem('tlAlarm')}
 // Ctrl-X: the engraver drops everything and prints its start line; resolves on that line or after 3 s
 function resetNow(){wiped();setAlarm(0);render();return new Promise(r=>{const t=setTimeout(()=>{afterReset=null;r()},3000);afterReset=()=>{clearTimeout(t);afterReset=null;r()};raw('')})}
+// Stop that keeps the position (V 2026-12-17): a jog is cancelled (0x85); other motion is held first and reset once it
+// stands (Hold:0) - a reset in motion loses the position and asks for Home. Homing still stops by a reset.
+async function softStop(){wiped();render();
+  if(S.state==='Jog'){raw('\x85');for(let i=0;i<20&&S.state==='Jog';i++){raw('?');await new Promise(r=>setTimeout(r,100))}return}
+  raw('!');for(let i=0;i<20&&!/^(Hold:0|Idle|Alarm)/.test(S.state);i++){raw('?');await new Promise(r=>setTimeout(r,100))}
+  await resetNow()}
 function line(l){
   if(l[0]==='<'){status(l);return}
   if(afterReset&&l.startsWith('Grbl '))afterReset();
   if(l.startsWith('[MSG:Homed'))localStorage.removeItem('tlNoHome');
-  const al=l.match(/^ALARM:(\d+)/);if(al){setAlarm(+al[1]);if(+al[1]===3)wiped();alarmNote()}
+  // an alarm that stops motion (limit, tilt, abort) answers nothing more: what was being sent fails now, not after
+  // 30 s (V 2026-12-16: tilted during Frame, all buttons stayed grey)
+  const al=l.match(/^ALARM:(\d+)/);if(al){setAlarm(+al[1]);if(+al[1]===3||CRIT[+al[1]])wiped();alarmNote()}
   if(l.includes('Reset to continue')&&!CRIT[S.lastAlarm]){setAlarm(1);render()}
   if(l.startsWith('[MSG:Tilt:')){tilt(l)}
   const fwm=l.match(/^\[MSG:(?:INFO: )?FW: (.*)\]$/);if(fwm)fwLine(fwm[1]);
@@ -1095,11 +1166,14 @@ function status(l){
   passSeen();
   render();
 }
-function tilt(l){const m=l.match(/angle=([\d.]+)\s+threshold=([\d.]+)/);if(m)S.tilt=[+m[1],+m[2]];else S.tilt=null;render()}
+function tilt(l){const m=l.match(/angle=([\d.]+)\s+threshold=([\d.]+)/);if(m)S.tilt=[+m[1],+m[2]];else S.tilt=null;
+  // homed=0: cleared with $X, by any page or program - a job would run from a wrong zero, so it waits for Home here too
+  const h=l.match(/ homed=([01])/);if(h){if(h[1]==='0')localStorage.setItem('tlNoHome','1');else localStorage.removeItem('tlNoHome')}
+  render()}
 function errText(l,c){const n=+(l.split(':')[1]||0),why=c.out.filter(x=>/^\[MSG:(ERR|WARN)/.test(x)).map(x=>x.replace(/^\[MSG:\w+:?\s*/,'').replace(/\]$/,'')).join(' ');
   return(NAMES.error[n]||l)+(why?' - '+why:'')}
 function alarmNote(){const n=S.lastAlarm;
-  if(n===13)toast('Stopped: the engraver tilted (or the tilt sensor failed). Press Clear alarm, then Home.',8000);
+  if(n===13)toast('Stopped: the engraver tilted (or the tilt sensor failed). Stand it level, then press Home.',8000);
   else if(n&&n!==14)toast('Alarm: '+(NAMES.alarm[n]||n),8000)}
 async function loadNames(){for(const [cmd,k] of [['$A','alarm'],['$E','error']]){try{for(const l of await send(cmd)){const m=l.match(/(\d+): ([^\]]+)/);if(m)NAMES[k][+m[1]]=m[2].trim()}}catch(e){}}}
 // Wi-Fi bars in the header (as TinyMaker): green bars by signal on the home network, orange on its own network,
@@ -1115,33 +1189,32 @@ function render(){
   const st=S.state||'-',alarm=st.startsWith('Alarm');
   if(S.state&&!alarm&&S.lastAlarm)setAlarm(0);
   const crit=alarm&&!!CRIT[S.lastAlarm];
-  $('#sState').textContent=alarm?'Alarm - home first':st;$('#sState').style.color=alarm?'var(--warn)':st==='Idle'?'var(--ok)':'';
+  // Test fire is many short jogs: the engraver says Jog, Idle, Jog… twice a second, the page shows one steady state
+  // homed or not is said by the state itself: "Not homed" until Home, not a green Idle
+  const fireOn=!!firing&&!alarm,nh=!alarm&&!fireOn&&needHome()&&!busy();$('#sState').textContent=alarm?'Alarm - home first':fireOn?'Beam on':nh?'Not homed':st;$('#sState').style.color=alarm||nh?'var(--warn)':st==='Idle'&&!fireOn?'var(--ok)':fireOn?'#7c3aed':'';
   fx('#sPos',[[S.x.toFixed(2),5],' / ',[S.y.toFixed(2),5],' mm']);
   const tt=S.tilt?S.tilt[0].toFixed(1)+'° (limit '+S.tilt[1].toFixed(0)+'°)':'-';
   $('#sTilt').textContent=tt;
   const b=$('#bnr');
-  if(alarm){const txt=S.lastAlarm===13?'Stopped because the engraver tilted. Stand it level, then press Home.':S.lastAlarm===1?'Stopped: the head hit a limit switch (Hard limit). Nothing moves until you press Home.':S.lastAlarm===99?'The engraver is stopped and needs a reset. Press Home.':crit?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Nothing moves until you press Home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Clear the alarm, then home.':'The engraver waits for homing - no job can start before it.';
+  if(alarm){const txt=S.lastAlarm===13?'Stopped because the engraver tilted. Stand it level, then press Home.':S.lastAlarm===1?'Stopped: the head hit a limit switch (Hard limit). Nothing moves until you press Home.':S.lastAlarm===99?'The engraver is stopped and needs a reset. Press Home.':crit?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Nothing moves until you press Home.':S.lastAlarm&&S.lastAlarm!==14?'Alarm: '+(NAMES.alarm[S.lastAlarm]||S.lastAlarm)+'. Press Home.':'The engraver waits for homing - no job can start before it.';
     const act=!busy()&&!acting()&&(!S.lastAlarm||S.lastAlarm===14||S.lastAlarm===13||S.lastAlarm===1||S.lastAlarm===99||crit),key=txt+'|'+act;
     if(b.dataset.k!==key){b.dataset.k=key;b.className='bnr show'+(S.lastAlarm&&S.lastAlarm!==14?' warn':'')+(act?' act':'');  // rebuilt only when it changes
       if(act){b.innerHTML='<svg viewBox="0 0 16 16">'+IC.home+'</svg><span></span><span class="go">Home now ›</span>';b.children[1].textContent=txt;b.title='Home the engraver and open Control'}else{b.textContent=txt;b.title=''}}}
   else{b.className='bnr';b.dataset.k=''}
-  $('#bUnlock').style.display=alarm?'block':'none';$('#bUnlock').textContent=crit?'⚠ Reset':'⚠ Clear alarm';
-  // not homed (Alarm): Start, Frame and moves home first; Test fire unlocks and burns where the head stands
+  // not homed (Alarm): Start and Frame home first, nothing else moves; Beam on unlocks and burns where the head stands
   const homeable=alarm&&!busy(),free=!acting()&&(idle()||homeable);
-  $('#bHome').disabled=acting()||busy();
-  $('#bCenter').disabled=!free;
-  $$('.jog button[data-j]').forEach(e=>e.disabled=!(free||(S.state==='Jog'&&!acting())));
-  $('#bFrame').disabled=!armed||!free;
-  $('#bFire').disabled=firing?false:!armed||!free;
-  btnSet('#bFire',firing?'stop':'fire',firing?'Stop fire · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-firing)/1000))+' s':'Test fire · up to '+FIRE_S+' s');
+  const hm=homing||(S.state||'').startsWith('Home'),drv=handGoing&&!firing,sp=hm||drv;  // driving to a hole or a dragged spot: Home is its Stop (V 2026-12-17)
+  $('#bHome').disabled=!sp&&(acting()||busy()||!!firing);
+  btnSet('#bHome',sp?'stop':'home',sp?'Stop':needHome()?'Home first':'Home');$('#bHome').classList.toggle('stopping',sp);
+  modePaint(free);
   // the chosen file, or the running job
   const run=!!S.sd;
   if(run){if(!S.jobStart){let js=null;try{js=JSON.parse(localStorage.getItem('tlJob'))}catch(e){}
-      S.jobStart=js&&js.f===S.sd.file&&Date.now()-js.t<864e5&&js.p<=S.sd.pct+1?js.t:Date.now();trail=[];S.jobName=S.sd.file;S.lastJob='';showTab('ctl')}
+      S.jobStart=js&&js.f===S.sd.file&&Date.now()-js.t<864e5&&js.p<=S.sd.pct+1?js.t:Date.now();trail=[];S.jobName=S.sd.file;S.lastJob='';showTab('ctl');$('#cJob').open=true}
     localStorage.setItem('tlJob',JSON.stringify({f:S.sd.file,t:S.jobStart,p:S.sd.pct}));  // a reload goes on from here
     const el=(Date.now()-S.jobStart)/1000,pc=S.sd.pct;$('#jName').classList.remove('none');$('#jName').textContent=S.sd.file.replace(/^\//,'')+(S.pass&&S.pass.f===S.sd.file?' · pass '+S.pass.k+' / '+S.pass.n:'');$('#jBar').style.width=pc+'%';fx('#jPct',[[pc.toFixed(1),5],' %']);
     const lf=timeLeft(el,pc);fx('#jTime',[[fmtT(el),5],' / ',lf!=null?'~'+fmtT(lf):'-']);fx('#jFs',[[Math.round(S.fs[1]/10),3],' % · ',[Math.round(S.fs[0]),4],' mm/min'+(S.ov&&(S.ov[0]!==100||S.ov[2]!==100)?' · material: F '+S.ov[0]+' %, laser '+S.ov[2]+' %':'')])}
-  else{if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm');
+  else{if(S.jobStart&&!busy()){const ok=!st.startsWith('Alarm')&&!jobStop;jobStop=false;  // Stop leaves it Idle: the flag tells a stopped job
       addHistory({n:S.jobName.replace(/^\//,'')+(S.pass&&S.pass.n>1?' · '+S.pass.n+' passes':''),t:S.jobStart,s:Math.round((Date.now()-S.jobStart)/1000),r:ok?'finished':'stopped'});S.jobStart=0;localStorage.removeItem('tlJob');S.lastJob=ok?'finished':'stopped';lastEnd(ok);passSet(null);raw('');raw('');if(jobPv)jobPv.end=ok?null:headAt(jobPv,S.x,S.y);
       if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
     const nm=selPath?selPath.slice(1):S.jobName?S.jobName.replace(/^\//,''):isAgain()?LAST.f.slice(1):'';
@@ -1150,18 +1223,19 @@ function render(){
   if(run){btnSet('#bRun',hold?'play':'pause',hold?'Resume':'Pause');$('#bRun').disabled=false}
   else{const ag=isAgain();btnSet('#bRun',ag?'repeat':needHome()?'home':'play',(needHome()?'Home + ':'')+(ag?'Repeat':'Start'));$('#bRun').disabled=!free||(sel?!sel.seg.length||!!sel.out||!!sel.long:!ag)}
   // nothing is written to the TF card while a job reads from it: Save in Image, Upload, removing a file (backup has its own check)
-  const sdw=busy();imCanSave();$('#bUpload').disabled=sdw;$$('#fList .x').forEach(b=>b.disabled=sdw);
+  const sdw=busy()||acting();imCanSave();$('#bUpload').disabled=sdw;$$('#fList .x').forEach(b=>b.disabled=sdw);
   $('#imSave').title=$('#bUpload').title=sdw?'The TF card is in use while a job runs - save after it ends':'';
-  $('#bStop').disabled=!(busy()||acting());$('#mSel').disabled=run;
+  // Stop here is the job's only (running or paused); Home, Frame, the beam and a drive stop by their own button (V 2026-12-17)
+  $('#bStop').disabled=!run;$('#mSel').disabled=run;
   // Not homed: Home is filled orange - the step the engraver waits for (V 2026-12-11), also when Start would home
   // first. Pause is grey so that the red Stop stands out while something runs.
-  const homeNext=!$('#bHome').disabled&&(needHome()||(idle()&&!S.sd&&Math.hypot(S.x,S.y)>0.5));
+  const homeNext=!$('#bHome').disabled&&needHome()&&!$('#bHome').classList.contains('stopping');  // orange only while the position is not known (V 2026-12-15)
   $('#bRun').classList.toggle('sec',run&&!hold);
-  const cnt=!run&&!busy()&&isAgain();$('#jRep').style.display=cnt?'':'none';
-  if(cnt){$('#repC').textContent=nextPiece()-1+' done';$('#bRep1').style.display=nextPiece()>1?'':'none'}
+  const cnt=!run&&isAgain();$('#jRep').style.display=cnt?'':'none';
+  if(cnt){$('#repC').textContent=nextPiece()-1+' done';$('#bRep1').style.display=nextPiece()>1?'':'none';$('#bRep1').disabled=busy()||acting()}
   $('#bHome').classList.toggle('sec',!homeNext);
   if($('#p-ctl').classList.contains('on'))drawHead();
-  handPlace();
+  handPlace();locks();calPulse();
   if($('#p-set').classList.contains('on'))fwPaint();
   if(S.mode){setChip('',S.mode==='STA'?'ok':'al')}
 }
@@ -1170,7 +1244,7 @@ function render(){
 async function refreshAll(){
   try{const o=await send('$I');for(const l of o){const m=l.match(/Mode=(\w+):SSID=([^:]*):(?:Status=[^:]*:)?IP=([\d.]+)/);if(m){S.mode=m[1];S.ssid=m[2];S.ip=m[3]}const v=l.match(/^\[VER:[^ ]+ .*? \((?:main-)?([^)]+)\)/);if(v)S.fw=v[1]}  // the build (git commit) only, as "TinyLaser 0.1.0 (7ac01719)"
     fbLinks();
-    $('#wMode').textContent=S.mode==='STA'?'Home network':'Own network (AP)';$('#wSsid').textContent=S.ssid;$('#wIp').textContent=S.mode==='STA'?S.ip+' · tinylaser.local':S.ip;$('#fwVer').textContent='TinyLaser 0.1.17'+(S.fw?' ('+S.fw+')':'');$('#abVer').textContent='TinyLaser 0.1.17';render();
+    $('#wMode').textContent=S.mode==='STA'?'Home network':'Own network (AP)';$('#wSsid').textContent=S.ssid;$('#wIp').textContent=S.mode==='STA'?S.ip+' · tinylaser.local':S.ip;$('#fwVer').textContent='TinyLaser 0.1.18'+(S.fw?' ('+S.fw+')':'');$('#abVer').textContent='TinyLaser 0.1.18';render();fwCheck(false);
     if(S.mode==='AP'&&!localStorage.getItem('tlSkipWifi'))openWifi();
   }catch(e){log('$I: '+e.message)}
   await rssiPoll();  // then every 30 s
@@ -1189,31 +1263,27 @@ setInterval(()=>{if(ws&&ws.readyState===1&&!document.hidden&&!cur&&!queue.length
 /* ---------- control ---------- */
 // in a hard limit, soft limit or tilt alarm Home resets the engraver first, so one press is enough
 async function homeNow(){if(homing||queue.some(c=>c.cmd==='$H')||(cur&&cur.cmd==='$H')){toast('Homing is already on its way');return false}homing=true;render();try{if((S.state||'').startsWith('Alarm')&&CRIT[S.lastAlarm]){toast('Resetting the engraver, then homing');await resetNow()}await send('$H');toast('Homed');return true}catch(e){toast(e.message);return false}finally{homing=false;render()}}
-$('#bHome').onclick=homeNow;
+$('#bHome').onclick=()=>{if(!$('#bHome').classList.contains('stopping'))homeNow();else if(homing||(S.state||'').startsWith('Home'))resetNow();else softStop()};
 $('#bnr').onclick=()=>{if(!$('#bnr').classList.contains('act'))return;showTab('ctl');homeNow()};
-// after a hard limit, soft limit or tilt FluidNC takes no commands until a reset; other alarms clear with $X
-$('#bUnlock').onclick=()=>{if(CRIT[S.lastAlarm])resetNow();else send('$X').then(()=>{localStorage.setItem('tlNoHome','1');}).then(()=>setTimeout(()=>{if(S.state.startsWith('Alarm')&&!CRIT[S.lastAlarm]&&S.lastAlarm!==14){setAlarm(99);render()}},1000)).catch(e=>toast(e.message))};
 $$('#steps button').forEach(b=>b.onclick=()=>{$$('#steps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.step=b.dataset.s==='edge'?'edge':+b.dataset.s});
 $$('.jog button[data-j]').forEach(b=>b.onclick=async()=>{const [ax,sg]=[b.dataset.j[0],b.dataset.j.slice(1)];
-  if(S.step==='edge'){if(!await ensureHome())return}
-  else if(needHome()&&(S.state||'').startsWith('Alarm')){try{if(CRIT[S.lastAlarm])await resetNow();await send('$X');localStorage.setItem('tlNoHome','1')}catch(e){toast(e.message);return}}
+  if(firing){if(fireMove())fireNudge(ax,S.step!=='edge'?+sg*S.step:ax==='X'?(+sg>0?W:0)-S.x:(+sg>0?H:0)-S.y);return}
+  if(needHome()){toast('Home first: the engraver does not know where the head is');return}  // nothing moves blind
   send(S.step==='edge'?'$J=G90 G21 '+ax+(+sg>0?(ax==='X'?W:H):0)+' F1000':'$J=G91 G21 '+ax+(+sg*S.step)+' F1000').catch(e=>toast(e.message))});
-$('#bCenter').onclick=async()=>{if(!await ensureHome())return;send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message))};
-// Frame and Test fire start without a question: the Laser aim switch above them is the one-shot safety catch
-function setArm(v){armed=v;$('#swLaser').classList.toggle('on',v);if(v)armFx();render()}
+$('#bCenter').onclick=async()=>{if(needHome())return;send('$J=G90 G21 X'+W/2+' Y'+H/2+' F1000').catch(e=>toast(e.message))};
 /* Hand move (homed): drag the head marker - a pulsing target follows the pointer while the head stays; let go and the head
    goes there (the real marker shows where it is on the way), the pointer is not taken until it has arrived.
-   Laser aim off: free moves, no beam. Laser aim on: the marker fills and a light wave pulses, the head waits for Frame or
-   Test fire. Test fire: arrows show and the head can be dragged with the beam on - hand framing. */
+   Beam off: free moves, no beam. Beam on: arrows show and the head can be dragged with the beam on - hand framing. */
 let handTgt=null,handGoing=false,fxT0=0,fxRaf=0;
 function armFx(){fxT0=performance.now();if(!fxRaf)fxRaf=requestAnimationFrame(fxDraw)}
 function fxWave(c,x,y,t,r0,col){for(const d of [0,.5]){const q=((t%1300)/1300+d)%1;c.beginPath();c.arc(x,y,r0+q*24,0,7);c.strokeStyle='rgba('+col+','+(.55*(1-q)).toFixed(2)+')';c.lineWidth=3;c.stroke()}}
 function fxDraw(t){const o=$('#jFx');if(!o){fxRaf=0;return}const c=o.getContext('2d'),k=o.width/W;c.clearRect(0,0,o.width,o.height);
-  if((!armed&&!firing&&!handTgt)||needHome()||!$('#p-ctl').classList.contains('on')){fxRaf=0;return}
+  if((!firing&&!handTgt)||needHome()||!$('#p-ctl').classList.contains('on')){fxRaf=0;return}
   const cl=(v,m)=>Math.min(Math.max(v,9),m-9),hx=cl(S.x*k,o.width),hy=cl((H-S.y)*k,o.height);
   if(handTgt){const tx=cl(handTgt[0]*k,o.width),ty=cl((H-handTgt[1])*k,o.height);
-    c.save();c.setLineDash([5,5]);c.strokeStyle='rgba(124,58,237,.6)';c.lineWidth=1.5;c.beginPath();c.moveTo(hx,hy);c.lineTo(tx,ty);c.stroke();c.restore();
-    fxWave(c,tx,ty,t-fxT0,6,'124,58,237');c.beginPath();c.arc(tx,ty,6,0,7);c.strokeStyle='#7c3aed';c.lineWidth=2;c.stroke();
+    // on the way: the target in orange, where the head goes; the violet waves are the head's, once it is there (V 2026-12-16)
+    c.save();c.setLineDash([5,5]);c.strokeStyle='rgba(232,114,12,.7)';c.lineWidth=1.5;c.beginPath();c.moveTo(hx,hy);c.lineTo(tx,ty);c.stroke();c.restore();
+    fxWave(c,tx,ty,t-fxT0,6,'232,114,12');c.beginPath();c.arc(tx,ty,6,0,7);c.strokeStyle='#e8720c';c.lineWidth=2;c.stroke();
     c.beginPath();c.moveTo(tx-11,ty);c.lineTo(tx-4,ty);c.moveTo(tx+4,ty);c.lineTo(tx+11,ty);c.moveTo(tx,ty-11);c.lineTo(tx,ty-4);c.moveTo(tx,ty+4);c.lineTo(tx,ty+11);c.stroke()}
   else{fxWave(c,hx,hy,t-fxT0,9,'124,58,237');
     const a=firing?1-Math.max(0,(t-fxT0-1800)/700):0;  // arrows (Test fire: it can be dragged): 1.8 s, then they fade
@@ -1222,12 +1292,13 @@ function fxDraw(t){const o=$('#jFx');if(!o){fxRaf=0;return}const c=o.getContext(
 // The head is dragged by an invisible handle over its marker (#jHandle, touch-action:none): a finger there drags,
 // a finger anywhere else on the picture still scrolls the page (on the canvas itself the browser took the touch
 // for a scroll and cut the drag short).
+// Snap for the head (the same setting as Image): Grid - to the 5 mm lines within 1 mm; Pins - to the middle of a tray hole within 2 mm
+function snapHead(x,y){if(SNAP==='pins'){const T=tray(),g=(v,o)=>Math.min(W,Math.max(0,Math.round((v+o)/10)*10-o)),hx=g(x,T.x),hy=g(y,T.y);return Math.hypot(hx-x,hy-y)<2?[hx,hy]:[x,y]}
+  if(SNAP==='grid'){const g=v=>{const r=Math.round(v/5)*5;return Math.abs(r-v)<1?r:v};return[g(x),g(y)]}return[x,y]}
 function handInit(h){const cv=$('#jCv');let drag=false,hinted=false;
   const pt=e=>{const r=cv.getBoundingClientRect(),k=cv.width/W,px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
-    return[Math.min(W,Math.max(0,px/k)),Math.min(H,Math.max(0,H-py/k))]};
+    return snapHead(Math.min(W,Math.max(0,px/k)),Math.min(H,Math.max(0,H-py/k)))};
   h.addEventListener('pointerdown',e=>{if(handGoing||!handCan())return;e.preventDefault();
-    // Laser aim on, no Test fire yet: the head waits for Frame or Test fire - say so
-    if(armed&&!firing){toast('Laser aim is on: press Test fire to move the head with the beam, or switch Laser aim off to move it freely',5000);return}
     h.setPointerCapture(e.pointerId);drag=true;handTgt=pt(e);h.style.cursor='grabbing';armFx()});
   h.addEventListener('pointermove',e=>{if(drag)handTgt=pt(e)});
   const end=async()=>{if(!drag)return;drag=false;h.style.cursor='';const t=handTgt;
@@ -1235,47 +1306,136 @@ function handInit(h){const cv=$('#jCv');let drag=false,hinted=false;
     handGoing=true;render();  // during Test fire its strokes wait (handGoing) and the beam stays on while the head travels
     while(stroke)await new Promise(r=>setTimeout(r,50));
     try{await send('$J=G90 G21 X'+t[0].toFixed(2)+' Y'+t[1].toFixed(2)+' F1500');
-      await new Promise(r=>setTimeout(r,400));  // the jog starts; then wait until the head is there and stands
-      for(let i=0;i<300&&!S.state.startsWith('Alarm')&&!(S.state==='Idle'&&Math.hypot(t[0]-S.x,t[1]-S.y)<.1);i++)await new Promise(r=>setTimeout(r,100))}
-    catch(e){toast(e.message)}
-    handTgt=null;handGoing=false;render()};  // Laser aim stays on: move again and again
+      await new Promise(r=>setTimeout(r,400));  // the jog starts; it is there when the engraver stands again (twice in a row)
+      for(let i=0,still=0;i<300&&still<2&&!S.state.startsWith('Alarm');i++){await new Promise(r=>setTimeout(r,100));still=S.state==='Idle'?still+1:0}}
+    catch(e){if(e.message!==STOPPED)toast(e.message)}
+    if(firing)fireT=Date.now();handTgt=null;handGoing=false;render()};  // a move starts the 60 s of the beam again
   h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
-// The head moves by hand when it is homed and free (not while Measure is on): with Laser aim off freely, without the
-// beam; during Test fire with the beam on - hand framing. With Laser aim on and no Test fire it waits (pointerdown says so).
-const handCan=()=>!handGoing&&!needHome()&&!homing&&!framing&&!S.sd&&(idle()||!!firing)&&!$('#cPic .mb.on');
+// The head moves by hand when it is homed and free (not while Measure is on): without the beam, or with Beam on - hand
+// framing. In Calibrate it waits until the hole is chosen.
+const handCan=()=>!handGoing&&!needHome()&&!homing&&!framing&&!S.sd&&(idle()||!!firing)&&!fireEnd&&!$('#cPic .mb.on')&&(MODE!=='cal'||!!CAL.h);
+function calPulse(){const e=$('#calPulse');if(!e)return;const T=tray(),on=MODE==='cal'&&!CAL.h;e.style.display=on?'block':'none';
+  if(on){e.style.left=(CALHOLE[0]-T.x)/W*100+'%';e.style.top=(H-CALHOLE[1]+T.y)/H*100+'%'}}
 function handPlace(){const h=$('#jHandle'),cv=$('#jCv');if(!h)return;const k=cv.width/W;
   h.style.display=handGoing||handTgt||handCan()?'':'none';
   h.style.left=Math.min(Math.max(S.x*k,9),cv.width-9)/cv.width*100+'%';h.style.top=Math.min(Math.max((H-S.y)*k,9),cv.height-9)/cv.height*100+'%'}
-$('#swLaser').onclick=()=>{if(!firing)setArm(!armed)};
 async function frame(){
   const b=sel&&sel.seg.length&&!sel.out?sel.bb:{x0:0,y0:0,x1:W,y1:H};
   framing=true;render();
   try{if(!await ensureHome())return;
     const lap=['G1 X'+b.x1+' Y'+b.y0+' F1500','G1 Y'+b.y1,'G1 X'+b.x0,'G1 Y'+b.y0];
     for(const l of ['G90 G21','G0 X'+b.x0+' Y'+b.y0+' F3000','M3 S10'].concat(...Array(UI.laps).fill(lap),['M5']))await send(l)}
-  catch(e){if(e.message!==STOPPED)raw('M5\n');toast(e.message)}  // a reset has switched the laser off already
-  finally{framing=false;setArm(false)}
+  catch(e){if(e.message!==STOPPED){raw('M5\n');toast(e.message)}}  // a reset or an alarm switched the laser off; its reason is up already
+  finally{framing=false;render()}
 }
-$('#bFrame').onclick=frame;
-// Test fire: 0.25 mm strokes at F30, 0.5 s each. FluidNC cannot step slower than about F18 on this
-// machine (one slow 0.1 mm stroke at F2.4 took 0.4 s, measured 2026-12-10). After each stroke G4 P0
-// waits until it is done, so a second press stops the laser within half a second.
-const FIRE_S=60;let stroke=false;
+$('#bFrame').onclick=()=>{if(framing)softStop();else frame()};  // Frame stops by its own button, as the beam
+// Beam on (Test fire): 0.25 mm strokes at F30, 0.5 s each. FluidNC cannot step slower than about F18 on this
+// machine (one slow 0.1 mm stroke at F2.4 took 0.4 s, measured 2026-12-10). The strokes are jogs: the engraver takes
+// no other move before Home. Each is waited for, so a second press stops the laser within half a second.
+const FIRE_S=60;let stroke=false,fireD=.25,fireHalf=false;  // fireHalf: the head stands at the far end of a pair of strokes
+// Homed, the head can be moved with the beam on: dragged, or with the arrows. Each move starts the 60 s again. Taps while it
+// moves add up. The strokes wait meanwhile (handGoing).
+let nudge=null;
+const fireMove=()=>!!firing&&!fireEnd&&!needHome()&&(!handGoing||!!nudge);
+async function fireNudge(ax,v){
+  if(nudge){nudge[ax]+=v;return}
+  nudge={X:0,Y:0};nudge[ax]=v;handGoing=true;render();
+  try{while(stroke)await new Promise(r=>setTimeout(r,50));
+    while(firing&&(nudge.X||nudge.Y)){const n=nudge;nudge={X:0,Y:0};
+      fireT=Date.now();await send('$J=G91 G21 X'+n.X.toFixed(2)+' Y'+n.Y.toFixed(2)+' F1000');await new Promise(r=>setTimeout(r,100));
+      S.state='Jog';for(let i=0;i<120&&S.state==='Jog'&&firing;i++){raw('?');await new Promise(r=>setTimeout(r,50))}}}
+  catch(e){if(e.message!==STOPPED)toast(e.message)}
+  nudge=null;handGoing=false;render()}
+// Calibrate: the hole is chosen in the picture (not guessed), the head goes there and the beam comes on; the arrows bring
+// it into the same hole of the real tray; Save moves the picture so that this hole is where the beam is.
+const calHole=(px,py)=>{const T=tray(),h=v=>Math.round(v/10)*10,hx=h(px+T.x),hy=h(py+T.y),x=hx-T.x,y=hy-T.y;
+  return hx>=0&&hx<=60&&hy>=0&&hy<=60&&x>=0&&x<=W&&y>=0&&y<=H?[hx,hy]:null};
+async function calPick(px,py){if(MODE!=='cal'||!trayOn()||needHome()||busy()||(acting()&&!firing))return;
+  const h=calHole(px,py),T=tray();if(!h){toast('That hole is outside the work area');return}
+  if(CAL.h&&h[0]===CAL.h[0]&&h[1]===CAL.h[1])return;
+  if(firing){fireEnd=true;for(let i=0;i<50&&firing;i++)await new Promise(r=>setTimeout(r,100))}
+  CAL.h=h;handGoing=true;render();const w0=wipes;  // handGoing: Home is the Stop of this drive
+  try{await send('$J=G90 G21 X'+(h[0]-T.x).toFixed(2)+' Y'+(h[1]-T.y).toFixed(2)+' F1500');await new Promise(r=>setTimeout(r,400));
+    for(let i=0;i<300&&!S.state.startsWith('Alarm')&&S.state!=='Idle';i++)await new Promise(r=>setTimeout(r,100))}
+  catch(e){if(e.message!==STOPPED)toast(e.message);CAL.h=null}
+  if(wipes!==w0)CAL.h=null;  // stopped on the way: the hole is chosen again
+  handGoing=false;render()}
+$('#bCal').onclick=async()=>{if(nudge||!CAL.h)return;const [hx,hy]=CAL.h;
+  if(!await ask('Save hole '+hx+' / '+hy+'?','The picture moves so that this hole is where the beam is now. Every phone and computer gets it.','Save'))return;
+  let x=S.x,y=S.y;
+  if(fireMove()){handGoing=true;while(stroke)await new Promise(r=>setTimeout(r,50));raw('?');await new Promise(r=>setTimeout(r,250));
+    x=S.x+(fireHalf?-fireD:fireD)/2;y=S.y;handGoing=false;fireEnd=true;render();
+    while(firing)await new Promise(r=>setTimeout(r,100))}
+  UI.tray={x:+(hx-x).toFixed(2),y:+(hy-y).toFixed(2)};await saveUi();CAL.h=null;trayRim();render();imRun();
+  toast('Saved: hole '+hx+' / '+hy+' is where the beam was',5000)};
+$('#bCal0').onclick=async()=>{if(busy()||acting())return;delete UI.tray;await saveUi();trayRim();render();imRun()};
+// cut(): why the strokes must end - a reset (Stop, also between two strokes) or a lost connection; '' = go on
+async function fireStroke(d,cut){
+  stroke=true;await send('$J=G91 G21 X'+d+' F30');await new Promise(r=>setTimeout(r,450));
+  S.state='Jog';for(let i=0;i<40&&S.state==='Jog'&&!cut();i++){raw('?');await new Promise(r=>setTimeout(r,50))}
+  stroke=false}
 async function testFire(){
-  if(firing){firing=0;render();return}
-  firing=Date.now();armFx();render();
+  if(firing){fireEnd=true;render();return}  // the last strokes end first: the buttons wait until the laser is off
+  firing=fireT=Date.now();armFx();render();
   try{if((S.state||'').startsWith('Alarm')){if(CRIT[S.lastAlarm])await resetNow();await send('$X');localStorage.setItem('tlNoHome','1')}
-    await send('G91 G21');await send('M3 S10');
+    await send('M3 S10');
     // strokes in pairs (back where they started); while the head is dragged (handGoing) they wait and the beam stays on
     // A jog is refused while a stroke moves and a stroke while the head jogs: one ends before the other starts.
     // Strokes in pairs: after a stop the second one still brings the head back
-    for(let d=0.25;(firing&&Date.now()-firing<FIRE_S*1000)||d<0;){if(handGoing){await new Promise(r=>setTimeout(r,100));continue}
-      stroke=true;await send('G1 X'+d+' F30');await send('G4 P0');stroke=false;d=-d}
-    await send('M5');await send('G90')}
-  catch(e){if(e.message!==STOPPED)raw('M5\n');toast(e.message)}  // a reset has switched the laser off already
-  finally{firing=0;stroke=false;setArm(false)}
+    const d=fireD=S.x>W-1?-.25:.25,link=ws,was=wipes,cut=()=>wipes!==was?STOPPED:ws!==link?'connection lost':'';
+    for(let back=false;(!fireEnd&&Date.now()-fireT<FIRE_S*1000)||back||handGoing;){if(cut())throw new Error(cut());if(handGoing){await new Promise(r=>setTimeout(r,100));continue}
+      await fireStroke(back?-d:d,cut);fireHalf=back=!back}
+    if(!fireEnd)toast('The beam went out after '+FIRE_S+' s without a move',5000);
+    await send('M5')}
+  catch(e){if(e.message!==STOPPED){raw('M5\n');toast(e.message)}}  // a reset or an alarm switched the laser off; its reason is up already
+  finally{firing=0;fireEnd=false;stroke=false;fireHalf=false;render()}
 }
 $('#bFire').onclick=testFire;
+// Changing the mode switches the beam off. Head and beam / Job: an accordion as the steps of Image - a chosen file or a
+// started job opens Job, a mode opens Head and beam
+function setMode(m){if(firing)fireEnd=true;const t=trayOn();MODE=m;CAL.h=null;$('#cMode').open=true;if(trayOn()!==t){bgPaint();imRun()}render()}
+$$('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+/* One action at a time (V 2026-12-15, as TinyMaker Wi-Fi): while the beam is on, Frame or Home runs or a job runs,
+   what would mix with it is folded or locked, each saying what to finish first. Tabs stay open to look; Settings, the
+   TF card list and Save in Image wait, as they write to the engraver or the card. The table: tinylaser-image-irankiai-planas */
+function locks(){const job=!!S.sd,hm=homing||(S.state||'').startsWith('Home'),fr=framing,fire=!!firing&&!job,w=job||hm||fr;
+  // a locked section is folded, its number grey and it cannot open; Job stays open while a job runs (V 2026-12-16)
+  lockCard('#cMode',job||hm);lockCard('#cJob',fire||fr);
+  const jp=job;$('#cJob').classList.toggle('pinned',jp);if(jp&&!$('#cJob').open)$('#cJob').open=true;
+  $$('#modes button').forEach(b=>b.disabled=fire||w);$('#bEdit').disabled=w;
+  const what=job?'a job runs':hm?'it homes':'Frame runs';
+  note('#setLock',w&&'Settings are locked while '+what+' - they come back when it ends.');
+  $$('#p-set .card').forEach(c=>{c.inert=w;c.classList.toggle('locked',w)});
+  note('#filesLock',w&&'Files and Recent jobs are locked while '+what+' - the TF card is in use.');
+  $$('#p-files .card').forEach(c=>{c.inert=w;c.classList.toggle('locked',w)});
+  note('#imgLock',w&&'Image is locked while '+what+' - it comes back when it ends.');
+  [$('#p-img .imSet'),$('#p-img .imPv')].forEach(c=>{c.inert=w;c.classList.toggle('locked',w)})}
+function note(sel,txt){const e=$(sel);e.textContent=txt||'';e.classList.toggle('on',!!txt)}
+// a locked section folds; the other one is left as it was (a job opens Job itself)
+function lockCard(sel,on){const d=$(sel);d.inert=on;d.classList.toggle('locked',on);if(on)d.open=false}
+$('#cJob>summary').addEventListener('click',e=>{if($('#cJob').classList.contains('pinned'))e.preventDefault()});
+function modePaint(free){const nh=needHome(),cal=MODE==='cal',fm=fireMove(),b=!!firing;
+  $$('#modes button').forEach(e=>e.classList.toggle('on',e.dataset.m===MODE));
+  $('#cMode').classList.toggle('lit',b||framing);$('#svMode').textContent={move:'Move',cal:'Calibrate'}[MODE]+(b||framing?' · beam on':'');
+  $('#svJob').textContent=$('#cJob').open?'':$('#jName').textContent+($('#jInfo').textContent.length>1?' · '+$('#jInfo').textContent:'');
+$('#bFire').classList.toggle('lit',b&&!fireEnd);$('#bFrame').classList.toggle('lit',framing);  // Frame lights the beam too (V 2026-12-18)
+  const pad=MODE!=='cal'||!!CAL.h,step2=cal&&!!CAL.h;
+  $('#pad').style.display=pad?'':'none';$('#beamRow').style.display=!cal||step2?'':'none';$('#bFrame').style.display=cal?'none':'';$('#bCal').style.display=step2?'':'none';
+  $('#calS').style.display=cal&&!nh?'':'none';$('#calRow').style.display=cal&&!CAL.h?'':'none';
+  const jo=b?!fm:nh||!(free||(S.state==='Jog'&&!acting()));$$('.jog button[data-j]').forEach(e=>e.disabled=jo);
+  $('#bCenter').disabled=b||nh||!free;$$('#steps button').forEach(e=>e.disabled=jo);  // the steps go grey with the arrows (V 2026-12-17)
+  $('#bFrame').disabled=framing?false:!free;btnSet('#bFrame',framing?'stop':'frame',framing?'Stop frame':'Frame');
+  $('#bFire').disabled=b?fireEnd:!free||(cal&&!CAL.h);
+  btnSet('#bFire',b?'stop':'fire',fireEnd?'Stopping…':b?'Beam off · '+Math.max(0,Math.ceil(FIRE_S-(Date.now()-fireT)/1000))+' s':'Beam on');
+  $('#bCal').disabled=!CAL.h||!!nudge||!(fm||free);btnSet('#bCal','play','Save');
+  $('#bCal0').disabled=busy()||acting();$('#bCal0').style.display=UI.tray?'':'none';$('#calNow').textContent=UI.tray?'Calibrated: the picture moved '+UI.tray.x.toFixed(1)+' / '+UI.tray.y.toFixed(1)+' mm':'Not calibrated: the picture as drawn';
+  const H1=CAL.h?CAL.h.join(' / '):'';
+  $('#calS1').className=CAL.h?'ok':'on';$('#calS1').lastChild.textContent=CAL.h?'Hole '+H1:'Tap a hole in the picture: best '+CALHOLE.join(' / ')+' with the arrow, the beam shines through it';
+  $('#calS3').lastChild.textContent=CAL.h?'Save: the beam is in hole '+H1:'Save';$('#calS2').className=CAL.h?'on':'';$('#calS2').lastChild.textContent=CAL.h?'Beam on, then bring the beam into hole '+H1+' of the real tray':'Bring the beam into that hole of the real tray';
+  const say=!cal?(framing?'Frame traces the job with the beam at 1 %. Stop frame ends it; the head stays where it stops.':b?(nh?'The beam is on at 1 % where the head stands. Home first to move it.':'The beam is on at 1 %. The arrows and dragging move the bright dot; it goes out after '+FIRE_S+' s without a move.')
+      :nh?'Press Home first: the engraver does not know where the head is. Beam on lights the laser at 1 % where the head stands, for focusing.':'Move the head with the arrows or drag it in the picture. Beam on lights the laser at 1 % (it shows where it burns), Frame traces the job.')
+    :nh?'Press Home first: the head goes to the hole you choose.':CAL.h?(b?'The beam is on. Every move starts the '+FIRE_S+' s again.':'The head is at hole '+H1+'. Press Beam on to see where the beam falls.'):'Choose the hole you will aim at.';
+  $('#mSay').textContent=say}
 
 /* ---------- files ---------- */
 async function loadFiles(){
@@ -1305,16 +1465,19 @@ function timeLeft(el,pc){const p=sel&&sel.file===S.sd.file&&sel.cb?sel:null;if(!
   const ps=S.pass&&S.pass.f===S.sd.file?S.pass:{k:1,n:1},done=(ps.k-1)*p.t+estAt(p,pc),k=done>15?Math.min(4,Math.max(.5,el/done)):1;
   return(ps.n*p.t-done)*k}
 function parse(txt){
-  let x=0,y=0,rel=false,on=false,s=0,f=1000,t=0,maxS=0,maxF=0,pos=0;const seg=[],sb=[],cb=[],ct=[];const bb={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
-  for(let l of txt.split('\n')){pos+=l.length+1;l=l.replace(/;.*|\(.*?\)/g,'').toUpperCase().trim();if(!l)continue;
+  let x=0,y=0,rel=false,on=false,s=0,f=1000,t=0,maxS=0,maxF=0,pos=0;const seg=[],sb=[],cb=[],ct=[];const bb={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9},
+    all={x0:0,y0:0,x1:0,y1:0};  // where the head goes, with the beam on or off: the engraver's limits count every move
+  let pins=null;
+  for(let l of txt.split('\n')){pos+=l.length+1;if(!pins&&l.startsWith('; TinyLaser pins ')){pins=[...l.slice(17).matchAll(/(\d+)\/(\d+)/g)].map(m=>[+m[1],+m[2]]);const q=l.match(/part (-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)/);if(q)pins.part=q.slice(1).map(Number)}l=l.replace(/;.*|\(.*?\)/g,'').toUpperCase().trim();if(!l)continue;
     const w={};for(const m of l.matchAll(/([A-Z])\s*(-?[\d.]+)/g))(w[m[1]]=w[m[1]]||[]).push(+m[2]);
     const G=w.G||[],M=w.M||[];if(G.includes(90))rel=false;if(G.includes(91))rel=true;
     if(M.includes(3)||M.includes(4))on=true;if(M.includes(5))on=false;if(w.S)s=w.S[0];if(w.F)f=w.F[0];
     const mv=G.find(g=>g<=3);if(mv===undefined&&!w.X&&!w.Y)continue;
     const nx=w.X?(rel?x+w.X[0]:w.X[0]):x,ny=w.Y?(rel?y+w.Y[0]:w.Y[0]):y,cut=(mv!==0)&&on&&s>0,d=Math.hypot(nx-x,ny-y);
     t+=d/((mv===0?3000:f)/60);if(cut){seg.push([x,y,nx,ny]);sb.push(pos);maxS=Math.max(maxS,s);maxF=Math.max(maxF,f);for(const [a,b] of [[x,y],[nx,ny]]){bb.x0=Math.min(bb.x0,a);bb.y0=Math.min(bb.y0,b);bb.x1=Math.max(bb.x1,a);bb.y1=Math.max(bb.y1,b)}}
+    all.x0=Math.min(all.x0,nx);all.y0=Math.min(all.y0,ny);all.x1=Math.max(all.x1,nx);all.y1=Math.max(all.y1,ny);
     x=nx;y=ny;cb.push(pos);ct.push(t)}
-  if(!seg.length)bb.x0=bb.y0=bb.x1=bb.y1=0;return{seg,sb,bb,t,maxS,maxF,cb,ct,bytes:pos}
+  if(!seg.length)bb.x0=bb.y0=bb.x1=bb.y1=0;return{seg,sb,bb,all,t,maxS,maxF,cb,ct,bytes:pos,pins}
 }
 // mm ruler inside the top and left edges, counted from the home corner (bottom left): 1 / 5 / 10 mm ticks
 function ruler(c,k){const f=Math.max(11,Math.round(c.canvas.width/46)),T=i=>i%10?(i%5?5:9):15;
@@ -1322,11 +1485,59 @@ function ruler(c,k){const f=Math.max(11,Math.round(c.canvas.width/46)),T=i=>i%10
   for(let i=1;i<W;i++){c.moveTo(i*k,0);c.lineTo(i*k,T(i))}for(let i=1;i<H;i++){c.moveTo(0,(H-i)*k);c.lineTo(T(i),(H-i)*k)}c.stroke();
   c.textAlign='center';c.textBaseline='top';for(let i=10;i<W;i+=10)c.fillText(i,i*k,17);
   c.textAlign='left';c.textBaseline='middle';for(let i=10;i<H;i+=10)c.fillText(i,18,(H-i)*k);c.fillText('mm',18,17+f/2);c.restore()}
+// Background of the picture: paper with a ruler, or the platform of the printed alignment tray (A and B) with its lines and
+// its holes for pins every 10 mm, counted from the engraver's 0 / 0 in the front left corner. TRAY: where that 0 / 0
+// stands on the platform's own scale, mm
+const TRAY={x:0,y:0};
+// Snap of the picture in Image (see imSnapApply); here, as the field of Image draws only the holes with Pins
+let SNAP=['off','grid','pins'].includes(localStorage.getItem('tlSnap'))?localStorage.getItem('tlSnap'):'off',imSnapDue=false;
+// the place set with the beam on this engraver (Beam is in the hole), kept in its tinylaser-ui.json
+const tray=()=>UI.tray&&isFinite(UI.tray.x)&&isFinite(UI.tray.y)?UI.tray:TRAY;
+// The printed tray shows only in Calibrate; elsewhere the picture is on paper, where it does not hide the job (V 2026-12-15)
+const trayOn=()=>MODE==='cal';
+function field(c,k){if(SNAP==='pins'&&!trayOn()){const T=tray();c.fillStyle='#b9b4aa';
+    for(let x=0;x<=60;x+=10)for(let y=0;y<=60;y+=10){const X=x-T.x,Y=y-T.y;if(X>-1.1&&X<W+1.1&&Y>-1.1&&Y<H+1.1){c.beginPath();c.arc(X*k,(H-Y)*k,1.05*k,0,7);c.fill()}}ruler(c,k);return}
+  if(!trayOn()){c.strokeStyle='#c9bfae';c.lineWidth=1;c.globalAlpha=.25;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,H*k);c.moveTo(0,i*k);c.lineTo(W*k,i*k);c.stroke()}c.globalAlpha=1;ruler(c,k);return}
+  trayDraw(c,k)}
+// as the printed platform: lines every 5 mm, holes of 2.1 mm every 10 mm from 0 to 50
+function trayDraw(c,k){const T=tray(),X=v=>(v-T.x)*k,Y=v=>(H-v+T.y)*k,near=v=>v>-1.1&&v<W+1.1;
+  c.save();c.fillStyle='#e9e9e7';c.fillRect(0,0,W*k,H*k);c.strokeStyle='#6b6e73';
+  for(let i=0;i<=60;i+=5){c.globalAlpha=i%10?.35:.8;c.lineWidth=(i%10?.18:.3)*k;c.beginPath();if(near(i-T.x)){c.moveTo(X(i),0);c.lineTo(X(i),H*k)}if(near(i-T.y)){c.moveTo(0,Y(i));c.lineTo(W*k,Y(i))}c.stroke()}
+  c.globalAlpha=1;const dot=(x,y,r,s)=>{c.fillStyle=s;c.beginPath();c.arc(X(x),Y(y),r*k,0,7);c.fill()};
+  for(let x=0;x<=60;x+=10)for(let y=0;y<=60;y+=10)if(near(x-T.x)&&near(y-T.y)){dot(x,y,1.8,'#e9e9e7');dot(x,y,1.05,'#3b3d41')}
+  // the calibration hole (1 mm through, the beam shows through it): a small arrow up and to the right of it, its tip
+  // 2 mm from the centre, its tail 4.3 mm, 2.2 mm wide - as printed on the tray
+  const [hx,hy]=CALHOLE,u=Math.SQRT1_2,P=(d,s)=>[X(hx+u*d-u*s),Y(hy+u*d+u*s)];
+  c.fillStyle='#e8720c';c.beginPath();for(const q of [P(2,0),P(3.1,1.1),P(3.1,.4),P(4.3,.4),P(4.3,-.4),P(3.1,-.4),P(3.1,-1.1)])c.lineTo(q[0],q[1]);c.closePath();c.fill();
+  c.restore()}
+const CALHOLE=[30,10];  // not 30 / 0: on the Y limit a wrong calibration could not be moved past it (V 2026-12-15)
+// the platform around the field: the corner 0 / 0 in full, the numbers beside the field as on the platform (.trayw.on
+// leaves 3.7 mm on the left, 3.2 below, 1 above and 0.5 on the right: 59.2 mm in all)
+function trayRim(){$$('.trayBg').forEach(o=>{const c=o.getContext('2d'),k=o.width/59.2,T=tray(),f=Math.round(1.75*k);c.setTransform(1,0,0,1,0,0);c.fillStyle='#e9e9e7';c.fillRect(0,0,o.width,o.height);
+  c.translate(3.7*k,k);trayDraw(c,k);c.font='700 '+f+'px system-ui,sans-serif';c.fillStyle='#55585d';c.textAlign='center';c.textBaseline='middle';
+  for(let i=0;i<=60;i+=10){const x=i-T.x,y=i-T.y;if(x>-1&&x<W+1)c.fillText(i,x*k,(H+2.15)*k);if(y>-1&&y<H+1)c.fillText(i,-2.4*k,(H-y)*k)}})}
 // Measure: after the ruler button, drag across a picture (mouse or finger); off, a finger scrolls and a click does nothing
+// one panel open at a time on a picture; a second press or Escape shuts it
+function tPop(w,btn,pop){const open=pop.hidden;tClose();if(open){pop.hidden=false;btn.classList.add('on')}}
+function tClose(){const was=$$('.tpop').some(o=>!o.hidden);$$('.tpop').forEach(o=>o.hidden=true);$$('.tools>button[id^=t]').forEach(x=>x.classList.remove('on'));return was}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tClose()});
+// a tap beside an open panel only shuts it: the picture under it does not move and takes no tap (V 2026-12-16)
+let tSwallow=false;
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.tpop,.tools'))return;if(tClose()&&e.target.closest('.pvw')){e.preventDefault();e.stopPropagation();tSwallow=true}},true);
+document.addEventListener('click',e=>{if(tSwallow){tSwallow=false;e.preventDefault();e.stopPropagation()}},true);
 function measure(cv){const w=document.createElement('div');w.className='pvw';cv.parentNode.insertBefore(w,cv);w.appendChild(cv);
+  const tw=document.createElement('div'),tb=document.createElement('canvas');tw.className='trayw';tb.className='trayBg';tb.width=tb.height=Math.round(cv.width*59.2/55);w.parentNode.insertBefore(tw,w);tw.append(tb,w);
   const o=document.createElement('canvas');o.className='mz';o.width=cv.width;o.height=cv.height;w.appendChild(o);
   const b=document.createElement('button');b.className='mb';b.title='Measure: drag across the picture';b.setAttribute('aria-label','Measure');
-  b.innerHTML='<svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>';w.appendChild(b);
+  b.innerHTML='<svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>';
+  // the tools stand in a column in the top right corner of the picture; each panel opens beside its button (V 2026-12-15)
+  const tl=document.createElement('div');tl.className='tools';w.appendChild(tl);
+  const tb2=(id,title,svg,pop)=>{const x=document.createElement('button');x.id=id;x.title=title;x.setAttribute('aria-label',title);x.innerHTML='<svg viewBox="0 0 24 24">'+svg+'</svg>';tl.appendChild(x);
+    if(pop){w.appendChild($(pop));x.onclick=()=>tPop(w,x,$(pop))}return x};
+  const SNAPI='<path d="M4 4h16v16H4zM4 12h16M12 4v16"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/>';
+  if(cv.id==='imCv'){w.appendChild($('#dBar'));tb2('tSize','Size and place','<path d="M4 9V4h5M20 15v5h-5M4 4l7 7M20 20l-7-7"/>','#pSize');tb2('tSnapI','Snap',SNAPI,'#pSnapI');tl.appendChild($('#dOpen'))}
+  else tb2('tSnapC','Snap',SNAPI,'#pSnapC');
+  tl.appendChild(b);
   const oc=o.getContext('2d'),k=cv.width/W;let on=false,a=null;
   const pt=e=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width;return[(e.clientX-r.left)*s,(e.clientY-r.top)*s]};
   const paint=(p,q)=>{oc.clearRect(0,0,o.width,o.height);if(!p)return;
@@ -1336,15 +1547,15 @@ function measure(cv){const w=document.createElement('div');w.className='pvw';cv.
     oc.font='600 '+Math.max(13,Math.round(o.width/34))+'px system-ui,sans-serif';const tw=oc.measureText(t).width+14,th=Math.max(13,Math.round(o.width/34))+12;
     let lx=Math.min(Math.max((p[0]+q[0])/2-tw/2,4),o.width-tw-4),ly=Math.min(Math.max((p[1]+q[1])/2-th-10,4),o.height-th-4);
     oc.fillStyle='#1f2124e6';oc.beginPath();oc.roundRect(lx,ly,tw,th,6);oc.fill();oc.fillStyle='#fff';oc.textBaseline='middle';oc.fillText(t,lx+7,ly+th/2)};
-  b.onclick=()=>{on=!on;b.classList.toggle('on',on);cv.style.touchAction=on?'none':'';cv.style.cursor=on?'crosshair':'';if(!on)paint(null)};
+  b.onclick=()=>{on=!on;b.classList.toggle('on',on);cv.style.touchAction=on?'none':'';cv.style.cursor=on?'crosshair':'';imPlace();if(!on)paint(null)};
   cv.addEventListener('pointerdown',e=>{if(!on)return;a=pt(e);cv.setPointerCapture(e.pointerId);paint(null)});
   cv.addEventListener('pointermove',e=>{if(a)paint(a,pt(e))});
   const end=e=>{if(!a)return;const q=pt(e);if(Math.hypot(q[0]-a[0],q[1]-a[1])<4)paint(null);a=null};
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{a=null;paint(null)})}
+const bgPaint=()=>{$$('.trayw').forEach(e=>e.classList.toggle('on',trayOn()));trayRim()};
 function draw(cv,p,done){
   const c=cv.getContext('2d'),k=cv.width/W;c.clearRect(0,0,cv.width,cv.height);
-  c.strokeStyle='#c9bfae';c.lineWidth=1;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,cv.height);c.moveTo(0,i*k);c.lineTo(cv.width,i*k);c.globalAlpha=.25;c.stroke();c.globalAlpha=1}
-  ruler(c,k);if(!p)return;const lim=done==null?p.seg.length:done.i;
+  field(c,k);if(!p)return;const lim=done==null?p.seg.length:done.i;
   c.lineWidth=1.4;c.strokeStyle='#3a2a1a';c.beginPath();
   p.seg.forEach((s,i)=>{if(i===lim){if(done.on){c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(done.x*k,(H-done.y)*k)}c.stroke();c.strokeStyle='#c9bfae';c.beginPath()}c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)});c.stroke();
   if(p.seg.length){c.setLineDash([6,4]);c.strokeStyle='#e8720c';c.strokeRect(p.bb.x0*k,(H-p.bb.y1)*k,(p.bb.x1-p.bb.x0)*k,(p.bb.y1-p.bb.y0)*k);c.setLineDash([])}
@@ -1361,13 +1572,13 @@ function thumbPut(f,p){if(!p||!p.seg.length)return;const c=document.createElemen
 async function chooseFile(f){
   sel=null;selPath='/'+f.name;jobPv=null;trail=[];S.lastJob='';S.jobName='';$('#mSel').value='';$('#mPass').value=1;madeShow(null);
   $('#jInfo').textContent='reading…';for(const id of ['#jPct','#jTime','#jFs'])$(id).textContent='-';$('#jBar').style.width='0';
-  showTab('ctl');
+  showTab('ctl');$('#cJob').open=true;
   try{const txt=await (await fetch('/sd/'+encodeURIComponent(f.name))).text();sel=parse(txt);madeShow(txt,f.name);thumbPut(f,sel);
-    sel.out=sel.seg.length&&(sel.bb.x0<0||sel.bb.y0<0||sel.bb.x1>W||sel.bb.y1>H);
+    const past=(b,e)=>b.x0<-e||b.y0<-e||b.x1>W+e||b.y1>H+e,burnOut=past(sel.bb,0);sel.out=sel.seg.length&&(burnOut||past(sel.all,.005));
     sel.long=txt.split('\n').findIndex(l=>l.replace(/\r$/,'').length>GC_MAXLINE)+1;  // 0: none
     const I=$('#jInfo');I.textContent='';
     if(sel.long){const w=document.createElement('span');w.className='warnt';w.textContent='Line '+sel.long+' is longer than '+GC_MAXLINE+' characters - the engraver would stop there';I.appendChild(w)}else
-    if(sel.out){const w=document.createElement('span');w.className='warnt';w.textContent='Outside the 55 x 55 mm field: X'+sel.bb.x0.toFixed(1)+'..'+sel.bb.x1.toFixed(1)+', Y'+sel.bb.y0.toFixed(1)+'..'+sel.bb.y1.toFixed(1);I.appendChild(w)}
+    if(sel.out){const w=document.createElement('span');w.className='warnt';const b=burnOut?sel.bb:sel.all;w.textContent=(burnOut?'Outside the 55 x 55 mm field: X':'The head would run past the 55 x 55 mm field between the lines: X')+b.x0.toFixed(1)+'..'+b.x1.toFixed(1)+', Y'+b.y0.toFixed(1)+'..'+b.y1.toFixed(1)+(burnOut?'':'. If it was made in Image, press Edit picture and save it again; otherwise make it a little smaller.');I.appendChild(w)}
     else I.textContent=(sel.bb.x1-sel.bb.x0).toFixed(1)+' x '+(sel.bb.y1-sel.bb.y0).toFixed(1)+' mm · ~'+fmtT(sel.t);
     $('#jFs').textContent=sel.maxS?Math.round(sel.maxS/10)+' % · '+sel.maxF+' mm/min':'no laser moves'}
   catch(e){$('#jInfo').textContent='cannot read the file'}
@@ -1378,6 +1589,7 @@ async function chooseFile(f){
 function madeShow(txt,name){const m=txt&&txt.match(/^; TinyLaser (image|test) ?(.*)/);
   $('#jMade').style.display=m?'':'none';$('#mWrap').style.display=m?'none':'';if(!m)return;$('#mSel').value='';
   let t='Test pattern';if(m[1]==='image'){try{const d=JSON.parse(m[2]),pa=d.passes||d.n;t='Made with: '+[d.mat||d.m,d.what||d.w].filter(Boolean).join(' · ')+(d.changed||d.c?' (changed)':'')+' · '+(d.mode||d.o)+(pa>1?' · '+pa+' passes':'')}catch(e){t='Made in Image'}}
+  const pm=txt.match(/^; TinyLaser pins (.*)$/m);if(pm)t+=' · Pins in holes '+[...pm[1].matchAll(/(\d+)\/(\d+)/g)].map(q=>q[1]+' / '+q[2]).join(', ');
   $('#jMadeT').textContent=t;$('#bEdit').style.display=m[1]==='image'&&picHas(name)?'':'none'}
 $('#bEdit').onclick=()=>{if(selPath)picBack(selPath.slice(1))};
 /* Material in Control: the job runs with FluidNC feed and laser overrides (10-200 %), so that its fastest
@@ -1419,11 +1631,11 @@ async function startJob(j,piece,again){
   if(needHome()&&!await homeNow())return;
   setOv(o?o[0]:100,0x90);setOv(o?o[1]:100,0x99);
   let run=j.f;
-  if(np>1){try{const r=await fetch('/sd/'+PASS_SD,{method:'PUT',body:('$SD/Run='+j.f+'\n').repeat(np)});if(!r.ok)throw new Error('HTTP '+r.status)}
+  if(np>1){try{const r=await fetch('/sd/'+PASS_SD,{method:'PUT',body:('$SD/Run='+j.f.replace(/%/g,'%25')+'\n').repeat(np)});if(!r.ok)throw new Error('HTTP '+r.status)}
     catch(e){toast('Could not write the passes file: '+e.message);return}run='/'+PASS_SD}
   await saveLast(Object.assign({},j,{c:piece}));
   passSet(np>1?{f:j.f,n:np,k:1}:null);
-  S.jobStart=0;localStorage.removeItem('tlJob');S.lastJob='';sel.hi=0;sel.hit=0;sel.seeded=0;sel.end=null;sel.file=j.f;jobPv=sel;send('$SD/Run='+run).catch(e=>toast(e.message))}
+  S.jobStart=0;localStorage.removeItem('tlJob');S.lastJob='';sel.hi=0;sel.hit=0;sel.seeded=0;sel.end=null;sel.file=j.f;jobPv=sel;send('$SD/Run='+run.split('/').map(enc).join('/')).catch(e=>toast(e.message))}
 /* Repeat: the last job once more - the same file, passes and feed / power overrides. The engraver keeps it
    (/flash/tinylaser-last.json, written before a start, never while it burns), so any browser can repeat it after a
    power-off. c = the piece being made; r = it was stopped: it is made again under the same number. */
@@ -1481,7 +1693,7 @@ async function drawHead(){
   if(S.sd&&(!jobPv||jobPv.file!==S.sd.file)){
     if(sel&&selPath===S.sd.file){jobPv=sel;jobPv.file=selPath}
     else if(!pvLoading&&Date.now()>pvRetry){const f=S.sd.file;pvLoading=1;
-      try{const r=await fetch('/sd'+encodeURI(f));if(!r.ok)throw 0;const p=parse(await r.text());if(!p.seg.length)throw 0;jobPv=p;jobPv.file=f}catch(e){pvRetry=Date.now()+10000}pvLoading=0}}
+      try{const r=await fetch('/sd'+f.split('/').map(encodeURIComponent).join('/'));if(!r.ok)throw 0;const p=parse(await r.text());if(!p.seg.length)throw 0;jobPv=p;jobPv.file=f}catch(e){pvRetry=Date.now()+10000}pvLoading=0}}
   if(S.sd&&S.fs[1]>0){const l=trail[trail.length-1];if(!l||l[2]!==S.x||l[3]!==S.y)trail.push([l&&l[4]?l[2]:S.x,l&&l[4]?l[3]:S.y,S.x,S.y,1])}
   else if(S.sd){const l=trail[trail.length-1];if(l)l[4]=0}
   // what to draw: the running job darkened up to the head; else the last job (its file, or its trail); else the chosen file
@@ -1491,7 +1703,8 @@ async function drawHead(){
   else if(pv){p=pv;done=pv.end||null}
   else if(trail.length){p=tp();done=null}
   else{p=sel;done=sel?{i:0}:null}
-  const cv=$('#jCv');draw(cv,p,done);
+  if(MODE==='cal'&&!S.sd){p=null;done=null}  // Calibrate: only the tray, the job would hide its holes
+  const cv=$('#jCv');draw(cv,p,done);calRings(cv);if(p&&p.pins&&MODE!=='cal')pinsDraw(cv.getContext('2d'),cv.width/W,p.pins);
   const c=cv.getContext('2d'),k=cv.width/W;
   // while it homes the head is drawn too (it runs to 0 / 0); before that the position is not known
   if(needHome()&&!S.state.startsWith('Home')){c.fillStyle='#9a8f7d';c.font='600 '+Math.round(cv.width/28)+'px system-ui,sans-serif';c.textAlign='center';c.fillText('Not homed - the head position is not known',cv.width/2,cv.height-14);c.textAlign='start';return}
@@ -1501,9 +1714,15 @@ async function drawHead(){
   c.save();c.strokeStyle='rgba(124,58,237,.5)';c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(hx,0);c.lineTo(hx,cv.height);c.moveTo(0,hy);c.lineTo(cv.width,hy);c.stroke();c.restore();
   c.beginPath();c.arc(hx,hy,7,0,7);
   if(S.fs[1]>0){c.fillStyle='#7c3aed';c.fill();c.strokeStyle='rgba(124,58,237,.35)';c.lineWidth=6;c.stroke()}
-  else{if(armed){c.fillStyle='rgba(124,58,237,.35)';c.fill()}c.strokeStyle='#7c3aed';c.lineWidth=2.5;c.stroke()}  // armed: filled lightly, it can be dragged
+  else{c.strokeStyle='#7c3aed';c.lineWidth=2.5;c.stroke()}
 }
-$('#bStop').onclick=async()=>{if(firing){firing=0;render();return}if(await ask('Stop the job?','The laser goes off and motion stops at once. The job cannot be resumed.','Stop'))resetNow()};
+const calThere=()=>!!CAL.h&&!handTgt&&!handGoing&&Math.hypot(CAL.h[0]-tray().x-S.x,CAL.h[1]-tray().y-S.y)<1;
+function calRings(cv){if(MODE!=='cal'||!trayOn()||needHome())return;const c=cv.getContext('2d'),k=cv.width/W,T=tray();
+  c.save();c.strokeStyle='#e8730c';for(let x=0;x<=60;x+=10)for(let y=0;y<=60;y+=10){const on=CAL.h&&CAL.h[0]===x&&CAL.h[1]===y;
+    if((CAL.h&&!on)||!calHole(x-T.x,y-T.y)||(on&&calThere()))continue;c.lineWidth=on?3:1.5;c.beginPath();c.arc((x-T.x)*k,(H-y+T.y)*k,2.3*k,0,7);c.stroke()}c.restore()}
+$('#cPic').addEventListener('click',e=>{if(MODE!=='cal'||$('#cPic .mb.on')||e.target.closest('button'))return;const cv=$('#jCv'),r=cv.getBoundingClientRect();
+  calPick((e.clientX-r.left)/r.width*W,H-(e.clientY-r.top)/r.height*H)});
+$('#bStop').onclick=async()=>{if(await ask('Stop the job?','The laser goes off and the head stops where it is. The job cannot be resumed.','Stop')){jobStop=true;softStop()}};
 
 /* ---------- settings ---------- */
 $$('.sw[data-k]').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('on');
@@ -1519,26 +1738,30 @@ $$('.sw[data-k]').forEach(b=>b.onclick=async()=>{const v=!b.classList.contains('
 const FW_PAGES='https://slibbinas.github.io/TinyLaser/';
 let fwState={latest:'',newer:false,checkedAt:0,working:false},fwReboot=false;
 // a new firmware is going in: the page says so and reloads as soon as the engraver answers again (ws.onopen)
-function fwRebooting(){fwReboot=true;try{sessionStorage.setItem('tlUpdFrom','0.1.17')}catch(e){}$('#fwMsg').textContent='Installed - the engraver restarts, this page reloads when it is back…';toast('Installed - the page reloads when the engraver is back',8000)}
+function fwRebooting(){fwReboot=true;try{sessionStorage.setItem('tlUpdFrom','0.1.18')}catch(e){}$('#fwMsg').textContent='Installed - the engraver restarts, this page reloads when it is back…';toast('Installed - the page reloads when the engraver is back',8000)}
 const fwCh=()=>localStorage.getItem('tlFwCh')==='beta'?'beta':'stable';
 function fwPaint(){$$('#fwCh button').forEach(b=>b.classList.toggle('on',b.dataset.c===fwCh()));
   const can=!busy()&&!acting()&&!fwState.working;
+  $('#fwBadge').classList.toggle('upd',fwState.newer);$('.tabs button[data-p=set]').classList.toggle('upd',fwState.newer);
   $('#fwInstLatest').disabled=!can||!fwState.newer;$('#fwInstLatest').classList.toggle('sec',!fwState.newer);
-  $('#fwInstPick').disabled=!can||!$('#fwPick').value||$('#fwPick').value==='0.1.17';$('#bFw').disabled=!can}
+  $('#fwInstPick').disabled=!can||!$('#fwPick').value||$('#fwPick').value==='0.1.18';$('#bFw').disabled=!can}
 // a signed manifest from gh-pages: {version, sha256, sig}; null when it is not there
 async function fwManifest(name){const r=await fetch(FW_PAGES+name,{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('GitHub answered '+r.status);
   const m=await r.json();if(!/^\d+\.\d+\.\d+$/.test(m.version||'')||!/^[0-9a-f]{64}$/i.test(m.sha256||'')||!m.sig)throw new Error(name+' is not a TinyLaser release');return m}
-async function fwCheck(force){if(!force&&Date.now()-fwState.checkedAt<300000)return;fwState.checkedAt=Date.now();const ch=fwCh();
+// when the page opens and in Settings: a newer release lights the version in the header and a dot on Settings
+async function fwCheck(force){if(!S.mode)return;
+  if(S.mode==='AP'){fwState.newer=false;fwState.latest='';$('#fwLatest').textContent='-';$('#fwPickRow').style.display='none';$('#fwMsg').textContent='Updates need your home Wi-Fi: connect the engraver in Settings → Wi-Fi. Update from file works here too.';fwPaint();return}
+  if(!force&&Date.now()-fwState.checkedAt<300000)return;fwState.checkedAt=Date.now();const ch=fwCh();
   $('#fwMsg').textContent='Checking GitHub for '+ch+' releases…';fwVersions();
   try{const m=await fwManifest(ch==='beta'?'update-beta.json':'update.json');
     if(!m){fwState.latest='';fwState.newer=false;$('#fwLatest').textContent='-';$('#fwMsg').textContent='No stable release yet - try the Beta channel.';fwPaint();return}
-    const inst='0.1.17',c=cmpV(m.version,inst);fwState.latest=m.version;fwState.newer=c>0;
-    $('#fwBadge').classList.toggle('upd',fwState.newer);$('#fwLatest').textContent=m.version;$('#fwLatestK').textContent=ch==='beta'?'Latest (beta)':'Latest';fwNotes();
+    const inst='0.1.18',c=cmpV(m.version,inst);fwState.latest=m.version;fwState.newer=c>0;
+    $('#fwLatest').textContent=m.version;$('#fwLatestK').textContent=ch==='beta'?'Latest (beta)':'Latest';fwNotes();
     $('#fwMsg').textContent=fwState.newer?'A newer firmware is available.':c<0?'You run a newer test release than the '+ch+' channel.':'Firmware is up to date.';fwPaint()}
   catch(e){$('#fwMsg').textContent='Update: cannot reach GitHub from this browser ('+e.message+')';fwPaint()}}
 async function fwVersions(){await fwReleases();try{const r=await fetch(FW_PAGES+'versions.txt',{cache:'no-store'});if(!r.ok)throw 0;
     const list=(await r.text()).split('\n').map(s=>s.trim()).filter(s=>/^\d+\.\d+\.\d+$/.test(s)),S2=$('#fwPick');S2.innerHTML='';
-    for(const v of list){const o=document.createElement('option'),d=fwRel[v];o.value=v;o.textContent=v+(d?' · '+d.date+(d.pre?' beta':''):'')+(v==='0.1.17'?' (installed)':'');S2.appendChild(o)}
+    for(const v of list){const o=document.createElement('option'),d=fwRel[v];o.value=v;o.textContent=v+(d?' · '+d.date+(d.pre?' beta':''):'')+(v==='0.1.18'?' (installed)':'');S2.appendChild(o)}
     $('#fwPickRow').style.display=list.length?'':'none';fwPaint()}
   catch(e){$('#fwPickRow').style.display='none'}}
 // Dates and release notes straight from GitHub (as TinyMakerWiFi): version -> {date, url, pre}
@@ -1546,7 +1769,7 @@ let fwRel={};
 async function fwReleases(){try{const r=await fetch('https://api.github.com/repos/slibbinas/TinyLaser/releases?per_page=30',{cache:'no-store'});if(!r.ok)throw 0;
     fwRel={};for(const x of await r.json()){const v=String(x.tag_name||'').replace(/^v/,'');if(v)fwRel[v]={date:String(x.published_at||'').slice(0,10),url:x.html_url,pre:!!x.prerelease}}}
   catch(e){}fwNotes()}
-function fwNotes(){const N=$('#fwNotes');N.innerHTML='';const inst='0.1.17',d=fwRel[inst],l=fwRel[fwState.latest];
+function fwNotes(){const N=$('#fwNotes');N.innerHTML='';const inst='0.1.18',d=fwRel[inst],l=fwRel[fwState.latest];
   $('#fwVerD').textContent=d?' · '+d.date:'';$('#fwLatestD').textContent=l&&fwState.latest?' · '+l.date:'';
   for(const [v,x] of [[inst,d],[fwState.latest,fwState.latest!==inst?l:null]]){if(!x)continue;
     const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent='📝 '+v+' release notes ↗';N.appendChild(a)}}
@@ -1609,8 +1832,12 @@ async function scan(){$('#nets').textContent='Scanning…';
   catch(e){$('#nets').textContent='Scan failed.'}}
 $('#bWifi').onclick=openWifi;$('#wScan').onclick=scan;
 $('#wSkip').onclick=()=>{localStorage.setItem('tlSkipWifi','1');$('#ovWifi').classList.remove('show')};
+// ! ? ~ and letters outside ASCII are live commands on the WebSocket and never reach the setting: a value goes as %XX, which
+// the engraver decodes
+// ! ? ~ and letters outside English are real-time commands on the way to the engraver: it gets them as %XX
+const enc=s=>encodeURIComponent(s).replace(/[!~*'()]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
 $('#wJoin').onclick=async()=>{if(!pickSsid)return;const pw=$('#wPass').value;
-  try{await send('$Sta/SSID='+pickSsid);await send('$Sta/Password='+pw);await send('$WiFi/Mode=STA>AP');
+  try{await send('$Sta/SSID='+enc(pickSsid));await send('$Sta/Password='+enc(pw));await send('$WiFi/Mode=STA>AP');
     $('#ovWifi').classList.remove('show');$('#wPass').value='';
     await ask('Restarting','The engraver joins '+pickSsid+'. Connect this phone to the same network and open http://tinylaser.local - two short beeps mean it is connected. If it cannot join, it comes back as its own network.','OK');
     raw('$Bye\n')}catch(e){toast(e.message)}};
@@ -1631,6 +1858,10 @@ const FIXED=[
   {mat:'Birch plywood 3 mm',purpose:'fill',variant:'lighter (test 6)',src:'tested',mode:'threshold',thresh:128,blur:0,step:0.1,feed:400,power:60},
   {mat:'Birch plywood 3 mm',purpose:'outline',src:'start',mode:'sketch',sketch:80,step:0.1,feed:500,power:80},
   {mat:'Birch plywood 3 mm',purpose:'cut',src:'start',mode:'cut',feed:120,power:100,passes:20,note:'Hard for 1.6 W: other users needed 4-40 passes (glue layers). Focus a little into the wood.'},
+  {mat:'Plywood 1-1.5 mm',purpose:'tones',src:'start',mode:'jarvis',step:0.1,feed:500,power:65,note:'As birch plywood 3 mm: engraving burns only the surface, the thickness does not matter. Not tried on thin plywood yet - burn Power x speed first.'},
+  {mat:'Plywood 1-1.5 mm',purpose:'contrast',src:'start',mode:'threshold',thresh:90,blur:1.2,step:0.065,feed:800,power:70,note:'As birch plywood 3 mm: engraving burns only the surface, the thickness does not matter. Not tried on thin plywood yet - burn Power x speed first.'},
+  {mat:'Plywood 1-1.5 mm',purpose:'fill',src:'start',mode:'threshold',thresh:128,blur:0,step:0.1,feed:500,power:80,note:'As birch plywood 3 mm: engraving burns only the surface, the thickness does not matter. Not tried on thin plywood yet - burn Power x speed first.'},
+  {mat:'Plywood 1-1.5 mm',purpose:'outline',src:'start',mode:'sketch',sketch:80,step:0.1,feed:500,power:80,note:'As birch plywood 3 mm: engraving burns only the surface, the thickness does not matter. Not tried on thin plywood yet - burn Power x speed first.'},
   {mat:'Plywood 1-1.5 mm',purpose:'cut',src:'start',mode:'cut',feed:140,power:100,passes:3,note:'From Snapmaker 1.6 W users. Cardboard and thin leather cut the same way.'},
   {mat:'Leather, veg-tan',purpose:'tones',src:'start',mode:'gray',pmin:10,step:0.07,feed:1000,power:24,note:'Worked out from a 5 W example; leather takes grey by power better than wood. Burn Power x speed first.'},
   {mat:'Plywood, bamboo, leather',purpose:'fill',src:'maker',mode:'threshold',thresh:128,blur:0,step:0.1,feed:1000,power:100},
@@ -1642,12 +1873,15 @@ let MATS=[];               // user materials from the engraver
 // materials saved before "what to make" existed had only a name: the name becomes the material, the mode tells the purpose
 const purposeOf=m=>m.purpose||(m.mode==='cut'?'cut':m.mode==='sketch'?'outline':m.mode==='threshold'?'fill':'tones');
 const allMats=()=>FIXED.map(m=>Object.assign({passes:1},m)).concat(MATS.map(m=>Object.assign({passes:1},m,{src:'user',mat:m.mat||m.name,purpose:purposeOf(m)})));
-const whatLabel=m=>PURP[m.purpose]+(m.variant?' - '+m.variant:'');
+const whatLabel=m=>PURP[m.purpose]+(m.variant?' - '+m.variant:'')+(m.src==='user'&&builtIn(m.mat)?' (yours)':'');
+// one recipe: a material, what to make on it and a variant; a second save of the same one replaces it
+const sameRec=(a,b)=>a.mat===b.mat&&a.purpose===b.purpose&&(a.variant||'')===(b.variant||'');
+const builtIn=n=>FIXED.some(f=>f.mat.toLowerCase()===String(n||'').trim().toLowerCase());
 const matLabel=m=>m.mat+' · '+whatLabel(m);
 // Engraver-wide page settings (Settings card): Auto home and Frame laps, in /flash/tinylaser-ui.json
 let UI={autoHome:true,laps:1};
 function uiPaint(){$('#swAuto').classList.toggle('on',UI.autoHome);$('#uiLaps').value=String(UI.laps)}
-async function loadUi(){try{const r=await fetch('/flash/tinylaser-ui.json',{cache:'no-store'});if(r.ok)UI=Object.assign(UI,await r.json())}catch(e){}uiPaint()}
+async function loadUi(){try{const r=await fetch('/flash/tinylaser-ui.json',{cache:'no-store'});if(r.ok)UI=Object.assign(UI,await r.json())}catch(e){}uiPaint();trayRim()}
 async function saveUi(){uiPaint();try{const r=await fetch('/flash/tinylaser-ui.json',{method:'PUT',body:JSON.stringify(UI)});if(!r.ok)throw new Error('HTTP '+r.status)}catch(e){toast('Save failed: '+e.message)}}
 $('#swAuto').onclick=()=>{UI.autoHome=!UI.autoHome;saveUi()};
 $('#uiLaps').onchange=()=>{UI.laps=Math.max(1,Math.min(10,+$('#uiLaps').value||1));saveUi()};
@@ -1661,7 +1895,7 @@ function showMats(){
     d.firstChild.firstChild.textContent=matLabel(m);d.firstChild.lastChild.textContent=SRC[m.src];
     d.lastChild.textContent=m.mode+' · F'+m.feed+' · '+m.power+' %'+(m.passes>1?' · '+m.passes+' passes':'');
     if(m.src==='user'){const k=i-FIXED.length,b=document.createElement('button');b.className='b sec';b.style.cssText='width:auto;padding:6px 10px;margin:0';b.textContent='…';
-      b.onclick=async()=>{const n=prompt('Rename, or leave empty to delete:',m.mat);if(n===null)return;
+      b.onclick=async()=>{const n=await askText('Rename '+m.mat,'Leave the name empty to delete the material.',m.mat,'Save');if(n===null)return;
         if(n.trim()){MATS[k].mat=n.trim();MATS[k].name=n.trim()}else if(await ask('Delete '+matLabel(m)+'?','The material is removed from the engraver.','Delete'))MATS.splice(k,1);else return;
         try{await saveMats();showMats();toast('Saved')}catch(e){toast('Save failed: '+e.message)}};d.appendChild(b)}
     return d});
@@ -1671,7 +1905,7 @@ function showMats(){
     if(v&&[...r.options].some(x=>x.value===v))r.value=v;imRecipes()}
 }
 const IMDEF={mode:'threshold',w:28,step:0.1,cx:W/2,cy:H/2,feed:800,power:100,passes:1,thresh:128,blur:0,pmin:40,cell:0.5,sparse:80,white:245,cmin:0.4,tones:[215,160,90],overscan:1,sketch:80};
-let imPic=null,imSvg=null,imTest=null,imTimer=0,imChanged=false;var imOut=null;  // var: render() reads it before this line runs
+let imRamp=null,imPic=null,imSvg=null,imTest=null,imTimer=0,imChanged=false,imNote='';var imOut=null;  // var: render() reads it before this line runs
 const imF={w:'#imW',step:'#imStep',cx:'#imCx',cy:'#imCy',feed:'#imFeed',power:'#imPow',passes:'#imPass',thresh:'#imThr',blur:'#imBlur',pmin:'#imPmin',cell:'#imCell',sparse:'#imSparse',sketch:'#imSk'};
 // fields that belong to the material: changing one marks the material as changed
 const MATF=['step','feed','power','passes','thresh','blur','pmin','cell','sparse','sketch'];
@@ -1683,7 +1917,8 @@ function imRecipes(){const r=$('#imRecipe'),v=r.value,mat=$('#imMatSel').value;r
 // where the values come from sits behind the ? next to What, amber when they still need a test or were changed here
 function imMatNote(){const m=allMats()[+$('#imRecipe').value],Q=$('#imMatQ');if(!m){Q.dataset.tip='';return}
   Q.dataset.tip=SRC[m.src].charAt(0).toUpperCase()+SRC[m.src].slice(1)+'. '+(m.note?m.note+' ':'')+'Mode '+m.mode+', '+m.power+' %, F'+m.feed+(m.passes>1?', '+m.passes+' passes':'')+'.'+(imChanged?' Changed here - Save as a material (under More) to keep it.':'');
-  Q.classList.toggle('warn',m.src==='start'||imChanged);Q.textContent=m.src==='start'||imChanged?'!':'?'}
+  Q.classList.toggle('warn',m.src==='start'||imChanged);Q.textContent=m.src==='start'||imChanged?'!':'?';
+  $('#imUndo').style.display=imChanged?'':'none';$('#imDel').style.display=m.src==='user'?'':'none'}
 function imApply(){const m=allMats()[+$('#imRecipe').value];if(!m)return;imChanged=false;imSet(m);imMatNote();imLater()}
 function imPickMat(name){$('#imMatSel').value=name;imRecipes();$('#imRecipe').selectedIndex=0;imApply()}
 function imParams(){
@@ -1696,8 +1931,7 @@ function imParams(){
     sketch:isNaN(v('sketch'))?IMDEF.sketch:v('sketch'),bright:+$('#imBr').value,contrast:+$('#imCo').value,invert:$('#imInv').checked,
     white:IMDEF.white,cmin:IMDEF.cmin,tones:IMDEF.tones,overscan:IMDEF.overscan,grayLevels:0};
 }
-function imGrid(c,k){const cv=c.canvas;c.fillStyle='#f3efe6';c.fillRect(0,0,cv.width,cv.height);
-  c.strokeStyle='#c9bfae';c.globalAlpha=.25;for(let i=5;i<W;i+=5){c.beginPath();c.moveTo(i*k,0);c.lineTo(i*k,cv.height);c.moveTo(0,i*k);c.lineTo(cv.width,i*k);c.stroke()}c.globalAlpha=1;ruler(c,k)}
+function imGrid(c,k){const cv=c.canvas;c.fillStyle='#f3efe6';c.fillRect(0,0,cv.width,cv.height);field(c,k)}
 // what the file was made with: the first line of the G-code, read back in Control
 // The first line of a file made here says what it was made with. FluidNC takes G-code lines (comments included)
 // of at most 127 characters - a longer one stops the job at line 1 ("Line too long"), so the keys are short and the
@@ -1711,30 +1945,50 @@ function imResult(lines,min,w,h,out,extra){
   imOut={lines,bad:out||lines.length<5};const s=document.createElement('span');$('#imInfo').innerHTML='';
   s.textContent=w.toFixed(1)+' x '+h.toFixed(1)+' mm · ~'+fmtT(min*60)+' · '+lines.length+' lines'+(extra||'')+(out?' · OUTSIDE the 55 mm field':'');if(out)s.className='warnt';$('#imInfo').appendChild(s);
   imCanSave()}
-function imRun(){stepSums();
+// numbers with a fractional step always show its decimals ("23.0", "22.5"), so the caret does not jump (V 2026-12-16)
+function fmtNum(i){const s=i.getAttribute('step')||'',d=s.includes('.')?s.split('.')[1].length:0;if(!d||i.value===''||isNaN(+i.value))return;const v=(+i.value).toFixed(Math.max(d,(i.value.split('.')[1]||'').length));  // pads, never rounds
+  if(i.value!==v)i.value=v}
+function fmtNums(){$$('input[type=number]').forEach(i=>{if(i!==document.activeElement)fmtNum(i)})}
+document.addEventListener('input',e=>{if(e.target.type==='number'&&!e.inputType)fmtNum(e.target)},true);  // arrows and the spinner
+document.addEventListener('change',e=>{if(e.target.type==='number')fmtNum(e.target)},true);
+$('#imWr').addEventListener('input',()=>{$('#imW').value=(+$('#imWr').value).toFixed(1);imSnapDue=true;imLater()});
+$('#imW').addEventListener('change',()=>{imSnapDue=true;imRun()});
+$('#imTxtH').addEventListener('input',()=>{$('#imTxtHV').textContent=(+$('#imTxtH').value).toFixed(1)+' mm';imLater()});
+function imRun(){fmtNums();$('#imWr').value=$('#imW').value;stepSums();imArea=null;fieldNote('');imPlace();$('#imPins').textContent='';
   const cv=$('#imCv'),c=cv.getContext('2d'),k=cv.width/W;imGrid(c,k);
   if(imTest){const t=parse(imTest.lines.join('\n'));c.strokeStyle='rgba(58,42,26,.9)';c.lineWidth=Math.max(1,.1*k);c.beginPath();
     for(const s of t.seg){c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)}c.stroke();
+    const q=imTest.picked;if(q){c.strokeStyle='#e8720c';c.lineWidth=3;c.strokeRect(q.x0*k-3,(H-q.y1)*k-3,(q.x1-q.x0)*k+6,(q.y1-q.y0)*k+6)}
+    $('#imPins').textContent=imTest.hint?(q?'Picked: '+q.t+'. ':'')+imTest.hint:'';
     imResult(imTest.lines,imTest.min,t.bb.x1-t.bb.x0,t.bb.y1-t.bb.y0,t.bb.x0<0||t.bb.y0<0||t.bb.x1>W||t.bb.y1>H,' · '+imTest.info);return}
   const p=imParams();
   if(p.mode==='cut'){
     if(!imSvg){$('#imInfo').textContent='Cut needs an SVG drawing: choose an .svg file';imOut=null;imCanSave();return}
     const sc=p.w/imSvg.w,x0=p.cx-p.w/2,yT=p.cy+p.h/2,polys=imSvg.polys.map(pl=>pl.map(([x,y])=>[x0+x*sc,yT-y*sc]));
-    const lines=[imMeta(p)].concat(TLImg.cutGcode(polys,p));
+    const inside=clipPolys(polys),lines=[imMeta(p)].concat(TLImg.cutGcode(inside,p)),clip=x0<0||yT-p.h<0||x0+p.w>W||yT>H;
     c.strokeStyle='#3a2a1a';c.lineWidth=1.6;c.beginPath();for(const pl of polys){c.moveTo(pl[0][0]*k,(H-pl[0][1])*k);for(const q of pl)c.lineTo(q[0]*k,(H-q[1])*k)}c.stroke();
-    const out=x0<0||yT-p.h<0||x0+p.w>W||yT>H;c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-yT)*k,p.w*k,p.h*k);c.setLineDash([]);
+    const out=!inside.length;c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-yT)*k,p.w*k,p.h*k);c.setLineDash([]);edgeMarks(c,k,x0,yT-p.h,x0+p.w,yT);
+    imArea={x:p.cx,y:p.cy,w:p.w,h:p.h};if(imSnapApply())return;imPlace();imPinsShow(c,k,lines);
+    fieldNote(out?'Outside the field - nothing burns':clip?'Burns only the part inside the field':'');
     imResult(lines,TLImg.minutes(lines,p.feed),p.w,p.h,out,' · '+p.passes+(p.passes>1?' passes':' pass'));return}
   if(!imPic){$('#imInfo').textContent='Choose an image';imOut=null;imCanSave();return}
   const g=TLImg.prepare(imPic,p),nx=g.w;let L=TLImg.levels(g,p);
   const txt=$('#imText').value.trim();
-  if(txt){const th=Math.round(5.5/p.step),gap=Math.round(0.8/p.step);for(let i=0;i<gap;i++)L.push(new Array(nx).fill(0));L=L.concat(TLImg.textRows(txt,'sans-serif',nx,th,p.power))}
-  const gen=o=>o==='rows'?TLImg.gcode(L,nx,p):TLImg.gcodeObjects(L,nx,Object.assign({},p,{outline:o==='outline'}));
+  if(txt){const th=Math.round(+$('#imTxtH').value/p.step),gap=Math.round(0.8/p.step);for(let i=0;i<gap;i++)L.push(new Array(nx).fill(0));L=L.concat(TLImg.textRows(txt,'sans-serif',nx,th,p.power))}
+  // past the edge: only the rows and columns inside the 55 mm field go into the file (V 2026-12-15)
+  const fx0=p.cx-p.w/2,fy1=p.cy+L.length*p.step/2,c0=Math.max(0,Math.ceil(-fx0/p.step-1e-6)),c1=Math.min(nx,Math.floor((W-fx0)/p.step+1e-6)),
+    r0=Math.max(0,Math.ceil((fy1-H)/p.step-1e-6)),r1=Math.min(L.length,Math.floor(fy1/p.step+1e-6)),clip=c0>0||c1<nx||r0>0||r1<L.length,
+    Lb=clip?L.slice(r0,r1).map(r=>r.slice(c0,c1)):L,nb=clip?Math.max(0,c1-c0):nx,
+    pb=clip?Object.assign({},p,{w:nb*p.step,cx:fx0+(c0+nb/2)*p.step,cy:fy1-(r0+(r1-r0)/2)*p.step}):p;
+  const gen=o=>o==='rows'?TLImg.gcode(Lb,nb,pb):TLImg.gcodeObjects(Lb,nb,Object.assign({},pb,{outline:o==='outline'}));
   const one=gen(p.order),lines=[imMeta(p)].concat(TLImg.repeat(one,p.passes)),hh=L.length*p.step;
-  const x0=p.cx-p.w/2,x1=p.cx+p.w/2,y0=p.cy-hh/2,y1=p.cy+hh/2,out=x0<0||y0<0||x1>W||y1>H;
+  const x0=p.cx-p.w/2,x1=p.cx+p.w/2,y0=p.cy-hh/2,y1=p.cy+hh/2,out=!nb||r1<=r0;
   // preview: burnt dots on the 55 x 55 mm field
   const lo=p.mode==='gray'?p.pmin:0;
   L.forEach((row,r)=>row.forEach((s,cc)=>{if(!s)return;const t=.25+.75*Math.max(0,(s-lo)/Math.max(1,p.power-lo));c.fillStyle='rgba(58,42,26,'+t.toFixed(2)+')';c.fillRect((x0+cc*p.step)*k,(H-(y1-r*p.step))*k,p.step*k+.5,p.step*k+.5)}));
-  c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-y1)*k,p.w*k,hh*k);c.setLineDash([]);
+  c.setLineDash([6,4]);c.strokeStyle=out?'#ff3b30':'#e8720c';c.strokeRect(x0*k,(H-y1)*k,p.w*k,hh*k);c.setLineDash([]);edgeMarks(c,k,x0,y0,x1,y1);
+  imArea={x:p.cx,y:p.cy,w:p.w,h:hh};if(imSnapApply())return;imPlace();imPinsShow(c,k,lines);
+  fieldNote(out?'Outside the field - nothing burns':clip?'Burns only the part inside the field: '+(nb*p.step).toFixed(1)+' x '+((r1-r0)*p.step).toFixed(1)+' mm':'');
   imResult(lines,TLImg.minutes(one,p.feed)*p.passes,p.w,hh,out,p.passes>1?' · '+p.passes+' passes':'');
   if(imPulse){imPulse=false;const b=$('#imInfo');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}
   const run=++imOrdRun;setTimeout(()=>{if(run!==imOrdRun)return;
@@ -1744,19 +1998,96 @@ function imRun(){stepSums();
     if($('#imOrder').selectedOptions[0]?.hidden)$('#imOrder').value='objects'},60);
 }
 let imPulse=false,imOrdRun=0;
+/* The picture is dragged on the field: with the mouse by any place of it, with a finger by the round handle in its middle
+   (elsewhere the finger scrolls the page). It stays inside the field. Snap (V 2026-12-15): Grid - its left or right edge,
+   or its middle, snaps to the 5 mm paper lines when within 1 mm, the same up and down; Pins - it always touches filament
+   pins (1.75 mm) in the tray holes every 10 mm, counted with the tray calibration: an edge 0.875 mm from a hole centre. */
+const PIN=1.75/2;
+function snapGrid(c,s,all){let best=all?1e9:1,to=c;for(const e of [-s/2,0,s/2])for(let g=0;g<=W;g+=5){const d=g-(c+e);if(Math.abs(d)<Math.abs(best)){best=d;to=c+d}}return to}
+function snapPin(c,s,off,all){let best=all?1e9:2,to=c;for(let g=0;g<=60;g+=10)for(const v of [g-off+PIN+s/2,g-off-PIN-s/2]){if(v-s/2<-1e-6||v+s/2>W+1e-6)continue;if(Math.abs(v-c)<Math.abs(best)){best=v-c;to=v}}return to}
+function snapTo(a,all){const T=tray(),x=imSnap(a.x,a.w,W),y=imSnap(a.y,a.h,H);
+  if(SNAP==='grid')return{x:imSnap(snapGrid(x,a.w,all),a.w,W),y:imSnap(snapGrid(y,a.h,all),a.h,H)};
+  if(SNAP==='pins')return{x:snapPin(x,a.w,T.x,all),y:snapPin(y,a.h,T.y,all)};return{x,y}}
+// the holes (tray numbers) whose pins the picture touches: two along its longer side, one along the other
+function imPinsOf(a){if(!a)return[];const T=tray(),L=a.x-a.w/2,R=a.x+a.w/2,B=a.y-a.h/2,U=a.y+a.h/2,eq=(p,q)=>Math.abs(p-q)<.01,out=[];let col=null,row=null;
+  for(let g=0;g<=60;g+=10){if(eq(L,g-T.x+PIN)||eq(R,g-T.x-PIN))col=g;if(eq(B,g-T.y+PIN)||eq(U,g-T.y-PIN))row=g}
+  const inY=[],inX=[];for(let g=0;g<=60;g+=10){if(g-T.y>B+.5&&g-T.y<U-.5)inY.push(g);if(g-T.x>L+.5&&g-T.x<R-.5)inX.push(g)}
+  const pick=(v,two)=>two&&v.length>1?[v[0],v[v.length-1]]:v.length?[v[Math.floor((v.length-1)/2)]]:[];
+  if(col!==null)for(const y of pick(inY,a.h>=a.w))out.push([col,y]);
+  if(row!==null)for(const x of pick(inX,a.w>a.h))out.push([x,row]);return out}
+function pinsDraw(c,k,pins){if(!pins||!pins.length)return;const T=tray();c.save();const q=pins.part;
+  if(q){c.setLineDash([6,4]);c.strokeStyle='#e8720c';c.lineWidth=1.5;c.strokeRect(q[0]*k,(H-q[3])*k,(q[2]-q[0])*k,(q[3]-q[1])*k);c.setLineDash([])}c.fillStyle='#e8720c';c.strokeStyle='#fff';c.lineWidth=1.5;
+  for(const [x,y] of pins){c.beginPath();c.arc((x-T.x)*k,(H-y+T.y)*k,PIN*k,0,7);c.fill();c.stroke()}c.restore()}
+const pinsText=p=>p.map(q=>q[0]+' / '+q[1]).join(', ');
+function snapPaint(){$$('.snapOpts button').forEach(b=>b.classList.toggle('on',b.dataset.s===SNAP));$$('#tSnapI, #tSnapC').forEach(b=>{b.classList.toggle('set',SNAP!=='off');b.title='Snap: '+SNAP})}
+$$('.snapOpts button').forEach(b=>b.onclick=()=>{SNAP=b.dataset.s;try{localStorage.setItem('tlSnap',SNAP)}catch(e){}snapPaint();imSnapDue=SNAP!=='off';tClose();imRun();render()});
+snapPaint();
+let imArea=null;
+function imPlace(a){const h=$('#imMove');if(!h)return;a=a||imArea;const K=$$('.imK');
+  if(!a||dTool||$('#p-img .mb.on')){h.style.display='none';K.forEach(e=>e.style.display='none');return}
+  // a corner past the edge of the field is hidden (it would stand over the settings card); the others still resize
+  K.forEach((e,i)=>{const x=a.x+(i%2?1:-1)*a.w/2,y=a.y+(i<2?1:-1)*a.h/2;e.style.display=x>=0&&x<=W&&y>=0&&y<=H?'block':'none';e.style.left=x/W*100+'%';e.style.top=(H-y)/H*100+'%'})
+  const coarse=matchMedia('(pointer:coarse)').matches&&!h.classList.contains('on'),px=v=>v/W*100+'%';h.style.display='';
+  if(coarse)Object.assign(h.style,{left:'calc('+px(a.x)+' - 20px)',top:'calc('+px(H-a.y)+' - 20px)',width:'40px',height:'40px'});
+  else Object.assign(h.style,{left:px(a.x-a.w/2),top:px(H-a.y-a.h/2),width:px(a.w),height:px(a.h)})}
+// the picture may stand past the edge of the field (only the part inside burns); 1 mm of it stays in, so it is found
+function imSnap(c,size,max){return Math.min(max+size/2-1,Math.max(1-size/2,c))}
+(function(){const cv=$('#imCv'),h=document.createElement('div');h.id='imMove';h.title='Drag the picture to its place';h.innerHTML='<i>✥</i>';cv.parentNode.appendChild(h);
+  let s=null,to=null;
+  h.addEventListener('pointerdown',e=>{if(!imArea)return;e.preventDefault();h.setPointerCapture(e.pointerId);s={x:e.clientX,y:e.clientY,a:imArea,k:cv.getBoundingClientRect().width/W};to=null});
+  h.addEventListener('pointermove',e=>{if(!s)return;const dx=(e.clientX-s.x)/s.k,dy=(s.y-e.clientY)/s.k;if(!to&&Math.hypot(dx,dy)<.5)return;
+    h.classList.add('on');to=Object.assign(snapTo({x:s.a.x+dx,y:s.a.y+dy,w:s.a.w,h:s.a.h},false),{w:s.a.w,h:s.a.h});imPlace(to)});
+  const end=ok=>{if(!s)return;s=null;h.classList.remove('on');h.dataset.moved=to?'1':'';if(ok&&to){$('#imCx').value=+to.x.toFixed(2);$('#imCy').value=+to.y.toFixed(2);imRun()}else imPlace()};
+  h.addEventListener('pointerup',()=>end(true));h.addEventListener('pointercancel',()=>end(false));
+  for(let i=0;i<4;i++){const q=document.createElement('div');q.className='imK';q.title='Drag for the size';cv.parentNode.appendChild(q);let z=null,nw=null;
+    const mm=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,H-(e.clientY-r.top)/r.height*H]};
+    q.addEventListener('pointerdown',e=>{if(!imArea)return;e.preventDefault();q.setPointerCapture(e.pointerId);const a=imArea;
+      z={ax:a.x-(i%2?1:-1)*a.w/2,ay:a.y-(i<2?1:-1)*a.h/2,r:a.h/a.w,sx:i%2?1:-1,sy:i<2?1:-1};nw=null});
+    q.addEventListener('pointermove',e=>{if(!z)return;const [x]=mm(e),w=Math.max(2,(x-z.ax)*z.sx),hh=w*z.r;
+      nw={x:z.ax+z.sx*w/2,y:z.ay+z.sy*hh/2,w,h:hh};imPlace(nw)});
+    const done=ok=>{if(!z)return;z=null;if(ok&&nw){$('#imW').value=+nw.w.toFixed(1);$('#imCx').value=+nw.x.toFixed(2);$('#imCy').value=+nw.y.toFixed(2);imSnapDue=true;imRun()}else imPlace()};
+    q.addEventListener('pointerup',()=>done(true));q.addEventListener('pointercancel',()=>done(false))}})();
+// Grid and Pins once when chosen, for a new picture or a new size: moved - draw again
+// the edges of the field the picture crosses, in red
+// a picture past the edge: the warning sits on the field, at its top, not in the Result line (V 2026-12-18)
+function fieldNote(s){imNote=s||'';const e=$('#fNote');e.hidden=!imNote;e.textContent=imNote;e.parentNode.classList.toggle('noted',!!imNote)}
+function edgeMarks(c,k,x0,y0,x1,y1){c.save();c.strokeStyle='#e5484d';c.lineWidth=5;c.beginPath();const t=v=>Math.min(Math.max(v,0),W);
+  if(x0<0){c.moveTo(1,(H-t(y1))*k);c.lineTo(1,(H-t(y0))*k)}if(x1>W){c.moveTo(W*k-1,(H-t(y1))*k);c.lineTo(W*k-1,(H-t(y0))*k)}
+  if(y0<0){c.moveTo(t(x0)*k,H*k-1);c.lineTo(t(x1)*k,H*k-1)}if(y1>H){c.moveTo(t(x0)*k,1);c.lineTo(t(x1)*k,1)}c.stroke();c.restore()}
+// lines of a cut cut at the edges of the field (Liang-Barsky), each piece a line of its own
+function clipPolys(polys){const out=[];for(const pl of polys){let cur=null;
+    for(let i=1;i<pl.length;i++){let [ax,ay]=pl[i-1],[bx,by]=pl[i],t0=0,t1=1;const dx=bx-ax,dy=by-ay;let ok=true;
+      for(const [pp,q] of [[-dx,ax],[dx,W-ax],[-dy,ay],[dy,H-ay]]){if(pp===0){if(q<0){ok=false;break}continue}const r=q/pp;if(pp<0){if(r>t1){ok=false;break}if(r>t0)t0=r}else{if(r<t0){ok=false;break}if(r<t1)t1=r}}
+      if(!ok){cur=null;continue}const s=[ax+t0*dx,ay+t0*dy],e=[ax+t1*dx,ay+t1*dy];
+      if(cur&&t0===0)cur.push(e);else{cur=[s,e];out.push(cur)}if(t1<1)cur=null}}
+  return out}
+function imSnapApply(){const due=imSnapDue;imSnapDue=false;if(SNAP==='off'||!due)return false;
+  const s=snapTo(imArea,true);if(Math.abs(s.x-imArea.x)<.005&&Math.abs(s.y-imArea.y)<.005)return false;
+  $('#imCx').value=+s.x.toFixed(3);$('#imCy').value=+s.y.toFixed(3);imRun();return true}
+// the line goes into the file after its first line, so Control shows the same pins
+function imPinsShow(c,k,lines){if(imRamp)$('#imPins').textContent=imRamp.a===null?'Burnt? Tap the darkest patch that still differs from black, then the lightest one you still see.':'Darkest: '+imRamp.a+'. Now tap the lightest patch you still see.';if(SNAP!=='pins')return;const pins=imPinsOf(imArea);pinsDraw(c,k,pins);
+  $('#imPins').textContent=pins.length?'Pins in holes '+pinsText(pins)+'. Push the part against them.':'No hole along its edges: make it bigger or move it.';
+  const a=imArea,r=v=>+v.toFixed(2);if(pins.length)lines.splice(1,0,'; TinyLaser pins '+pins.map(q=>q[0]+'/'+q[1]).join(' ')+' part '+[a.x-a.w/2,a.y-a.h/2,a.x+a.w/2,a.y+a.h/2].map(r).join(','))}
 function imLater(){clearTimeout(imTimer);imTimer=setTimeout(imRun,250)}
 $('#imMatSel').onchange=()=>imPickMat($('#imMatSel').value);
 $('#imRecipe').onchange=imApply;
+$('#imUndo').onclick=imApply;
+$('#imDel').onclick=async()=>{const i=+$('#imRecipe').value,m=allMats()[i];if(!m||m.src!=='user')return;
+  if(!await ask('Delete '+matLabel(m)+'?','The material is removed from the engraver.','Delete'))return;
+  MATS.splice(i-FIXED.length,1);try{await saveMats();showMats();imPickMat(allMats().some(x=>x.mat===m.mat)?m.mat:allMats()[0].mat);toast('Deleted')}catch(e){toast('Save failed: '+e.message)}};
 $('#imMode').onchange=()=>{imChanged=true;imMatNote();imModeVis();imLater()};
 // Brightness, Contrast and Invert belong to the picture, not to the material
 $('#imOrder').addEventListener('change',()=>{imPulse=true;imLater()});
 $$('#imBr, #imCo, #imInv').forEach(e=>e.addEventListener('input',()=>{$('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imLater()}));
 $$('#p-img input.inp, #imText').forEach(e=>e.addEventListener('input',()=>{if(Object.entries(imF).some(([k,s])=>MATF.includes(k)&&s==='#'+e.id)){imChanged=true;imMatNote()}if(e.id!=='imName'){imTest=null;imLater()}}));
-$('#imMat').onclick=async()=>{const cur=allMats()[+$('#imRecipe').value]||{},n=prompt('Material name, e.g. "Oak 4 mm":',cur.mat||'');if(!n||!n.trim())return;
+$('#imMat').onclick=async()=>{const cur=allMats()[+$('#imRecipe').value]||{},n=await askText('Save as a material','Name, e.g. "Oak 4 mm". A built-in name can not be used.',cur.mat||'','Save');if(!n||!n.trim())return;
   const v=k=>parseFloat($(imF[k]).value),mode=$('#imMode').value,purpose=mode==='cut'?'cut':cur.purpose||purposeOf({mode});
   const m={name:n.trim(),mat:n.trim(),purpose,mode};for(const k of MATF)if(!isNaN(v(k)))m[k]=v(k);m.feed=Math.round(m.feed);m.power=Math.round(m.power);
-  const old=MATS.findIndex(x=>(x.mat||x.name)===m.mat&&purposeOf(x)===purpose&&!x.variant);
-  if(old>=0){if(!await ask('Replace '+matLabel(m)+'?','A material with this name and purpose exists.','Replace'))return;MATS[old]=m}else MATS.push(m);
+  if(builtIn(m.mat)){toast(m.mat+' is built in and stays as it is - choose another name',6000);return}
+  if(cur.variant&&cur.mat===m.mat&&cur.purpose===purpose)m.variant=cur.variant;
+  const old=MATS.findIndex(x=>sameRec({mat:x.mat||x.name,purpose:purposeOf(x),variant:x.variant},m));
+  if(old>=0){if(!await ask('Replace your '+matLabel(m)+'?','You saved it before; the new values take its place.','Replace'))return;MATS[old]=m}
+  else MATS.push(m);
   try{await saveMats();showMats();$('#imMatSel').value=m.mat;imRecipes();$('#imRecipe').value=String(FIXED.length+MATS.indexOf(m));imChanged=false;imMatNote();toast('Material saved')}catch(e){toast('Save failed: '+e.message)}};
 // Take photo: phones open the camera (capture), computers fall back to choosing a file.
 // The picture stays in the browser (only the G-code goes to the engraver); a phone photo is cut down once
@@ -1792,16 +2123,20 @@ async function imLoad(f){
       imSetBase(imCanvas(im,im.naturalWidth,im.naturalHeight));imFit(imBase);imSvg=null;if($('#imMode').value==='cut')toast('Cut needs an SVG drawing; pick another mode for a photo',5000)}}
   catch(e){toast('This file cannot be opened'+(e&&e.message?': '+e.message:''));return}
   imRun()}
-$('#imPick').onclick=()=>$('#imFile').click();$('#imShot').onclick=()=>$('#imCam').click();
+$('#imPick').onclick=()=>$('#imFile').click();
+// start from an empty field: the same as Blank in the drawing tools, with the tools opened (V 2026-12-18)
+$('#imBlank').onclick=()=>{if($('#dBar').hidden)$('#dOpen').click();$('#dBlank').click()};$('#imShot').onclick=()=>$('#imCam').click();
 $('#imFile').onchange=$('#imCam').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)imLoad(f)};
 
 /* ---------- drawing on the picture (Pen, Line, Rectangle, Circle, Text, Eraser, Undo / Redo), as in THXYLaser ----------
    The objects are kept in the picture's own pixels on top of the loaded picture (imBase) and drawn into it in black
    (the eraser in white), so they go through the same mode, sliders and material as the picture. Blank = a white field. */
-let imBase=null,dObjs=[],dRedo=[],dTool='',dDrag=null;
-function imSetBase(c){if($('#st1').open)$('#st2').open=true;imBase=c;dObjs=[];dRedo=[];imCompose()}
-// A picture just chosen: as large as fits the work area (a 42.5 x 55 mm half card comes out 42.5 x 55), centred
-function imFit(c){if(!c)return;const a=c.width/c.height;$('#imW').value=(Math.min(W,H*a)).toFixed(1);$('#imCx').value=W/2;$('#imCy').value=H/2}
+let imBase=null,dObjs=[],dRedo=[],dTool='',dDrag=null,dPrev=null;  // dPrev: what Blank replaced, for Undo
+function imSetBase(c){imRamp=null;if($('#st1').open)$('#st2').open=true;imBase=c;dObjs=[];dRedo=[];dPrev=null;imCompose()}
+// a new picture takes half the field, in the middle, so that it shows it can be moved (V 2026-12-15)
+function imFit(c,full){if(!c)return;imSnapDue=true;const a=c.width/c.height,k=full?1:.5;$('#imW').value=(Math.min(W,H*a)*k).toFixed(1);$('#imCx').value=W/2;$('#imCy').value=H/2}
+$('#imFitB').onclick=()=>{imFit(imPic||(imSvg&&{width:imSvg.w,height:imSvg.h}),true);imRun()};
+$('#imCtrB').onclick=()=>{$('#imCx').value=W/2;$('#imCy').value=H/2;imSnapDue=true;imRun()};
 function dPaint(x,o){x.save();x.lineCap=x.lineJoin='round';x.lineWidth=o.lw;x.strokeStyle=x.fillStyle=o.t==='erase'?'#fff':'#000';x.beginPath();
   if(o.t==='pen'||o.t==='erase'){o.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(o.pts.length===1)x.lineTo(o.pts[0][0]+.1,o.pts[0][1]);x.stroke()}
   else if(o.t==='line'){x.moveTo(o.a[0],o.a[1]);x.lineTo(o.b[0],o.b[1]);x.stroke()}
@@ -1810,20 +2145,22 @@ function dPaint(x,o){x.save();x.lineCap=x.lineJoin='round';x.lineWidth=o.lw;x.st
   else if(o.t==='text'){x.font='bold '+o.size+'px sans-serif';x.textBaseline='middle';x.fillText(o.str,o.a[0],o.a[1])}
   x.restore()}
 function imCompose(){if(!imBase){imPic=null}else{const c=document.createElement('canvas');c.width=imBase.width;c.height=imBase.height;const x=c.getContext('2d');x.drawImage(imBase,0,0);dObjs.forEach(o=>dPaint(x,o));imPic=c}
-  $('#dUndo').disabled=!dObjs.length;$('#dRedo').disabled=!dRedo.length}
+  $('#dUndo').disabled=!dObjs.length&&!dPrev;$('#dRedo').disabled=!dRedo.length}
 // field mm <-> the picture's pixels, by where the picture stands now (width, centre)
 function dMap(){const p=imParams(),k=$('#imCv').width/W;return{p,k,s:imBase.width/p.w,x0:p.cx-p.w/2,yT:p.cy+p.h/2}}
 function dPt(e){const cv=$('#imCv'),r=cv.getBoundingClientRect(),m=dMap(),px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
   return[(px/m.k-m.x0)*m.s,(m.yT-(H-py/m.k))*m.s]}
-function dTools(t){dTool=dTool===t?'':t;$$('#dBar button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===dTool));$('#imCv').style.cursor=dTool?'crosshair':'';$('#imCv').style.touchAction=dTool?'none':''}
+function dTools(t){dTool=dTool===t?'':t;$$('#dBar button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===dTool));$('#imCv').style.cursor=dTool?'crosshair':'';$('#imCv').style.touchAction=dTool?'none':'';imPlace()}
 $$('#dBar button[data-t]').forEach(b=>b.onclick=()=>{if($('#imMode').value==='cut'){toast('Drawing is for engraving; Cut follows an SVG');return}
   if(!imBase){imSetBase(dBlankCanvas());imRun()}dTools(b.dataset.t)});
 const dBlankCanvas=()=>{const c=document.createElement('canvas');c.width=c.height=1200;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,1200);return c};
 $('#dBlank').onclick=async()=>{if((imBase||dObjs.length)&&!await ask('Start on an empty field?','The picture and the drawing go away.','Empty field'))return;
-  imTest=null;imSvg=null;imSetBase(dBlankCanvas());if($('#imMode').value==='cut')$('#imMode').value='threshold';imModeVis();$('#imName').value='drawing.nc';imRun();if(!dTool)dTools('pen')};
+  const prev={base:imBase,objs:dObjs,svg:imSvg,mode:$('#imMode').value,name:$('#imName').value};
+  imTest=null;imSvg=null;imSetBase(dBlankCanvas());dPrev=prev;$('#dUndo').disabled=false;if($('#imMode').value==='cut')$('#imMode').value='threshold';imModeVis();$('#imName').value='drawing.nc';imRun();if(!dTool)dTools('pen')};
 // the pen button in the picture's corner shows the tools over the picture; closing them ends drawing
 $('#dOpen').onclick=()=>{const b=$('#dBar');b.hidden=!b.hidden;$('#dOpen').classList.toggle('on',!b.hidden);if(b.hidden&&dTool)dTools(dTool)};
-$('#dUndo').onclick=()=>{if(dObjs.length){dRedo.push(dObjs.pop());imCompose();imRun()}};
+$('#dUndo').onclick=()=>{if(dObjs.length){dRedo.push(dObjs.pop());imCompose();imRun()}
+  else if(dPrev){const q=dPrev;dPrev=null;imBase=q.base;dObjs=q.objs;dRedo=[];imSvg=q.svg;$('#imMode').value=q.mode;$('#imName').value=q.name;imModeVis();imCompose();imRun()}};
 $('#dRedo').onclick=()=>{if(dRedo.length){dObjs.push(dRedo.pop());imCompose();imRun()}};
 (function(){const cv=$('#imCv');let snap=null;
   cv.addEventListener('pointerdown',e=>{if(!dTool||!imBase)return;e.preventDefault();cv.setPointerCapture(e.pointerId);imTest=null;
@@ -1834,7 +2171,7 @@ $('#dRedo').onclick=()=>{if(dRedo.length){dObjs.push(dRedo.pop());imCompose();im
     const c=cv.getContext('2d'),m=dMap();c.putImageData(snap,0,0);c.save();c.translate(m.x0*m.k,(H-m.yT)*m.k);c.scale(m.k/m.s,m.k/m.s);
     const o=Object.assign({},dDrag);if(o.t==='text')o.size=Math.max(Math.abs(o.b[1]-o.a[1]),5*m.s),o.str='Text';dPaint(c,o);c.restore()});
   const end=async()=>{if(!dDrag)return;const o=dDrag,m=dMap();dDrag=null;
-    if(o.t==='text'){const s=prompt('Text:');if(!s||!s.trim()){imRun();return}o.str=s.trim();const h=Math.abs(o.b[1]-o.a[1]);o.size=h>1*m.s?h:5*m.s;o.a=[Math.min(o.a[0],o.b[0]),(o.a[1]+o.b[1])/2]}
+    if(o.t==='text'){const s=await askText('Text','Burnt in the picture where you drew the box.','','Add');if(!s||!s.trim()){imRun();return}o.str=s.trim();const h=Math.abs(o.b[1]-o.a[1]);o.size=h>1*m.s?h:5*m.s;o.a=[Math.min(o.a[0],o.b[0]),(o.a[1]+o.b[1])/2]}
     dObjs.push(o);dRedo=[];imCompose();imRun()};
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{dDrag=null;imRun()})})();
 
@@ -1843,25 +2180,45 @@ $('#dRedo').onclick=()=>{if(dRedo.length){dObjs.push(dRedo.pop());imCompose();im
 function tBlock(levels,p){const all=TLImg.gcode(levels,levels[0].length,p);return{body:all.slice(3,-2),min:TLImg.minutes(all,p.feed)}}
 function tFill(w,h,step,s){const nx=Math.round(w/step),L=[];for(let r=0;r<Math.round(h/step);r++)L.push(new Array(nx).fill(s));return L}
 function tText(t,w,step,s){return TLImg.textRows(t,'sans-serif',Math.round(w/step),Math.round(2.4/step),s)}
-function tMake(parts,name,info){const lines=['; TinyLaser test '+name,'G21','G90','M3 S0'];let min=0;for(const b of parts){lines.push(...b.body);min+=b.min}lines.push('M5 S0');
-  imTest={lines,min,info};$('#imName').value=name+'.nc';imRun();toast('Test pattern ready - check it on the picture, then Save and choose')}
+function tMake(parts,name,info,cells,hint){const lines=['; TinyLaser test '+name,'G21','G90','M3 S0'];let min=0;for(const b of parts){lines.push(...b.body);min+=b.min}lines.push('M5 S0');
+  imTest={lines,min,info,cells,hint,picked:null};$('#imName').value=name+'.nc';imRun();toast('Test pattern ready - Save and choose, burn it, then tap the square you like here')}
 // Power x speed: 5 x 5 squares of 5 mm, power 20-100 % down the rows, feed 200-1000 across; labels at the material's power and feed
-$('#tGrid').onclick=()=>{const b=imParams(),pw=[20,40,60,80,100],fd=[200,400,600,800,1000],cell=5,gap=1.5,lab=7,top=4,step=0.1,parts=[];
+$('#tGrid').onclick=()=>{tCentre();const b=imParams(),pw=[20,40,60,80,100],fd=[200,400,600,800,1000],cell=5,gap=1.5,lab=7,top=4,step=0.1,parts=[];
   const W0=lab+5*(cell+gap)-gap,H0=top+5*(cell+gap)-gap,x0=b.cx-W0/2,yT=b.cy+H0/2,lp={step,feed:b.feed,power:b.power,overscan:1};
   fd.forEach((f,c)=>parts.push(tBlock(tText('F'+f,cell+gap-0.5,step,b.power),Object.assign({},lp,{cx:x0+lab+c*(cell+gap)+cell/2,cy:yT-top/2,w:cell+gap-0.5}))));
   pw.forEach((s,r)=>{const cy=yT-top-r*(cell+gap)-cell/2;parts.push(tBlock(tText(s+'%',lab-1,step,b.power),Object.assign({},lp,{cx:x0+(lab-1)/2,cy,w:lab-1})));
     fd.forEach((f,c)=>parts.push(tBlock(tFill(cell,cell,step,s*10),{step,feed:f,power:s*10,overscan:1,cx:x0+lab+c*(cell+gap)+cell/2,cy,w:cell})))});
-  tMake(parts,'test-power-speed','power 20-100 % x feed 200-1000')};
+  const cells=[];pw.forEach((s,r)=>fd.forEach((f,c)=>{const x=x0+lab+c*(cell+gap),y=yT-top-r*(cell+gap)-cell;cells.push({x0:x,y0:y,x1:x+cell,y1:y+cell,v:{power:s,feed:f},t:s+' %, F'+f})}));
+  tMake(parts,'test-power-speed','power 20-100 % x feed 200-1000',cells,'Burnt? Tap the square you like: its power and feed go to 5')};
 // Line spacing: the material's power and feed at 5 dot sizes
-$('#tLine').onclick=()=>{const b=imParams(),st=[0.06,0.08,0.1,0.15,0.2],cell=6,gap=2,parts=[],W0=5*(cell+gap)-gap,x0=b.cx-W0/2,yT=b.cy+(cell+4)/2;
+$('#tLine').onclick=()=>{tCentre();const b=imParams(),st=[0.06,0.08,0.1,0.15,0.2],cell=6,gap=2,parts=[],W0=5*(cell+gap)-gap,x0=b.cx-W0/2,yT=b.cy+(cell+4)/2;
   st.forEach((s,i)=>{const cx=x0+i*(cell+gap)+cell/2;parts.push(tBlock(tFill(cell,cell,s,b.power),{step:s,feed:b.feed,power:b.power,overscan:1,cx,cy:yT-cell/2,w:cell}));
     parts.push(tBlock(tText(String(s),cell+gap-0.5,0.1,b.power),{step:0.1,feed:b.feed,power:b.power,overscan:1,cx,cy:yT-cell-2,w:cell+gap-0.5}))});
-  tMake(parts,'test-line-spacing','dot 0.06-0.2 mm at '+b.power/10+' %, F'+b.feed)};
+  const cells=st.map((s,i)=>{const x=x0+i*(cell+gap);return{x0:x,y0:yT-cell,x1:x+cell,y1:yT,v:{step:s},t:'dot '+s+' mm'}});
+  tMake(parts,'test-line-spacing','dot 0.06-0.2 mm at '+b.power/10+' %, F'+b.feed,cells,'Burnt? Tap the square where the lines just touch: its dot goes to 5')};
 // Grey ramp: a picture of 10 grey patches, put through the mode, picture settings, power and feed chosen above
-$('#tRamp').onclick=()=>{const c=document.createElement('canvas');c.width=1000;c.height=260;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1000,260);
+$('#tRamp').onclick=()=>{tCentre();const c=document.createElement('canvas');c.width=1000;c.height=260;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1000,260);
   for(let i=0;i<10;i++){x.fillStyle='rgb('+i*25+','+i*25+','+i*25+')';x.fillRect(i*100+6,0,88,180);x.fillStyle='#000';x.font='bold 54px sans-serif';x.textAlign='center';x.fillText(String(i*25),i*100+50,245)}
-  imSetBase(c);imSvg=null;imTest=null;$('#imW').value=50;$('#imName').value='test-grey-ramp.nc';if($('#imMode').value==='cut')$('#imMode').value='jarvis';imModeVis();imRun();
-  toast('Grey ramp: 0 (black) to 225 - see which patches come out different')};
+  imSetBase(c);imRamp={a:null};imSvg=null;imTest=null;$('#imW').value=50;$('#imName').value='test-grey-ramp.nc';if($('#imMode').value==='cut')$('#imMode').value='jarvis';imModeVis();imRun();
+  toast('Grey ramp ready - Save and choose, burn it, then tap two patches here')};
+const tCentre=()=>{$('#imCx').value=W/2;$('#imCy').value=H/2};
+/* After burning a test: a tap on the picture takes the values of that square (Power x speed: power and feed;
+   Line spacing: the dot). On the grey ramp two taps - the darkest patch that still differs from black, then the
+   lightest one still seen - set Brightness and Contrast so that the picture's black lands on the first and its
+   white on the patch after the second (the first one not seen). V 2026-12-15 */
+function imTap(e){if(dTool||$('#p-img .mb.on'))return;const r=$('#imCv').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=H-(e.clientY-r.top)/r.height*H;
+  if(imTest&&imTest.cells){const c=imTest.cells.find(q=>x>=q.x0&&x<=q.x1&&y>=q.y0&&y<=q.y1);if(!c)return;
+    if(c.v.power)$('#imPow').value=c.v.power;if(c.v.feed)$('#imFeed').value=c.v.feed;if(c.v.step)$('#imStep').value=c.v.step;
+    imTest.picked=c;imChanged=true;imMatNote();stepSums();imRun();toast('Set: '+c.t+'. Save as a material to keep it.',5000);return}
+  if(imRamp&&imArea){const u=(x-(imArea.x-imArea.w/2))/imArea.w;if(u<0||u>1)return;const v=Math.min(9,Math.floor(u*10))*25;
+    if(imRamp.a===null){imRamp.a=v;$('#imPins').textContent='Darkest: '+v+'. Now tap the lightest patch you still see.';return}
+    const a=Math.min(imRamp.a,v),b=Math.min(255,Math.max(imRamp.a,v)+25),f=(b-a)/255,C=66045*(f-1)/(259+255*f),B=a-128+128*f;
+    const st=q=>Math.max(-100,Math.min(100,Math.round(q/2.55/5)*5));$('#imCo').value=st(C);$('#imBr').value=st(B);
+    $('#imCoV').textContent=$('#imCo').value;$('#imBrV').textContent=$('#imBr').value;imRamp={a:null};
+    $('#imPins').textContent='';toast('Brightness '+$('#imBr').value+', contrast '+$('#imCo').value+' - set for this picture',5000);imRun()}}
+$('#imCv').addEventListener('click',imTap);
+// over the picture the drag handle gets the tap: a tap, not a drag, goes on to imTap
+$('#imMove').addEventListener('click',e=>{if(!$('#imMove').dataset.moved)imTap(e)});
 
 /* ---------- Save and choose, and back from Control with Edit picture ---------- */
 // the picture (up to 1200 px) and every setting of the last 5 files made here, so Control can bring them back
@@ -1882,7 +2239,7 @@ async function picBack(name){let st;try{st=JSON.parse(localStorage.getItem('tlPi
   $('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imChanged=!!st.changed;imModeVis();imMatNote();showTab('img');imRun()}
 var imSaving=false;   // var: render() reads it before this line runs
 // Save and choose: there is a job, it fits the field, the card is free and nothing is being saved - one rule for every caller
-function imCanSave(){$('#imSave').disabled=!imOut||imOut.bad||imSaving||busy()}
+function imCanSave(){$('#imSave').disabled=!imOut||imOut.bad||imSaving||busy()||acting()}
 $('#imSave').onclick=async()=>{
   if(!imOut||imOut.bad)return;if(busy()){toast('The TF card is in use while a job runs');return}let n=$('#imName').value.trim().replace(/[^A-Za-z0-9_.-]+/g,'-');if(!/\.(nc|gcode|gc)$/i.test(n))n+='.nc';
   if(files.some(f=>f.name===n)&&!await ask('Replace '+n+'?','A file with this name is already on the card.','Replace'))return;
@@ -1894,7 +2251,7 @@ $('#imSave').onclick=async()=>{
 /* ---------- backup: config.yaml and the user's materials in one file ---------- */
 const BK_SD='tinylaser-backup.json';
 async function bkMake(){const r=await fetch('/flash/config.yaml',{cache:'no-store'});if(!r.ok)throw new Error('config.yaml HTTP '+r.status);
-  return JSON.stringify({tinylaser:'0.1.17',saved:new Date().toISOString(),config:await r.text(),materials:MATS},null,1)}
+  return JSON.stringify({tinylaser:'0.1.18',saved:new Date().toISOString(),config:await r.text(),materials:MATS},null,1)}
 // config.yaml and the user's materials are replaced, then the engraver restarts
 async function bkPut(config,materials,title,text,btn){
   if(busy()){toast('Not while the engraver works');return}
@@ -1924,7 +2281,7 @@ async function loadStats(){
   try{const o=await send('$ST'),v={};for(const l of o){const m=l.match(/Stats: (\w+)=([^\]]*)/);if(m)v[m[1]]=m[2]}
     $('#stJobs').textContent=(v.jobs||0)+' · '+fmtH(v.jobs_s);$('#stLaser').textContent=fmtH(v.laser_s);$('#stRun').textContent=fmtH(v.run_s);$('#stBoots').textContent=v.boots||'-';
     const up=+v.uptime_s||0;$('#stBoot').textContent=(v.reset||'-')+' · '+new Date(Date.now()-up*1000).toLocaleString([], {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
-    $('#stFw').textContent='TinyLaser 0.1.17'+(S.fw?' ('+S.fw+')':'');
+    $('#stFw').textContent='TinyLaser 0.1.18'+(S.fw?' ('+S.fw+')':'');
     const q=+v.rssi;$('#stRssi').textContent=v.rssi?q+' dBm ('+(q>-55?'excellent':q>-67?'good':q>-75?'fair':'weak')+')':S.mode==='AP'?'own network':'-';
     $('#stIp').textContent=S.ip||'-';$('#stUp').textContent=fmtH(up);
     const kb=x=>x?Math.round(x/1024)+' kB':'-';$('#stHeap').textContent=kb(+v.heap);$('#stMin').textContent=kb(+v.heap_min);$('#stBlk').textContent=kb(+v.heap_block);
@@ -1936,7 +2293,7 @@ setInterval(()=>{if($('#p-stats').classList.contains('on')&&!document.hidden&&!c
 // Feedback: the TinyMakerWiFi form in its TinyLaser mode, with the version, build and theme attached (as TinyMaker does)
 function fbLinks(){const th=document.documentElement.getAttribute('data-theme')||'';
   $$('a.mnLink').forEach(a=>a.href='https://slibbinas.github.io/TinyLaser/manual/'+(th?'?theme='+th:''));
-  $$('a.fbLink').forEach(a=>a.href='https://tinymakerwifi.com/feedback/?device=tinylaser&fw='+encodeURIComponent('0.1.17')+(S.fw?'&build='+encodeURIComponent(S.fw):'')+(th?'&theme='+th:''))}
+  $$('a.fbLink').forEach(a=>a.href='https://tinymakerwifi.com/feedback/?device=tinylaser&fw='+encodeURIComponent('0.1.18')+(S.fw?'&build='+encodeURIComponent(S.fw):'')+(th?'&theme='+th:''))}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a.fbLink,a.mnLink'))fbLinks()},true);  // the theme may have changed since
 // Start / Pause / Stop / Home icons: one size (font glyphs ▶ ■ ⌂ each drew at their own size)
 const IC={repeat:'<path d="M8 2.5a5.5 5.5 0 1 0 5.2 3.7l-1.9.6A3.5 3.5 0 1 1 8 4.5V7l4.2-3.5L8 0z"/>',play:'<path d="M4 2.5v11l9.5-5.5z"/>',pause:'<path d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"/>',stop:'<path d="M3 3h10v10H3z"/>',frame:'<path d="M1.5 3.5h13v9h-13zM3 5v6h10V5z" fill-rule="evenodd"/>',fire:'<path d="M8 .8l1.5 4.6 4.7-1.4-2.9 3.9 2.9 3.9-4.7-1.4L8 15.2l-1.5-4.8-4.7 1.4 2.9-3.9-2.9-3.9 4.7 1.4z"/>',home:'<path d="M8 1.8 1.5 7.6h2v6.6h3.8v-4.3h1.4v4.3h3.8V7.6h2z"/>'};
@@ -1944,14 +2301,15 @@ function btnSet(sel,ic,label){const b=$(sel),h='<svg class="ic" viewBox="0 0 16 
 btnSet('#bStop','stop','Stop');btnSet('#bHome','home','Home');btnSet('#bFrame','frame','Frame');
 // Image steps: an accordion - opening one closes the others, so the settings fit without scrolling;
 // each closed step shows what is set in it
-$$('details.step').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)$$('details.step').forEach(o=>{if(o!==d)o.open=false});stepSums()}));
+$$('details.step:not(.cs)').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)$$('details.step:not(.cs)').forEach(o=>{if(o!==d)o.open=false});stepSums()}));
+$$('details.cs').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)$$('details.cs').forEach(o=>{if(o!==d)o.open=false});render()}));
 function stepSums(){const s=(id,v)=>{const e=$(id);if(e)e.textContent=v||''};
   s('#sv1',(imSvg||imPic)?($('#imName').value||'').replace(/\.nc$/,'')||'chosen':'');
   const m=$('#imMatSel').value,w=$('#imRecipe').selectedOptions[0];s('#sv2',m?m+(w?' · '+w.textContent:''):'');
   const md=$('#imMode').selectedOptions[0];s('#sv3',md?md.textContent:'');
-  s('#sv4',$('#imW').value?(+$('#imW').value).toFixed(1)+' x '+(+$('#imH').value||0).toFixed(1)+' mm':'');
   s('#sv5',$('#imPow').value?$('#imPow').value+' % · F'+$('#imFeed').value+($('#imPass').value>1?' · '+$('#imPass').value+' passes':''):'')}
-function showTab(p){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(armed)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
+// Leaving Control switches the beam off and goes back to Move: no beam, calibration or forced tray in another tab
+function showTab(p){tClose();if(!$('#dBar').hidden)$('#dOpen').click();if(p!=='ctl'&&(firing||MODE!=='move'))setMode('move');$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(firing)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
 // Anonymous install count and crash reports (firmware Telemetry module, $TE), and the count of engravers on TinyLaser
 async function teleShow(){try{for(const l of await send('$TE')){const m=l.match(/Telemetry: (on|off)/);if(m)$('#swTele').classList.toggle('on',m[1]==='on')}}catch(e){}}
 $('#swTele').onclick=async()=>{const v=!$('#swTele').classList.contains('on');try{const r=await send('$TE='+(v?1:0));if(r.some(l=>/error=busy/.test(l)))toast('Not while the engraver works');teleShow()}catch(e){toast(e.message)}};
@@ -1962,20 +2320,14 @@ function comShow(){if(comDone)return;comDone=true;
     $('#stCom').textContent=s.lasers+(top?' · most on '+top:'');$('#stComBox').style.display=''})
   .catch(()=>{comDone=false})}  // offline (its own network): try again next time
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
-// Computer: Before start and Move head share the space below the job - one open, the other folded, so the column
-// keeps the picture's height. Phone: one long column anyway, so both stay open.
-const wide=matchMedia('(min-width:760px)');
-const accordion=()=>{if(!wide.matches){$('#cPrep').open=true;$('#cMove').open=true}else if($('#cPrep').open&&$('#cMove').open)$('#cMove').open=false};
-$('#cMove').addEventListener('toggle',()=>{if(wide.matches)$('#cPrep').open=!$('#cMove').open});
-$('#cPrep').addEventListener('toggle',()=>{if(!wide.matches)return;if($('#cPrep').open)$('#cMove').open=false;else if(!$('#cMove').open)$('#cMove').open=true});
-wide.addEventListener('change',accordion);accordion();
-measure($('#jCv'));measure($('#imCv'));
+measure($('#jCv'));measure($('#imCv'));bgPaint();
 {const fx=document.createElement('canvas');fx.id='jFx';fx.className='mz';fx.width=fx.height=$('#jCv').width;$('#jCv').parentNode.appendChild(fx);
+ {const q=document.createElement('div');q.id='calPulse';q.className='calPulse';$('#jCv').parentNode.appendChild(q)}
  const h=document.createElement('div');h.id='jHandle';h.title='Drag to move the head';$('#jCv').parentNode.appendChild(h);handInit(h)}  // hand move: effects and the handle
 draw($('#jCv'),null);imCompose();imRun();showHistory();connect();
 // back after a firmware update (fwRebooting kept the old version): say what is running now
 {let from=null;try{from=sessionStorage.getItem('tlUpdFrom');sessionStorage.removeItem('tlUpdFrom')}catch(e){}
- if(from)setTimeout(()=>toast(from!=='0.1.17'?'✓ Updated: TinyLaser '+from+' → 0.1.17':'The engraver restarted, but it still runs TinyLaser '+from+' - the update did not take',9000),600)}
+ if(from)setTimeout(()=>toast(from!=='0.1.18'?'✓ Updated: TinyLaser '+from+' → 0.1.18':'The engraver restarted, but it still runs TinyLaser '+from+' - the update did not take',9000),600)}
 </script>
 </body>
 </html>
