@@ -483,7 +483,7 @@ def test_irankiai_ant_paveikslo(pultas, png):
     p.until('imArea')
     a = p.js('imArea')
     assert abs(max(a['w'], a['h']) - 27.5) < 0.2 and abs(a['x'] - 27.5) < 0.01 and abs(a['y'] - 27.5) < 0.01, a
-    assert p.js("[...document.querySelectorAll('#imCv').values()][0].parentNode.querySelectorAll('.tools>button').length") == 4
+    assert p.js("[...document.querySelectorAll('#imCv').values()][0].parentNode.querySelectorAll('.tools>button').length") == 5
     p.click('#tSize')
     assert not p.js("$('#pSize').hidden") and p.on('#tSize')
     p.click('#tSnapI')
@@ -607,3 +607,82 @@ def test_klausimas_be_laukelio(pultas, png):
     p.question('Start ')
     assert not p.visible('#askIn'), 'the Start question shows a text field'
     p.no()
+
+
+def test_pasukti_paveiksla(pultas, png):
+    """V 2026-12-19: vaizdo nebuvo galima pasukti šonu. Vienas paspaudimas - 90° pagal laikrodžio rodyklę, centras ir mastelis
+    lieka, netelpantis sumažinamas, keturi paspaudimai grąžina tą patį; bandymo raštas nesukamas."""
+    p = pultas
+    p.tab('img')
+    p.click('#tRot')
+    assert p.js('!imBase'), 'nothing to rotate yet'
+    p.picture(png)
+    a, pries = p.js('imArea'), ribos(tikrinti(p.gcode()))
+    # juodas skritulys (kairėje viršuje) pasukus turi būti dešinėje viršuje
+    juoda = "(()=>{const c=imPic.getContext('2d'),f=(u,v)=>c.getImageData(Math.round(u*imPic.width),Math.round(v*imPic.height),1,1).data[0]<60;return[f(.26,.45),f(.55,.26)]})()"
+    assert p.js(juoda) == [True, False]
+    p.click('#tRot')
+    p.wait(700)
+    b = p.js('imArea')
+    assert p.js(juoda) == [False, True]
+    assert abs(b['w'] - a['h']) < 0.11 and abs(b['h'] - a['w']) < 0.11 and abs(b['x'] - a['x']) < 0.01 and abs(b['y'] - a['y']) < 0.01, (a, b)
+    po = ribos(tikrinti(p.gcode()))
+    assert abs((po[2] - po[0]) - (pries[3] - pries[1])) < 0.5 and abs((po[3] - po[1]) - (pries[2] - pries[0])) < 0.5, (pries, po)
+    for _ in range(3):
+        p.click('#tRot')
+        p.wait(500)
+    c = p.js('imArea')
+    assert p.js(juoda) == [True, False] and abs(c['w'] - a['w']) < 0.11, (a, c)
+    p.click('#tRot')
+    p.size()
+    p.type_into('#imW', 55)   # stačias 55 x 73 mm: pasuktas būtų 73 mm pločio
+    p.wait(700)
+    p.click('#tRot')
+    p.wait(700)
+    d = p.js('imArea')
+    assert abs(d['w'] - 55) < 0.11 and d['h'] < 55, d
+    p.js("$('#tGrid').onclick()")
+    p.wait(500)
+    g = p.gcode()
+    p.click('#tRot')
+    p.wait(500)
+    assert p.gcode() == g
+
+
+def test_pasukti_piesini_ir_undo(pultas, png):
+    """Pasukus kartu pasisuka piešinys ir tekstas, o Undo ir Redo veikia toliau."""
+    p = pultas
+    p.picture(png)
+    p.js("dObjs=[{t:'rect',a:[20,20],b:[60,30],pts:[[20,20]],lw:2,fill:true},{t:'text',a:[40,150],b:[40,150],pts:[],lw:2,str:'HHHHHH',size:40}];imCompose();imRun()")
+    p.wait(500)
+    tamsu = ("(()=>{const d=imPic.getContext('2d').getImageData(0,0,imPic.width,imPic.height).data;let n=0;"
+             "for(let i=0;i<d.length;i+=4)if(d[i]<60)n++;return n})()")
+    dydis, n = p.js('[imPic.width,imPic.height]'), p.js(tamsu)
+    p.click('#tRot')
+    p.wait(500)
+    assert p.js('[imPic.height,imPic.width]') == dydis and p.js('dObjs.length') == 2
+    h = dydis[1]
+    assert p.js("imPic.getContext('2d').getImageData(%d,40,1,1).data[0]" % (h - 25)) < 60, 'the drawn rectangle did not turn'
+    assert abs(p.js(tamsu) - n) < n * 0.02, 'the text did not turn with the picture'
+    p.js("$('#dUndo').onclick()")
+    assert p.js('dObjs.length') == 1 and p.js(tamsu) < n
+    p.js("$('#dRedo').onclick()")
+    assert abs(p.js(tamsu) - n) < n * 0.02
+
+
+def test_pasukti_svg_cut(pultas, svg):
+    """Cut linijos pasisuka kartu: gulsčias 2 x 1 brėžinys tampa stačias, to paties mastelio."""
+    p = pultas
+    p.tab('img')
+    p.give_file('#imFile', svg)
+    p.until('imSvg')
+    p.step(3)
+    p.select('#imMode', 'cut')
+    p.size()
+    p.type_into('#imW', 40)
+    p.wait(800)
+    x0, y0, x1, y1 = ribos(tikrinti(p.gcode()))
+    p.click('#tRot')
+    p.wait(800)
+    u0, v0, u1, v1 = ribos(tikrinti(p.gcode()))
+    assert abs((v1 - v0) - (x1 - x0)) < 0.3 and abs((u1 - u0) - (y1 - y0)) < 0.3 and abs((u0 + u1) / 2 - 27.5) < 0.1
