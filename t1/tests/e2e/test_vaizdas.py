@@ -477,7 +477,8 @@ def test_blank_atsaukiamas_teksto_dydis(pultas, png):
 
 
 def test_irankiu_eile(pultas, png):
-    """Control ir Image stulpeliai prasideda vienodai, tose pačiose vietose: Snap, Measure; toliau - paveikslo įrankiai."""
+    """V 2026-12-19: Image pirmas pieštukas, vienoje eilėje su savo mygtukais; Snap ir Measure Control ir Image tame pačiame
+    aukštyje; toliau - paveikslo įrankiai."""
     p = pultas
     col = """(cv=>{const w=document.querySelector(cv).closest('.pvw'),t=w.getBoundingClientRect().top;
         return [...w.querySelectorAll('.tools>button')].map(b=>[b.getAttribute('aria-label'),Math.round(b.getBoundingClientRect().top-t)])})('%s')"""
@@ -486,9 +487,12 @@ def test_irankiu_eile(pultas, png):
     p.picture(png)
     im = p.js(col % '#imCv')
     assert [x[0] for x in ctl] == ['Snap', 'Measure'], ctl
-    assert [x[0] for x in im] == ['Snap', 'Measure', 'Size and place', 'Rotate 90°', 'Drawing tools'], im
-    assert im[:2] == ctl, (im, ctl)
-    assert im[2][1] - im[1][1] > im[1][1] - im[0][1], im
+    assert [x[0] for x in im] == ['Drawing tools', 'Snap', 'Measure', 'Size and place', 'Rotate 90°'], im
+    assert im[1:3] == ctl, (im, ctl)
+    assert im[3][1] - im[2][1] > im[2][1] - im[1][1], im
+    p.click('#dOpen')
+    a, b = p.box('#dOpen'), p.box("#dBar button[data-t='pen']")
+    assert abs(a['y'] + a['height'] / 2 - b['y'] - b['height'] / 2) < 1, (a, b)
 
 
 def test_irankiai_ant_paveikslo(pultas, png):

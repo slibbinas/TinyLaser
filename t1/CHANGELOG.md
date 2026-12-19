@@ -6,7 +6,8 @@ Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1
 
 - Image: Rotate 90° in the tools on the picture turns it a quarter clockwise, with what is drawn on it and the lines of an
   SVG for Cut. The middle and the scale stay; a picture that would not fit the field is made smaller.
-- Image: the tools on the picture begin as in Control, Snap and Measure; Size and place, Rotate 90° and drawing follow.
+- Image: the pen button stands first, in line with the drawing buttons it opens; Snap and Measure follow at the same height as
+  in Control, then Size and place and Rotate 90°. The free-hand pen has a sign of its own.
 - Image: the drawing bar hides when you start to draw; the pen button stays orange and brings it back. Its tools are
   loose buttons of one height under the numbers of the ruler, Fill is one of them.
 - Image: Size and place and Rotate 90° are off while there is nothing on the field.
