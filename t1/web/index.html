@@ -67,7 +67,7 @@ canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
 .imInv{display:flex!important;align-items:center;gap:6px;height:28px;margin:0 0 1px!important;white-space:nowrap}.imInv input{accent-color:var(--accent);width:18px;height:18px;margin:0}
 .rng{display:block;margin-top:6px}.rng input{width:100%;accent-color:var(--accent)}.rng b{float:right;font-weight:600;color:var(--text)}
 .txtRow{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;align-items:end;margin-top:6px}.txtRow .rng{margin:0}
-.tools{position:absolute;right:8px;top:28px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.tools{position:absolute;right:8px;top:28px;display:flex;flex-direction:column;gap:6px;z-index:3}#tSize{margin-top:10px}
 .pvw .tools>button{position:static;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae99;background:#f3efe6a6;color:#6f6453;line-height:0;cursor:pointer;font-size:17px}
 .pvw .tools>button:hover{background:#f3efe6ee}.pvw .tools>button.set{border-color:var(--accent);color:var(--accent)}.pvw .tools>button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .pvw .tools>button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
@@ -893,9 +893,9 @@ function measure(cv){const w=document.createElement('div');w.className='pvw';cv.
   const tb2=(id,title,svg,pop)=>{const x=document.createElement('button');x.id=id;x.title=title;x.setAttribute('aria-label',title);x.innerHTML='<svg viewBox="0 0 24 24">'+svg+'</svg>';tl.appendChild(x);
     if(pop){w.appendChild($(pop));x.onclick=()=>tPop(w,x,$(pop))}return x};
   const SNAPI='<path d="M4 4h16v16H4zM4 12h16M12 4v16"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/>';
-  if(cv.id==='imCv'){w.appendChild($('#dBar'));tb2('tSize','Size and place','<path d="M4 9V4h5M20 15v5h-5M4 4l7 7M20 20l-7-7"/>','#pSize');tb2('tRot','Rotate 90°','<path d="M19 12a7 7 0 1 1-2.6-5.4M17 2.5v4.6h-4.6"/>').onclick=imRotate;tb2('tSnapI','Snap',SNAPI,'#pSnapI');tl.appendChild($('#dOpen'))}
-  else tb2('tSnapC','Snap',SNAPI,'#pSnapC');
-  tl.appendChild(b);
+  // the tools of the field first, the same in Control and Image, then those of the picture (V 2026-12-19)
+  const im=cv.id==='imCv';tb2(im?'tSnapI':'tSnapC','Snap',SNAPI,im?'#pSnapI':'#pSnapC');tl.appendChild(b);
+  if(im){w.appendChild($('#dBar'));tb2('tSize','Size and place','<path d="M4 9V4h5M20 15v5h-5M4 4l7 7M20 20l-7-7"/>','#pSize');tb2('tRot','Rotate 90°','<rect x="1.8" y="10.8" width="11.4" height="9.7" rx="1.5"/><path d="M8 4h5.4a6 6 0 0 1 6 6v5M16.6 12.4l2.8 2.8 2.8-2.8"/>').onclick=imRotate;tl.appendChild($('#dOpen'))}
   const oc=o.getContext('2d'),k=cv.width/W;let on=false,a=null;
   const pt=e=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width;return[(e.clientX-r.left)*s,(e.clientY-r.top)*s]};
   const paint=(p,q)=>{oc.clearRect(0,0,o.width,o.height);if(!p)return;

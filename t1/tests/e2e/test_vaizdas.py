@@ -475,6 +475,21 @@ def test_blank_atsaukiamas_teksto_dydis(pultas, png):
     assert p.js('imArea.h') < h1 and p.text('#imTxtHV') == '3.0 mm'
 
 
+def test_irankiu_eile(pultas, png):
+    """Control ir Image stulpeliai prasideda vienodai, tose pačiose vietose: Snap, Measure; toliau - paveikslo įrankiai."""
+    p = pultas
+    col = """(cv=>{const w=document.querySelector(cv).closest('.pvw'),t=w.getBoundingClientRect().top;
+        return [...w.querySelectorAll('.tools>button')].map(b=>[b.getAttribute('aria-label'),Math.round(b.getBoundingClientRect().top-t)])})('%s')"""
+    p.tab('ctl')
+    ctl = p.js(col % '#cPic .pvw')
+    p.picture(png)
+    im = p.js(col % '#imCv')
+    assert [x[0] for x in ctl] == ['Snap', 'Measure'], ctl
+    assert [x[0] for x in im] == ['Snap', 'Measure', 'Size and place', 'Rotate 90°', 'Drawing tools'], im
+    assert im[:2] == ctl, (im, ctl)
+    assert im[2][1] - im[1][1] > im[1][1] - im[0][1], im
+
+
 def test_irankiai_ant_paveikslo(pultas, png):
     """Įrankiai stulpeliu paveikslo kampe; vienu metu atviras vienas langelis; naujas paveikslas per pusę lauko centre;
     tempiant kampą keičiasi dydis, priešingas kampas lieka vietoje; Fit field - per visą lauką."""
