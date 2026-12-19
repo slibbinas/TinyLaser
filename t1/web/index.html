@@ -158,18 +158,18 @@ details.sub{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}deta
  .imSaveBar{margin-top:auto}}
 .imSaveBar{position:sticky;bottom:-12px;background:var(--card);padding:6px 0 4px;border-top:1px solid var(--line);margin-top:10px}
 .imSaveRow{display:grid;grid-template-columns:1fr;gap:8px}.imSaveRow button.b{margin:0}button.b svg.icR{margin:0 0 0 4px}
-/* drawing tools: a bar over the bottom of the picture, opened with the pen button in its corner */
+/* drawing tools: loose buttons on the picture under the numbers of its ruler, no bar behind them; opened with the pen button (V 2026-12-19) */
 .dOpen{position:absolute;right:8px;bottom:92px;width:34px;height:34px;border-radius:8px;border:1px solid #c9bfae;background:#f3efe6cc;color:#6f6453;font-size:17px;cursor:pointer;z-index:3}
 .dOpen.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.dBar{position:absolute;left:30px;right:50px;top:28px;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;padding:4px;border-radius:10px;background:#f3efe6e6;border:1px solid #c9bfae}
+.dBar{position:absolute;left:30px;right:50px;top:34px;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;pointer-events:none}.dBar>*{pointer-events:auto}
 .dBar[hidden]{display:none}
 /* the warning on the field sits on top, the drawing bar moves under it (V 2026-12-18) */
 .fNote{position:absolute;top:30px;left:50%;transform:translateX(-50%);z-index:4;max-width:calc(100% - 110px);padding:5px 14px;border-radius:999px;background:#d93636;color:#fff;font:600 14px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-.fNote[hidden]{display:none}#askIn[hidden]{display:none}.noted .dBar,.noted .tpop{top:66px}.dBar .dFill{color:#6f6453}
-.dBar button{min-width:32px;height:30px;padding:0 7px;border-radius:7px;border:1px solid #c9bfae;background:#fffaf0;color:#3a2a1a;font:600 15px inherit;cursor:pointer}
-.dBar button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.dBar button:disabled{opacity:.35;cursor:default}
-.dBar select.inp{width:auto;padding:4px 5px;margin:0;font-size:13px;background:#fffaf0;color:#3a2a1a;border-color:#c9bfae}.dSep{width:1px;height:22px;background:#c9bfae;margin:0 2px}
-.dFill{display:flex;align-items:center;gap:4px}.dFill input{accent-color:var(--accent);margin:0}#dBlank{font-size:13px}
+.fNote[hidden]{display:none}#askIn[hidden]{display:none}.noted .dBar,.noted .tpop{top:66px}
+.dBar button,.dBar select.inp{height:30px;box-sizing:border-box;border-radius:7px;border:1px solid #c9bfae;background:#fffaf0;color:#3a2a1a;box-shadow:0 1px 3px #0003;cursor:pointer}.dBar button{min-width:32px;padding:0 7px;font:600 15px inherit}
+.dBar button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent),0 1px 3px #0003}.dBar button:disabled{opacity:.35;cursor:default}
+.dBar select.inp{width:auto;padding:0 4px;margin:0;font-size:13px;font-weight:600}
+#dFill,#dBlank{font-size:13px}
 .fwNotes{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}.fwNotes a{text-decoration:none}
 .lbl{display:flex;align-items:center;gap:6px;margin-top:4px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .imSet .inp{padding:7px 8px;font-size:14px}.q.warn{color:var(--warn);border-color:var(--warn)}
@@ -247,9 +247,9 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
   <button class="dOpen" id="dOpen" title="Drawing tools" aria-label="Drawing tools">✎</button>
   <div class="dBar" id="dBar" hidden>
    <button data-t="pen" title="Pen: draw by hand">✎</button><button data-t="line" title="Line">╱</button><button data-t="rect" title="Rectangle">▭</button><button data-t="circle" title="Circle or ellipse">◯</button><button data-t="text" title="Text: click, or drag for its height">T</button><button data-t="erase" title="Eraser: paints white">⌫</button>
-   <span class="dSep"></span><button id="dUndo" title="Undo">↶</button><button id="dRedo" title="Redo">↷</button>
+   <button id="dUndo" title="Undo">↶</button><button id="dRedo" title="Redo">↷</button>
    <select id="dW" class="inp" title="Line width"><option value="0.3">0.3 mm</option><option value="0.6" selected>0.6 mm</option><option value="1.2">1.2 mm</option><option value="2.5">2.5 mm</option></select>
-   <label class="note dFill"><input type="checkbox" id="dFill"> Fill</label>
+   <button id="dFill" title="Fill the rectangle or circle" aria-pressed="false">Fill</button>
    <button id="dBlank" title="An empty white field to draw on">Blank</button>
   </div>
   <div class="tpop" id="pSnapI" hidden><b class="tpH">Snap</b><div class="snapOpts" id="imSnapSeg"><button data-s="off"><b>Off</b><span>Goes where you drop it.</span></button><button data-s="grid"><b>Grid</b><span>Edges or middle snap to the 5 mm lines.</span></button><button data-s="pins"><b>Pins</b><span>For the printed tray: touches filament pins in the holes; orange dots show which holes.</span></button></div></div>
@@ -1532,13 +1532,14 @@ $('#dBlank').onclick=async()=>{if((imBase||dObjs.length)&&!await ask('Start on a
 function dBarShow(on){$('#dBar').hidden=!on;$('#dOpen').classList.toggle('on',on||!!dTool)}
 function dEnd(){dTools('');dBarShow(false)}
 $('#dOpen').onclick=()=>$('#dBar').hidden?dBarShow(true):dEnd();
+$('#dFill').onclick=()=>$('#dFill').setAttribute('aria-pressed',$('#dFill').classList.toggle('on'));
 $('#dUndo').onclick=()=>{if(dObjs.length){dRedo.push(dObjs.pop());imCompose();imRun()}
   else if(dPrev){const q=dPrev;dPrev=null;imBase=q.base;dObjs=q.objs;dRedo=[];imSvg=q.svg;$('#imMode').value=q.mode;$('#imName').value=q.name;imModeVis();imCompose();imRun()}};
 $('#dRedo').onclick=()=>{if(dRedo.length){dObjs.push(dRedo.pop());imCompose();imRun()}};
 (function(){const cv=$('#imCv');let snap=null;
   cv.addEventListener('pointerdown',e=>{if(!dTool||!imBase)return;e.preventDefault();cv.setPointerCapture(e.pointerId);dBarShow(false);imTest=null;
     const m=dMap(),a=dPt(e),lw=+$('#dW').value*m.s;snap=cv.getContext('2d').getImageData(0,0,cv.width,cv.height);
-    dDrag={t:dTool,a,b:a,pts:[a],lw,fill:$('#dFill').checked}});
+    dDrag={t:dTool,a,b:a,pts:[a],lw,fill:$('#dFill').classList.contains('on')}});
   cv.addEventListener('pointermove',e=>{if(!dDrag)return;const q=dPt(e);if(dDrag.t==='pen'||dDrag.t==='erase')dDrag.pts.push(q);else dDrag.b=q;
     // live: the object over the last preview, scaled from the picture's pixels to the field
     const c=cv.getContext('2d'),m=dMap();c.putImageData(snap,0,0);c.save();c.translate(m.x0*m.k,(H-m.yT)*m.k);c.scale(m.k/m.s,m.k/m.s);

@@ -657,6 +657,28 @@ def test_piesimo_juosta_pasislepia(pultas, png):
     assert p.js('dTool') == '' and not p.on('#dOpen'), 'leaving the tab ends drawing'
 
 
+def test_piesimo_mygtukai(pultas):
+    """V 2026-12-19: juosta kirto liniuotės skaičius. Mygtukai be rėmelio, žemiau skaičių, visi vienodo aukščio; tarp jų
+    piešiama; Fill - mygtukas, įjungtas užpildo stačiakampį."""
+    p = pultas
+    p.tab('img')
+    p.click('#dOpen')
+    h = p.js("[...document.querySelectorAll('#dBar>*')].map(e=>e.getBoundingClientRect().height)")
+    assert len(h) == 11 and set(h) == {30}, h
+    assert p.box('#dBar')['y'] - p.box('#imCv')['y'] >= 32, 'the buttons stand on the numbers'
+    assert p.js("getComputedStyle($('#dBar')).borderTopWidth") == '0px'
+    p.click("#dBar button[data-t='rect']")
+    x, y = p.mm('#imCv', 20, 35)
+    p.drag(x, y, 60, 60)
+    p.until('dObjs.length===1')
+    p.click('#dOpen')
+    p.click('#dFill')
+    assert p.on('#dFill')
+    p.drag(x, y, 60, 60)
+    p.until('dObjs.length===2')
+    assert p.js('dObjs.map(o=>o.fill)') == [False, True]
+
+
 def test_dydis_ir_pasukimas_be_objekto(pultas, png):
     """V 2026-12-19: tuščiame lauke Size ir Rotate neaktyvūs; atsiradus objektui įsijungia, jam dingus - vėl išsijungia."""
     p = pultas
