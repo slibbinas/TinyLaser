@@ -70,7 +70,7 @@ canvas.pv{width:100%;background:var(--pv);border-radius:10px;display:block}
 .tools{position:absolute;right:8px;top:28px;display:flex;flex-direction:column;gap:6px;z-index:3}#tSize{margin-top:10px}
 .pvw .tools>button{position:static;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #c9bfae99;background:#f3efe6a6;color:#6f6453;line-height:0;cursor:pointer;font-size:17px}
 .pvw .tools>button:hover{background:#f3efe6ee}.pvw .tools>button.set{border-color:var(--accent);color:var(--accent)}.pvw .tools>button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.pvw .tools>button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+.pvw .tools>button:disabled{opacity:.35;cursor:default}.pvw .tools>button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
 .tpop{position:absolute;right:50px;top:28px;z-index:4;width:min(290px,calc(100% - 70px));background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:10px 12px}
 .tpH{display:block;margin-bottom:6px;font-size:13px}.snapOpts{display:flex;flex-direction:column;gap:4px}
 .snapOpts button{display:flex;gap:8px;align-items:flex-start;text-align:left;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--tile);color:var(--text);font:13px/1.35 inherit;cursor:pointer}
@@ -895,7 +895,7 @@ function measure(cv){const w=document.createElement('div');w.className='pvw';cv.
   const SNAPI='<path d="M4 4h16v16H4zM4 12h16M12 4v16"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/>';
   // the tools of the field first, the same in Control and Image, then those of the picture (V 2026-12-19)
   const im=cv.id==='imCv';tb2(im?'tSnapI':'tSnapC','Snap',SNAPI,im?'#pSnapI':'#pSnapC');tl.appendChild(b);
-  if(im){w.appendChild($('#dBar'));tb2('tSize','Size and place','<path d="M4 9V4h5M20 15v5h-5M4 4l7 7M20 20l-7-7"/>','#pSize');tb2('tRot','Rotate 90°','<rect x="1.8" y="10.8" width="11.4" height="9.7" rx="1.5"/><path d="M8 4h5.4a6 6 0 0 1 6 6v5M16.6 12.4l2.8 2.8 2.8-2.8"/>').onclick=imRotate;tl.appendChild($('#dOpen'))}
+  if(im){w.appendChild($('#dBar'));tb2('tSize','Size and place','<path d="M4 9V4h5M20 15v5h-5M4 4l7 7M20 20l-7-7"/>','#pSize');tb2('tRot','Rotate 90°','<rect x="1.8" y="10.8" width="11.4" height="9.7" rx="1.5"/><path d="M8 4h5.4a6 6 0 0 1 6 6v5M16.6 12.4l2.8 2.8 2.8-2.8"/>').onclick=imRotate;tl.appendChild($('#dOpen'));imTools(false)}
   const oc=o.getContext('2d'),k=cv.width/W;let on=false,a=null;
   const pt=e=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width;return[(e.clientX-r.left)*s,(e.clientY-r.top)*s]};
   const paint=(p,q)=>{oc.clearRect(0,0,o.width,o.height);if(!p)return;
@@ -1312,15 +1312,17 @@ document.addEventListener('change',e=>{if(e.target.type==='number')fmtNum(e.targ
 $('#imWr').addEventListener('input',()=>{$('#imW').value=(+$('#imWr').value).toFixed(1);imSnapDue=true;imLater()});
 $('#imW').addEventListener('change',()=>{imSnapDue=true;imRun()});
 $('#imTxtH').addEventListener('input',()=>{$('#imTxtHV').textContent=(+$('#imTxtH').value).toFixed(1)+' mm';imLater()});
+// Size and Rotate work only with something on the field: a picture, or on an empty field what is drawn or written (V 2026-12-19)
+function imTools(on){$('#tSize').disabled=$('#tRot').disabled=!on;if(!on&&!$('#pSize').hidden)tClose()}
 function imRun(){fmtNums();$('#imWr').value=$('#imW').value;stepSums();imArea=null;fieldNote('');imPlace();$('#imPins').textContent='';
   const cv=$('#imCv'),c=cv.getContext('2d'),k=cv.width/W;imGrid(c,k);
-  if(imTest){const t=parse(imTest.lines.join('\n'));c.strokeStyle='rgba(58,42,26,.9)';c.lineWidth=Math.max(1,.1*k);c.beginPath();
+  if(imTest){imTools(true);const t=parse(imTest.lines.join('\n'));c.strokeStyle='rgba(58,42,26,.9)';c.lineWidth=Math.max(1,.1*k);c.beginPath();
     for(const s of t.seg){c.moveTo(s[0]*k,(H-s[1])*k);c.lineTo(s[2]*k,(H-s[3])*k)}c.stroke();
     const q=imTest.picked;if(q){c.strokeStyle='#e8720c';c.lineWidth=3;c.strokeRect(q.x0*k-3,(H-q.y1)*k-3,(q.x1-q.x0)*k+6,(q.y1-q.y0)*k+6)}
     $('#imPins').textContent=imTest.hint?(q?'Picked: '+q.t+'. ':'')+imTest.hint:'';
     imResult(imTest.lines,imTest.min,t.bb.x1-t.bb.x0,t.bb.y1-t.bb.y0,t.bb.x0<0||t.bb.y0<0||t.bb.x1>W||t.bb.y1>H,' · '+imTest.info);return}
   const p=imParams();
-  if(p.mode==='cut'){
+  if(p.mode==='cut'){imTools(!!imSvg);
     if(!imSvg){$('#imInfo').textContent='Cut needs an SVG drawing: choose an .svg file';imOut=null;imCanSave();return}
     const sc=p.w/imSvg.w,x0=p.cx-p.w/2,yT=p.cy+p.h/2,polys=imSvg.polys.map(pl=>pl.map(([x,y])=>[x0+x*sc,yT-y*sc]));
     const inside=clipPolys(polys),lines=[imMeta(p)].concat(TLImg.cutGcode(inside,p)),clip=x0<0||yT-p.h<0||x0+p.w>W||yT>H;
@@ -1329,10 +1331,11 @@ function imRun(){fmtNums();$('#imWr').value=$('#imW').value;stepSums();imArea=nu
     imArea={x:p.cx,y:p.cy,w:p.w,h:p.h};if(imSnapApply())return;imPlace();imPinsShow(c,k,lines);
     fieldNote(out?'Outside the field - nothing burns':clip?'Burns only the part inside the field':'');
     imResult(lines,TLImg.minutes(lines,p.feed),p.w,p.h,out,' · '+p.passes+(p.passes>1?' passes':' pass'));return}
-  if(!imPic){$('#imInfo').textContent='Choose an image';imOut=null;imCanSave();return}
+  if(!imPic){imTools(false);$('#imInfo').textContent='Choose an image';imOut=null;imCanSave();return}
   const g=TLImg.prepare(imPic,p),nx=g.w;let L=TLImg.levels(g,p);
   const txt=$('#imText').value.trim();
   if(txt){const th=Math.round(+$('#imTxtH').value/p.step),gap=Math.round(0.8/p.step);for(let i=0;i<gap;i++)L.push(new Array(nx).fill(0));L=L.concat(TLImg.textRows(txt,'sans-serif',nx,th,p.power))}
+  imTools(!imBase.blank||L.some(r=>r.some(s=>s)));
   // past the edge: only the rows and columns inside the 55 mm field go into the file (V 2026-12-15)
   const fx0=p.cx-p.w/2,fy1=p.cy+L.length*p.step/2,c0=Math.max(0,Math.ceil(-fx0/p.step-1e-6)),c1=Math.min(nx,Math.floor((W-fx0)/p.step+1e-6)),
     r0=Math.max(0,Math.ceil((fy1-H)/p.step-1e-6)),r1=Math.min(L.length,Math.floor(fy1/p.step+1e-6)),clip=c0>0||c1<nx||r0>0||r1<L.length,
@@ -1483,7 +1486,7 @@ async function imLoad(f){
   imRun()}
 $('#imPick').onclick=()=>$('#imFile').click();
 // start from an empty field: the same as Blank in the drawing tools, with the tools opened (V 2026-12-18)
-$('#imBlank').onclick=()=>{if($('#dBar').hidden)$('#dOpen').click();$('#dBlank').click()};$('#imShot').onclick=()=>$('#imCam').click();
+$('#imBlank').onclick=()=>{dBarShow(true);$('#dBlank').click()};$('#imShot').onclick=()=>$('#imCam').click();
 $('#imFile').onchange=$('#imCam').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)imLoad(f)};
 
 /* ---------- drawing on the picture (Pen, Line, Rectangle, Circle, Text, Eraser, Undo / Redo), as in THXYLaser ----------
@@ -1506,11 +1509,11 @@ function imCompose(){if(!imBase){imPic=null}else{const c=document.createElement(
   $('#dUndo').disabled=!dObjs.length&&!dPrev;$('#dRedo').disabled=!dRedo.length}
 // a quarter turn clockwise about the middle, the same scale (smaller only if it no longer fits the field); the drawing
 // turns with the picture and Undo still takes its last object back, the lines of an SVG turn for Cut (V 2026-12-19)
-function imRotate(){if(imTest||imRamp){toast('Test patterns are not rotated');return}if(!imBase){toast('Choose a picture first');return}
+function imRotate(){if(imTest||imRamp){toast('Test patterns are not rotated');return}
   const p=imParams(),b=imBase,c=document.createElement('canvas'),x=c.getContext('2d'),q=([u,v])=>[b.height-v,u];
   const turn=o=>Object.assign({},o,{a:q(o.a),b:q(o.b),pts:o.pts.map(q),r:((o.r||0)+1)%4});
   c.width=b.height;c.height=b.width;x.translate(b.height,0);x.rotate(Math.PI/2);x.drawImage(b,0,0);
-  imBase=c;dObjs=dObjs.map(turn);dRedo=dRedo.map(turn);
+  c.blank=b.blank;imBase=c;dObjs=dObjs.map(turn);dRedo=dRedo.map(turn);
   if(imSvg)imSvg={polys:imSvg.polys.map(pl=>pl.map(([u,v])=>[imSvg.h-v,u])),w:imSvg.h,h:imSvg.w};
   $('#imW').value=+(p.h*Math.min(1,W/p.h,H/p.w)).toFixed(2);imSnapDue=true;imCompose();imRun()}
 // field mm <-> the picture's pixels, by where the picture stands now (width, centre)
@@ -1520,17 +1523,20 @@ function dPt(e){const cv=$('#imCv'),r=cv.getBoundingClientRect(),m=dMap(),px=(e.
 function dTools(t){dTool=dTool===t?'':t;$$('#dBar button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===dTool));$('#imCv').style.cursor=dTool?'crosshair':'';$('#imCv').style.touchAction=dTool?'none':'';imPlace()}
 $$('#dBar button[data-t]').forEach(b=>b.onclick=()=>{if($('#imMode').value==='cut'){toast('Drawing is for engraving; Cut follows an SVG');return}
   if(!imBase){imSetBase(dBlankCanvas());imRun()}dTools(b.dataset.t)});
-const dBlankCanvas=()=>{const c=document.createElement('canvas');c.width=c.height=1200;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,1200);return c};
+const dBlankCanvas=()=>{const c=document.createElement('canvas');c.width=c.height=1200;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,1200);c.blank=true;return c};
 $('#dBlank').onclick=async()=>{if((imBase||dObjs.length)&&!await ask('Start on an empty field?','The picture and the drawing go away.','Empty field'))return;
   const prev={base:imBase,objs:dObjs,svg:imSvg,mode:$('#imMode').value,name:$('#imName').value};
   imTest=null;imSvg=null;imSetBase(dBlankCanvas());dPrev=prev;$('#dUndo').disabled=false;if($('#imMode').value==='cut')$('#imMode').value='threshold';imModeVis();$('#imName').value='drawing.nc';imRun();if(!dTool)dTools('pen')};
-// the pen button in the picture's corner shows the tools over the picture; closing them ends drawing
-$('#dOpen').onclick=()=>{const b=$('#dBar');b.hidden=!b.hidden;$('#dOpen').classList.toggle('on',!b.hidden);if(b.hidden&&dTool)dTools(dTool)};
+// the pen button in the picture's corner shows the tools over the picture. They hide when drawing starts, the tool stays
+// and the button stays orange: a press brings them back, a press with them open ends drawing (V 2026-12-19)
+function dBarShow(on){$('#dBar').hidden=!on;$('#dOpen').classList.toggle('on',on||!!dTool)}
+function dEnd(){dTools('');dBarShow(false)}
+$('#dOpen').onclick=()=>$('#dBar').hidden?dBarShow(true):dEnd();
 $('#dUndo').onclick=()=>{if(dObjs.length){dRedo.push(dObjs.pop());imCompose();imRun()}
   else if(dPrev){const q=dPrev;dPrev=null;imBase=q.base;dObjs=q.objs;dRedo=[];imSvg=q.svg;$('#imMode').value=q.mode;$('#imName').value=q.name;imModeVis();imCompose();imRun()}};
 $('#dRedo').onclick=()=>{if(dRedo.length){dObjs.push(dRedo.pop());imCompose();imRun()}};
 (function(){const cv=$('#imCv');let snap=null;
-  cv.addEventListener('pointerdown',e=>{if(!dTool||!imBase)return;e.preventDefault();cv.setPointerCapture(e.pointerId);imTest=null;
+  cv.addEventListener('pointerdown',e=>{if(!dTool||!imBase)return;e.preventDefault();cv.setPointerCapture(e.pointerId);dBarShow(false);imTest=null;
     const m=dMap(),a=dPt(e),lw=+$('#dW').value*m.s;snap=cv.getContext('2d').getImageData(0,0,cv.width,cv.height);
     dDrag={t:dTool,a,b:a,pts:[a],lw,fill:$('#dFill').checked}});
   cv.addEventListener('pointermove',e=>{if(!dDrag)return;const q=dPt(e);if(dDrag.t==='pen'||dDrag.t==='erase')dDrag.pts.push(q);else dDrag.b=q;
@@ -1676,7 +1682,7 @@ function stepSums(){const s=(id,v)=>{const e=$(id);if(e)e.textContent=v||''};
   const md=$('#imMode').selectedOptions[0];s('#sv3',md?md.textContent:'');
   s('#sv5',$('#imPow').value?$('#imPow').value+' % · F'+$('#imFeed').value+($('#imPass').value>1?' · '+$('#imPass').value+' passes':''):'')}
 // Leaving Control switches the beam off and goes back to Move: no beam, calibration or forced tray in another tab
-function showTab(p){tClose();if(!$('#dBar').hidden)$('#dOpen').click();if(p!=='ctl'&&(firing||MODE!=='move'))setMode('move');$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(firing)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
+function showTab(p){tClose();dEnd();if(p!=='ctl'&&(firing||MODE!=='move'))setMode('move');$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(firing)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
 // Anonymous install count and crash reports (firmware Telemetry module, $TE), and the count of engravers on TinyLaser
 async function teleShow(){try{for(const l of await send('$TE')){const m=l.match(/Telemetry: (on|off)/);if(m)$('#swTele').classList.toggle('on',m[1]==='on')}}catch(e){}}
 $('#swTele').onclick=async()=>{const v=!$('#swTele').classList.contains('on');try{const r=await send('$TE='+(v?1:0));if(r.some(l=>/error=busy/.test(l)))toast('Not while the engraver works');teleShow()}catch(e){toast(e.message)}};

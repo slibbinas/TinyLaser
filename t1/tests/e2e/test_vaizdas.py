@@ -254,6 +254,7 @@ def test_piesimas(pultas):
     p.wait(600)
     x0, y0, x1, y1 = ribos(tikrinti(p.gcode()))
     assert abs(x0 - 22) < 1 and abs(x1 - 33) < 1 and abs(y0 - 22) < 1 and abs(y1 - 33) < 1
+    p.click('#dOpen')
     p.click('#dUndo')
     p.until('dObjs.length===0')
     p.click('#dRedo')
@@ -624,13 +625,81 @@ def test_klausimas_be_laukelio(pultas, png):
     p.no()
 
 
+def test_piesimo_juosta_pasislepia(pultas, png):
+    """V 2026-12-19: pradėjus piešti juosta pasislepia, įrankis lieka, pieštukas oranžinis; jis juostą grąžina, o atvirą
+    uždaro ir baigia piešimą. Liniuotė įjungta kartu su pieštuku: linija ir nupiešiama, ir išmatuojama."""
+    p = pultas
+    p.picture(png)
+    p.click('#dOpen')
+    p.click("#dBar button[data-t='line']")
+    x, y = p.mm('#imCv', 10, 15)
+    p.drag(x, y, 60, 0, release=False)
+    assert p.js("$('#dBar').hidden"), 'the bar hides as the drawing starts'
+    p.page.mouse.up()
+    p.until('dObjs.length===1')
+    assert p.js('dTool') == 'line' and p.on('#dOpen') and p.js("$('#dBar').hidden")
+    p.drag(x, y - 20, 60, 0)
+    p.until('dObjs.length===2')
+    p.click('#p-img .mb')
+    p.drag(x, y - 40, 60, 0)
+    p.until('dObjs.length===3')
+    assert p.js("(()=>{const o=document.querySelector('#p-img .mz');return o.getContext('2d').getImageData(0,0,o.width,o.height).data.some(v=>v)})()"), 'the ruler measured nothing'
+    p.click('#p-img .mb')
+    p.click('#dOpen')
+    assert p.visible('#dBar') and p.js('dTool') == 'line'
+    p.click('#dOpen')
+    assert not p.visible('#dBar') and p.js('dTool') == '' and not p.on('#dOpen')
+    p.click('#dOpen')
+    p.click("#dBar button[data-t='line']")
+    p.drag(x, y, 60, 0)
+    p.tab('ctl')
+    p.tab('img')
+    assert p.js('dTool') == '' and not p.on('#dOpen'), 'leaving the tab ends drawing'
+
+
+def test_dydis_ir_pasukimas_be_objekto(pultas, png):
+    """V 2026-12-19: tuščiame lauke Size ir Rotate neaktyvūs; atsiradus objektui įsijungia, jam dingus - vėl išsijungia."""
+    p = pultas
+    abu = "[$('#tSize').disabled,$('#tRot').disabled]"
+    p.tab('img')
+    assert p.js(abu) == [True, True]
+    p.click('#imBlank')
+    p.until('!!imBase')
+    p.wait(300)
+    assert p.js(abu) == [True, True], 'an empty white field is not an object'
+    p.click("#dBar button[data-t='line']")
+    x, y = p.mm('#imCv', 15, 20)
+    p.drag(x, y, 60, 0)
+    p.until('dObjs.length===1')
+    p.wait(300)
+    assert p.js(abu) == [False, False]
+    p.click('#tRot')
+    p.wait(500)
+    p.click('#dOpen')
+    p.click('#dUndo')
+    p.until('dObjs.length===0')
+    p.wait(300)
+    assert p.js(abu) == [True, True], 'Undo took the last object'
+    p.click('#dRedo')
+    p.wait(500)
+    assert p.js(abu) == [False, False]
+    p.picture(png)
+    assert p.js(abu) == [False, False]
+    p.click('#tSize')
+    p.step(1)
+    p.click('#imBlank')
+    p.question('Start on an empty field')
+    p.yes()
+    p.wait(500)
+    assert p.js(abu) == [True, True] and p.js("$('#pSize').hidden"), 'Blank removed the picture'
+
+
 def test_pasukti_paveiksla(pultas, png):
     """V 2026-12-19: vaizdo nebuvo galima pasukti šonu. Vienas paspaudimas - 90° pagal laikrodžio rodyklę, centras ir mastelis
     lieka, netelpantis sumažinamas, keturi paspaudimai grąžina tą patį; bandymo raštas nesukamas."""
     p = pultas
     p.tab('img')
-    p.click('#tRot')
-    assert p.js('!imBase'), 'nothing to rotate yet'
+    assert not p.enabled('#tRot'), 'nothing to rotate yet'
     p.picture(png)
     a, pries = p.js('imArea'), ribos(tikrinti(p.gcode()))
     # juodas skritulys (kairėje viršuje) pasukus turi būti dešinėje viršuje
