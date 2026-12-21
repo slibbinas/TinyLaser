@@ -5,7 +5,6 @@
 #include "Driver/fluidnc_i2c.h"
 #include "Beeper.h"
 #include "SelfUpdate.h"
-#include "Telemetry.h"
 #include "LogRing.h"
 #include "Stats.h"
 
@@ -282,7 +281,6 @@ void TiltSensor::init() {
     Beeper::bootCheck();  // queued first: "new firmware" comes before the network beeps
     Stats::init();
     SelfUpdate::init();
-    Telemetry::init();
     LogRing::init();
     if (_ok && (_wifi_by_pose || _reset_by_pose)) {
         powerOnPose();

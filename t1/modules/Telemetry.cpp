@@ -9,6 +9,7 @@
 
 #include "Job.h"
 #include "Logging.h"
+#include "Module.h"
 #include "Settings.h"
 #include "State.h"
 #include "System.h"
@@ -197,9 +198,11 @@ namespace {
 
     // Online through the home Wi-Fi (its own access point has no internet), the machine idle and enough
     // memory for TLS: a flash write (NVS, coredump erase) while the steppers run can panic the ESP32.
+    // ConfigAlarm counts as idle: after a panic FluidNC skips config.yaml and boots the built-in default
+    // config into ConfigAlarm, and that is the boot that has the crash to report.
     bool ready() {
         return enabled && (WiFi.getMode() & WIFI_MODE_STA) && WiFi.status() == WL_CONNECTED && !Job::active() &&
-               (state_is(State::Idle) || state_is(State::Alarm)) && !inMotionState() &&
+               (state_is(State::Idle) || state_is(State::Alarm) || state_is(State::ConfigAlarm)) && !inMotionState() &&
                heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) > 40000;
     }
 
@@ -214,7 +217,8 @@ namespace {
             if (!crash) {
                 crash = crashReport(id);
             }
-            if (!ping && ready()) {
+            // The install ping waits for a boot with config.yaml: in ConfigAlarm Stats has not read the laser hours.
+            if (!ping && ready() && !state_is(State::ConfigAlarm)) {
                 ping = installPing(id);
             }
         }
@@ -244,4 +248,15 @@ void Telemetry::init() {
     readBoot();
     new ReportCommand("TE", "Telemetry/Enable", enableCmd, anyState);
     xTaskCreatePinnedToCore(run, "telemetry", 10240, nullptr, 1, nullptr, 0);
+}
+
+namespace {
+    // A module FluidNC always creates, with or without config.yaml (unlike the tilt section, which a panic
+    // boot does not load), so a crash is read and reported on the boot right after it.
+    class TelemetryModule : public Module {
+    public:
+        TelemetryModule(const char* name) : Module(name) {}
+        void init() override { Telemetry::init(); }
+    };
+    ModuleFactory::InstanceBuilder<TelemetryModule> registration("telemetry", true);
 }
