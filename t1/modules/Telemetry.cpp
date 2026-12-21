@@ -7,6 +7,7 @@
 #include "Telemetry.h"
 #include "Stats.h"
 
+#include "Driver/backtrace.h"
 #include "Job.h"
 #include "Logging.h"
 #include "Module.h"
@@ -86,14 +87,41 @@ namespace {
     }
 
     void readBoot() {
-        const char* r = reasonName(esp_reset_reason());
-        Preferences p;
+        esp_reset_reason_t rr = esp_reset_reason();
+        const char*        r  = reasonName(rr);
+        Preferences        p;
         if (r && p.begin(NS, false)) {
             p.putString("crPend", r);
+            // The panic handler (a panic or a watchdog, not a brownout) also kept the PC and backtrace in RTC
+            // memory (FluidNC esp32/coredump.c, $BS). Copied with the reason, as the ELF coredump is not
+            // always there. RTC memory outlives a restart, so it is read only on the boot right after it.
+            backtrace_t b       = {};
+            bool        handler = rr == ESP_RST_PANIC || rr == ESP_RST_INT_WDT || rr == ESP_RST_TASK_WDT || rr == ESP_RST_WDT;
+            if (!(handler && backtrace_get(&b))) {
+                b = {};
+            }
+            String s;
+            // Kept raw (window bits on top, the return address after the call): made into the call site the
+            // panic print shows, 0x800d601b -> 0x400d6018.
+            for (size_t i = 0; i < b.num_addresses && i < 8; i++) {
+                uint32_t a = b.addresses[i];
+                if (a & 0x80000000) {
+                    a = (a & 0x3fffffff) | 0x40000000;
+                }
+                s += (i ? " " : "") + hex32(a - 3);
+            }
+            p.putULong("crPc", b.pc);
+            p.putULong("crCause", b.exccause);
+            p.putULong("crVaddr", b.excvaddr);
+            p.putString("crBt", s);
             p.end();
         }
         if (p.begin(NS, true)) {
             reason  = p.getString("crPend", "");
+            pc      = p.getULong("crPc", 0);
+            cause   = p.getULong("crCause", 0);
+            vaddr   = p.getULong("crVaddr", 0);
+            bt      = p.getString("crBt", "");
             enabled = p.getBool("on", true);
             p.end();
         }
@@ -109,6 +137,7 @@ namespace {
                     cause    = sum->ex_info.exc_cause;
                     vaddr    = sum->ex_info.exc_vaddr;
                     excTask  = String(sum->exc_task).substring(0, 15);
+                    bt       = "";
                     for (uint32_t i = 0; i < sum->exc_bt_info.depth && i < 8; i++) {
                         bt += (i ? " " : "") + hex32(sum->exc_bt_info.bt[i]);
                     }
@@ -183,7 +212,9 @@ namespace {
         // Sent (or refused for good, 4xx): do not send this crash again.
         Preferences p;
         if (p.begin(NS, false)) {
-            p.remove("crPend");
+            for (const char* k : { "crPend", "crPc", "crCause", "crVaddr", "crBt" }) {
+                p.remove(k);
+            }
             p.end();
         }
 #if CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH && CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF
