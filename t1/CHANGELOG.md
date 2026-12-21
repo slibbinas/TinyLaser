@@ -2,6 +2,12 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.20
+
+- Crash reports from the engraver now reach the list. After a crash the engraver starts without its config.yaml (FluidNC does so to
+  avoid a restart loop), and on that start the report was not sent; the next start was a normal one, so the crash was
+  lost. Now it is sent on the start right after the crash, with the place in the firmware where it happened.
+
 ## 0.1.19
 
 - Image: Rotate 90° in the tools on the picture turns it a quarter clockwise, with what is drawn on it and the lines of an
