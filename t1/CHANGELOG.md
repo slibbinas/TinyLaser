@@ -2,6 +2,11 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## 0.1.21
+
+- Control: after Stop, Repeat (or Home + Repeat) is ready also when the page was opened or reloaded while the job was
+  running. Before, Start stayed grey until a file was chosen again in Files.
+
 ## 0.1.20
 
 - Crash reports from the engraver now reach the list. After a crash the engraver starts without its config.yaml (FluidNC does so to
