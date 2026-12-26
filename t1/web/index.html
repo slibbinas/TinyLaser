@@ -431,6 +431,7 @@ let ws=null,rx='',queue=[],cur=null,files=[],sel=null,selPath=null;
 // MODE: Head and beam - 'move' (arrows, Beam on, Frame, Home) or 'cal' (tray calibration)
 // CAL.h: the hole of the tray chosen in the picture for Calibrate
 let MODE='move',CAL={h:null},firing=0,fireT=0,fireEnd=false,framing=false,jobStop=false;  // jobStop: the job Stop was pressed
+let filesLate=false;  // the card list was asked for while the engraver worked: read once it stands, Repeat needs it
 // Frame, Test fire and homing send several commands; the state flips Run / Idle between them, so the buttons
 // follow these flags, not the state, until the action ends
 const acting=()=>homing||framing||!!firing;
@@ -577,6 +578,7 @@ function render(){
       if(ok){$('#jBar').style.width='100%';$('#jPct').textContent='100 %'}}
     const nm=selPath?selPath.slice(1):S.jobName?S.jobName.replace(/^\//,''):isAgain()?LAST.f.slice(1):'';
     $('#jName').textContent=nm?nm+(S.lastJob?' - '+S.lastJob:''):'No file chosen';$('#jName').classList.toggle('none',!nm)}
+  if(filesLate&&S.state&&!busy()&&!acting())loadFiles().then(render);
   const hold=st.startsWith('Hold');
   if(run){btnSet('#bRun',hold?'play':'pause',hold?'Resume':'Pause');$('#bRun').disabled=false}
   else{const ag=isAgain();btnSet('#bRun',ag?'repeat':needHome()?'home':'play',(needHome()?'Home + ':'')+(ag?'Repeat':'Start'));$('#bRun').disabled=!free||(sel?!sel.seg.length||!!sel.out||!!sel.long:!ag)}
@@ -797,7 +799,8 @@ $('#bFire').classList.toggle('lit',b&&!fireEnd);$('#bFrame').classList.toggle('l
 
 /* ---------- files ---------- */
 async function loadFiles(){
-  if(busy())return;
+  if(busy()){filesLate=true;return}
+  filesLate=false;
   try{const r=await fetch('/upload?path=%2F');const j=await r.json();files=(j.files||[]).filter(f=>f.size!=='-1'&&f.name!==BK_SD&&f.name!==PASS_SD);
     $('#fFree').textContent='· '+j.total+', '+j.used+' used';$('#sCard').textContent=files.length+' files · '+j.total;S.card=j.total+' · '+j.used+' used';
     files.reverse();const L=$('#fList');L.innerHTML='';if(!files.length)L.textContent='No files.';

@@ -290,6 +290,32 @@ def test_repeat_po_stop(pultas, g):
     assert p.text('#repC') == '0 done'
 
 
+@pytest.mark.parametrize('namai', [True, False], ids=['vieta_zinoma', 'reikia_home'])
+def test_repeat_po_stop_perkrovus(pultas, g, namai):
+    """Puslapis perkrautas degant, tada darbas sustabdytas: Repeat (ar Home + Repeat) aktyvus ir paleidžia tą patį
+    failą (V 2026-12-26: po Stop buvo aktyvus tik Home)."""
+    p = pultas
+    p.start('ilgas.nc')
+    p.until('S.sd&&S.sd.pct>5', timeout=20000)
+    p.page.reload()
+    p.until("S.sd&&S.state==='Run'", timeout=20000)
+    p.wait(1500)
+    if namai:
+        p.click('#bStop')
+        p.yes()
+    else:
+        g.sukelti(3)
+    p.until("!S.sd&&S.lastJob==='stopped'")
+    p.until("!document.querySelector('#bRun').disabled")
+    assert p.text('#bRun').endswith('Repeat' if namai else 'Home + Repeat')
+    n = len(g.darbai)
+    p.click('#bRun')
+    p.question('Repeat ilgas.nc?' if namai else 'Not homed')
+    p.yes()
+    p.until('!!S.sd', timeout=20000)
+    assert g.darbai[n:] == ['ilgas.nc']
+
+
 def test_repeat_pakeistas_failas(pultas, g):
     """Jei failas tuo pačiu vardu kortelėje pakeistas, Repeat jo nedegina; ištrynus failą, nieko nesiūloma."""
     p = pultas
