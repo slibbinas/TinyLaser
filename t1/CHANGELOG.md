@@ -2,6 +2,13 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
+## Unreleased
+
+- Image: Flip in the tools on the picture mirrors it left - right or top - bottom, for stamps and for burning from the back;
+  what is drawn on it and the text under it are mirrored too.
+- Image: Crop keeps the part of the picture inside a frame, in its place and at its size. Whole picture or Undo brings the rest back.
+- Image: Text is a step of its own: several lines, a font and an alignment. T in the drawing tools has the same.
+
 ## 0.1.21
 
 - Control: after Stop, Repeat (or Home + Repeat) is ready also when the page was opened or reloaded while the job was

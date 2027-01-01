@@ -269,7 +269,7 @@ def test_tekstas_po_paveikslu(pultas, png):
     p.type_into('#imW', 30)
     p.wait(700)
     a = ribos(tikrinti(p.gcode()))
-    p.step(5)
+    p.step(6)
     p.type_into('#imText', 'Labas 2026')
     p.wait(1000)
     b = ribos(tikrinti(p.gcode()))
@@ -467,7 +467,7 @@ def test_blank_atsaukiamas_teksto_dydis(pultas, png):
     p.wait(400)
     assert p.js('imBase.width') == base and not p.enabled('#dUndo')
     p.click('#dOpen')
-    p.step(5)
+    p.step(6)
     p.type_into('#imText', 'TEST')
     p.wait(700)
     h1 = p.js('imArea.h')
@@ -487,7 +487,7 @@ def test_irankiu_eile(pultas, png):
     p.picture(png)
     im = p.js(col % '#imCv')
     assert [x[0] for x in ctl] == ['Snap', 'Measure'], ctl
-    assert [x[0] for x in im] == ['Drawing tools', 'Snap', 'Measure', 'Size and place', 'Rotate 90°'], im
+    assert [x[0] for x in im] == ['Drawing tools', 'Snap', 'Measure', 'Size and place', 'Rotate 90°', 'Flip', 'Crop'], im
     assert im[1:3] == ctl, (im, ctl)
     assert im[3][1] - im[2][1] > im[2][1] - im[1][1], im
     p.click('#dOpen')
@@ -503,7 +503,7 @@ def test_irankiai_ant_paveikslo(pultas, png):
     p.until('imArea')
     a = p.js('imArea')
     assert abs(max(a['w'], a['h']) - 27.5) < 0.2 and abs(a['x'] - 27.5) < 0.01 and abs(a['y'] - 27.5) < 0.01, a
-    assert p.js("[...document.querySelectorAll('#imCv').values()][0].parentNode.querySelectorAll('.tools>button').length") == 5
+    assert p.js("[...document.querySelectorAll('#imCv').values()][0].parentNode.querySelectorAll('.tools>button').length") == 7
     p.click('#tSize')
     assert not p.js("$('#pSize').hidden") and p.on('#tSize')
     p.click('#tSnapI')
@@ -596,7 +596,8 @@ def test_be_narsykles_langu(pultas):
     p.click("#dBar button[data-t='text']")
     x, y = p.mm('#imCv', 20, 30)
     p.drag(x, y, 60, 30)
-    p.answer('AB', 'Text')
+    p.type_into('#txIn', 'AB')
+    p.click('#txYes')
     p.until("dObjs.some(o=>o.t==='text'&&o.str==='AB')")
 
 
@@ -796,3 +797,148 @@ def test_pasukti_svg_cut(pultas, svg):
     p.wait(800)
     u0, v0, u1, v1 = ribos(tikrinti(p.gcode()))
     assert abs((v1 - v0) - (x1 - x0)) < 0.3 and abs((u1 - u0) - (y1 - y0)) < 0.3 and abs((u0 + u1) / 2 - 27.5) < 0.1
+
+
+JUODA = "(()=>{const c=imPic.getContext('2d'),f=(u,v)=>c.getImageData(Math.round(u*imPic.width),Math.round(v*imPic.height),1,1).data[0]<60;return[f(.26,.45),f(.74,.45),f(.26,.55)]})()"
+
+
+def test_apversti(pultas, png):
+    """V 2027-01-02: paveikslas apverčiamas į abi puses, vieta ir dydis lieka, du kartus - tas pats; piešinys ir tekstas
+    po paveikslu apsiverčia kartu; bandymo raštas neverčiamas."""
+    p = pultas
+    p.tab('img')
+    assert not p.enabled('#tFlip') and not p.enabled('#tCrop'), 'nothing on the field yet'
+    p.picture(png)
+    a, g0 = p.js('imArea'), p.gcode()
+    p.js("window.q0=(()=>{const c=imPic,d=c.getContext('2d').getImageData(0,0,c.width,c.height);return d})()")
+    veid = """(v=>{const a=q0,b=imPic.getContext('2d').getImageData(0,0,imPic.width,imPic.height);let bad=0;
+        for(let y=0;y<a.height;y+=7)for(let x=0;x<a.width;x+=7){const s=(y*a.width+x)*4,t=((v?a.height-1-y:y)*a.width+(v?x:a.width-1-x))*4;if(Math.abs(a.data[s]-b.data[t])>2)bad++}return bad})(%s)"""
+    for sel, v in (('#fH', 'false'), ('#fV', 'true')):
+        p.click('#tFlip')
+        p.click(sel)
+        p.wait(600)
+        assert p.js(veid % v) == 0, sel
+        assert p.js('imArea') == a
+        p.click(sel)
+        p.wait(600)
+        p.js('tClose()')
+        assert p.gcode() == g0, 'flipped twice is the same picture'
+    p.step(6)
+    p.type_into('#imText', 'L')
+    p.js("alSet('#imAl','left')||imRun()")
+    p.wait(700)
+    # kur tekstas: juodų taškų vidurkis apatinėse eilutėse
+    vid = "(()=>{const c=$('#imCv'),k=c.width/W,y0=Math.round((H-imArea.y+imArea.h/2-4)*k),d=c.getContext('2d').getImageData(0,y0,c.width,Math.round(3*k)).data;let s=0,n=0;for(let i=0;i<d.length;i+=4)if(d[i+2]<90){s+=(i/4)%c.width;n++}return s/n/k-imArea.x})()"
+    k = p.js(vid)
+    p.js('imFlip(false)')
+    p.wait(700)
+    d = p.js(vid)
+    assert k < -3 and d > 3, (k, d)
+    p.js("$('#tGrid').onclick()")
+    p.wait(500)
+    g = p.gcode()
+    p.js('imFlip(false)')
+    p.wait(400)
+    assert p.gcode() == g
+
+
+def test_apkirpti(pultas, png):
+    """V 2027-01-02: rėmelis ant paveikslo, patraukus kampą lieka tik ta dalis - savo vietoje ir to paties mastelio;
+    Cancel nieko nekeičia, Undo ir Whole picture grąžina visą."""
+    p = pultas
+    p.picture(png)
+    a, g0 = p.js('imArea'), p.gcode()
+    p.click('#tCrop')
+    assert p.visible('#cFrame') and not p.visible('#cAll')
+    p.click('#cNo')
+    p.wait(300)
+    assert not p.visible('#cFrame') and p.gcode() == g0
+
+    def kirpti():
+        p.click('#tCrop')
+        b = p.box("#cFrame i[data-c='lt']")
+        f = p.box('#cFrame')
+        p.drag(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2, f['width'] / 2, f['height'] / 4)
+        r = p.js('crop.r')
+        assert abs(r[0] - .5) < .03 and abs(r[1] - .25) < .03 and r[2:] == [1, 1], r
+        p.click('#cYes')
+        p.wait(700)
+    kirpti()
+    b = p.js('imArea')
+    assert abs(b['w'] - a['w'] / 2) < .6 and abs(b['h'] - a['h'] * .75) < .6, (a, b)
+    assert abs(b['x'] + b['w'] / 2 - a['x'] - a['w'] / 2) < .15, 'the right edge stays'
+    assert abs(b['y'] - b['h'] / 2 - a['y'] + a['h'] / 2) < .15, 'the bottom edge stays'
+    po, pries = ribos(tikrinti(p.gcode())), a
+    assert po[0] >= pries['x'] - .2, po
+    p.click('#tCrop')
+    assert p.visible('#cAll')
+    p.click('#cAll')
+    p.wait(700)
+    assert p.js('imArea') == a and p.gcode() == g0
+    kirpti()
+    p.click('#dOpen')
+    p.click('#dUndo')
+    p.wait(700)
+    assert p.js('imArea') == a and p.gcode() == g0
+    p.click('#tCrop')
+    p.tab('ctl')
+    p.tab('img')
+    assert not p.visible('#cFrame'), 'another tab ends the crop'
+
+
+def test_teksto_eilutes(pultas, png):
+    """V 2027-01-02: tekstas po paveikslu - kelios eilutės, šriftas, lygiavimas; grįžus su Edit picture jie tie patys."""
+    p = pultas
+    p.picture(png)
+    h0 = p.js('imArea.h')
+    p.step(6)
+    p.type_into('#imText', 'VIENA')
+    p.wait(700)
+    h1 = p.js('imArea.h')
+    p.type_into('#imText', 'VIENA')
+    p.page.keyboard.press('Enter')
+    p.page.keyboard.type('du')
+    p.wait(1000)
+    h2 = p.js('imArea.h')
+    eil = p.js("+$('#imTxtH').value")
+    assert h1 - h0 > eil and abs(h2 - h1 - eil) < .2, (h0, h1, h2)
+    assert p.text('#sv6') == 'VIENA +1'
+    g = p.gcode()
+    p.page.select_option('#imFont', 'monospace')
+    p.wait(800)
+    g2 = p.gcode()
+    p.click("#imAl [data-a='right']")
+    p.wait(800)
+    g3 = p.gcode()
+    tikrinti(g3)
+    assert g != g2 != g3, 'the font and the alignment change the job'
+    p.js("picKeep('x.nc');$('#imText').value='';$('#imFont').value='serif';alSet('#imAl','left')")
+    p.js("picBack('x.nc')")
+    p.wait(1200)
+    assert p.js("[$('#imText').value,$('#imFont').value,alOf('#imAl')]") == ['VIENA\ndu', 'monospace', 'right']
+
+
+def test_teksto_irankis(pultas):
+    """V 2027-01-02: pieštuko T - tas pats langas: eilutės, šriftas, lygiavimas; Cancel nieko neprideda."""
+    p = pultas
+    p.tab('img')
+    p.click('#imBlank')
+    p.until('!!imBase')
+    p.click("#dBar button[data-t='text']")
+    x, y = p.mm('#imCv', 20, 35)
+    p.drag(x, y, 60, 50)
+    assert p.visible('#txIn')
+    p.click('#txNo')
+    p.wait(300)
+    assert p.js('dObjs.length') == 0
+    p.drag(x, y, 60, 50)
+    p.type_into('#txIn', 'Ona')
+    p.page.keyboard.press('Enter')
+    p.page.keyboard.type('ir Jonas')
+    p.page.select_option('#txFont', 'serif')
+    p.click("#txAl [data-a='center']")
+    p.click('#txYes')
+    p.until('dObjs.length===1')
+    assert p.js('[dObjs[0].str,dObjs[0].font,dObjs[0].al]') == ['Ona\nir Jonas', 'serif', 'center']
+    p.wait(500)
+    tikrinti(p.gcode())

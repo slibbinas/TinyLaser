@@ -430,12 +430,16 @@
     return u;
   };
 
-  // browser only: a text line as levels rows (burnt at power), bold in the given font family
-  T.textRows = function (text, family, nx, rows, power) {
-    const sc = 8, W = nx * sc, H = rows * sc, c = document.createElement('canvas'); c.width = W; c.height = H;
-    const x = c.getContext('2d'); let size = H;
-    for (; size > 4; size -= 2) { x.font = 'bold ' + size + 'px ' + family; const m = x.measureText(text); if (m.width <= W * 0.92 && m.actualBoundingBoxAscent + m.actualBoundingBoxDescent <= H * 0.95) break; }
-    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#000'; x.font = 'bold ' + size + 'px ' + family; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, H / 2);
+  // browser only: text lines as levels rows (burnt at power), bold in the given font family; the rows are shared equally,
+  // all lines in one size. align: left, center (default) or right; mirror: for a flipped picture
+  T.textRows = function (text, family, nx, rows, power, align, mirror) {
+    const ls = text.split('\n'), n = ls.length, sc = n > 1 ? 4 : 8, W = nx * sc, H = rows * sc, lh = H / n, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); let size = lh; align = align || 'center';
+    const fits = () => ls.every(t => { const m = x.measureText(t); return m.width <= W * 0.92 && m.actualBoundingBoxAscent + m.actualBoundingBoxDescent <= lh * 0.95; });
+    for (; size > 4; size -= 2) { x.font = 'bold ' + size + 'px ' + family; if (fits()) break; }
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); if (mirror) { x.translate(W, 0); x.scale(-1, 1); }
+    x.fillStyle = '#000'; x.textAlign = align; x.textBaseline = 'middle';
+    ls.forEach((t, i) => x.fillText(t, align === 'left' ? W * 0.04 : align === 'right' ? W * 0.96 : W / 2, lh * (i + 0.5)));
     const s = document.createElement('canvas'); s.width = nx; s.height = rows; const sx = s.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(c, 0, 0, nx, rows);
     const d = sx.getImageData(0, 0, nx, rows).data, out = [];
     for (let r = 0; r < rows; r++) { const row = []; for (let cc = 0; cc < nx; cc++) row.push(d[(r * nx + cc) * 4] < 140 ? power : 0); out.push(row); }

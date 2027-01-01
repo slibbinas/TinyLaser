@@ -180,6 +180,12 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
 /* Phone: the save bar stays whole on the screen, switches and small buttons are tall enough for a finger */
 @media(max-width:759px){.imSaveBar{bottom:0}.sw{width:56px;height:32px;border-radius:16px}.sw::after{width:26px;height:26px}.sw.on::after{left:27px}
  .seg button,.pager button,.imSet #imMat,.file .x{min-height:34px}}
+#cAll[hidden]{display:none}#cropL{position:absolute;inset:0;z-index:6;overflow:hidden;border-radius:10px;touch-action:none}#cropL[hidden]{display:none}
+#cFrame{position:absolute;outline:2px solid var(--accent);box-shadow:0 0 0 2000px rgba(40,30,20,.55);cursor:move;touch-action:none}
+#cFrame i{position:absolute;width:26px;height:26px;transform:translate(-50%,-50%)}#cFrame i::after{content:"";position:absolute;inset:6px;background:#fff;border:2px solid var(--accent);border-radius:4px}
+#cFrame i[data-c*=l]{left:0}#cFrame i[data-c*=r]{left:100%}#cFrame i[data-c*=t]{top:0}#cFrame i[data-c*=b]{top:100%}#cFrame i[data-c=l],#cFrame i[data-c=r]{top:50%;cursor:ew-resize}#cFrame i[data-c=t],#cFrame i[data-c=b]{left:50%;cursor:ns-resize}#cFrame i[data-c=lt],#cFrame i[data-c=rb]{cursor:nwse-resize}#cFrame i[data-c=rt],#cFrame i[data-c=lb]{cursor:nesw-resize}
+#cBar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;align-items:center;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:6px 8px}#cBar span{flex:1;font:600 12px system-ui,sans-serif}#cBar .b{width:auto;padding:7px 10px;margin:0}
+.alSeg{grid-template-columns:repeat(3,1fr)!important}textarea.inp{width:100%;box-sizing:border-box;resize:vertical;font:inherit}
 </style>
 </head>
 <body>
@@ -263,6 +269,10 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
    <label class="note rng">Width<input type="range" id="imWr" min="2" max="55" step="0.5"></label>
    <div class="two" style="margin-top:6px"><button class="b sec" id="imFitB">Fit field</button><button class="b sec" id="imCtrB">Center</button></div>
    <div class="note" style="margin-top:4px">Or drag the picture, and its corners for the size.</div></div>
+  <div class="tpop" id="pFlip" hidden><b class="tpH">Flip</b><div class="two"><button class="b sec" id="fH">Left - right</button><button class="b sec" id="fV">Top - bottom</button></div>
+   <div class="note" style="margin-top:4px">For stamps and for burning from the back. The text under the picture is mirrored too.</div></div>
+  <div id="cropL" hidden><div id="cFrame"><i data-c="l"></i><i data-c="r"></i><i data-c="t"></i><i data-c="b"></i><i data-c="lt"></i><i data-c="rt"></i><i data-c="lb"></i><i data-c="rb"></i></div>
+   <div id="cBar"><span id="cMm"></span><button class="b sec" id="cAll">Whole picture</button><button class="b sec" id="cNo">Cancel</button><button class="b" id="cYes">Crop</button></div></div>
   <div class="note" id="imPins"></div>
  </div></div>
  <div class="card imSet">
@@ -306,8 +316,11 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
    <label class="note" style="grid-column:span 2" title="Rows: every row across the whole picture. Objects: each object (a logo, a line of text) filled on its own - less travel over empty space. Outline + fill: as Objects, then each edge traced once more - sharp edges, takes longer (black and white only).">Order<select id="imOrder" class="inp">
     <option value="rows">Rows</option><option value="objects" selected>Objects</option><option value="outline">Outline + fill</option></select></label>
    </div>
-   <div class="txtRow"><label class="note">Text under the picture (optional)<input type="text" id="imText" class="inp" maxlength="40"></label><label class="note rng">Text height <b id="imTxtHV">5.5 mm</b><input type="range" id="imTxtH" min="2" max="10" step="0.5" value="5.5"></label></div>
    <button class="b sec" id="imMat">Save as a material…</button>
+  </details>
+  <details class="step" id="st6"><summary><span class="stN">5</span>Text<span class="stV" id="sv6"></span></summary>
+   <div class="txtRow"><label class="note">Text under the picture (optional)<textarea id="imText" class="inp" rows="2" maxlength="200"></textarea></label><label class="note rng">Line height <b id="imTxtHV">5.5 mm</b><input type="range" id="imTxtH" min="2" max="10" step="0.5" value="5.5"></label></div>
+   <div class="two" style="margin-top:6px"><label class="note">Font<select id="imFont" class="inp"><option value="sans-serif">Sans</option><option value="serif">Serif</option><option value="monospace">Mono</option><option value="cursive">Script</option></select></label><div class="note">Align<div class="seg alSeg" id="imAl"><button data-a="left">Left</button><button data-a="center" class="on">Centre</button><button data-a="right">Right</button></div></div></div>
   </details>
   <div class="imSaveBar">
    <div class="row"><span class="k">Result</span><b id="imInfo">Choose an image</b></div>
@@ -409,6 +422,7 @@ details.step{border-top:1px solid var(--line);padding:9px 0}details.step:first-o
 </div></div>
 
 <!-- Confirm -->
+<div class="ov" id="ovTxt"><div class="sheet"><h3>Text</h3><p class="note">Burnt in the picture where you drew the box. Enter starts a new line.</p><textarea id="txIn" class="inp" rows="3" maxlength="200" style="font-weight:700"></textarea><div class="two" style="margin:8px 0"><label class="note">Font<select id="txFont" class="inp"><option value="sans-serif">Sans</option><option value="serif">Serif</option><option value="monospace">Mono</option><option value="cursive">Script</option></select></label><div class="note">Align<div class="seg alSeg" id="txAl"><button data-a="left">Left</button><button data-a="center" class="on">Centre</button><button data-a="right">Right</button></div></div></div><div class="two"><button class="b sec" id="txNo">Cancel</button><button class="b" id="txYes">Add</button></div></div></div>
 <div class="ov" id="ovAsk"><div class="sheet">
  <b id="askT" style="font-size:16px"></b><p class="note" id="askB"></p><input type="text" class="inp" id="askIn" maxlength="40" hidden>
  <div class="two"><button class="b sec" id="askNo">Cancel</button><button class="b" id="askYes">OK</button></div>
@@ -899,7 +913,7 @@ function measure(cv){const w=document.createElement('div');w.className='pvw';cv.
   // Image: the pen first, in line with the drawing buttons it opens (Control leaves its place empty); then the tools of the
   // field, at the same height in both, then those of the picture (V 2026-12-19)
   const im=cv.id==='imCv';if(im)tl.appendChild($('#dOpen'));tb2(im?'tSnapI':'tSnapC','Snap',SNAPI,im?'#pSnapI':'#pSnapC');tl.appendChild(b);
-  if(im){w.appendChild($('#dBar'));tb2('tSize','Size and place','<path d="M4 9V4h5M20 15v5h-5M4 4l7 7M20 20l-7-7"/>','#pSize');tb2('tRot','Rotate 90°','<rect x="1.8" y="10.8" width="11.4" height="9.7" rx="1.5"/><path d="M8 4h5.4a6 6 0 0 1 6 6v5M16.6 12.4l2.8 2.8 2.8-2.8"/>').onclick=imRotate;imTools(false)}
+  if(im){w.appendChild($('#dBar'));tb2('tSize','Size and place','<path d="M4 9V4h5M20 15v5h-5M4 4l7 7M20 20l-7-7"/>','#pSize');tb2('tRot','Rotate 90°','<rect x="1.8" y="10.8" width="11.4" height="9.7" rx="1.5"/><path d="M8 4h5.4a6 6 0 0 1 6 6v5M16.6 12.4l2.8 2.8 2.8-2.8"/>').onclick=imRotate;tb2('tFlip','Flip','<path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M9 7v10H2.5zM15 7v10h6.5z"/>','#pFlip');tb2('tCrop','Crop','<path d="M7 2v15h15M2 7h15v15"/>').onclick=()=>cropStart();w.appendChild($('#cropL'));imTools(false)}
   const oc=o.getContext('2d'),k=cv.width/W;let on=false,a=null;
   const pt=e=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width;return[(e.clientX-r.left)*s,(e.clientY-r.top)*s]};
   const paint=(p,q)=>{oc.clearRect(0,0,o.width,o.height);if(!p)return;
@@ -1317,7 +1331,7 @@ $('#imWr').addEventListener('input',()=>{$('#imW').value=(+$('#imWr').value).toF
 $('#imW').addEventListener('change',()=>{imSnapDue=true;imRun()});
 $('#imTxtH').addEventListener('input',()=>{$('#imTxtHV').textContent=(+$('#imTxtH').value).toFixed(1)+' mm';imLater()});
 // Size and Rotate work only with something on the field: a picture, or on an empty field what is drawn or written (V 2026-12-19)
-function imTools(on){$('#tSize').disabled=$('#tRot').disabled=!on;if(!on&&!$('#pSize').hidden)tClose()}
+function imTools(on){$('#tSize').disabled=$('#tRot').disabled=$('#tFlip').disabled=$('#tCrop').disabled=!on;if(!on&&(!$('#pSize').hidden||!$('#pFlip').hidden))tClose()}
 function imRun(){fmtNums();$('#imWr').value=$('#imW').value;stepSums();imArea=null;fieldNote('');imPlace();$('#imPins').textContent='';
   const cv=$('#imCv'),c=cv.getContext('2d'),k=cv.width/W;imGrid(c,k);
   if(imTest){imTools(true);const t=parse(imTest.lines.join('\n'));c.strokeStyle='rgba(58,42,26,.9)';c.lineWidth=Math.max(1,.1*k);c.beginPath();
@@ -1337,8 +1351,8 @@ function imRun(){fmtNums();$('#imWr').value=$('#imW').value;stepSums();imArea=nu
     imResult(lines,TLImg.minutes(lines,p.feed),p.w,p.h,out,' · '+p.passes+(p.passes>1?' passes':' pass'));return}
   if(!imPic){imTools(false);$('#imInfo').textContent='Choose an image';imOut=null;imCanSave();return}
   const g=TLImg.prepare(imPic,p),nx=g.w;let L=TLImg.levels(g,p);
-  const txt=$('#imText').value.trim();
-  if(txt){const th=Math.round(+$('#imTxtH').value/p.step),gap=Math.round(0.8/p.step);for(let i=0;i<gap;i++)L.push(new Array(nx).fill(0));L=L.concat(TLImg.textRows(txt,'sans-serif',nx,th,p.power))}
+  const txt=$('#imText').value.replace(/\s+$/,''),nL=txt.split('\n').length;
+  if(txt.trim()){const th=Math.round(+$('#imTxtH').value*nL/p.step),gap=Math.round(0.8/p.step);for(let i=0;i<gap;i++)L.push(new Array(nx).fill(0));L=L.concat(TLImg.textRows(txt,$('#imFont').value,nx,th,p.power,alOf('#imAl'),imBase&&imBase.mir))}
   imTools(!imBase.blank||L.some(r=>r.some(s=>s)));
   // past the edge: only the rows and columns inside the 55 mm field go into the file (V 2026-12-15)
   const fx0=p.cx-p.w/2,fy1=p.cy+L.length*p.step/2,c0=Math.max(0,Math.ceil(-fx0/p.step-1e-6)),c1=Math.min(nx,Math.floor((W-fx0)/p.step+1e-6)),
@@ -1440,7 +1454,7 @@ $('#imUndo').onclick=imApply;
 $('#imDel').onclick=async()=>{const i=+$('#imRecipe').value,m=allMats()[i];if(!m||m.src!=='user')return;
   if(!await ask('Delete '+matLabel(m)+'?','The material is removed from the engraver.','Delete'))return;
   MATS.splice(i-FIXED.length,1);try{await saveMats();showMats();imPickMat(allMats().some(x=>x.mat===m.mat)?m.mat:allMats()[0].mat);toast('Deleted')}catch(e){toast('Save failed: '+e.message)}};
-$('#imMode').onchange=()=>{imChanged=true;imMatNote();imModeVis();imLater()};
+$('#imMode').onchange=()=>{cropEnd();imChanged=true;imMatNote();imModeVis();imLater()};
 // Brightness, Contrast and Invert belong to the picture, not to the material
 $('#imOrder').addEventListener('change',()=>{imPulse=true;imLater()});
 $$('#imBr, #imCo, #imInv').forEach(e=>e.addEventListener('input',()=>{$('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imLater()}));
@@ -1497,7 +1511,7 @@ $('#imFile').onchange=$('#imCam').onchange=e=>{const f=e.target.files[0];e.targe
    The objects are kept in the picture's own pixels on top of the loaded picture (imBase) and drawn into it in black
    (the eraser in white), so they go through the same mode, sliders and material as the picture. Blank = a white field. */
 let imBase=null,dObjs=[],dRedo=[],dTool='',dDrag=null,dPrev=null;  // dPrev: what Blank replaced, for Undo
-function imSetBase(c){imRamp=null;if($('#st1').open)$('#st2').open=true;imBase=c;dObjs=[];dRedo=[];dPrev=null;imCompose()}
+function imSetBase(c){cropEnd();imRamp=null;if($('#st1').open)$('#st2').open=true;imBase=c;dObjs=[];dRedo=[];dPrev=null;imCompose()}
 // a new picture takes half the field, in the middle, so that it shows it can be moved (V 2026-12-15)
 function imFit(c,full){if(!c)return;imSnapDue=true;const a=c.width/c.height,k=full?1:.5;$('#imW').value=(Math.min(W,H*a)*k).toFixed(1);$('#imCx').value=W/2;$('#imCy').value=H/2}
 $('#imFitB').onclick=()=>{imFit(imPic||(imSvg&&{width:imSvg.w,height:imSvg.h}),true);imRun()};
@@ -1507,7 +1521,7 @@ function dPaint(x,o){x.save();x.lineCap=x.lineJoin='round';x.lineWidth=o.lw;x.st
   else if(o.t==='line'){x.moveTo(o.a[0],o.a[1]);x.lineTo(o.b[0],o.b[1]);x.stroke()}
   else if(o.t==='rect'){x.rect(Math.min(o.a[0],o.b[0]),Math.min(o.a[1],o.b[1]),Math.abs(o.b[0]-o.a[0]),Math.abs(o.b[1]-o.a[1]));o.fill?x.fill():x.stroke()}
   else if(o.t==='circle'){x.ellipse((o.a[0]+o.b[0])/2,(o.a[1]+o.b[1])/2,Math.abs(o.b[0]-o.a[0])/2,Math.abs(o.b[1]-o.a[1])/2,0,0,7);o.fill?x.fill():x.stroke()}
-  else if(o.t==='text'){x.font='bold '+o.size+'px sans-serif';x.textBaseline='middle';x.translate(o.a[0],o.a[1]);x.rotate((o.r||0)*Math.PI/2);x.fillText(o.str,0,0)}
+  else if(o.t==='text'){x.font='bold '+o.size+'px '+(o.font||'sans-serif');x.textBaseline='middle';x.translate(o.a[0],o.a[1]);x.rotate((o.r||0)*Math.PI/2);if(o.m)x.scale(-1,1);const ls=o.str.split('\n'),ws=ls.map(t=>x.measureText(t).width),mw=Math.max(...ws);ls.forEach((t,i)=>x.fillText(t,o.al==='right'?mw-ws[i]:o.al==='center'?(mw-ws[i])/2:0,(i-(ls.length-1)/2)*o.size*1.15))}
   x.restore()}
 function imCompose(){if(!imBase){imPic=null}else{const c=document.createElement('canvas');c.width=imBase.width;c.height=imBase.height;const x=c.getContext('2d');x.drawImage(imBase,0,0);dObjs.forEach(o=>dPaint(x,o));imPic=c}
   $('#dUndo').disabled=!dObjs.length&&!dPrev;$('#dRedo').disabled=!dRedo.length}
@@ -1538,7 +1552,7 @@ function dEnd(){dTools('');dBarShow(false)}
 $('#dOpen').onclick=()=>$('#dBar').hidden?dBarShow(true):dEnd();
 $('#dFill').onclick=()=>$('#dFill').setAttribute('aria-pressed',$('#dFill').classList.toggle('on'));
 $('#dUndo').onclick=()=>{if(dObjs.length){dRedo.push(dObjs.pop());imCompose();imRun()}
-  else if(dPrev){const q=dPrev;dPrev=null;imBase=q.base;dObjs=q.objs;dRedo=[];imSvg=q.svg;$('#imMode').value=q.mode;$('#imName').value=q.name;imModeVis();imCompose();imRun()}};
+  else if(dPrev){const q=dPrev;dPrev=null;imBase=q.base;dObjs=q.objs;dRedo=[];imSvg=q.svg;$('#imMode').value=q.mode;$('#imName').value=q.name;if(q.geo)['#imW','#imCx','#imCy'].forEach((s,i)=>$(s).value=q.geo[i]);imModeVis();imCompose();imRun()}};
 $('#dRedo').onclick=()=>{if(dRedo.length){dObjs.push(dRedo.pop());imCompose();imRun()}};
 (function(){const cv=$('#imCv');let snap=null;
   cv.addEventListener('pointerdown',e=>{if(!dTool||!imBase)return;e.preventDefault();cv.setPointerCapture(e.pointerId);dBarShow(false);imTest=null;
@@ -1549,9 +1563,52 @@ $('#dRedo').onclick=()=>{if(dRedo.length){dObjs.push(dRedo.pop());imCompose();im
     const c=cv.getContext('2d'),m=dMap();c.putImageData(snap,0,0);c.save();c.translate(m.x0*m.k,(H-m.yT)*m.k);c.scale(m.k/m.s,m.k/m.s);
     const o=Object.assign({},dDrag);if(o.t==='text')o.size=Math.max(Math.abs(o.b[1]-o.a[1]),5*m.s),o.str='Text';dPaint(c,o);c.restore()});
   const end=async()=>{if(!dDrag)return;const o=dDrag,m=dMap();dDrag=null;
-    if(o.t==='text'){const s=await askText('Text','Burnt in the picture where you drew the box.','','Add');if(!s||!s.trim()){imRun();return}o.str=s.trim();const h=Math.abs(o.b[1]-o.a[1]);o.size=h>1*m.s?h:5*m.s;o.a=[Math.min(o.a[0],o.b[0]),(o.a[1]+o.b[1])/2]}
+    if(o.t==='text'){const s=await askLines();if(!s||!s.str.trim()){imRun();return}Object.assign(o,s);const h=Math.abs(o.b[1]-o.a[1])/(o.str.split('\n').length*1.15);o.size=h>1*m.s?h:5*m.s;o.a=[Math.min(o.a[0],o.b[0]),(o.a[1]+o.b[1])/2]}
     dObjs.push(o);dRedo=[];imCompose();imRun()};
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{dDrag=null;imRun()})})();
+
+// Text: lines, font and alignment are the same under the picture (step 5) and on it (T in the drawing tools). V 2027-01-02
+const alOf=s=>$(s+' .on').dataset.a,alSet=(s,a)=>$$(s+' button').forEach(x=>x.classList.toggle('on',x.dataset.a===a));
+$$('.alSeg button').forEach(b=>b.onclick=()=>{alSet('#'+b.parentNode.id,b.dataset.a);if(b.parentNode.id==='imAl'){imTest=null;imRun()}});
+$('#imFont').onchange=()=>{imTest=null;imRun()};
+function askLines(){return new Promise(r=>{const o=$('#ovTxt'),t=$('#txIn');t.value='';o.classList.add('show');setTimeout(()=>t.focus(),50);
+  const show=()=>{t.style.fontFamily=$('#txFont').value;t.style.textAlign=alOf('#txAl')};$('#txFont').onchange=show;$('#txAl').addEventListener('click',show);show();
+  const end=v=>{o.classList.remove('show');r(v)};$('#txYes').onclick=()=>end({str:t.value.replace(/\s+$/,''),font:$('#txFont').value,al:alOf('#txAl')});$('#txNo').onclick=()=>end(null);t.onkeydown=e=>{if(e.key==='Escape')end(null)}})}
+
+/* ---------- Flip: the picture, its drawing and the text under it ---------- */
+function imFlip(v){if(imTest||imRamp){toast('Test patterns are not flipped');return}
+  const b=imBase,c=document.createElement('canvas'),x=c.getContext('2d'),q=([u,w])=>v?[u,b.height-w]:[b.width-u,w];
+  const f=o=>Object.assign({},o,{a:q(o.a),b:q(o.b),pts:o.pts.map(q),m:!o.m,r:((v?2:0)-(o.r||0)+4)%4});
+  c.width=b.width;c.height=b.height;if(v){x.translate(0,b.height);x.scale(1,-1)}else{x.translate(b.width,0);x.scale(-1,1)}x.drawImage(b,0,0);
+  c.blank=b.blank;c.mir=!b.mir;imBase=c;dObjs=dObjs.map(f);dRedo=dRedo.map(f);
+  if(imSvg)imSvg={polys:imSvg.polys.map(pl=>pl.map(([u,w])=>v?[u,imSvg.h-w]:[imSvg.w-u,w])),w:imSvg.w,h:imSvg.h};
+  imCompose();imRun()}
+$('#fH').onclick=()=>imFlip(false);$('#fV').onclick=()=>imFlip(true);
+
+/* ---------- Crop: a frame over the picture; what is left stays where it was and keeps its scale ---------- */
+var crop=null;   // var: imSetBase() reads it before this line runs
+function cropPaint(){const m=dMap(),S=100/W,ih=imBase.height/m.s,f=$('#cFrame').style,q=crop.r;
+  f.left=(m.x0+q[0]*m.p.w)*S+'%';f.top=(H-m.yT+q[1]*ih)*S+'%';f.width=(q[2]-q[0])*m.p.w*S+'%';f.height=(q[3]-q[1])*ih*S+'%';
+  $('#cMm').textContent=((q[2]-q[0])*m.p.w).toFixed(1)+' x '+((q[3]-q[1])*ih).toFixed(1)+' mm'}
+function cropEnd(){crop=null;$('#cropL').hidden=true;$('#tCrop').classList.remove('on')}
+function cropStart(){if(crop){cropEnd();return}if(imTest||imRamp){toast('Test patterns are not cropped');return}
+  if($('#imMode').value==='cut'){toast('Crop is for engraving; Cut follows the whole SVG');return}
+  dEnd();tClose();crop={r:[0,0,1,1]};$('#cropL').hidden=false;$('#tCrop').classList.add('on');$('#cAll').hidden=!(dPrev&&dPrev.geo);cropPaint()}
+$('#cNo').onclick=cropEnd;
+$('#cAll').onclick=async()=>{cropEnd();if(dObjs.length&&!await ask('Back to the whole picture?','What you drew after the crop goes away.','Whole picture'))return;dObjs=[];$('#dUndo').onclick()};
+$('#cYes').onclick=()=>{const p=imParams(),[a,b,c,d]=crop.r,w=imPic.width,hh=imPic.height,x=Math.round(a*w),y=Math.round(b*hh),cw=Math.max(1,Math.round(c*w)-x),ch=Math.max(1,Math.round(d*hh)-y),s=p.w/w;
+  cropEnd();if(cw===w&&ch===hh)return;
+  const n=document.createElement('canvas');n.width=cw;n.height=ch;n.getContext('2d').drawImage(imPic,-x,-y);n.mir=imBase.mir;
+  const prev={base:imBase,objs:dObjs,svg:imSvg,mode:$('#imMode').value,name:$('#imName').value,geo:['#imW','#imCx','#imCy'].map(i=>$(i).value)};
+  imBase=n;dObjs=[];dRedo=[];dPrev=prev;imSvg=null;
+  $('#imW').value=+(cw*s).toFixed(2);$('#imCx').value=+(p.cx-p.w/2+(x+cw/2)*s).toFixed(2);$('#imCy').value=+(p.cy+p.h/2-(y+ch/2)*s).toFixed(2);imCompose();imRun()};
+$('#cFrame').addEventListener('pointerdown',e=>{e.preventDefault();const f=$('#cFrame');f.setPointerCapture(e.pointerId);const g=e.target.dataset.c||'',r0=crop.r.slice(),m=dMap(),R=$('#imCv').getBoundingClientRect(),
+  kx=W/R.width/m.p.w,ky=H/R.height/(imBase.height/m.s),mx=Math.min(1,2/m.p.w),my=Math.min(1,2/(imBase.height/m.s)),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  f.onpointermove=v=>{const dx=(v.clientX-e.clientX)*kx,dy=(v.clientY-e.clientY)*ky,q=r0.slice();
+    if(!g){const ax=cl(dx,-r0[0],1-r0[2]),ay=cl(dy,-r0[1],1-r0[3]);q[0]+=ax;q[2]+=ax;q[1]+=ay;q[3]+=ay}
+    if(g.includes('l'))q[0]=cl(r0[0]+dx,0,r0[2]-mx);if(g.includes('r'))q[2]=cl(r0[2]+dx,r0[0]+mx,1);
+    if(g.includes('t'))q[1]=cl(r0[1]+dy,0,r0[3]-my);if(g.includes('b'))q[3]=cl(r0[3]+dy,r0[1]+my,1);crop.r=q;cropPaint()};
+  f.onpointerup=f.onpointercancel=()=>{f.onpointermove=null}});
 
 /* ---------- test patterns: burnt on a scrap of a new material before a real job ---------- */
 // one raster block (all rows burnt at p.power) as G-code without its own start and end lines
@@ -1600,9 +1657,9 @@ $('#imMove').addEventListener('click',e=>{if(!$('#imMove').dataset.moved)imTap(e
 
 /* ---------- Save and choose, and back from Control with Edit picture ---------- */
 // the picture (up to 1200 px) and every setting of the last 5 files made here, so Control can bring them back
-const IMIDS=['imMatSel','imRecipe','imMode','imOrder','imBr','imCo','imInv','imThr','imSk','imCell','imSparse','imPmin','imBlur','imW','imCx','imCy','imPow','imFeed','imPass','imStep','imText','imName'];
+const IMIDS=['imMatSel','imRecipe','imMode','imOrder','imBr','imCo','imInv','imThr','imSk','imCell','imSparse','imPmin','imBlur','imW','imCx','imCy','imPow','imFeed','imPass','imStep','imText','imTxtH','imFont','imName'];
 function picKeep(name){
-  const st={svg:imSvg,f:{},changed:imChanged};for(const id of IMIDS){const e=$('#'+id);st.f[id]=e.type==='checkbox'?e.checked:e.value}
+  const st={svg:imSvg,f:{},changed:imChanged,al:alOf('#imAl'),mir:!!(imBase&&imBase.mir)};for(const id of IMIDS){const e=$('#'+id);st.f[id]=e.type==='checkbox'?e.checked:e.value}
   if(imPic){const k=Math.min(1,1200/Math.max(imPic.width,imPic.height)),t=document.createElement('canvas');t.width=Math.round(imPic.width*k);t.height=Math.round(imPic.height*k);t.getContext('2d').drawImage(imPic,0,0,t.width,t.height);st.pic=t.toDataURL('image/jpeg',.9)}
   let idx=[];try{idx=JSON.parse(localStorage.getItem('tlPics')||'[]')}catch(e){}idx=idx.filter(n=>n!==name);idx.unshift(name);
   for(;;){while(idx.length>5)localStorage.removeItem('tlPic:'+idx.pop());
@@ -1611,10 +1668,10 @@ function picKeep(name){
 const picHas=name=>!!localStorage.getItem('tlPic:'+name);
 async function picBack(name){let st;try{st=JSON.parse(localStorage.getItem('tlPic:'+name))}catch(e){}if(!st){toast('The picture of this file is not kept in this browser');return}
   imSvg=st.svg||null;imTest=null;imSetBase(null);
-  if(st.pic){const im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=st.pic});imSetBase(imCanvas(im,im.naturalWidth,im.naturalHeight))}
+  if(st.pic){const im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=st.pic});imSetBase(imCanvas(im,im.naturalWidth,im.naturalHeight));imBase.mir=!!st.mir}
   $('#imMatSel').value=st.f.imMatSel;imRecipes();
   for(const id of IMIDS){if(id==='imMatSel'||st.f[id]===undefined)continue;const e=$('#'+id);if(e.type==='checkbox')e.checked=st.f[id];else e.value=st.f[id]}
-  $('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;imChanged=!!st.changed;imModeVis();imMatNote();showTab('img');imRun()}
+  $('#imBrV').textContent=$('#imBr').value;$('#imCoV').textContent=$('#imCo').value;$('#imTxtHV').textContent=(+$('#imTxtH').value).toFixed(1)+' mm';alSet('#imAl',st.al||'center');imChanged=!!st.changed;imModeVis();imMatNote();showTab('img');imRun()}
 var imSaving=false;   // var: render() reads it before this line runs
 // Save and choose: there is a job, it fits the field, the card is free and nothing is being saved - one rule for every caller
 function imCanSave(){$('#imSave').disabled=!imOut||imOut.bad||imSaving||busy()||acting()}
@@ -1685,9 +1742,10 @@ function stepSums(){const s=(id,v)=>{const e=$(id);if(e)e.textContent=v||''};
   s('#sv1',(imSvg||imPic)?($('#imName').value||'').replace(/\.nc$/,'')||'chosen':'');
   const m=$('#imMatSel').value,w=$('#imRecipe').selectedOptions[0];s('#sv2',m?m+(w?' · '+w.textContent:''):'');
   const md=$('#imMode').selectedOptions[0];s('#sv3',md?md.textContent:'');
-  s('#sv5',$('#imPow').value?$('#imPow').value+' % · F'+$('#imFeed').value+($('#imPass').value>1?' · '+$('#imPass').value+' passes':''):'')}
+  s('#sv5',$('#imPow').value?$('#imPow').value+' % · F'+$('#imFeed').value+($('#imPass').value>1?' · '+$('#imPass').value+' passes':''):'');
+  const tx=$('#imText').value.trim().split('\n');s('#sv6',tx[0]&&tx[0].slice(0,18)+(tx.length>1?' +'+(tx.length-1):''))}
 // Leaving Control switches the beam off and goes back to Move: no beam, calibration or forced tray in another tab
-function showTab(p){tClose();dEnd();if(p!=='ctl'&&(firing||MODE!=='move'))setMode('move');$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(firing)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
+function showTab(p){tClose();dEnd();cropEnd();if(p!=='ctl'&&(firing||MODE!=='move'))setMode('move');$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));if(p==='ctl'){drawHead();if(firing)armFx()}if(p==='files')loadFiles();if(p==='stats'){loadStats();comShow()}if(p==='set'){fwPaint();fwCheck(false);teleShow();comShow()}}
 // Anonymous install count and crash reports (firmware Telemetry module, $TE), and the count of engravers on TinyLaser
 async function teleShow(){try{for(const l of await send('$TE')){const m=l.match(/Telemetry: (on|off)/);if(m)$('#swTele').classList.toggle('on',m[1]==='on')}}catch(e){}}
 $('#swTele').onclick=async()=>{const v=!$('#swTele').classList.contains('on');try{const r=await send('$TE='+(v?1:0));if(r.some(l=>/error=busy/.test(l)))toast('Not while the engraver works');teleShow()}catch(e){toast(e.message)}};
