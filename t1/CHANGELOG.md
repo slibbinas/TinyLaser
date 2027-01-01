@@ -2,12 +2,16 @@
 
 Firmware for the Hanboost T1 / T1 Pro, built on FluidNC 4.1.1. Release tool: `t1/release.py`.
 
-## Unreleased
+## 0.1.22
 
-- Image: Flip in the tools on the picture mirrors it left - right or top - bottom, for stamps and for burning from the back;
-  what is drawn on it and the text under it are mirrored too.
-- Image: Crop keeps the part of the picture inside a frame, in its place and at its size. Whole picture or Undo brings the rest back.
-- Image: Text is a step of its own: several lines, a font and an alignment. T in the drawing tools has the same.
+Basic picture editing, right in the Image tab: flip, crop and add text without opening another program first.
+
+- Flip: mirror the picture left - right or top - bottom, for stamps and for burning from the back. What is drawn on it and
+  the text under it are mirrored too.
+- Crop: drag the frame and keep only the part you need. It stays in its place and at its size; Whole picture or Undo
+  brings the rest back. Not for cutting, which follows the lines of an SVG.
+- Text: a step of its own, with several lines, four fonts and alignment. T in the drawing tools puts the same kind of text
+  anywhere on the picture. Edit picture brings the text back as it was, with its height.
 
 ## 0.1.21
 

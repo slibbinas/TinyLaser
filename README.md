@@ -16,7 +16,7 @@ The engraver serves this page itself: open it in any browser on a phone, a table
 
 | Control | Image |
 |---|---|
-| ![Control: the job on the 55 x 55 mm area, pass 1 of 3, material and passes](docs/img/control.png) | ![Image: a photo turned into a job, with the drawing tools](docs/img/image.png) |
+| ![Control: the job on the 55 x 55 mm area, pass 1 of 3, material and passes](docs/img/control.png) | ![Image: a picture turned into a job, with text under it and the editing tools](docs/img/image.png) |
 | **Files** | **Statistics** |
 | ![Files on the TF card](docs/img/files.png) | ![Statistics: jobs, laser time, Wi-Fi](docs/img/statistics.png) |
 
@@ -62,6 +62,7 @@ a feature many people need can still get in. [Report a problem or an idea](https
 - Run a file several times in a row (passes) for cutting; the engraver runs them by itself.
 - Made for the alignment tray: a free 3D printed tray with pin holes every 10 mm, calibrated in Control - [MakerWorld](https://makerworld.com/en/models/3828163).
 - Turn a photo or an SVG into a job right in the browser.
+- Edit the picture there too: rotate, flip, crop, draw, add text in several lines and fonts.
 - Updates over Wi-Fi, with a stable and a beta channel.
 - Burn progress on the Chrome toolbar with the [TinyLaser status](https://chromewebstore.google.com/detail/tinylaser-status/cifbijephjfmnejcanchkceefndpejpf) extension.
 
